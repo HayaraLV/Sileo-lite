@@ -1,8 +1,16 @@
-# Sileo-lite v1.0.0 (build 14) — stable release
+# Sileo-lite v1.0.0 (build 15) — stable release
 
 > **Unsigned IPA и kernel-функции.** Приложенный IPA не подписан и не устанавливается обычным способом на заблокированный iPhone. Kernel R/W, RemoteCall и JS-твики могут перезапустить SpringBoard, вызвать kernel panic или потерю данных. v1.0.0 — stable-релиз для протестированных сценариев, но известные ограничения lara (включая риск `sbflush` при forceful kill с активным RemoteCall и watchdog-инцидент неверно упорядоченного live-прогона) сохраняются. Используйте тестовое устройство и backup.
 
 **Поддержка:** все устройства на **iOS 27.0–27.2.1**. Протестировано на **iPhone 16 Pro и iPhone 14 Pro (оба на iOS 27.2.1)**.
+
+## Изменения в build 15
+
+- **Первая вкладка Featured исправлена.** Причина пустоты была двойной: приложение тянуло оригинальный внешний `featured-*.json` с `getsileo.app`, а динамический поиск классов искал `Sileo.Featured…`, хотя текущий модуль называется `Sileo_lite`. Теперь lookup идёт по актуальному модулю с fallback на `Sileo`, а также исправлен `DepictionBaseView` для обычных depiction-вью.
+- **Содержимое Featured меняется без обновления приложения.** Вкладка загружает `site/featured.json` из main-ветки через фиксированный raw-URL с cache-busting. Последний удачный JSON кешируется в UserDefaults, при отсутствии сети показывается встроенный fallback. Внешние canister-запросы из Feature-экрана удалены.
+- **В ленте есть объявления и репозитории.** Добавлен нативный класс `FeaturedAnnouncementsView`: карточки с заголовком, текстом и кнопкой; действия `openSources`, `openPackages`, `https://…`, `mailto:`. В стартовом `featured.json` — три баннера, два объявления, две карточки репозиториев, три избранных твика и ссылка на библиотеку. Новые баннеры/иконки лежат в `site/assets/featured-*.png`.
+- **Как менять контент.** Отредактируйте `site/featured.json` в main-ветке GitHub (и при необходимости добавьте картинки в `site/assets`). Пересобирать IPA или публиковать сайт заново не нужно. Формат и примеры — в [`Docs/FEATURED.md`](FEATURED.md).
+- **Проверка.** Release build 15 собран, IPA проверен `unzip -t`; тестовый таргет собран. Установка Debug build 15 на физический iPhone отложена, пока на устройстве активен RemoteCall: прошлая тестовая переустановка поверх живого Runtime уже дала `sbflush` panic 61. `panic-full` — 61 (без новых).
 
 ## Изменения в build 14
 
@@ -137,6 +145,6 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 ```
 
-Артефакт релиза: `Sileo-lite-v1.0.0-unsigned.ipa` (CFBundleShortVersionString 1.0.0, CFBundleVersion 14; bundle `HayaraLV.Sileo-lite`).
+Артефакт релиза: `Sileo-lite-v1.0.0-unsigned.ipa` (CFBundleShortVersionString 1.0.0, CFBundleVersion 15; bundle `HayaraLV.Sileo-lite`).
 
-SHA-256 IPA: `14e3b48aca8d61b2a11bc1434e9e1f5929f6057e755bc2d92349c10bdeca9309`
+SHA-256 IPA: `c7992a0036e444be87859f1b31bb2e6f2d38e7676afabf49acad84b034812090`

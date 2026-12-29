@@ -15,6 +15,28 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
     @IBOutlet var activityIndicatorView: UIActivityIndicatorView?
     var featuredView: FeaturedBaseView?
     var cachedData: [String: Any]?
+    private static let featuredURL = SileoLiteLibrary.featuredContentURL
+    private static let featuredCacheKey = "SileoLite.featured.cache.v1"
+    private static let fallbackFeatured: [String: Any] = {
+        let json = """
+        {
+          "minVersion": "1.0.0",
+          "class": "FeaturedStackView",
+          "views": [
+            {"class": "FeaturedHeaderView", "title": "Sileo-lite"},
+            {"class": "FeaturedAnnouncementsView", "items": [
+              {
+                "title": "Sileo-lite Library",
+                "body": "Install native tweaks for SpringBoard, then enable, run and configure them from their package cards. The live featured feed could not be loaded right now; open the library to see the current packages.",
+                "buttonTitle": "Open library",
+                "action": "https://hayaralv.github.io/Sileo-lite/"
+              }
+            ]}
+          ]
+        }
+        """
+        return (try? JSONSerialization.jsonObject(with: Data(json.utf8))) as? [String: Any] ?? [:]
+    }()
     
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -39,25 +61,6 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
         }, completion: { _ in
             self.activityIndicatorView?.isHidden = true
         })
-        
-        let canisterURL = URL(string: "https://api.canister.me/v2/")!
-        EvanderNetworking.request(url: canisterURL, type: [String: Any].self) { _, _, _, dict in
-            guard let dict = dict,
-                  let data = dict["data"] as? [String: Any],
-                  let info = data["reference"] as? [String: Any],
-                  let privacy_policy = info["privacy_policy"] as? String,
-                  let privacyURL = URL(string: privacy_policy)  else {
-                return
-            }
-            let changedDate = info["privacy_updated"] as? String
-            if UserDefaults.standard.object(forKey: "CanisterIngest") == nil || changedDate != UserDefaults.standard.string(forKey: "CanisterUpdateDate") {
-                UserDefaults.standard.setValue(changedDate, forKey: "CanisterUpdateDate")
-                DispatchQueue.main.async { [self] in
-                    let vc = PrivacyViewController.viewController(privacyLink: privacyURL)
-                    self.present(vc, animated: true)
-                }
-            }
-        }
         
         #if targetEnvironment(simulator) || TARGET_SANDBOX
         #else
@@ -134,21 +137,17 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
         if UIApplication.shared.applicationState == .background {
             return
         }
-        #if targetEnvironment(macCatalyst)
-        let deviceName = "mac"
-        #else
-        let deviceName: String
-        if DpkgWrapper.architecture.primary == .rootless {
-            deviceName = "iphoneos-arm64"
-        } else {
-            deviceName = UIDevice.current.userInterfaceIdiom == .pad ? "ipad" : "iphone"
-        }
-        #endif
-        guard let jsonURL = StoreURL("featured-\(deviceName).json") else {
-            return
-        }
+        // Query cache-busting keeps the remote feed editable without an app
+        // update; GitHub Pages caches JSON for several minutes by default.
+        let jsonURL = URL(string: Self.featuredURL.absoluteString + "?t=\(Int(Date().timeIntervalSince1970))")
+            ?? Self.featuredURL
         let agent = self.userAgent 
         let headers: [String: String] = ["User-Agent": agent]
+        if featuredView == nil {
+            let initial = Self.cachedFeatured ?? Self.fallbackFeatured
+            cachedData = initial
+            renderFeatured(initial)
+        }
         EvanderNetworking.request(url: jsonURL, type: [String: Any].self, headers: headers) { [weak self] success, _, _, dict in
             guard success,
                   let strong = self,
@@ -158,62 +157,42 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
                 return
             }
             strong.cachedData = dict
+            if let data = try? JSONSerialization.data(withJSONObject: dict) {
+                UserDefaults.standard.set(data, forKey: Self.featuredCacheKey)
+            }
             DispatchQueue.main.async {
-                if let minVersion = dict["minVersion"] as? String,
-                    minVersion.compare(StoreVersion) == .orderedDescending {
-                    strong.versionTooLow()
-                }
-                
-                CanisterResolver.nistercanQueue.async {
-                    let packageMan = PackageListManager.shared
-                    packageMan.initWait()
-                    
-                    // Nistercan trolling
-                    var packages = [String]()
-                    func findPackageInDict(_ dict: [String: Any]) {
-                        for (key, value) in dict {
-                            if key == "package",
-                               let package = value as? String {
-                                packages.append(package)
-                            } else if let dict = value as? [String: Any] {
-                                findPackageInDict(dict)
-                            } else if let array = value as? [[String: Any]] {
-                                for view in array {
-                                    findPackageInDict(view)
-                                }
-                            }
-                        }
-                    }
-                    findPackageInDict(dict)
-                    
-                    var nonFound = [String]()
-                    for package in packages {
-                        if packageMan.newestPackage(identifier: package, repoContext: nil) == nil {
-                            nonFound.append(package)
-                        }
-                    }
-                
-                    CanisterResolver.shared.batchFetch(nonFound) { change in
-                        if change {
-                            DispatchQueue.main.async {
-                                NotificationCenter.default.post(name: FeaturedPackageView.featuredPackageReload, object: nil)
-                            }
-                        }
-                    }
-                }
-                            
-                strong.featuredView?.removeFromSuperview()
-                if let featuredView = FeaturedBaseView.view(dictionary: dict,
-                                                            viewController: strong,
-                                                            tintColor: nil, isActionable: false) as? FeaturedBaseView {
-                    featuredView.delegate = self
-                    strong.featuredView?.removeFromSuperview()
-                    strong.scrollView?.addSubview(featuredView)
-                    strong.featuredView = featuredView
-                }
-                strong.viewDidLayoutSubviews()
+                strong.renderFeatured(dict)
             }
         }
+    }
+
+    private static var cachedFeatured: [String: Any]? {
+        guard let data = UserDefaults.standard.data(forKey: featuredCacheKey),
+              let dict = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else {
+            return nil
+        }
+        return dict
+    }
+
+    private func renderFeatured(_ dict: [String: Any]) {
+        guard !dict.isEmpty else { return }
+        if let minVersion = dict["minVersion"] as? String,
+           minVersion.compare(StoreVersion) == .orderedDescending {
+            versionTooLow()
+        }
+        featuredView?.removeFromSuperview()
+        if let view = FeaturedBaseView.view(dictionary: dict, viewController: self,
+                                            tintColor: nil, isActionable: false) as? FeaturedBaseView {
+            view.delegate = self
+            scrollView?.addSubview(view)
+            featuredView = view
+            AppLog.shared.log(.debug, .app, "Featured feed rendered",
+                              detail: "remote=\(dict["minVersion"] != nil ? "yes" : "fallback")")
+        } else {
+            AppLog.shared.log(.warning, .app, "Featured feed could not be rendered",
+                              detail: "Unsupported view class or invalid feed JSON")
+        }
+        viewDidLayoutSubviews()
     }
     
     func versionTooLow() {

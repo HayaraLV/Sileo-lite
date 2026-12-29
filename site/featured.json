@@ -1,0 +1,112 @@
+{
+  "minVersion": "1.0.0",
+  "class": "FeaturedStackView",
+  "views": [
+    {
+      "class": "FeaturedHeaderView",
+      "title": "Sileo-lite"
+    },
+    {
+      "class": "FeaturedBannersView",
+      "itemSize": "{263, 148}",
+      "itemCornerRadius": 14,
+      "banners": [
+        {
+          "url": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-gravity.png",
+          "title": "Gravity 2.0.1",
+          "package": "com.hayaralv.demo.gravity",
+          "hideShadow": false
+        },
+        {
+          "url": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-shapes.png",
+          "title": "Icon Shapes 1.1",
+          "package": "com.hayaralv.demo.iconshapes",
+          "hideShadow": false
+        },
+        {
+          "url": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-tools.png",
+          "title": "Status Bar & Island",
+          "package": "com.hayaralv.demo.statusbarcolors",
+          "hideShadow": false
+        }
+      ]
+    },
+    {
+      "class": "FeaturedHeaderView",
+      "title": "Announcements"
+    },
+    {
+      "class": "FeaturedAnnouncementsView",
+      "items": [
+        {
+          "title": "Build 15: Featured is now live",
+          "body": "This tab now loads announcements, repositories and featured tweaks from the Sileo-lite site, so it can change without an app update. Repository installs go through the original Sileo queue by default; you can switch activation back to package-card switches in Settings → Sileo-lite → Tweak Activation.",
+          "buttonTitle": "Release notes",
+          "action": "https://github.com/HayaraLV/Sileo-lite/releases/tag/v1.0.0"
+        },
+        {
+          "title": "New visuals in the library",
+          "body": "Status Clock, Status Bar Colors and Island Glow are available now. The built-in library has eight native tweaks, including Gravity, Snow, Icon Shapes, Sileo Orbit and AniTime.",
+          "buttonTitle": "Open Packages",
+          "action": "openPackages"
+        }
+      ]
+    },
+    {
+      "class": "FeaturedHeaderView",
+      "title": "Tweak repositories"
+    },
+    {
+      "class": "FeaturedAnnouncementsView",
+      "items": [
+        {
+          "title": "Sileo-lite Library",
+          "body": "The built-in source with eight native SpringBoard tweaks. Open Sources to refresh it, inspect packages, or add another HTTPS repository.",
+          "buttonTitle": "Open Sources",
+          "action": "openSources"
+        },
+        {
+          "title": "Add a repository",
+          "body": "In Sources tap + and enter an HTTPS Packages index. For a signed Sileo JSON index, provide the Ed25519 public key as well. Sileo-lite shows the trust level before installation.",
+          "buttonTitle": "Open Sources",
+          "action": "openSources"
+        }
+      ]
+    },
+    {
+      "class": "FeaturedHeaderView",
+      "title": "More from the library"
+    },
+    {
+      "class": "FeaturedPackageView",
+      "package": "com.hayaralv.demo.statusclock",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-statusclock.png",
+      "packageName": "Status Clock",
+      "packageAuthor": "HayaraLV",
+      "repoName": "Sileo-lite Library"
+    },
+    {
+      "class": "FeaturedPackageView",
+      "package": "com.hayaralv.demo.statusbarcolors",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-statusbarcolors.png",
+      "packageName": "Status Bar Colors",
+      "packageAuthor": "HayaraLV",
+      "repoName": "Sileo-lite Library"
+    },
+    {
+      "class": "FeaturedPackageView",
+      "package": "com.hayaralv.demo.islandglow",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-islandglow.png",
+      "packageName": "Island Glow",
+      "packageAuthor": "HayaraLV",
+      "repoName": "Sileo-lite Library"
+    },
+    {
+      "class": "FeaturedButtonView",
+      "text": "Open Sileo-lite Library",
+      "action": "https://hayaralv.github.io/Sileo-lite/repo/",
+      "isLink": true,
+      "openExternal": false
+    }
+  ]
+}

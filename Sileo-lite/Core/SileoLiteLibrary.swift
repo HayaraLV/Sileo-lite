@@ -11,6 +11,9 @@ enum SileoLiteLibrary {
     static let builtInRepositoryName = "Sileo-lite Library"
     static let libraryURL = URL(string: baseURLString + "library.json")!
     static let welcomeURL = URL(string: baseURLString + "welcome.json")!
+    /// Featured content lives in the main repository so it can be edited on
+    /// GitHub without rebuilding or redeploying the app or the website.
+    static let featuredContentURL = URL(string: "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/featured.json")!
     static let websiteURL = URL(string: baseURLString)!
 
     static let fallbackWelcome = SileoLiteWelcome(

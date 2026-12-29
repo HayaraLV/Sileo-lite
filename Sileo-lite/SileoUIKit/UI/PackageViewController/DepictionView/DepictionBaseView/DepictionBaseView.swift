@@ -19,6 +19,18 @@ public protocol DepictionViewProtocol: DepictionViewDelegate {
 }
 
 open class DepictionBaseView: UIView, DepictionViewProtocol {
+
+    /// The upstream Sileo target used the `Sileo` module prefix. Sileo-lite
+    /// builds the same views as `Sileo_lite`, so resolve the current module
+    /// first and keep the old prefix as a fallback.
+    static func resolveViewClass(_ className: String) -> DepictionBaseView.Type? {
+        for module in ["Sileo_lite", "Sileo"] {
+            if let cls = Bundle.main.classNamed("\(module).\(className)") as? DepictionBaseView.Type {
+                return cls
+            }
+        }
+        return Bundle.main.classNamed(className) as? DepictionBaseView.Type
+    }
     
     internal weak var parentViewController: UIViewController?
     public weak var delegate: DepictionViewDelegate?
@@ -38,7 +50,7 @@ open class DepictionBaseView: UIView, DepictionViewProtocol {
             }
         }
         
-        guard let rawclass = Bundle.main.classNamed("Sileo.\(className)") as? DepictionBaseView.Type else {
+        guard let rawclass = resolveViewClass(className) else {
             return nil
         }
 

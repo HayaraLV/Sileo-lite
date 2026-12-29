@@ -401,3 +401,27 @@ final class SileoImageStorageTests: XCTestCase {
         try data.write(to: url)
     }
 }
+
+final class FeaturedFeedTests: XCTestCase {
+    @MainActor
+    func testFeaturedViewsResolveFromCurrentModuleAndBuildCards() {
+        XCTAssertNotNil(DepictionBaseView.resolveViewClass("FeaturedStackView"))
+        XCTAssertNotNil(DepictionBaseView.resolveViewClass("FeaturedAnnouncementsView"))
+        XCTAssertNotNil(DepictionBaseView.resolveViewClass("FeaturedPackageView"))
+
+        let feed: [String: Any] = [
+            "class": "FeaturedStackView",
+            "views": [
+                ["class": "FeaturedHeaderView", "title": "Sileo-lite"],
+                ["class": "FeaturedAnnouncementsView", "items": [
+                    ["title": "Announcement", "body": "Remote content works without updating the app.",
+                     "buttonTitle": "Open Sources", "action": "openSources"]
+                ]]
+            ]
+        ]
+        let view = FeaturedBaseView.view(dictionary: feed, viewController: UIViewController(),
+                                         tintColor: .systemBlue, isActionable: false)
+        XCTAssertNotNil(view)
+        XCTAssertGreaterThan(view?.depictionHeight(width: 390) ?? 0, 40)
+    }
+}
