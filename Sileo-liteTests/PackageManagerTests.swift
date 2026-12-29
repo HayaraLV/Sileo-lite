@@ -332,6 +332,21 @@ final class PackageManagerTests: XCTestCase {
         XCTAssertTrue(installed.isEmpty)
     }
 
+    func testBundledDemoDebsAreValidJavaScriptPackagesWithNoBlockingFindings() async throws {
+        for resource in ["DemoOpenApp-1.0.0", "DemoOpenSafari-1.0.0"] {
+            let url = try XCTUnwrap(Bundle.main.url(forResource: resource, withExtension: "deb"),
+                                    "Bundled demo package \(resource).deb is missing")
+            let data = try Data(contentsOf: url)
+            let manager = PackageManager(session: mockSession())
+            let inspection = try await manager.inspectLocalDeb(data: data, snapshot: fixtureSnapshot())
+            XCTAssertEqual(inspection.package.sourceID, LocalDebPackage.sourceID)
+            XCTAssertEqual(inspection.verification.manifest?.runtime, .javascript)
+            XCTAssertTrue(inspection.security.blockingFindings.isEmpty, "\(resource) has blocking findings")
+            XCTAssertTrue(inspection.security.highFindings.isEmpty, "\(resource) has high-risk findings")
+            XCTAssertEqual(inspection.security.runtimeSimulation?.status, "completed", "\(resource) failed mocked sandbox")
+        }
+    }
+
     func testInterruptedCommitIsRolledBackBeforeManagerIsAvailable() throws {
         let packageID = "com.sileolite.fixture.rollback"
         let transactionID = UUID()

@@ -10,7 +10,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
   -derivedDataPath /tmp/SileoLiteDeviceDerived -allowProvisioningUpdates test
 ```
 
-Итог: `TEST SUCCEEDED`, **35 тестов, 0 падений**. Сборка подписана Apple Development, установлена и запущена на устройстве; процесс остаётся запущенным.
+Итог: `TEST SUCCEEDED`, **36 обычных тестов, 0 падений**; **1 opt-in live-тест** пропускается без `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`. Сборка подписана Apple Development, установлена и запущена на устройстве.
 
 ## Матрица
 
@@ -30,17 +30,19 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 | локальный `.deb`: SHA/манифест/Unknown, подтверждение, замена версии с сохранением config | `PackageManagerTests` |
 | локальные зависимости из `control.Depends`; Suspicious требует отдельного override | `PackageManagerTests` |
 | `.deb` без `SileoLite/manifest.json` отклоняется | `PackageManagerTests` |
+| встроенные демо `DemoOpenApp`/`DemoOpenSafari` проходят проверку и mock-песочницу | `PackageManagerTests` |
 | восстановление прерванной транзакции | `PackageManagerTests` |
 | AST: безопасный JS, eval, бесконечный цикл, утечка таймеров, динамический селектор, VFS-ноль, неизвестные функции, ошибки синтаксиса, callback | `SecurityAnalyzerTests` |
 | sandbox: mock API, лимит шагов/рекурсии, запрет VFS, симуляция таймеров | `SandboxSimulationTests` |
 
-## Не проверено автоматически
+## Live-проверка и ограничения
 
-- Успешный запуск kernel exploit/ANE backend на конкретном устройстве: он не стартует автоматически. Требуется явное действие **Initialize Kernel R/W**; итог зависит от signed profile, билда, состояния устройства и исходника эксплойта.
-- Живая сессия SpringBoard RemoteCall и выполнение реального JS-твика против SpringBoard.
+- На этом iPhone вручную/opt-in live-тестом подтверждены реальные `ds_run()`/libkrw (`selftest rc=0`), RemoteCall-сессия SpringBoard и исполнение JavaScript в SpringBoard. Kernel R/W и RemoteCall не стартуют автоматически; итог зависит от signed profile, билда и состояния устройства.
+- Live-тест с созданием `UIAlertController` из SpringBoard через текущий JS-мост был нестабильным (SpringBoard перезапустился), поэтому alert-демо удалено. В приложении остались демо, открывающие Settings/Safari через `LSApplicationWorkspace`.
 - Фактический respring: payload показывается только после явного подтверждения и зависит от SpringBoard.
 - Реальные сторонние репозитории с PGP, xz/zstd, maintainer scripts или native payload — такие форматы должны быть отклонены/помечены, а не объявлены совместимыми.
-- Интерактивное визуальное прохождение экранов импорта и благодарностей не проверялось: на Hackintosh iPhone Mirroring недоступен. Проверены сборка, 35 unit-тестов на устройстве, установка/запуск, наличие Info.plist-ключей, открытие настоящего `.deb` через URL, лог приложения (`Loaded local .deb review`, один `Inspected local .deb`) и успешный `Transaction committed` для локальных LumenCore и AuroraAccent.
+- Интерактивное визуальное прохождение экранов импорта, Runtime и благодарностей не проверялось: на Hackintosh iPhone Mirroring недоступен. Проверены сборка, 36 обычных unit-тестов на устройстве, установка/запуск, наличие Info.plist-ключей, открытие настоящего `.deb` через URL, лог приложения (`Loaded local .deb review`, один `Inspected local .deb`) и успешный `Transaction committed` для локальных LumenCore и AuroraAccent.
+- Opt-in live-тест запускается только явным флагом `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`; обычный прогон его пропускает. Он проверяет доступность SpringBoard-биндинга `openApplicationWithBundleID:`.
 
 ## Тестовые пакеты
 

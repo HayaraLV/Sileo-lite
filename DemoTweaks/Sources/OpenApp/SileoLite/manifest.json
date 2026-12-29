@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "com.hayaralv.demo.openapp",
+  "name": "Sileo-lite Demo: Open App",
+  "version": "1.0.0",
+  "author": "HayaraLV",
+  "summary": "Opens an app through SpringBoard RemoteCall. Defaults to Settings.",
+  "runtime": "javascript",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": [
+    "iphoneos-arm64",
+    "all"
+  ],
+  "permissions": [
+    "remote-call",
+    "configuration"
+  ],
+  "config": [
+    {
+      "key": "bundleID",
+      "title": "App bundle ID",
+      "type": "text",
+      "defaultValue": "com.apple.Preferences"
+    }
+  ]
+}

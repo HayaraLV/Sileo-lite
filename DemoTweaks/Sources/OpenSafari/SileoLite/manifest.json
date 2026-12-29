@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "com.hayaralv.demo.opensafari",
+  "name": "Sileo-lite Demo: Open Safari",
+  "version": "1.0.0",
+  "author": "HayaraLV",
+  "summary": "Opens Safari through SpringBoard RemoteCall. No console-only effect.",
+  "runtime": "javascript",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": [
+    "iphoneos-arm64",
+    "all"
+  ],
+  "permissions": [
+    "remote-call",
+    "configuration"
+  ],
+  "config": [
+    {
+      "key": "bundleID",
+      "title": "App bundle ID",
+      "type": "text",
+      "defaultValue": "com.apple.mobilesafari"
+    }
+  ]
+}

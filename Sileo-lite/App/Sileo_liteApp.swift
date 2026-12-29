@@ -29,6 +29,7 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
             tab.delegate = tab as? UITabBarControllerDelegate
             tab.tabBar._blurEnabled = true
             tab.tabBar.tag = WHITE_BLUR_TAG
+            SileoLiteRuntimeTab.install(in: tab)
         }
         CompatRuntime.shared.start()
         if let url = launchOptions?[.url] as? URL, url.pathExtension.lowercased() == "deb" {

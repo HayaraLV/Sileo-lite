@@ -22,6 +22,9 @@ enum SileoCredits {
         entry("rooootdev", author: "rooootdev & lara contributors",
               role: "Upstream lara: kernel R/W, RemoteCall and JavaScript runtime",
               link: "https://github.com/rooootdev/lara"),
+        entry("MinePlayer16", author: "MinePlayer16",
+              role: "JavaScript tweak engine (QuickLoader / RepoTweaks) contributions",
+              link: "https://github.com/MinePlayer16"),
         entry("Revealer-team", author: "Terminus / Revealer Team",
               role: "Compiler-clone transport and profile field semantics",
               link: "https://github.com/Revealer-team/Terminus"),
@@ -104,6 +107,10 @@ enum SileoCredits {
     lara — rooootdev and contributors
     Main developer rooootdev; contributions from wh1te4ever (kernel-exploit helper), Duy Tran (RemoteCall improvements), AppInstalleriOS (offsets), jailbreak.party (dirtyZero), lunginspector (frontend), Jurre, neon (respring, zipmgr, passcode themes), Skadz (respring method), hxhlb, leminlimez (Cowabunga tweaks), 0xjohnny (OTA blocker), opa334 (ChOma/XPF) and AlfieCG (libgrabkernel2).
     https://github.com/rooootdev/lara
+
+    JavaScript tweak engine — MinePlayer16
+    JavaScriptCore tweak runner and the QuickLoader / RepoTweaks bridge used by the runtime come from lara's JavaScript engine, contributed by MinePlayer16.
+    https://github.com/MinePlayer16
 
     Terminus / Revealer Team
     The compiler-clone transport and profile field semantics are adapted from Terminus. The derived code is under GPL-3.0.
