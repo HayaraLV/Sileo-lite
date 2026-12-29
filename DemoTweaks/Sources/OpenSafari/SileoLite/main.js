@@ -13,8 +13,8 @@
     log("Demo Open Safari: UIApplication.sharedApplication returned null");
     return;
   }
-  if (!r_responds(application, "openURL:")) {
-    log("Demo Open Safari: UIApplication.openURL: is unavailable");
+  if (!r_responds(application, "openURL:options:completionHandler:")) {
+    log("Demo Open Safari: UIApplication.openURL:options:completionHandler: is unavailable");
     return;
   }
   var string = r_nsstr(target);
@@ -28,12 +28,18 @@
     log("Demo Open Safari: NSURL.URLWithString: returned null for " + target);
     return;
   }
-  var result = "0x0";
+  var options = r_msg2_main(r_class("NSDictionary"), "dictionary", "0x0", "0x0", "0x0", "0x0");
+  if (options === "0x0") {
+    r_msg2_main(string, "release", "0x0", "0x0", "0x0", "0x0");
+    log("Demo Open Safari: could not create URL options");
+    return;
+  }
   try {
-    result = r_msg2_main(application, "openURL:", url, "0x0", "0x0", "0x0");
+    r_msg2_main(application, "openURL:options:completionHandler:", url, options, "0x0", "0x0");
+    log("Demo Open Safari: requested " + target + " via SpringBoard UIApplication.openURL:options:completionHandler:");
   } catch (error) {
     log("Demo Open Safari failed: " + error);
+  } finally {
+    r_msg2_main(string, "release", "0x0", "0x0", "0x0", "0x0");
   }
-  r_msg2_main(string, "release", "0x0", "0x0", "0x0", "0x0");
-  log("Demo Open Safari: openURL(" + target + ") returned " + result);
 })();

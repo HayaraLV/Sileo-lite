@@ -6,17 +6,17 @@
 
 - Нижняя вкладка **Runtime** вместо неиспользуемой News: установленные JS-твики с переключателями, настройка через Options, удаление/установка через существующий UI Sileo.
 - Единый запуск **Kernel R/W + RemoteCall** с подтверждением и живым прогрессом: процент и статус `ds_run`, спиннеры и реальные состояния обоих мостов. Если включить твик при остановленном рантайме, приложение предложит поднять его и затем сразу запустит твик.
-- Демо-пакеты `.deb` 1.1.0, встроенные в приложение: **Demo: Open Settings** и **Demo: Open Safari**. Они исполняются как JavaScript и вызывают SpringBoard `UIApplication.openURL:` через RemoteCall; URL меняется в конфигурации.
+- Демо-пакеты `.deb` 1.1.1, встроенные в приложение: **Demo: Open Settings** и **Demo: Open Safari**. Они исполняются как JavaScript и вызывают SpringBoard `UIApplication.openURL:options:completionHandler:` через RemoteCall; URL меняется в конфигурации.
 - Локальный импорт `.deb` из Files/Documents/AirDrop/Share с SHA-256, manifest, статическим анализом, mock-песочницей и транзакцией с backup/rollback.
 - Локальные благодарности с HayaraLV и использованными проектами; экран больше не запрашивает `sileo-team.json`.
 
 ## Что реально проверено
 
 - Debug-сборка подписана, установлена и запущена на iPhone 14 Pro (iOS 27.2.1).
-- **36 обычных тестов** прошли на устройстве; **1 opt-in live-тест** пропускается без `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`.
+- **36 обычных тестов** прошли на устройстве; **2 opt-in live-теста** пропускаются без `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`.
 - Локальные импорты LumenCore и AuroraAccent завершились `Transaction committed`.
 - Live-проверка подтвердила реальные `ds_run()`/libkrw (`selftest rc=0`) и RemoteCall-сессию SpringBoard; JavaScript-скрипт действительно исполнялся в SpringBoard.
-- Первая версия демо использовала `LSApplicationWorkspace`, затем `SBUIController`; live-лог и probe показали, что оба класса недоступны в SpringBoard на iOS 27. Финальный live-probe подтвердил `UIApplication.sharedApplication` и селектор `openURL:`; демо 1.1.0 используют этот путь. Сами переключатели демо ещё требуется включить на устройстве для визуальной проверки.
+- Первая версия демо использовала `LSApplicationWorkspace`, затем `SBUIController`; live-лог и probe показали, что оба класса недоступны в SpringBoard на iOS 27. Финальный live-тест при незаблокированном экране выполнил `UIApplication.openURL:options:completionHandler:` и реально запустил `MobileSafari.app/MobileSafari`. Демо 1.1.1 используют этот подтверждённый путь.
 - Визуальный просмотр экрана через iPhone Mirroring невозможен на этом Hackintosh; интерактивная вёрстка проверялась по логам, сборкой и тестами.
 
 ## Известные ограничения
@@ -39,4 +39,4 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
 
 Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa`.
 
-SHA-256 IPA: `90d9ed3e68a3bc7c29a4c9e5fcace0d887f54a1dcbeea512eb0fcfc70a2a6585`
+SHA-256 IPA: `8daa247a89cde7ce685af862fd088b067b2a34707bc47487c65788418d295d74`

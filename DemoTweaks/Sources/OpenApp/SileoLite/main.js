@@ -13,29 +13,33 @@
     log("Demo Open Settings: UIApplication.sharedApplication returned null");
     return;
   }
-  if (!r_responds(application, "openURL:")) {
-    log("Demo Open Settings: UIApplication.openURL: is unavailable");
+  if (!r_responds(application, "openURL:options:completionHandler:")) {
+    log("Demo Open Settings: UIApplication.openURL:options:completionHandler: is unavailable");
     return;
   }
-  var candidates = [target, "App-Prefs:"];
-  for (var index = 0; index < candidates.length; index++) {
-    var candidate = candidates[index];
-    if (!candidate) continue;
-    var string = r_nsstr(candidate);
-    if (string === "0x0") continue;
-    var url = r_msg2_main(urlClass, "URLWithString:", string, "0x0", "0x0", "0x0");
-    if (url === "0x0") {
-      r_msg2_main(string, "release", "0x0", "0x0", "0x0", "0x0");
-      continue;
-    }
-    var result = "0x0";
-    try {
-      result = r_msg2_main(application, "openURL:", url, "0x0", "0x0", "0x0");
-    } catch (error) {
-      log("Demo Open Settings failed: " + error);
-    }
+  var string = r_nsstr(target);
+  if (string === "0x0") {
+    log("Demo Open Settings: could not allocate the URL string");
+    return;
+  }
+  var url = r_msg2_main(urlClass, "URLWithString:", string, "0x0", "0x0", "0x0");
+  if (url === "0x0") {
     r_msg2_main(string, "release", "0x0", "0x0", "0x0", "0x0");
-    log("Demo Open Settings: openURL(" + candidate + ") returned " + result);
-    if (result !== "0x0") return;
+    log("Demo Open Settings: NSURL.URLWithString: returned null for " + target);
+    return;
+  }
+  var options = r_msg2_main(r_class("NSDictionary"), "dictionary", "0x0", "0x0", "0x0", "0x0");
+  if (options === "0x0") {
+    r_msg2_main(string, "release", "0x0", "0x0", "0x0", "0x0");
+    log("Demo Open Settings: could not create URL options");
+    return;
+  }
+  try {
+    r_msg2_main(application, "openURL:options:completionHandler:", url, options, "0x0", "0x0");
+    log("Demo Open Settings: requested " + target + " via SpringBoard UIApplication.openURL:options:completionHandler:");
+  } catch (error) {
+    log("Demo Open Settings failed: " + error);
+  } finally {
+    r_msg2_main(string, "release", "0x0", "0x0", "0x0", "0x0");
   }
 })();

@@ -39,7 +39,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
   -allowProvisioningUpdates test
 ```
 
-В проекте только две цели: `Sileo-lite` и `Sileo-liteTests`. Simulator-цель удалена. Последняя проверка выполнена на физическом **iPhone 14 Pro, iOS 27.2.1 (24B156)**: приложение подписано, установлено и запущено; **36 обычных тестов прошли на устройстве**, ещё **1 opt-in live-тест** по умолчанию пропускается (запускается с `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`). Локальный импорт тестовых `.deb` и открытие файла через URL подтверждены журналом приложения: один экран review, один проход inspection и `Transaction committed`.
+В проекте только две цели: `Sileo-lite` и `Sileo-liteTests`. Simulator-цель удалена. Последняя проверка выполнена на физическом **iPhone 14 Pro, iOS 27.2.1 (24B156)**: приложение подписано, установлено и запущено; **36 обычных тестов прошли на устройстве**, ещё **2 opt-in live-теста** по умолчанию пропускаются (запускаются с `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`). Локальный импорт тестовых `.deb` и открытие файла через URL подтверждены журналом приложения: один экран review, один проход inspection и `Transaction committed`.
 
 > Важно: приложение не запускает kernel exploit автоматически. Откройте **Runtime → Start Kernel R/W + RemoteCall** (или **Settings → Sileo-lite → System Console**) и подтвердите действие. Live-проверка на этом iPhone подтвердила реальный `ds_run()`/libkrw (`selftest rc=0`) и RemoteCall-сессию SpringBoard. Если подходящего подписанного профиля/устройства/сборки нет, состояние честно станет ошибкой; имитации успеха нет. Создание `UIAlertController` из SpringBoard через текущий JS-мост оказалось нестабильным и было удалено из демо; безопасные демо открывают приложения.
 
@@ -61,7 +61,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
 | `Sileo-lite/Resources/JavaScript/` | Esprima 4.0.1 (BSD-2-Clause) и лицензия |
 | `TestFixtures/` | генератор и готовые тестовые `.deb`, подписанный индекс, публичный ключ |
 | `DemoTweaks/` | исходники и готовые `.deb` для Demo: Open Settings / Open Safari |
-| `Sileo-liteTests/` | 36 обычных тестов + 1 opt-in live-тест |
+| `Sileo-liteTests/` | 36 обычных тестов + 2 opt-in live-теста |
 | `Docs/ARCHITECTURE.md`, `Docs/TESTING.md` | архитектура, границы и матрица проверок |
 | `Docs/TWEAK_AUTHORING.md` | как собрать свой `.deb` для Sileo-lite и какие поля нужны |
 | `Docs/CREDITS.md` | разработчик и полный список использованных проектов и авторов |
@@ -75,7 +75,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
 - **Сжатие.** Поддерживаются plain, gzip и bzip2. XZ и zstd не реализованы и отклоняются. XZ-декодер был отключён после аварийного завершения теста на физическом устройстве; код не должен вызывать liblzma.
 - **Подписи.** Репозиторий может быть Verified только при проверенной Ed25519-подписи индекса закреплённого ключа. HTTPS-индекс без подписи — максимум Trusted (TOFU-пиннинг первого дайджеста). PGP/InRelease и подписи `.deb` не реализованы; это показывается как отсутствие проверенной подписи.
 - **Песочница.** Это отдельный JSContext с mocks и только JS-возможностями, без C-моста к RemoteCall/libkrw/VFS/файлам. Она не является отдельным процессом, VM или антивирусом. Лимит шагов кооперативный (инструментированные циклы/функции), память жёстко не ограничена ОС. Score и Kernel Risk — оценки, а не предсказание kernel panic.
-- **Live JS-демо.** В бета-версии проверены реальные `ds_run()`, libkrw selftest, RemoteCall и исполнение JS в SpringBoard. Создание и показ `UIAlertController` из SpringBoard через текущий мост при live-тесте привело к перезапуску SpringBoard, поэтому такое демо удалено. Live-probe подтвердил `UIApplication.openURL:`; встроенные демо открывают Settings/Safari через этот SpringBoard-биндинг и остаются экспериментальными.
+- **Live JS-демо.** В бета-версии проверены реальные `ds_run()`, libkrw selftest, RemoteCall, исполнение JS в SpringBoard и запуск MobileSafari через SpringBoard `UIApplication.openURL:options:completionHandler:`. Создание и показ `UIAlertController` из SpringBoard через текущий мост при live-тесте привело к перезапуску SpringBoard, поэтому такое демо удалено. Встроенные демо 1.1.1 открывают Settings/Safari через подтверждённый SpringBoard-биндинг.
 - **iOS 27 SDK.** В окружении установлен Xcode 26.6 с SDK iOS 26.5. Deployment target проекта — 26.5, но целевое устройство работает на iOS 27.2.1 и именно на нём прогонялись тесты. lara-профили и backend рассчитаны на iOS 27.0–27.2.1; это не делает SDK 26.5 «SDK 27».
 - **Respring.** Recommender централизован; автоматического respring нет. Явно подтверждённый respring показывает реальный WebKit payload из `Engine/lara/views/other/respring.swift` после остановки твиков и освобождения RemoteCall. Успех этого payload не гарантируется, и он не считается автоматически проверенным.
 - **Совместимость пакетов.** `firmware`/`ios` и `sileo-lite` — виртуальные зависимости; версии сравниваются Debian-совместимым алгоритмом. Установка несовместимого или конфликтующего набора отклоняется до изменений.

@@ -292,7 +292,7 @@ final class SileoLiteHubViewController: SileoTableViewController {
         let id = isOpenApp ? "com.hayaralv.demo.openapp" : "com.hayaralv.demo.opensafari"
         let installed = compatMain { AppModel.shared.installedPackage(for: id) }
         let state = installed == nil ? "Bundled .deb"
-            : (installed?.version == "1.1.0" ? "Installed — tap to reinstall." : "1.1.0 update available — tap to install.")
+            : (installed?.version == "1.1.1" ? "Installed — tap to reinstall." : "1.1.1 update available — tap to install.")
         cell.textLabel?.text = isOpenApp ? "Demo: Open Settings" : "Demo: Open Safari"
         cell.detailTextLabel?.text = isOpenApp
             ? "Opens Settings via SpringBoard UIApplication.openURL:; the URL is configurable. \(state)"
@@ -329,7 +329,7 @@ final class SileoLiteHubViewController: SileoTableViewController {
                 confirmRuntimeStart()
             }
         case 2:
-            let resource = indexPath.row == 0 ? "DemoOpenApp-1.1.0" : "DemoOpenSafari-1.1.0"
+            let resource = indexPath.row == 0 ? "DemoOpenApp-1.1.1" : "DemoOpenSafari-1.1.1"
             guard let url = Bundle.main.url(forResource: resource, withExtension: "deb") else {
                 showAlert("Demo Package Missing", "The bundled \(resource).deb was not found in this build.")
                 return

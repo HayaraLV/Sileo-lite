@@ -10,7 +10,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
   -derivedDataPath /tmp/SileoLiteDeviceDerived -allowProvisioningUpdates test
 ```
 
-Итог: `TEST SUCCEEDED`, **36 обычных тестов, 0 падений**; **1 opt-in live-тест** пропускается без `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`. Сборка подписана Apple Development, установлена и запущена на устройстве.
+Итог: `TEST SUCCEEDED`, **36 обычных тестов, 0 падений**; **2 opt-in live-теста** пропускаются без `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`. Сборка подписана Apple Development, установлена и запущена на устройстве.
 
 ## Матрица
 
@@ -38,11 +38,11 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 ## Live-проверка и ограничения
 
 - На этом iPhone вручную/opt-in live-тестом подтверждены реальные `ds_run()`/libkrw (`selftest rc=0`), RemoteCall-сессия SpringBoard и исполнение JavaScript в SpringBoard. Kernel R/W и RemoteCall не стартуют автоматически; итог зависит от signed profile, билда и состояния устройства.
-- Live-тест с созданием `UIAlertController` из SpringBoard через текущий JS-мост был нестабильным (SpringBoard перезапустился), поэтому alert-демо удалено. В приложении остались демо, открывающие Settings/Safari через `UIApplication.openURL:`.
-- Первый live-лог включения демо показал `LSApplicationWorkspace is unavailable`, а `SBUIController` в iOS 27 отсутствует. Финальный live-probe подтвердил: `UIApplication.sharedApplication` существует и отвечает на `openURL:` и `openURL:options:completionHandler:`. Сами демо-переключатели ещё нужно включить на устройстве для визуальной проверки.
+- Live-тест с созданием `UIAlertController` из SpringBoard через текущий JS-мост был нестабильным (SpringBoard перезапустился), поэтому alert-демо удалено. В приложении остались демо, открывающие Settings/Safari через `UIApplication.openURL:options:completionHandler:`.
+- Первый live-лог включения демо показал `LSApplicationWorkspace is unavailable`, а `SBUIController` в iOS 27 отсутствует. Финальный live-тест при `SBLockScreenManager.isUILocked = 0` выполнил `UIApplication.openURL:options:completionHandler:` и реально запустил `MobileSafari.app/MobileSafari`; это подтверждено списком процессов устройства.
 - Фактический respring: payload показывается только после явного подтверждения и зависит от SpringBoard.
 - Реальные сторонние репозитории с PGP, xz/zstd, maintainer scripts или native payload — такие форматы должны быть отклонены/помечены, а не объявлены совместимыми.
-- Интерактивное визуальное прохождение экранов импорта, Runtime и благодарностей не проверялось: на Hackintosh iPhone Mirroring недоступен. Проверены сборка, 36 обычных unit-тестов на устройстве, установка/запуск, наличие Info.plist-ключей, открытие настоящего `.deb` через URL, лог приложения (`Loaded local .deb review`, один `Inspected local .deb`) и успешный `Transaction committed` для локальных LumenCore и AuroraAccent.
+- Интерактивное визуальное прохождение экранов импорта, Runtime и благодарностей не проверялось: на Hackintosh iPhone Mirroring недоступен. Проверены сборка, 36 обычных unit-тестов на устройстве, установка/запуск, наличие Info.plist-ключей, открытие настоящего `.deb` через URL, лог приложения (`Loaded local .deb review`, один `Inspected local .deb`) и успешный `Transaction committed` для локальных LumenCore и AuroraAccent. Запуск MobileSafari через RemoteCall подтверждён отдельным live-тестом.
 - Opt-in live-тест запускается только явным флагом `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`; обычный прогон его пропускает. Он проверяет доступность SpringBoard-биндинга `openApplicationWithBundleID:`.
 
 ## Тестовые пакеты

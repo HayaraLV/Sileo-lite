@@ -82,4 +82,65 @@ final class LiveTweakDemoTests: XCTestCase {
         }
         await remote.disconnect(keepEngine: true)
     }
+
+    @MainActor
+    func testLiveOpenURLThroughSpringBoard() async throws {
+        guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
+            throw XCTSkip("Set SILEO_LIVE_TWEAK_DEMO=1 to run the live device demo")
+        }
+        let kernel = KernelRWBridge.shared
+        await kernel.initializeKernelRW()
+        guard kernel.state == .ready else {
+            XCTFail("Kernel R/W did not initialize: \(kernel.errorMessage ?? kernel.statusMessage)")
+            return
+        }
+        let remote = RemoteCallBridge.shared
+        let connected = await remote.connect()
+        XCTAssertTrue(connected, "RemoteCall did not attach: \(remote.lastError ?? "unknown error")")
+        guard connected else { return }
+
+        let script = """
+        (() => {
+          var applicationClass = r_class("UIApplication");
+          var urlClass = r_class("NSURL");
+          var lockState = "unknown";
+          var lockClass = r_class("SBLockScreenManager");
+          var lockManager = lockClass === "0x0" ? "0x0" : r_msg2_main(lockClass, "sharedInstance", "0x0", "0x0", "0x0", "0x0");
+          if (lockManager !== "0x0" && r_responds(lockManager, "isUILocked")) {
+            lockState = r_msg2_main(lockManager, "isUILocked", "0x0", "0x0", "0x0", "0x0");
+          }
+          var application = applicationClass === "0x0" ? "0x0"
+            : r_msg2_main(applicationClass, "sharedApplication", "0x0", "0x0", "0x0", "0x0");
+          var string = r_nsstr("https://github.com/HayaraLV/Sileo-lite");
+          var url = string === "0x0" || urlClass === "0x0" ? "0x0"
+            : r_msg2_main(urlClass, "URLWithString:", string, "0x0", "0x0", "0x0");
+          var options = r_msg2_main(r_class("NSDictionary"), "dictionary", "0x0", "0x0", "0x0", "0x0");
+          if (application !== "0x0" && url !== "0x0" && options !== "0x0") {
+            r_msg2_main(application, "openURL:options:completionHandler:", url, options, "0x0", "0x0");
+          }
+          log("LIVE_OPENURL2_CALLED locked=" + lockState);
+          if (string !== "0x0") r_msg2_main(string, "release", "0x0", "0x0", "0x0", "0x0");
+        })();
+        """
+
+        let logs = LiveLogBox()
+        let engine = JSTweakEngine(label: "live-openurl-demo-test")
+        engine.setLogHandler { message in
+            logs.append(message)
+            AppLog.shared.log(.info, .runtime, "[LiveOpenURL] \(message)")
+        }
+        let runOK: Bool = await withCheckedContinuation { continuation in
+            engine.run(script: script, name: "SafariDemo", values: [:]) { ok in
+                continuation.resume(returning: ok)
+            }
+        }
+        let captured = logs.snapshot()
+        XCTAssertTrue(runOK, "JavaScriptCore rejected the live openURL script")
+        let proof = captured.last(where: { $0.contains("LIVE_OPENURL2_CALLED") })
+        XCTAssertNotNil(proof, "openURL call was not logged:\n\(captured.joined(separator: "\n"))")
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            engine.stop { continuation.resume() }
+        }
+        await remote.disconnect(keepEngine: true)
+    }
 }
