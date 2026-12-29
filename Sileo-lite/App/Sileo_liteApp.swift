@@ -50,6 +50,20 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
                                   detail: "kernel=\(model.kernel.state) remote=\(model.remote.state)")
             }
         }
+        if ProcessInfo.processInfo.environment["SILEO_DEBUG_REFRESH_SOURCES"] == "1" {
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(3))
+                guard let root = self?.window?.rootViewController,
+                      let sources = Self.findSourcesController(in: root) else {
+                    AppLog.shared.log(.error, .app, "DEBUG Sources controller not found")
+                    return
+                }
+                sources.loadViewIfNeeded()
+                AppLog.shared.log(.info, .app, "DEBUG Sources refresh requested")
+                sources.refreshSources(nil)
+                AppLog.shared.log(.info, .app, "DEBUG Sources refresh returned")
+            }
+        }
         #endif
         if let url = launchOptions?[.url] as? URL, url.pathExtension.lowercased() == "deb" {
             scheduleLocalDebReview(url)
@@ -108,6 +122,32 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
         backgroundCleanupTask = .invalid
         UIApplication.shared.endBackgroundTask(task)
     }
+
+    #if DEBUG
+    private static func findSourcesController(in controller: UIViewController?) -> SourcesViewController? {
+        guard let controller else { return nil }
+        if let sources = controller as? SourcesViewController { return sources }
+        if let navigation = controller as? UINavigationController {
+            for child in navigation.viewControllers {
+                if let found = findSourcesController(in: child) { return found }
+            }
+        }
+        if let tab = controller as? UITabBarController {
+            for child in tab.viewControllers ?? [] {
+                if let found = findSourcesController(in: child) { return found }
+            }
+        }
+        if let split = controller as? UISplitViewController {
+            for child in split.viewControllers {
+                if let found = findSourcesController(in: child) { return found }
+            }
+        }
+        for child in controller.children {
+            if let found = findSourcesController(in: child) { return found }
+        }
+        return nil
+    }
+    #endif
 
     /// Cold launching a document can deliver the URL both in launch options and
     /// through application(_:open:). Sileo-lite must present exactly one review.

@@ -308,6 +308,7 @@ final class laramgr: ObservableObject {
     /// carrier and RemoteCall session must be gone before libkrw teardown.
     func terminateForLifecycle() {
         lifecycleGeneration &+= 1
+        let wasBackgroundSuspended = backgroundActive
         SileoLiteVisualTweaks.cleanupAllIfActive()
         SileoLiteVisualTweaks.releaseSession()
         ds_request_cancel()
@@ -327,11 +328,26 @@ final class laramgr: ObservableObject {
         pendingTeardownReason = nil
         pendingTeardownCompletion = nil
         if hadDS || session != nil {
-            cleanupQueue.sync {
-                session?.destroy()
-                ds_fini()
+            if wasBackgroundSuspended {
+                // The carrier is already suspended. Do not block main for an
+                // ANE teardown that can exceed UIKit's 5 second termination
+                // watchdog; a suspended context is safe to drop (and was
+                // previously validated by background SIGKILL tests).
+                cleanupQueue.async {
+                    session?.destroy()
+                    ds_fini()
+                }
+            } else {
+                cleanupQueue.sync {
+                    session?.destroy()
+                    ds_fini()
+                }
             }
-            logmsg("lifecycle terminate: RemoteCall and libkrw cleaned")
+            if wasBackgroundSuspended {
+                logmsg("lifecycle terminate: background-suspended cleanup scheduled")
+            } else {
+                logmsg("lifecycle terminate: RemoteCall and libkrw cleaned")
+            }
         }
         lifecycleTeardownInFlight = false
     }

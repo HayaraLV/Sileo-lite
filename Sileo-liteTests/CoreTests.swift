@@ -276,3 +276,21 @@ final class SandboxSimulationTests: XCTestCase {
         XCTAssertTrue(result.warnings.contains { $0.contains("Timers remained") })
     }
 }
+
+final class CatalogSanitizerTests: XCTestCase {
+    func testDuplicatePackageIDsCollapsePerSourceKeepingLatestVersion() {
+        let source = UUID()
+        let otherSource = UUID()
+        let old = fixtureRecord("com.example.duplicate", version: "1.0.0", sourceID: source)
+        let new = fixtureRecord("com.example.duplicate", version: "2.0.0", sourceID: source)
+        let other = fixtureRecord("com.example.duplicate", version: "1.5.0", sourceID: otherSource)
+        let result = CatalogSanitizer.unique([old, new, other])
+        XCTAssertEqual(result.count, 2)
+        XCTAssertEqual(
+            result.first(where: { $0.sourceID == source })?.version,
+            "2.0.0")
+        XCTAssertEqual(
+            result.first(where: { $0.sourceID == otherSource })?.version,
+            "1.5.0")
+    }
+}

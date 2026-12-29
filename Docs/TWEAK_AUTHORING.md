@@ -331,7 +331,7 @@ TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1 xcodebuild -project Sileo-lite.xcodeproj \
   -derivedDataPath /tmp/SileoLiteDeviceDerived -allowProvisioningUpdates test
 ```
 
-Обычный прогон выполняет 39 unit-тестов и пропускает 7 live-тестов. Live-набор покрывает: `ds_run`/libkrw, RemoteCall, `openURL` в Safari, background/foreground carrier, реальный respring, Gravity, Snow/Icon Shapes/Icon Bounce/Cylinder и сохранение эффекта при RemoteCall suspension.
+Обычный прогон выполняет 40 unit-тестов и пропускает 7 live-тестов. Live-набор покрывает: `ds_run`/libkrw, RemoteCall, `openURL` в Safari, background/foreground carrier, реальный respring, Gravity, Snow/Icon Shapes/Icon Bounce/Cylinder и сохранение эффекта при RemoteCall suspension.
 
 **Внимание:** `testLiveRespringTearsDownBeforeShowingPayload` — destructive: он реально показывает WebKit respring payload. `xcodebuild` при этом может завершиться с потерей runner; проверяйте логи и `panic-full` на устройстве. Для обычной проверки запускайте отдельные безопасные live-тесты.
 

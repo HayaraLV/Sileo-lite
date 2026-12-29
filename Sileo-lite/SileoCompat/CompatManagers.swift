@@ -20,7 +20,11 @@ final class RepoManager {
             let record = rec.filter { $0.sourceID == s.id }
             if let existing = cache[key], existing.rawURL == s.normalizedURL {
                 existing.repoName = s.displayName; existing.isLoaded = s.lastRefresh != nil
-                existing.packageDict = Dictionary(uniqueKeysWithValues: record.map { r in (r.packageID, Package(record: r, installed: compatMain { AppModel.shared.installedPackage(for: r.packageID) }, repo: existing)) })
+                existing.packageDict = Dictionary(
+                    record.map { r in
+                        (r.packageID, Package(record: r, installed: compatMain { AppModel.shared.installedPackage(for: r.packageID) }, repo: existing))
+                    },
+                    uniquingKeysWith: { _, latest in latest })
                 result.append(existing); continue
             }
             let repo = Repo(source: s, packages: record)

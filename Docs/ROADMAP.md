@@ -14,6 +14,8 @@
 - [x] Visual-эффект с `background: persist` переживает RemoteCall suspension, не снимается при уходе в Home Screen.
 - [x] Destructive live respring: teardown до payload, SpringBoard PID 37→625, завершение приложения после respring; новых `panic-full` нет (57 файлов до и после).
 - [x] Реальный background через Safari + SIGKILL фонового процесса (DEBUG env): carrier приостановлен, SpringBoard жив, новых `panic-full` нет.
+- [x] Sources pull-to-refresh crash на iOS 27 (`_badge` KVC) исправлен; каталог защищён от дублей package ID. Проверено реальным refresh-путём на устройстве.
+- [x] Завершение background-приложения больше не блокирует main-thread на ANE teardown: cleanup ставится в очередь, watchdog-падение при graceful terminate устранено.
 - [x] Stacked remote teardown защищён generation guards и serial cleanup queue; pending teardown при активном `ds_run`.
 
 ### Твики и UI

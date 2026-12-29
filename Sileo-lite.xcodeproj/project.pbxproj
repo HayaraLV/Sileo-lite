@@ -153,6 +153,7 @@
 		8A5A477D6D9883245FB51CFB /* DemoGravity-2.0.0.deb in Resources */ = {isa = PBXBuildFile; fileRef = A3A677AF2190D7FD70384975 /* DemoGravity-2.0.0.deb */; };
 		8AFE4E8F6C3DF955C269CF13 /* AppPaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EB536B496362E1FF29F7AE /* AppPaths.swift */; };
 		8B697668B90E020B106B642B /* LICENSE_Terminus.txt in Resources */ = {isa = PBXBuildFile; fileRef = 1BFCC03E1096C967E6B642E9 /* LICENSE_Terminus.txt */; };
+		8C5661A3ABD0435D5B00930C /* CatalogSanitizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDA722956BC9D0EB4C990E0D /* CatalogSanitizer.swift */; };
 		8DDD82093DD5B02E0CE79BA7 /* Onboarding in Frameworks */ = {isa = PBXBuildFile; productRef = 887A96C547063BD9DAA302C7 /* Onboarding */; };
 		8ECED2DD21424D77FA92E2E2 /* SwipeCellKit in Frameworks */ = {isa = PBXBuildFile; productRef = 16043D08D18926A1636D54EA /* SwipeCellKit */; };
 		903DB47227103F572F2698A9 /* ThemePickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 289AD55B0531516A055ED9C0 /* ThemePickerView.swift */; };
@@ -542,6 +543,7 @@
 		CC51E4A57F4E92C225A20B03 /* PackageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageViewController.swift; sourceTree = "<group>"; };
 		CD0630985E2B69D8FFB21C5D /* TweakLoader.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TweakLoader.m; sourceTree = "<group>"; };
 		CD2F0B29FB17FF690B579E5A /* FeaturedPackageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeaturedPackageView.swift; sourceTree = "<group>"; };
+		CDA722956BC9D0EB4C990E0D /* CatalogSanitizer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogSanitizer.swift; sourceTree = "<group>"; };
 		CE95C586AF22F099A8AFF73E /* sbx.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = sbx.m; sourceTree = "<group>"; };
 		CF0E8C14FE5AEB1B0AC9B136 /* PackageListHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageListHeader.swift; sourceTree = "<group>"; };
 		D01FB116A2D3274C8479DBFD /* AltIconTableViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltIconTableViewController.swift; sourceTree = "<group>"; };
@@ -1341,6 +1343,7 @@
 				D3EB536B496362E1FF29F7AE /* AppPaths.swift */,
 				46FD3975725242880132A92D /* AppRouter.swift */,
 				AFF706A847BC4476F71D9315 /* Archive.swift */,
+				CDA722956BC9D0EB4C990E0D /* CatalogSanitizer.swift */,
 				8F16602C1F198903FCFBECFC /* CompressionSupport.h */,
 				ED028D7BBA4DB4F0C13D17D9 /* CompressionSupport.m */,
 				567C3F8F29647A05C67279C6 /* DebVersion.swift */,
@@ -1908,6 +1911,7 @@
 				DD99FE7864B827F7358E026E /* CSGradientView.swift in Sources */,
 				1BEB808E9B9B706F047BD66C /* CSTextRenderView.swift in Sources */,
 				87E345A72B910AEA0F8E57D2 /* CSTextView.swift in Sources */,
+				8C5661A3ABD0435D5B00930C /* CatalogSanitizer.swift in Sources */,
 				3887F9726A764632AE8A9B3D /* CategoryViewController.swift in Sources */,
 				857656E29B76C7771331641C /* ClockArtwork.m in Sources */,
 				69BE81ABBE756AA15724B78A /* ClockLayout.m in Sources */,
@@ -2214,7 +2218,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = VFGLP57Q4B;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -2286,7 +2290,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = VFGLP57Q4B;
 				ENABLE_PREVIEWS = YES;

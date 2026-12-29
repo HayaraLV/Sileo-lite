@@ -246,34 +246,15 @@ final class SourcesViewController: SileoViewController {
     }
     
     private func killIndicator() {
-        let item = self.splitViewController?.tabBarItem
-        item?.badgeValue = ""
-        let badge = item?.view()?.value(forKey: "_badge") as? UIView ?? UIView()
         self.refreshControl.endRefreshing()
-        let indicators = badge.subviews.filter { $0 is UIActivityIndicatorView }
-        for indicator in indicators {
-            if let indicator = indicator as? UIActivityIndicatorView {
-                indicator.removeFromSuperview()
-                indicator.stopAnimating()
-            }
-        }
-        item?.badgeValue = nil
+        self.splitViewController?.tabBarItem.badgeValue = nil
     }
     
     func refreshSources(forceUpdate: Bool, forceReload: Bool, isBackground: Bool, useRefreshControl: Bool, useErrorScreen: Bool, completion: ((Bool, NSAttributedString) -> Void)?) {
-        let item = self.splitViewController?.tabBarItem
-        item?.badgeValue = ""
-        guard let style = UIActivityIndicatorView.Style(rawValue: 5) else {
-            fatalError("OK iOS...")
-        }
-        let indicatorView = UIActivityIndicatorView(style: style)
-        let badge = item?.view()?.value(forKey: "_badge") as? UIView
-        
         if updatingRepoList.isEmpty {
-            indicatorView.frame = indicatorView.frame.offsetBy(dx: 2, dy: 2)
-            indicatorView.startAnimating()
-            badge?.addSubview(indicatorView)
-            
+            // The stock private tab-bar `_badge` view was removed on iOS 27.
+            // Use only the public tab-bar badge and UIRefreshControl APIs.
+            self.splitViewController?.tabBarItem.badgeValue = ""
             if useRefreshControl {
                 if let tableView = self.tableView, let refreshControl = tableView.refreshControl, !refreshControl.isRefreshing {
                     refreshControl.beginRefreshing()
@@ -303,20 +284,7 @@ final class SourcesViewController: SileoViewController {
     }
     
     func updateSingleRepo(_ repo: Repo) {
-
-        let item = self.splitViewController?.tabBarItem
-        item?.badgeValue = ""
-        
-        if updatingRepoList.isEmpty {
-            let badge = item?.view()?.value(forKey: "_badge") as? UIView
-            guard let style = UIActivityIndicatorView.Style(rawValue: 5) else {
-                fatalError("OK iOS...")
-            }
-            let indicatorView = UIActivityIndicatorView(style: style)
-            indicatorView.frame = indicatorView.frame.offsetBy(dx: 2, dy: 2)
-            indicatorView.startAnimating()
-            badge?.addSubview(indicatorView)
-        }
+        self.splitViewController?.tabBarItem.badgeValue = ""
         
         RepoManager.shared.update(force: true, forceReload: true, isBackground: false, repos: [repo], completion: { didFindErrors, errorOutput in
             self.removeFromQueue(repo)
@@ -331,19 +299,7 @@ final class SourcesViewController: SileoViewController {
     }
     
     func updateSpecific(_ repos: [Repo]) {
-        let item = self.splitViewController?.tabBarItem
-        item?.badgeValue = ""
-
-        if updatingRepoList.isEmpty {
-            let badge = item?.view()?.value(forKey: "_badge") as? UIView
-            guard let style = UIActivityIndicatorView.Style(rawValue: 5) else {
-                fatalError("OK iOS...")
-            }
-            let indicatorView = UIActivityIndicatorView(style: style)
-            indicatorView.frame = indicatorView.frame.offsetBy(dx: 2, dy: 2)
-            indicatorView.startAnimating()
-            badge?.addSubview(indicatorView)
-        }
+        self.splitViewController?.tabBarItem.badgeValue = ""
         
         for repo in repos {
             addToQueue(repo)

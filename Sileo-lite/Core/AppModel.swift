@@ -67,7 +67,7 @@ final class AppModel: ObservableObject {
         for source in sources {
             cached.append(contentsOf: await repositoryManager.loadCached(sourceID: source.id))
         }
-        catalog = cached
+        catalog = CatalogSanitizer.unique(cached)
         runtime.applyInstalledState(installed)
         AppLog.shared.log(.info, .app, "Sileo-lite started",
                           detail: "\(sources.count) source(s), \(installed.count) installed package(s), \(cached.count) catalog record(s)")
@@ -212,7 +212,7 @@ final class AppModel: ObservableObject {
                 sources[index] = result.source
             }
             catalog.removeAll { $0.sourceID == result.source.id }
-            catalog.append(contentsOf: result.packages)
+            catalog.append(contentsOf: CatalogSanitizer.unique(result.packages))
         }
         for (id, message) in failures { markSourceError(id, message: message) }
         saveSources()

@@ -1,4 +1,4 @@
-# Sileo-lite beta0.0.1 (build 3) — экспериментальная сборка
+# Sileo-lite beta0.0.1 (build 4) — экспериментальная сборка
 
 > **НЕ ПРИГОДНА К ИСПОЛЬЗОВАНИЮ.** Это ранняя beta для разработки и тестирования. Приложенный IPA не подписан и не устанавливается обычным способом на заблокированный iPhone. Kernel R/W, RemoteCall и JS-твики могут перезапустить SpringBoard, вызвать kernel panic или потерю данных. Не устанавливайте на основное устройство.
 
@@ -12,17 +12,21 @@
 - **Библиотека обновлена:** Gravity 2.0.0, Snow, Icon Shapes, Icon Bounce, Cylinder, Open Settings, Open Safari и безопасные test fixtures. Сайт: [hayaralv.github.io/Sileo-lite/](https://hayaralv.github.io/Sileo-lite/).
 - **Полное руководство разработчика:** [`Docs/TWEAK_AUTHORING.md`](../Docs/TWEAK_AUTHORING.md) — все способы (`action`, `persistent`, native visual bridges, RemoteCall), manifest, config/цвета, cleanup, lifecycle, сборка `.deb`, установка, публикация и чек-лист. Ссылка на неё стоит в начале README и в разделе «Разработчикам твиков».
 - Runtime по-прежнему содержит только три секции; System Console, Logs и Policy остались в Settings. Демо-твики в IPA пока оставлены как временный тестовый fallback, но основной путь установки — встроенный репозиторий/локальный `.deb`.
+- **Исправлен краш Sources при свайпе вниз.** Причина на iOS 27: private KVC `value(forKey: "_badge")` в `SourcesViewController.refreshSources` бросал `NSUnknownKeyException`. Убраны все `_badge`-KVC и `UIActivityIndicatorView.Style(rawValue: 5)`; refresh использует публичные `tabBarItem.badgeValue` и `UIRefreshControl`. Регрессия проверена реальным refresh-путём на устройстве через DEBUG-only `SILEO_DEBUG_REFRESH_SOURCES=1`.
+- **Защита от дублей package ID.** Старый краш `Dictionary(uniqueKeysWithValues:)` в `RepoManager` устранён: `CatalogSanitizer` схлопывает записи по source+package с сохранением новейшей версии, а `packageDict` использует безопасный `uniquingKeysWith`.
+- **Завершение в background.** Если приложение уже приостановило carrier, `applicationWillTerminate` больше не блокирует main-thread на длительном `ds_fini` (ANE unload мог превышать 5-секундный watchdog). Зачистка ставится в очередь и не мешает штатному завершению.
 
 ## Что реально проверено
 
 - Debug-сборка подписана, установлена и запущена на iPhone 14 Pro, iOS 27.2.1 (24B156).
-- Финальный обычный прогон: `TEST SUCCEEDED`, **46 выполнено, 7 live пропущено, 39 прошло, 0 падений**. Live-тесты запускаются только с `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`.
+- Финальный обычный прогон: `TEST SUCCEEDED`, **47 выполнено, 7 live пропущено, 40 прошло, 0 падений**. Live-тесты запускаются только с `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`.
 - Live: `ds_run()`/libkrw (`selftest rc=0`), RemoteCall/SpringBoard, `UIApplication.openURL:options:completionHandler:` → MobileSafari.
 - Live Gravity 2.0.0: 35 иконок, physics + Tilt & Shake, `sileo_gravity_stop` → `Gravity: original icon parents and geometry restored.`
 - Live Snow (`Snow applied. Return to the Home Screen.` → `Snow removed.`), Icon Shapes (`Circle mask applied to 13 loaded icons` → `Original icon shapes restored`), Icon Bounce и Cylinder: apply/cleanup каждого подтверждены.
 - Live persistence: visual-эффект пережил `RemoteCallBridge.suspendForBackground()` (cleanup не выполнялся), затем после foreground RemoteCall пересоздался и явный `engine.stop` снял эффект.
 - Ранее подтверждены: background через Safari + SIGKILL без новых panic, настоящий respring (SpringBoard PID 37→625, teardown до payload) и отсутствие новых `panic-full-*`.
 - Встроенный источник после запуска: Sources = один `Sileo-lite Library`, `isSystem=true`, обновление до 9 пакетов, welcome загрузил 9. Сайт отдаёт `library.json`/`repo/Packages` с 9 пакетами.
+- Sources pull-to-refresh: DEBUG-хук вызвал реальный refresh, в логах `DEBUG Sources refresh requested`, `DEBUG Sources refresh returned`, `Index refreshed: Sileo-lite Library :: 9 packages`; приложение осталось живо. Краш-репорт `Sileo-lite-2026-12-29-211957.ips` подтвердил исходный KVC `_badge`.
 
 ## Известные ограничения
 
@@ -43,6 +47,6 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 ```
 
-Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 3).
+Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 4).
 
-SHA-256 IPA: `a5357f6910dfe67efae699328b62315fcb963582b96c8e673b3ebef05bd53a21`
+SHA-256 IPA: `d27b68c427854220f2a8dcaba51b7059a4a536e500206c9db0ed06b8f516929c`
