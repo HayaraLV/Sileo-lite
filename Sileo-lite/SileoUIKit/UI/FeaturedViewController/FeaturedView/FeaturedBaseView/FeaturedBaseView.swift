@@ -22,12 +22,17 @@ open class FeaturedBaseView: DepictionBaseView {
             return nil
         }
         
-        var tintColor: UIColor = tintColor ?? UINavigationBar.appearance().tintColor
-        if let tintColorStr = dictionary["tintColor"] as? String {
-            tintColor = UIColor(css: tintColorStr) ?? UINavigationBar.appearance().tintColor
+        // `UINavigationBar.appearance().tintColor` can be nil before the
+        // original Sileo theme is fully applied; force-unwrapping that
+        // implicitly-unwrapped value crashed the Featured feed at launch.
+        let defaultTint = tintColor ?? UINavigationBar.appearance().tintColor ?? UIColor.tintColor
+        var resolvedTint = defaultTint
+        if let tintColorStr = dictionary["tintColor"] as? String,
+           let parsedTint = UIColor(css: tintColorStr) {
+            resolvedTint = parsedTint
         }
         
-        return rawclass.init(dictionary: dictionary, viewController: viewController, tintColor: tintColor, isActionable: isActionable)
+        return rawclass.init(dictionary: dictionary, viewController: viewController, tintColor: resolvedTint, isActionable: isActionable)
     }
     
     required public init?(dictionary: [String: Any], viewController: UIViewController, tintColor: UIColor, isActionable: Bool) {

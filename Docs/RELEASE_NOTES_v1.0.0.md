@@ -7,10 +7,11 @@
 ## Изменения в build 15
 
 - **Первая вкладка Featured исправлена.** Причина пустоты была двойной: приложение тянуло оригинальный внешний `featured-*.json` с `getsileo.app`, а динамический поиск классов искал `Sileo.Featured…`, хотя текущий модуль называется `Sileo_lite`. Теперь lookup идёт по актуальному модулю с fallback на `Sileo`, а также исправлен `DepictionBaseView` для обычных depiction-вью.
+- **Исправлено падение при старте ленты.** Первый тестовый запуск build 15 упал в `FeaturedBaseView.view`: `UINavigationBar.appearance().tintColor` оказался `nil` до полного применения темы, а код делал force-unwrap. Добавлен fallback `UIColor.tintColor` в `FeaturedBaseView` и `DepictionBaseView`; после этого лента рендерится.
 - **Содержимое Featured меняется без обновления приложения.** Вкладка загружает `site/featured.json` из main-ветки через фиксированный raw-URL с cache-busting. Последний удачный JSON кешируется в UserDefaults, при отсутствии сети показывается встроенный fallback. Внешние canister-запросы из Feature-экрана удалены.
 - **В ленте есть объявления и репозитории.** Добавлен нативный класс `FeaturedAnnouncementsView`: карточки с заголовком, текстом и кнопкой; действия `openSources`, `openPackages`, `https://…`, `mailto:`. В стартовом `featured.json` — три баннера, два объявления, две карточки репозиториев, три избранных твика и ссылка на библиотеку. Новые баннеры/иконки лежат в `site/assets/featured-*.png`.
 - **Как менять контент.** Отредактируйте `site/featured.json` в main-ветке GitHub (и при необходимости добавьте картинки в `site/assets`). Пересобирать IPA или публиковать сайт заново не нужно. Формат и примеры — в [`Docs/FEATURED.md`](FEATURED.md).
-- **Проверка.** Release build 15 собран, IPA проверен `unzip -t`; тестовый таргет собран. Установка Debug build 15 на физический iPhone отложена, пока на устройстве активен RemoteCall: прошлая тестовая переустановка поверх живого Runtime уже дала `sbflush` panic 61. `panic-full` — 61 (без новых).
+- **Проверка.** Release build 15 пересобран после tint-фикса, IPA проверен `unzip -t`; тестовый таргет собран. Debug build 15 установлен и запущен на физическом iPhone 14 Pro: в логе дважды `Featured feed rendered :: remote=yes`, новых crash/panic нет. Обычный набор build 14 остаётся 58 выполнено / 13 live пропущено / 45 прошло; новый тест Featured добавлен в таргет, но не запускался. `panic-full` — 61.
 
 ## Изменения в build 14
 
@@ -147,4 +148,4 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
 
 Артефакт релиза: `Sileo-lite-v1.0.0-unsigned.ipa` (CFBundleShortVersionString 1.0.0, CFBundleVersion 15; bundle `HayaraLV.Sileo-lite`).
 
-SHA-256 IPA: `c7992a0036e444be87859f1b31bb2e6f2d38e7676afabf49acad84b034812090`
+SHA-256 IPA: `19be4adc8cc1bdd64cac2c81b1b04a8579ccdd3c40cd3b13c0b7a78cb76dd1f0`
