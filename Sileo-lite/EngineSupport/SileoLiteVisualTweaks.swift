@@ -18,6 +18,8 @@ enum SileoLiteVisualTweaks {
     private static var activeGravity = false
     private static var activeSnow = false
     private static var activeShapes = false
+    private static var pendingSnowStop = false
+    private static var pendingShapesStop = false
     private static var activeBounce = false
     private static var activeCylinder = false
     private static var activeOrbit = false
@@ -25,6 +27,12 @@ enum SileoLiteVisualTweaks {
     private static var pendingGravityStop = false
     private static var activeAniTime = false
     private static var pendingAniTimeStop = false
+    private static var activeStatusClock = false
+    private static var pendingStatusClockStop = false
+    private static var activeStatusBarColors = false
+    private static var pendingStatusBarColorsStop = false
+    private static var activeIslandGlow = false
+    private static var pendingIslandGlowStop = false
 
     private static func bindSessionLocked() -> Bool {
         if !didBootstrap {
@@ -133,6 +141,7 @@ enum SileoLiteVisualTweaks {
             let text = lara_home_snow(proc, true, density, size, speed, fillScreen)
                 ?? "Snow: no response."
             activeSnow = text.hasPrefix("Snow applied")
+            if activeSnow { pendingSnowStop = false }
             return (activeSnow, text)
         }
         return result
@@ -142,16 +151,67 @@ enum SileoLiteVisualTweaks {
         let result = call { proc in
             let text = lara_home_snow(proc, false, 0, 0, 0, false) ?? "Snow: no response."
             let ok = !text.lowercased().contains("failed")
-            activeSnow = false
+            if ok {
+                activeSnow = false
+                pendingSnowStop = false
+            } else {
+                pendingSnowStop = true
+            }
+            return (ok, text)
+        }
+        if !result.0 { pendingSnowStop = true }
+        return result
+    }
+
+    static func flushPendingSnowCleanup() -> (Bool, String) {
+        guard pendingSnowStop else { return (true, "No pending Snow cleanup.") }
+        let result = call { proc in
+            let text = lara_home_snow(proc, false, 0, 0, 0, false) ?? "Snow: no response."
+            let ok = !text.lowercased().contains("failed")
+            if ok {
+                activeSnow = false
+                pendingSnowStop = false
+            }
+            return (ok, text)
+        }
+        if result.0 { pendingSnowStop = false }
+        return result
+    }
+
+    static func forceSnowStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_home_snow(proc, false, 0, 0, 0, false) ?? "Snow: no response."
+            let ok = !text.lowercased().contains("failed")
+            if ok {
+                activeSnow = false
+                pendingSnowStop = false
+            }
             return (ok, text)
         }
         return result
     }
 
-    static func iconShapesApply(shape: Int) -> (Bool, String) {
+    static func iconShapesApply(shape: Int, customMaskPath: String = "") -> (Bool, String) {
+        let customMask: Data?
+        if shape == 4, !customMaskPath.isEmpty {
+            guard let data = SileoImageStorage.data(for: customMaskPath) else {
+                return (false, "Icon shapes: the custom mask PNG could not be read. Choose it again in Change.")
+            }
+            customMask = data
+        } else if shape == 4 {
+            return (false, "Icon shapes: choose a custom mask PNG in Change.")
+        } else {
+            customMask = nil
+        }
         let result = call { proc in
-            let text = lara_icon_shapes(proc, true, Int32(shape)) ?? "Icon shapes: no response."
+            let text: String
+            if let customMask {
+                text = lara_icon_shapes_mask(proc, true, customMask) ?? "Icon shapes: no response."
+            } else {
+                text = lara_icon_shapes(proc, true, Int32(shape)) ?? "Icon shapes: no response."
+            }
             activeShapes = text.contains("mask applied")
+            if activeShapes { pendingShapesStop = false }
             return (activeShapes, text)
         }
         return result
@@ -161,7 +221,41 @@ enum SileoLiteVisualTweaks {
         let result = call { proc in
             let text = lara_icon_shapes(proc, false, 0) ?? "Icon shapes: no response."
             let ok = text.contains("restored")
-            activeShapes = false
+            if ok {
+                activeShapes = false
+                pendingShapesStop = false
+            } else {
+                pendingShapesStop = true
+            }
+            return (ok, text)
+        }
+        if !result.0 { pendingShapesStop = true }
+        return result
+    }
+
+    static func flushPendingIconShapesCleanup() -> (Bool, String) {
+        guard pendingShapesStop else { return (true, "No pending Icon Shapes cleanup.") }
+        let result = call { proc in
+            let text = lara_icon_shapes(proc, false, 0) ?? "Icon shapes: no response."
+            let ok = text.contains("restored")
+            if ok {
+                activeShapes = false
+                pendingShapesStop = false
+            }
+            return (ok, text)
+        }
+        if result.0 { pendingShapesStop = false }
+        return result
+    }
+
+    static func forceIconShapesStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_icon_shapes(proc, false, 0) ?? "Icon shapes: no response."
+            let ok = text.contains("restored")
+            if ok {
+                activeShapes = false
+                pendingShapesStop = false
+            }
             return (ok, text)
         }
         return result
@@ -301,6 +395,192 @@ enum SileoLiteVisualTweaks {
         return result
     }
 
+    // MARK: - Status clock, status-bar colors and Dynamic Island glow
+
+    private static let statusBarOffPalette = "{\"wifi\":\"#39D5FF\",\"cellular\":\"#A783FF\",\"network\":\"#FFB755\",\"battery\":\"#4BDF88\"}"
+
+    private static func hexRGB(_ value: String) -> (Double, Double, Double)? {
+        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.count == 7, trimmed.hasPrefix("#"),
+              let number = UInt32(trimmed.dropFirst(), radix: 16) else { return nil }
+        return (Double((number >> 16) & 0xFF) / 255.0,
+                Double((number >> 8) & 0xFF) / 255.0,
+                Double(number & 0xFF) / 255.0)
+    }
+
+    static func statusClockApply(format: String) -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_status_clock(proc, true, format) ?? "Status clock: no response."
+            let ok = text.lowercased().contains("applied")
+            activeStatusClock = ok
+            if ok { pendingStatusClockStop = false }
+            return (ok, text)
+        }
+        return result
+    }
+
+    static func statusClockStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_status_clock(proc, false, "") ?? "Status clock: no response."
+            let ok = text.lowercased().contains("restored")
+            if ok {
+                activeStatusClock = false
+                pendingStatusClockStop = false
+            } else {
+                pendingStatusClockStop = true
+            }
+            return (ok, text)
+        }
+        if !result.0 { pendingStatusClockStop = true }
+        return result
+    }
+
+    static func flushPendingStatusClockCleanup() -> (Bool, String) {
+        guard pendingStatusClockStop else { return (true, "No pending Status clock cleanup.") }
+        let result = call { proc in
+            let text = lara_status_clock(proc, false, "") ?? "Status clock: no response."
+            let ok = text.lowercased().contains("restored")
+            if ok {
+                activeStatusClock = false
+                pendingStatusClockStop = false
+            }
+            return (ok, text)
+        }
+        if result.0 { pendingStatusClockStop = false }
+        return result
+    }
+
+    static func forceStatusClockStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_status_clock(proc, false, "") ?? "Status clock: no response."
+            if text.lowercased().contains("restored") {
+                activeStatusClock = false
+                pendingStatusClockStop = false
+            }
+            return (text.lowercased().contains("restored"), text)
+        }
+        return result
+    }
+
+    static func statusBarColorsApply(wifi: String, cellular: String, network: String, battery: String) -> (Bool, String) {
+        let palette = ["wifi": wifi, "cellular": cellular, "network": network, "battery": battery]
+        guard palette.values.allSatisfy({ hexRGB($0) != nil }),
+              let data = try? JSONSerialization.data(withJSONObject: palette),
+              let json = String(data: data, encoding: .utf8) else {
+            return (false, "Status bar: invalid color. Use #RRGGBB.")
+        }
+        let result = call { proc in
+            let text = status_bar_apply_colors(proc, true, json) ?? "Status bar: no response."
+            let ok = text.lowercased().contains("applied")
+            activeStatusBarColors = ok
+            if ok { pendingStatusBarColorsStop = false }
+            return (ok, text)
+        }
+        return result
+    }
+
+    static func statusBarColorsStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = status_bar_apply_colors(proc, false, statusBarOffPalette) ?? "Status bar: no response."
+            let ok = text.lowercased().contains("restored")
+            if ok {
+                activeStatusBarColors = false
+                pendingStatusBarColorsStop = false
+            } else {
+                pendingStatusBarColorsStop = true
+            }
+            return (ok, text)
+        }
+        if !result.0 { pendingStatusBarColorsStop = true }
+        return result
+    }
+
+    static func flushPendingStatusBarColorsCleanup() -> (Bool, String) {
+        guard pendingStatusBarColorsStop else { return (true, "No pending status-bar colors cleanup.") }
+        let result = call { proc in
+            let text = status_bar_apply_colors(proc, false, statusBarOffPalette) ?? "Status bar: no response."
+            let ok = text.lowercased().contains("restored")
+            if ok {
+                activeStatusBarColors = false
+                pendingStatusBarColorsStop = false
+            }
+            return (ok, text)
+        }
+        if result.0 { pendingStatusBarColorsStop = false }
+        return result
+    }
+
+    static func forceStatusBarColorsStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = status_bar_apply_colors(proc, false, statusBarOffPalette) ?? "Status bar: no response."
+            if text.lowercased().contains("restored") {
+                activeStatusBarColors = false
+                pendingStatusBarColorsStop = false
+            }
+            return (text.lowercased().contains("restored"), text)
+        }
+        return result
+    }
+
+    static func islandGlowApply(color: String, radius: Double, opacity: Double, keepVisible: Bool) -> (Bool, String) {
+        guard let rgb = hexRGB(color) else { return (false, "Island Glow: invalid color. Use #RRGGBB.") }
+        let result = call { proc in
+            let text = dynamic_island_apply_native(proc, true, rgb.0, rgb.1, rgb.2, radius, opacity, keepVisible)
+                ?? "Island Glow: no response."
+            let ok = text.lowercased().contains("configured")
+            activeIslandGlow = ok
+            if ok { pendingIslandGlowStop = false }
+            return (ok, text)
+        }
+        return result
+    }
+
+    static func islandGlowStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = dynamic_island_apply_native(proc, false, 0, 0, 0, 18, 0.8, false)
+                ?? "Island Glow: no response."
+            let ok = text.lowercased().contains("restored")
+            if ok {
+                activeIslandGlow = false
+                pendingIslandGlowStop = false
+            } else {
+                pendingIslandGlowStop = true
+            }
+            return (ok, text)
+        }
+        if !result.0 { pendingIslandGlowStop = true }
+        return result
+    }
+
+    static func flushPendingIslandGlowCleanup() -> (Bool, String) {
+        guard pendingIslandGlowStop else { return (true, "No pending Island Glow cleanup.") }
+        let result = call { proc in
+            let text = dynamic_island_apply_native(proc, false, 0, 0, 0, 18, 0.8, false)
+                ?? "Island Glow: no response."
+            let ok = text.lowercased().contains("restored")
+            if ok {
+                activeIslandGlow = false
+                pendingIslandGlowStop = false
+            }
+            return (ok, text)
+        }
+        if result.0 { pendingIslandGlowStop = false }
+        return result
+    }
+
+    static func forceIslandGlowStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = dynamic_island_apply_native(proc, false, 0, 0, 0, 18, 0.8, false)
+                ?? "Island Glow: no response."
+            if text.lowercased().contains("restored") {
+                activeIslandGlow = false
+                pendingIslandGlowStop = false
+            }
+            return (text.lowercased().contains("restored"), text)
+        }
+        return result
+    }
+
     static func sileoOrbitStop() -> (Bool, String) {
         let result = call { proc in
             let text = lara_sileo_orbit(proc, false, 6.0, 64.0, 0.9)
@@ -364,9 +644,17 @@ enum SileoLiteVisualTweaks {
         if activeCylinder { _ = lara_cylinder(false, 0, false) }
         if activeOrbit { _ = lara_sileo_orbit(laramgr.shared.sbProc, false, 6.0, 64.0, 0.9) }
         if activeAniTime { _ = lara_flexclock(laramgr.shared.sbProc, false, true, 92, 0, nil, false) }
+        if activeStatusClock { _ = lara_status_clock(laramgr.shared.sbProc, false, "") }
+        if activeStatusBarColors { _ = status_bar_apply_colors(laramgr.shared.sbProc, false, statusBarOffPalette) }
+        if activeIslandGlow { _ = dynamic_island_apply_native(laramgr.shared.sbProc, false, 0, 0, 0, 18, 0.8, false) }
         pendingOrbitStop = false
         pendingGravityStop = false
         pendingAniTimeStop = false
+        pendingSnowStop = false
+        pendingShapesStop = false
+        pendingStatusClockStop = false
+        pendingStatusBarColorsStop = false
+        pendingIslandGlowStop = false
         activeGravity = false
         activeSnow = false
         activeShapes = false
@@ -374,6 +662,9 @@ enum SileoLiteVisualTweaks {
         activeCylinder = false
         activeOrbit = false
         activeAniTime = false
+        activeStatusClock = false
+        activeStatusBarColors = false
+        activeIslandGlow = false
     }
 
     static func releaseSession() {

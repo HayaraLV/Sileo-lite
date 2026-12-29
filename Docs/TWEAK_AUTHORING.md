@@ -2,13 +2,15 @@
 
 Это основная справка по созданию, сборке, установке и публикации твиков Sileo-lite. Если нужен готовый визуальный эффект — используйте native visual bridge. Если нужна своя логика — JavaScript + RemoteCall.
 
+**Поддержка:** все устройства на **iOS 27.0–27.2.1**. Протестировано на **iPhone 16 Pro и iPhone 14 Pro (оба на iOS 27.2.1)**.
+
 ## 1. Способы и возможности
 
 | Способ | Что умеет | Как включается |
 |---|---|---|
 | `persistent` JavaScript | Постоянный твик: switch, параметры, `on_cleanup`. Может вызывать RemoteCall и native visual bridges | Switch в карточке пакета (Packages) |
 | `action` JavaScript | Однократное действие: кнопка **Run**, после выполнения engine уничтожается | Кнопка **Run** в карточке пакета (Packages) |
-| Native visual bridge внутри JS | Реальные эффекты SpringBoard: Gravity, снег, формы иконок, bounce, Cylinder, плавающая иконка Sileo и lock-screen AniTime | `sileo_gravity_*`, `sileo_snow_*`, `sileo_icon_shapes_*`, `sileo_icon_bounce_*`, `sileo_cylinder_*`, `sileo_icon_orbit_*`, `sileo_anitime_*` |
+| Native visual bridge внутри JS | Реальные эффекты SpringBoard: Gravity, снег, формы иконок (включая custom PNG-маску), плавающая иконка Sileo, lock-screen AniTime, формат часов статус-бара, цвета статус-бара и Dynamic Island Glow | `sileo_gravity_*`, `sileo_snow_*`, `sileo_icon_shapes_*`, `sileo_icon_orbit_*`, `sileo_anitime_*`, `sileo_status_clock_*`, `sileo_statusbar_colors_*`, `sileo_island_glow_*` |
 | `resource` | Файлы внутри контейнера приложения | Ставятся локально, в системные процессы не попадают |
 | `configuration` | App-local значения | То же |
 | `native-library`, `springboard-extension` | **Не поддерживаются**: нет загрузки пользовательских dylib/расширений, подписи и инъекции | Отклоняются на проверке |
@@ -38,7 +40,7 @@ MyTweak/
 4. Откройте установленный твик во вкладке **Packages** и включите switch в карточке пакета; one-shot запускается кнопкой **Run** там же.
 5. Параметры меняйте кнопкой **Change** в карточке пакета.
 
-Исходники всех семи визуалов: `DemoTweaks/Sources/<Name>/SileoLite/`. Собранные `.deb` не хранятся в проекте как встроенные ресурсы; генератор сайта кладёт их только в публикуемый репозиторий.
+Исходники всех восьми визуалов: `DemoTweaks/Sources/<Name>/SileoLite/`. Собранные `.deb` не хранятся в проекте как встроенные ресурсы; генератор сайта кладёт их только в публикуемый репозиторий.
 
 ```sh
 # Gravity 2.0.1
@@ -113,9 +115,9 @@ python3 Tools/build_sileolite_deb.py DemoTweaks/Sources/Snow \
 | `color` | `#RRGGBB` или `#RRGGBBAA` | `r_pref_str(key)`; UI — системный color well |
 | `number`, `slider` | конечное число; `minimum`/`maximum`/`step` | `r_pref_num(key)` |
 | `picker` | значение из `options` | `r_pref_str(key)` |
-| `image` | пусто или `images/<name>.png` | `r_pref_str(key)`; UI — **Choose PNG…**, файл нормализуется в 512×512 |
+| `image` | пусто или `images/<name>.png` | `r_pref_str(key)`; UI — нажатие на строку открывает PNG-пикер, файл нормализуется в 512×512 |
 
-`image` добавлен в v1.0.0. Пользователь выбирает PNG в Files; приложение проверяет сигнатуру PNG, уменьшает изображение и вписывает его с сохранением пропорций в прозрачный квадрат 512×512 в `Application Support/SileoLite/images/`, а в config сохраняет относительный путь. Поле `defaultValue` может быть пустым. Это позволяет твику получить собственное изображение без изменения app bundle; отображаемый размер должен задаваться собственным `slider`-параметром твика, а не пикселями файла.
+`image` добавлен в v1.0.0. Пользователь нажимает на строку поля и выбирает PNG в Files; приложение проверяет сигнатуру PNG, уменьшает изображение и вписывает его с сохранением пропорций в прозрачный квадрат 512×512 в `Application Support/SileoLite/images/`, а в config сохраняет относительный путь. Поле `defaultValue` может быть пустым. Если значение уже задано, нажатие на строку открывает меню замены PNG или сброса на встроенный вариант. Это позволяет твику получить собственное изображение без изменения app bundle; отображаемый размер должен задаваться собственным `slider`-параметром твика, а не пикселями файла. Для `Icon Shapes` в режиме `custom` альфа-канал PNG используется как маска: прозрачный фон обязателен.
 
 Цвета, intensities, sizes и т.п. должны быть обычными `config`-полями, а не захардкоженными значениями. `Change` работает для всех будущих твиков одинаково.
 
@@ -153,22 +155,26 @@ Cleanup выполняется при выключении, respring/terminate t
 |---|---|---|---|
 | `sileo_gravity_apply(options)` | `mode`, `strength`, `bounce` | `mode`: `tilt` / `fall` / `shake`; `strength` 0.10–5.0; `bounce` 0–1 | Падение, наклон по CoreMotion (20 Гц) с восходящими shake-импульсами от 0.5 g или shake-toggle иконок Home Screen |
 | `sileo_gravity_stop()` | — | — | Снимает behaviors, CoreMotion, таймер и возвращает иконки |
-| `sileo_snow_apply(options)` | `density`, `size`, `speed`, `fillScreen` | `density` 8–40; `size` 2–8; `speed` 25–120; `fillScreen` bool | CAEmitter-снег на Home Screen |
+| `sileo_snow_apply(options)` | `density`, `size`, `speed`, `fillScreen` | `density` 8–40; `size` 2–8; `speed` 25–120; `fillScreen` bool | CAEmitter-снег на Home Screen; исправленное направление — сверху вниз по экрану |
 | `sileo_snow_stop()` | — | — | Удаляет только свои снежные слои |
-| `sileo_icon_shapes_apply(options)` | `shape` | `0` circle, `1` heart, `2` tripleDrop | Маска на иконки, не меняя сами изображения приложений |
+| `sileo_icon_shapes_apply(options)` | `shape`, `customMask` | `0` circle, `1` heart, `2` tripleDrop, `3` square, `4` custom; для `4` `customMask` — относительный `image`-путь | Маска на иконки, не меняя сами изображения приложений; custom-маска берёт альфа-канал выбранного PNG, прозрачный фон обязателен |
 | `sileo_icon_shapes_stop()` | — | — | Возвращает исходные маски |
-| `sileo_icon_bounce_apply(options)` | `lift` | 5–24 | Непрерывный bounce/wiggle иконок Home Screen и Dock |
-| `sileo_icon_bounce_stop()` | — | — | Удаляет только свои animation keys |
-| `sileo_cylinder_apply(options)` | `rotation`, `reverse` | `rotation` 30–180; `reverse` bool | Статическая перспектива «цилиндра» для иконок Home Screen |
-| `sileo_cylinder_stop()` | — | — | Удаляет transform-анимацию |
 | `sileo_icon_orbit_apply(options)` | `speed`, `size`, `range`, `customPNG` | `speed` 2.0–12.0 с; `size` 40–110 pt; `range` 0.30–1.0; `customPNG` — относительный `image`-путь или пусто | Иконка Sileo или `customPNG` в отдельном неинтерактивном окне SpringBoard движется по экрану через две `CABasicAnimation`; `customPNG` заранее нормализуется в 512×512, а размер кадра всегда равен `size` |
 | `sileo_icon_orbit_stop()` | — | — | Скрывает окно, отпускает root view и снимает associated session |
 | `sileo_anitime_apply(options)` | `animated`, `height`, `offset`, `tint`, `seconds` | bool; `height` 40–200 pt; `offset` −100…+140 pt; `tint` — `#RRGGBB` или пусто | Lock-screen часы AniTime: GIF-цифры FlexClock поверх `CSProminentDisplayView`, анимированные/статические, с секундами и tint |
 | `sileo_anitime_stop()` | — | — | Снимает overlay/timer и возвращает нативное отображение времени |
+| `sileo_status_clock_apply(options)` | `format` | строка формата даты, например `HH:mm:ss` | Меняет формат времени статус-бара SpringBoard через native date formatter |
+| `sileo_status_clock_stop()` | — | — | Возвращает исходный формат времени |
+| `sileo_statusbar_colors_apply(options)` | `wifi`, `cellular`, `network`, `battery` | четыре `#RRGGBB` | Меняет цвета элементов статус-бара на Home Screen; battery percentage сохраняет системный вид |
+| `sileo_statusbar_colors_stop()` | — | — | Восстанавливает исходную палитру |
+| `sileo_island_glow_apply(options)` | `color`, `radius`, `opacity`, `keepVisible` | `#RRGGBB`; radius 1–40; opacity 0–1; bool | Свечение Dynamic Island с сохранением при смене формы. Требует Dynamic Island |
+| `sileo_island_glow_stop()` | — | — | Возвращает исходные значения слоёв Island |
 
 Для `tilt` и `shake` нужен CoreMotion внутри SpringBoard. Если CoreMotion недоступен, `tilt` оставляет обычную физику (и сообщает об этом), `shake` вернёт `false`. Если в момент `sileo_gravity_stop()` RemoteCall отсоединён, приложение запоминает отложенный cleanup и повторяет его после следующего подключения; при выключенном пакете stale-эффект снимается force-stop.
 
 AniTime использует native `AnimeClock.h` из Larp: ищет `CSProminentDisplayView`/`CSProminentTimeView` в окнах SpringBoard, накладывает GIF-цифры FlexClock и обновляет их таймером, не меняя дату системы. Эффект виден на Lock Screen; после применения заблокируйте телефон. `on_cleanup` обязателен; при отсоединённом RemoteCall cleanup запоминается и повторяется после reconnect, а выключенный пакет получает force-stop. Для `sileo_anitime_apply` нужны классы приватного lock-screen UI iOS 27; если Apple их уберёт, функция честно вернёт ошибку.
+
+`sileo_status_clock_*`, `sileo_statusbar_colors_*` и `sileo_island_glow_*` используют native-код Larp из `NativeTweaks.m`/`StatusBarLive.h`. `Island Glow` требует Dynamic Island и восстанавливает `shadowColor/shadowOffset/shadowRadius/shadowOpacity` и presentation-состояние; `Status Bar Colors` перекрашивает слои на Home Screen, а battery percentage не трогает. Все три cleanup тоже откладываются при отсоединённом RemoteCall и повторяются после reconnect.
 
 Пример Gravity:
 
@@ -202,23 +208,19 @@ Icon Shapes:
 
 ```js
 (() => {
-  var ids = { circle: 0, heart: 1, tripleDrop: 2 };
-  var applied = sileo_icon_shapes_apply({ shape: ids[r_pref_str("shape")] });
+  var ids = { circle: 0, heart: 1, tripleDrop: 2, square: 3, custom: 4 };
+  var shapeName = r_pref_str("shape") || "circle";
+  var applied = sileo_icon_shapes_apply({
+    shape: ids[shapeName],
+    customMask: shapeName === "custom" ? r_pref_str("customMask") : ""
+  });
   if (applied) on_cleanup(function() { sileo_icon_shapes_stop(); });
 })();
 ```
 
-Icon Bounce и Cylinder:
+Manifest Icon Shapes 1.1.0: picker `shape` со значениями `circle`, `heart`, `square`, `custom` и поле `customMask` типа `image`. Для `custom` выберите PNG с прозрачным фоном: маска использует alpha-канал. Исходные изображения приложений и подписи не заменяются; `on_cleanup` возвращает исходные маски.
 
-```js
-(() => {
-  var b = sileo_icon_bounce_apply({ lift: r_pref_num("lift") });
-  if (b) on_cleanup(function() { sileo_icon_bounce_stop(); });
-
-  var c = sileo_cylinder_apply({ rotation: r_pref_num("rotation"), reverse: r_pref_bool("reverse") });
-  if (c) on_cleanup(function() { sileo_cylinder_stop(); });
-})();
-```
+Icon Bounce и Cylinder удалены из публичного набора и исходников `DemoTweaks` в build 13; их native-код остался только в upstream Larp-дереве и не подключён к JS bridge. Актуальный полный список примеров — `DemoTweaks/Sources`.
 
 Плавающая иконка Sileo:
 
@@ -250,6 +252,32 @@ AniTime (lock-screen character clock):
 ```
 
 Manifest AniTime: `persistent`, `background: persist`, поля `animated`, `seconds`, `height` (40–200), `offset` (−100…+140), `tintEnabled`, `tint` (`color`). GIF-ресурсы FlexClock лежат внутри app bundle в `FlexClock/`; сторонние пользовательские GIF не поддерживаются. Полный manifest — в `DemoTweaks/Sources/AniTime/SileoLite/`.
+
+Status Clock, Status Bar Colors и Island Glow (новые в build 13):
+
+```js
+(() => {
+  // Status Clock: формат времени статус-бара.
+  var clock = sileo_status_clock_apply({ format: r_pref_str("format") });
+  if (clock) on_cleanup(function() { sileo_status_clock_stop(); });
+
+  // Status Bar Colors: цвета Wi‑Fi / cellular / network / battery.
+  var colors = sileo_statusbar_colors_apply({
+    wifi: r_pref_str("wifi"), cellular: r_pref_str("cellular"),
+    network: r_pref_str("network"), battery: r_pref_str("battery")
+  });
+  if (colors) on_cleanup(function() { sileo_statusbar_colors_stop(); });
+
+  // Island Glow: требует Dynamic Island.
+  var glow = sileo_island_glow_apply({
+    color: r_pref_str("color"), radius: r_pref_num("radius"),
+    opacity: r_pref_num("opacity"), keepVisible: r_pref_bool("keepVisible")
+  });
+  if (glow) on_cleanup(function() { sileo_island_glow_stop(); });
+})();
+```
+
+Manifests: `StatusClock` — текстовое поле `format`; `StatusBarColors` — четыре `color`-поля; `IslandGlow` — `color`, `radius` (slider 1–40), `opacity` (slider 0–1), `keepVisible` (toggle). Все три помечены `background: persist` и требуют Runtime. Island Glow работает только на устройствах с Dynamic Island; на остальных native-функция вернёт ошибку. Полные примеры — в `DemoTweaks/Sources/{StatusClock,StatusBarColors,IslandGlow}/SileoLite/`.
 
 Не запускайте несколько конфликтующих эффектов на одних и тех же слоях без необходимости. Штатные примеры применяют и снимают каждый эффект отдельно.
 
@@ -313,7 +341,7 @@ python3 Tools/build_sileolite_deb.py MyTweak MyTweak-1.0.0.deb \
 - **Встроенный источник:** `Sileo-lite Library` уже добавлен в приложение и указывает на `https://hayaralv.github.io/Sileo-lite/repo/`. Он обновляется при старте. Пакеты устанавливаются обычным UI Sileo/lite после app install — `.deb` не входят в IPA. Вкладка **Packages** и категории репозитория показывают каталог и установленные пакеты; один и тот же пакет не дублируется. Кнопки **Install/Update** и **Update All** применяют действие сразу, без Downloads-popup; pending-действия других типов сохраняются.
 - **Локальный файл:** **Settings → Sileo-lite → Import Local .deb…** или AirDrop/Share. Файл проходит SHA-256, manifest, анализ и mock-песочницу.
 - **Локальный файл при активной очереди:** Install/Replace остаётся доступным, если пакет не `Blocked` и не идёт другая транзакция. После успешной установки AppModel убирает из очереди только действия для изменившихся пакетов; остальные пункты остаются. Поэтому локальный импорт больше не требует предварительно чистить очередь.
-- **Репозиторий — единственный путь поставки визуалов.** Старые one-shot Open Settings/Open Safari и test fixtures Lumen/Aurora удалены из публикации. Установленные ранее пакеты с этими известными ID автоматически удаляются при bootstrap, а queue-действия для исчезнувших пакетов отбрасываются.
+- **Репозиторий — единственный путь поставки визуалов.** Старые one-shot Open Settings/Open Safari, test fixtures Lumen/Aurora и демо Icon Bounce/Cylinder удалены из публикации и исходников. Установленные ранее пакеты с этими известными ID автоматически удаляются при bootstrap, а queue-действия для исчезнувших пакетов отбрасываются.
 
 После установки:
 
@@ -356,7 +384,7 @@ git push --force https://github.com/HayaraLV/Sileo-lite.git gh-pages
 
 Встроенный источник неподписанный (Debian `Packages`) и использует HTTPS-пиннинг. При обновлении встроенной библиотеки её digest пере-пинится автоматически, чтобы новые визуалы не скрывались за устаревшим pin; пользовательский источник при смене digest без подписи становится Unknown. Для Verified нужен Ed25519-подписанный JSON-индекс и закреплённый public key; генератор сайта этого пока не делает.
 
-Каталог сайта содержит семь визуалов: Gravity, Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit и AniTime. Количество и версии — в `site/library.json`.
+Каталог сайта содержит восемь визуалов: Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors и Island Glow. Icon Bounce и Cylinder удалены из публикации. Количество и версии — в `site/library.json`.
 
 ## 8. Проверка и отладка
 
@@ -372,11 +400,11 @@ TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1 xcodebuild -project Sileo-lite.xcodeproj \
   -derivedDataPath /tmp/SileoLiteDeviceDerived -allowProvisioningUpdates test
 ```
 
-Обычный прогон выполняет 44 unit-теста и пропускает 9 live-тестов. Live-набор покрывает: `ds_run`/libkrw, RemoteCall, `openURL` в Safari, background/foreground carrier, реальный respring, Gravity, AniTime, Sileo Orbit с custom PNG и без него, Snow/Icon Shapes/Icon Bounce/Cylinder и сохранение эффекта при RemoteCall suspension.
+Обычный прогон: **57 выполнено, 13 live-тестов пропущено, 44 прошло**. Live-набор покрывает: `ds_run`/libkrw, RemoteCall, `openURL` в Safari, background/foreground carrier, реальный respring, Gravity, AniTime, Sileo Orbit с custom PNG и без него, Snow, Icon Shapes (включая square/custom PNG-маску), Status Clock, Status Bar Colors, Island Glow, сохранение эффекта при RemoteCall suspension, отложенный cleanup Gravity/AniTime после background и гонку connect↔suspend.
 
 **Внимание:** `testLiveRespringTearsDownBeforeShowingPayload` — destructive: он реально показывает WebKit respring payload. `xcodebuild` при этом может завершиться с потерей runner; проверяйте логи и `panic-full` на устройстве. Для обычной проверки запускайте отдельные безопасные live-тесты.
 
-`testLiveZOpenURLThroughSpringBoard` выводит Safari вперёд и оставляет тестовый хост в фоне. Он специально переименован, чтобы выполняться последним в live-наборе: не запускайте kernel/RemoteCall-тесты после него. Полный недеструктивный live-прогон (Safari последним, destructive respring исключён) после этой перестановки прошёл: 52 теста, 0 падений.
+`testLiveZOpenURLThroughSpringBoard` выводит Safari вперёд и оставляет тестовый хост в фоне. Он специально переименован, чтобы выполняться последним в live-наборе: не запускайте kernel/RemoteCall-тесты после него. Полный недеструктивный live-прогон build 13 (Safari последним, destructive respring исключён): **56 тестов, 0 падений**.
 
 Для ручного background-теста в Debug можно запустить приложение с env `SILEO_DEBUG_AUTOSTART_RUNTIME=1` (автозапуск Kernel R/W + RemoteCall), затем вывести его в фон через Safari. `SILEO_DEBUG_SHOW_PACKAGES=1` выбирает вкладку Packages, `SILEO_DEBUG_REFRESH_SOURCES=1` вызывает настоящий refresh Sources, `SILEO_DEBUG_OPEN_LOCAL_DEB=<filename>` открывает review файла из Documents, `SILEO_DEBUG_APPLY_UPDATES=1` вызывает Update All, `SILEO_DEBUG_INSTALL_FROM_REPO=<id>` устанавливает из репозитория, `SILEO_DEBUG_REPO_COUNT=1` логирует число пакетов категории Tweaks, `SILEO_DEBUG_APPLY_REMOVALS=1` применяет pending removals, `SILEO_DEBUG_RUNTIME_PREFLIGHT=1` дважды проверяет идемпотентный preflight, `SILEO_DEBUG_ALT_ICON=<key|stock>` меняет иконку. В Release эти env отсутствуют. Не убивайте процесс с активным RemoteCall: SIGKILL может дать `sbflush` panic.
 
@@ -385,18 +413,18 @@ TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1 xcodebuild -project Sileo-lite.xcodeproj \
 - `background: persist`: при уходе в Home Screen app становится background, RemoteCall и carrier безопасно освобождаются, но SpringBoard-эффект остаётся. Native CoreMotion/CAEmitter/CAAnimation/UIDynamics работают внутри SpringBoard и не требуют живого приложения.
 - При возврате в приложение carrier/RemoteCall пересоздаются; JS-engine persistent-твика остаётся и не запускается заново.
 - При выключении switch-ом или смене параметров выполняется `on_cleanup` → stop, затем (при необходимости) повторный apply.
-- Если RemoteCall был отсоединён после background, перед `on_cleanup` выполняется переподключение; при неудаче cleanup для Orbit, Gravity и AniTime запоминается и повторяется после следующего соединения. При connect с выключенным/удалённым пакетом старый overlay/эффект снимается принудительно.
+- Если RemoteCall был отсоединён после background, перед `on_cleanup` выполняется переподключение; при неудаче cleanup для Orbit, Gravity, AniTime, Snow, Icon Shapes, Status Clock, Status Bar Colors и Island Glow запоминается и повторяется после следующего соединения. При connect с выключенным/удалённым пакетом старый overlay/эффект снимается принудительно. `RemoteCallBridge` дополнительно сериализует `connect()`/`suspendForBackground()`: новый connect во время background-цикла отклоняется, а suspend ждёт уже идущую инициализацию до 10 секунд. Это устраняет `Session initialization failed` после быстрого возврата в приложение, из-за которого выключение Gravity/AniTime не доходило до SpringBoard.
 - При respring/terminate Sileo-lite останавливает persistent-твики до teardown; после respring SpringBoard возвращает стоковое состояние.
 - Если приложение убито из app switcher, `on_cleanup` не выполнится; native-эффект может сохраняться до respring. Для Gravity `shake`-режим позволяет вернуть иконки встряхиванием.
 
 ## 10. Исходники и лицензии
 
-- `DemoTweaks/Sources/{Gravity,Snow,IconShapes,IconBounce,Cylinder,SileoOrbit,AniTime}/SileoLite/` — manifest и JS-примеры.
+- `DemoTweaks/Sources/{Gravity,Snow,IconShapes,SileoOrbit,AniTime,StatusClock,StatusBarColors,IslandGlow}/SileoLite/` — manifest и JS-примеры.
 - `Sileo-lite/Sources/Larp-iOS-main/lara/Customization/NativeTweaks.m`, `Gravity.h`, `GravityMotion.h`, `AnimeClock.h`, `HomeSnow.h`, `IconShapes.h`, `SnowAppearance.*`, `IconShapeArtwork.*`, `Clock.*` — upstream Larp native visual core, перенесённый в target.
-- `Sileo-lite/Sources/Larp-iOS-main/lara/classes/TweakLoader.m` + `tweaks/{Snow,IconBounce,Cylinder}/TweakMain.m` — native Snow/Bounce/Cylinder implementations.
+- `Sileo-lite/Sources/Larp-iOS-main/lara/classes/TweakLoader.m` + upstream `tweaks/` — исходный native-код Larp; экспериментальные Icon Bounce/Cylinder больше не публикуются и не подключены к bridge Sileo-lite.
 - `Sileo-lite/Engine/lara/classes/cyanide_home/CHRemote.*` — RemoteCall helper для native-кода.
 
-Gravity основан на Julio Verne's Gravity и Cyanide; Snow/Icon Shapes/Bounce/Cylinder — на исходниках Larp-iOS/Cyanide. AniTime использует Larp `AnimeClock.h` и GIF-арт FlexClock (tr3tol); концепция имени AniTime — yandevelop. Полные списки авторов и лицензии — в [`CREDITS.md`](CREDITS.md), `README.md` и LICENSE-файлах upstream.
+Gravity основан на Julio Verne's Gravity и Cyanide; Snow/Icon Shapes — на исходниках Larp-iOS/Cyanide; Status Clock/Status Bar Colors/Island Glow используют native-код Larp. AniTime использует Larp `AnimeClock.h` и GIF-арт FlexClock (tr3tol); концепция имени AniTime — yandevelop. Полные списки авторов и лицензии — в [`CREDITS.md`](CREDITS.md), `README.md` и LICENSE-файлах upstream.
 
 ## 11. Чек-лист перед публикацией твика
 

@@ -421,21 +421,10 @@ final class SileoConfigViewController: SileoTableViewController, UITextFieldDele
             cell.accessoryView = well
             cell.detailTextLabel?.text = value
         case .image:
-            let button = UIButton(type: .system)
-            button.setTitle(value.isEmpty ? "Built-in ▾" : "Custom ▾", for: .normal)
-            button.tag = indexPath.row
-            button.showsMenuAsPrimaryAction = true
-            var actions: [UIAction] = [
-                UIAction(title: "Choose PNG…") { [weak self] _ in self?.chooseImage(for: field) }
-            ]
-            if !value.isEmpty {
-                actions.append(UIAction(title: "Use Built-in Icon", attributes: .destructive) { [weak self] _ in
-                    self?.update(field.key, "")
-                    self?.tableView.reloadData()
-                })
-            }
-            button.menu = UIMenu(children: actions)
-            cell.accessoryView = button
+            cell.selectionStyle = .default
+            cell.accessoryType = .disclosureIndicator
+            cell.accessibilityIdentifier = "config-image-\(field.key)"
+            cell.accessibilityTraits.insert(.button)
             cell.detailTextLabel?.text = value.isEmpty ? "Built-in Sileo icon" : "Custom PNG · normalized 512×512"
         case .text, .number:
             let tf = UITextField(frame: CGRect(x: 0, y: 0, width: 170, height: 34)); tf.text = value; tf.textAlignment = .right; tf.tag = indexPath.row; tf.delegate = self; tf.keyboardType = field.type == .number ? .decimalPad : .default; tf.autocorrectionType = .no; tf.autocapitalizationType = .none; tf.textColor = .sileoLabel; tf.addTarget(self, action: #selector(textChanged(_:)), for: .editingChanged); cell.accessoryView = tf
@@ -460,12 +449,43 @@ final class SileoConfigViewController: SileoTableViewController, UITextFieldDele
     }
     @objc private func textChanged(_ tf: UITextField) { update(fields[tf.tag].key, tf.text ?? "") }
 
+    override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        guard indexPath.row >= 0, indexPath.row < fields.count else { return }
+        let field = fields[indexPath.row]
+        guard field.type == .image else { return }
+        let value = draft[field.key] ?? field.defaultValue
+        if value.isEmpty {
+            chooseImage(for: field)
+            return
+        }
+        let sheet = UIAlertController(
+            title: field.title,
+            message: "PNG is normalized to a 512×512 square. The tweak's own size setting controls the on-screen size.",
+            preferredStyle: .actionSheet)
+        sheet.addAction(UIAlertAction(title: "Change PNG…", style: .default) { [weak self] _ in
+            self?.chooseImage(for: field)
+        })
+        sheet.addAction(UIAlertAction(title: "Use Built-in", style: .destructive) { [weak self] _ in
+            self?.update(field.key, "")
+            self?.tableView.reloadData()
+        })
+        sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = tableView
+            popover.sourceRect = tableView.rectForRow(at: indexPath)
+        }
+        present(sheet, animated: true)
+    }
+
     private func chooseImage(for field: ConfigField) {
         pendingImageKey = field.key
         let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.png], asCopy: true)
         picker.delegate = self
         picker.allowsMultipleSelection = false
-        present(picker, animated: true)
+        DispatchQueue.main.async { [weak self] in
+            self?.present(picker, animated: true)
+        }
     }
 
     func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {

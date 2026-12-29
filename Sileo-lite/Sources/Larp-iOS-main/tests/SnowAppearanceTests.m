@@ -29,7 +29,7 @@ int main(void) {
                         assert(cell.birthRate > 0 && cell.lifetime > 0);
                         assert(1 + cell.alphaSpeed * (cell.lifetime + cell.lifetimeRange) > .7);
                         assert(cell.velocity > 0 && cell.velocityRange < cell.velocity);
-                        assert(fabs(cell.emissionLongitude - M_PI_2) < 1e-5);
+                        assert(fabs(cell.emissionLongitude - M_PI) < 1e-5);
                         maximumParticles += cell.birthRate * (cell.lifetime + cell.lifetimeRange);
                     }
                     assert(maximumParticles <= 480.01);

@@ -41,7 +41,7 @@ enum SileoCredits {
               role: "Cyanide feature/UI ports and JavaScript tweak tooling",
               link: "https://github.com/kolbicz/Cyanide"),
         entry("Lumid-Off", author: "Larp-iOS / Larp contributors",
-              role: "Native visual core: Gravity 2, Snow, Icon Shapes, Icon Bounce, Cylinder and AnimeClock",
+              role: "Native visual core: Gravity 2, Snow, Icon Shapes, Status Clock, Status Bar Colors, Island Glow and AnimeClock",
               link: "https://github.com/Lumid-Off/Larp-iOS"),
         entry("tr3tol", author: "tr3tol / FlexClock",
               role: "Anime character clock artwork and AniTime GIF digits",
@@ -53,7 +53,7 @@ enum SileoCredits {
               role: "Fluidity animation tweak logic",
               link: "https://github.com/RomashkaTea/Fluidity"),
         entry("ryannair05", author: "Ryan Nair & contributors",
-              role: "Cylinder-Reborn, original Cylinder and bundled Lua effects",
+              role: "Cylinder-Reborn upstream code (retired from Sileo-lite build 13) and bundled Lua effects",
               link: "https://github.com/ryannair05/Cylinder-Reborn"),
         entry("lua", author: "Lua.org / PUC-Rio",
               role: "Embedded Lua 5.5.1",
@@ -96,6 +96,7 @@ enum SileoCredits {
     DEVELOPER
     HayaraLV — developer and maintainer of Sileo-lite.
     https://github.com/HayaraLV
+    Support: all devices on iOS 27.0–27.2.1. Tested on iPhone 16 Pro and iPhone 14 Pro (both iOS 27.2.1).
 
 
     ORIGINAL INTERFACE
@@ -133,7 +134,7 @@ enum SileoCredits {
     https://github.com/kolbicz/Cyanide
 
     Larp-iOS / Larp contributors — native visual core
-    Gravity 2 (CoreMotion/NSInvocation), Home Snow, Icon Shapes, Icon Bounce, Cylinder, TweakLoader and AnimeClock are adapted from Larp-iOS. The upstream AnimeClock implementation was inspired by FlexClock; the bundled digit GIFs are attributed below.
+    Gravity 2 (CoreMotion/NSInvocation), Home Snow, Icon Shapes, Status Clock, Status Bar Colors, Island Glow, TweakLoader and AnimeClock are adapted from Larp-iOS. Experimental Icon Bounce and Cylinder code remains in the upstream tree but is retired from the Sileo-lite public tweak set and JS bridge as of build 13. The upstream AnimeClock implementation was inspired by FlexClock; the bundled digit GIFs are attributed below.
     https://github.com/Lumid-Off/Larp-iOS
 
     FlexClock — tr3tol
@@ -148,7 +149,7 @@ enum SileoCredits {
     https://github.com/RomashkaTea/Fluidity
 
     Cylinder-Reborn and Cylinder
-    Feature/tweak logic, bundled Lua effects and UI adapted from Cylinder-Reborn by Ryan Nair (ryannair05), originally Cylinder by Reed Weichler (rweichler), under MIT.
+    Upstream feature/tweak logic, bundled Lua effects and UI adapted from Cylinder-Reborn by Ryan Nair (ryannair05), originally Cylinder by Reed Weichler (rweichler), under MIT. The Cylinder demo was retired from the public Sileo-lite tweak set in build 13; this credit is kept for the retained upstream sources.
     Bundled script contributors: Beta382, JGTweaks, KnifeOfPi, Qaanol, ViktorX11, cylgom, gertab, r_idn and supermamon.
     Embedded Lua 5.5.1 is Copyright (c) 1994-2026 Lua.org, PUC-Rio, MIT.
     https://github.com/ryannair05/Cylinder-Reborn

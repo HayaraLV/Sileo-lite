@@ -8,7 +8,7 @@ static unsigned alpha(NSData *data, size_t width, size_t x, size_t y) {
 
 int main(int argc, const char **argv) {
     @autoreleasepool {
-        for (NSInteger shape = 0; shape <= 2; shape++) {
+        for (NSInteger shape = 0; shape <= 3; shape++) {
             for (size_t size = 64; size <= 256; size *= 2) {
                 CGImageRef image = LarpCreateIconShapeMask(shape, size);
                 assert(image && CGImageGetWidth(image) == size && CGImageGetHeight(image) == size);
@@ -32,7 +32,7 @@ int main(int argc, const char **argv) {
                 }
                 assert(antialiased > size / 2);
                 double coverage = total / (size * size);
-                assert(shape == 0 ? coverage > .73 && coverage < .79 : (shape == 1 ? coverage > .45 && coverage < .68 : coverage > .25 && coverage < .50));
+                assert(shape == 0 ? coverage > .73 && coverage < .79 : (shape == 1 ? coverage > .45 && coverage < .68 : (shape == 2 ? coverage > .25 && coverage < .50 : coverage > .90)));
                 if (shape == 1) {
                     // A heart has a notch at the top center, two upper lobes,
                     // and a narrow centered bottom tip (not upside down).
@@ -48,7 +48,7 @@ int main(int argc, const char **argv) {
                     assert(alpha(data, size, size * 65 / 100, size * 83 / 100) > 180);
                 }
                 if (argc > 1 && size == 256) {
-                    NSString *filename = shape == 0 ? @"circle-mask.png" : (shape == 1 ? @"heart-mask.png" : @"triple-drop-mask.png");
+                    NSString *filename = shape == 0 ? @"circle-mask.png" : (shape == 1 ? @"heart-mask.png" : (shape == 2 ? @"triple-drop-mask.png" : @"square-mask.png"));
                     NSString *path = [@(argv[1]) stringByAppendingPathComponent:filename];
                     CGImageDestinationRef destination = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], CFSTR("public.png"), 1, NULL);
                     assert(destination);
@@ -60,7 +60,7 @@ int main(int argc, const char **argv) {
             }
         }
         assert(!LarpCreateIconShapeMask(-1, 256));
-        assert(!LarpCreateIconShapeMask(3, 256));
+        assert(!LarpCreateIconShapeMask(4, 256));
         assert(!LarpCreateIconShapeMask(0, 0));
         assert(!LarpCreateIconShapeMask(1, 2048));
         puts("Icon shapes passed: 9 masks, alpha transparency, symmetry, antialiasing, heart/triple-drop orientation and invalid-input bounds.");

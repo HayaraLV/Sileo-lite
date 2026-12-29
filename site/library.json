@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Sileo-lite Library",
-  "updatedAt": "2026-12-29T17:15:01Z",
+  "updatedAt": "2026-12-29T17:45:06Z",
   "siteURL": "https://hayaralv.github.io/Sileo-lite/",
   "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
   "packages": [
@@ -86,9 +86,9 @@
     {
       "id": "com.hayaralv.demo.iconshapes",
       "name": "Sileo-lite Demo: Icon Shapes",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "HayaraLV",
-      "summary": "Masks Home Screen icon artwork into circle, heart or triple-drop shapes without replacing the app icons themselves.",
+      "summary": "Masks Home Screen icon artwork into circle, heart, square or a custom PNG mask without replacing the app icons themselves. Custom masks use the PNG alpha channel and keep the icon at its original size.",
       "category": "Visual",
       "activation": "persistent",
       "runtime": "javascript",
@@ -102,65 +102,15 @@
           "key": "shape",
           "title": "Shape",
           "type": "picker"
-        }
-      ],
-      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoIconShapes-1.0.0.deb",
-      "sha256": "0289b846526eac8e10f90f62f2fd17734b1c9e64708ca90ee1a353bbf91747f3",
-      "size": 20672
-    },
-    {
-      "id": "com.hayaralv.demo.iconbounce",
-      "name": "Sileo-lite Demo: Icon Bounce",
-      "version": "1.0.0",
-      "author": "HayaraLV",
-      "summary": "Continuous staggered bounce and wiggle animation on Home Screen and Dock icons. The lift slider controls travel distance.",
-      "category": "Visual",
-      "activation": "persistent",
-      "runtime": "javascript",
-      "minIOS": "27.0",
-      "features": [
-        "home-screen",
-        "animation"
-      ],
-      "config": [
-        {
-          "key": "lift",
-          "title": "Bounce Lift",
-          "type": "slider"
-        }
-      ],
-      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoIconBounce-1.0.0.deb",
-      "sha256": "47b76a10bba0b663f892eb9ffe0a9745141fd8dd3f8c89aed1d0953770586520",
-      "size": 20672
-    },
-    {
-      "id": "com.hayaralv.demo.cylinder",
-      "name": "Sileo-lite Demo: Cylinder",
-      "version": "1.0.0",
-      "author": "HayaraLV",
-      "summary": "Static cylinder perspective for Home Screen icons. Rotation and reversed curve are configurable; Dock icons are excluded.",
-      "category": "Visual",
-      "activation": "persistent",
-      "runtime": "javascript",
-      "minIOS": "27.0",
-      "features": [
-        "home-screen",
-        "perspective"
-      ],
-      "config": [
-        {
-          "key": "rotation",
-          "title": "Rotation",
-          "type": "slider"
         },
         {
-          "key": "reverse",
-          "title": "Reversed Curve",
-          "type": "toggle"
+          "key": "customMask",
+          "title": "Custom Shape PNG",
+          "type": "image"
         }
       ],
-      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoCylinder-1.0.0.deb",
-      "sha256": "e9a96fae357e0e517f92dc90000a26818b99a988174d8f4cdb1753d4203ac7c3",
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoIconShapes-1.1.0.deb",
+      "sha256": "4565ba10f5daa572835e5723423baf6a80a960a1da53036b12e0a914c1b7d2b3",
       "size": 20672
     },
     {
@@ -254,6 +204,114 @@
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoAniTime-1.0.0.deb",
       "sha256": "41e0db9404563e47b4d6ae800cf1644b808e1e2422bf0a660f03043a327eff6f",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.statusclock",
+      "name": "Sileo-lite Visual: Status Clock",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Customizes the SpringBoard status-bar time format, including seconds, using the native date formatters. Original formats are restored when disabled.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "status-bar",
+        "clock",
+        "format"
+      ],
+      "config": [
+        {
+          "key": "format",
+          "title": "Time Format (e.g. HH:mm:ss)",
+          "type": "text"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoStatusClock-1.0.0.deb",
+      "sha256": "2b8c630e89606596248ff8778ee97ace6426d430cc499b01b7bd392e6f015401",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.statusbarcolors",
+      "name": "Sileo-lite Visual: Status Bar Colors",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Recolors the Home Screen status-bar Wi-Fi, cellular, network and battery glyphs with live color filters. Original colors return when disabled.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "status-bar",
+        "colors",
+        "tint"
+      ],
+      "config": [
+        {
+          "key": "wifi",
+          "title": "Wi-Fi Color",
+          "type": "color"
+        },
+        {
+          "key": "cellular",
+          "title": "Cellular Color",
+          "type": "color"
+        },
+        {
+          "key": "network",
+          "title": "Network Color",
+          "type": "color"
+        },
+        {
+          "key": "battery",
+          "title": "Battery Color",
+          "type": "color"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoStatusBarColors-1.0.0.deb",
+      "sha256": "4baed84b1b231be0ea7b48c89ceb77871fcb15577deab60c6c0b1697018c9477",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.islandglow",
+      "name": "Sileo-lite Visual: Island Glow",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Adds a configurable colored glow to the Dynamic Island shadow. Requires a device with Dynamic Island (iPhone 14 Pro, iPhone 16 Pro and newer supported models); other devices report unavailable.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "dynamic-island",
+        "glow",
+        "color"
+      ],
+      "config": [
+        {
+          "key": "color",
+          "title": "Glow Color",
+          "type": "color"
+        },
+        {
+          "key": "radius",
+          "title": "Glow Radius (points)",
+          "type": "slider"
+        },
+        {
+          "key": "opacity",
+          "title": "Glow Intensity",
+          "type": "slider"
+        },
+        {
+          "key": "keepVisible",
+          "title": "Keep Glow Visible",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoIslandGlow-1.0.0.deb",
+      "sha256": "238a3e41891a3c1f51cde6ed16bcb0d55a2c69e3e1b366f84099afe37c9f718a",
       "size": 20672
     }
   ]

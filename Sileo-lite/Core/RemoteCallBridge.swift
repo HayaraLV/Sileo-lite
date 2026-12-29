@@ -63,6 +63,8 @@ final class RemoteCallBridge: ObservableObject {
     private let engine = laramgr.shared
     private var backgroundCyclePending = false
     private var backgroundShouldReconnect = false
+    private var backgroundSuspendInFlight = false
+    private var connectionAttemptInFlight = false
     #endif
 
     private init() {
@@ -83,6 +85,10 @@ final class RemoteCallBridge: ObservableObject {
         lastError = RemoteCallError.unsupportedInSimulator.localizedDescription
         return false
         #else
+        guard !backgroundCyclePending else {
+            lastError = "Background lifecycle is in progress"
+            return false
+        }
         if engine.rcready, engine.sbProc != nil {
             state = .connected
             sessionPID = engine.sbProc?.pid ?? 0
@@ -98,6 +104,8 @@ final class RemoteCallBridge: ObservableObject {
             lastError = "Initialization is already in progress"
             return false
         }
+        connectionAttemptInFlight = true
+        defer { connectionAttemptInFlight = false }
         state = .initializing
         lastError = nil
         AppLog.shared.log(.info, .remoteCall, "Initializing SpringBoard RemoteCall")
@@ -165,7 +173,24 @@ final class RemoteCallBridge: ObservableObject {
             AppLog.shared.log(.debug, .remoteCall, "Background suspension already pending; ignoring duplicate")
             return
         }
+        backgroundCyclePending = true
+        backgroundSuspendInFlight = true
+        defer { backgroundSuspendInFlight = false }
         await RemoteOperationScheduler.shared.drain()
+        var waited = 0
+        while connectionAttemptInFlight || state == .initializing {
+            if waited == 0 {
+                AppLog.shared.log(.debug, .remoteCall,
+                                  "Waiting for in-flight RemoteCall initialization before background suspend")
+            }
+            guard waited < 100 else {
+                AppLog.shared.log(.warning, .remoteCall,
+                                  "RemoteCall initialization did not settle before background suspend")
+                break
+            }
+            try? await Task.sleep(for: .milliseconds(100))
+            waited += 1
+        }
         let wasConnected = state == .connected
         let hadRemote: Bool = await withCheckedContinuation { continuation in
             engine.suspendForBackground { hadRemote in
@@ -176,7 +201,6 @@ final class RemoteCallBridge: ObservableObject {
         pendingOperations = 0
         state = .disconnected
         backgroundShouldReconnect = wasConnected && hadRemote
-        backgroundCyclePending = true
         AppLog.shared.log(.info, .remoteCall, "RemoteCall suspended for background",
                           detail: "wasConnected=\(wasConnected) reconstructed=\(backgroundShouldReconnect)")
         #endif
@@ -188,6 +212,12 @@ final class RemoteCallBridge: ObservableObject {
         #if targetEnvironment(simulator)
         return false
         #else
+        var waited = 0
+        while backgroundSuspendInFlight {
+            guard waited < 100 else { return false }
+            try? await Task.sleep(for: .milliseconds(100))
+            waited += 1
+        }
         guard backgroundCyclePending else { return false }
         backgroundCyclePending = false
         let shouldReconnect = backgroundShouldReconnect

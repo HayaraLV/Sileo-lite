@@ -1,6 +1,16 @@
 #import "IconShapeArtwork.h"
+#import <ImageIO/ImageIO.h>
 
 static uint64_t ish_key(RemoteCall *proc) { return remote_sel(proc, "com.lumid.larp.iconShapes.v1"); }
+
+static CGImageRef ish_custom_mask(NSData *data) {
+    if (!data.length) return NULL;
+    CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)data, NULL);
+    if (!source) return NULL;
+    CGImageRef image = CGImageSourceCreateImageAtIndex(source, 0, NULL);
+    CFRelease(source);
+    return image;
+}
 
 static BOOL ish_restore(IGDiagnosticBridge *bridge, uint64_t app) {
     uint64_t state = RemoteArbCall(bridge.proc, objc_getAssociatedObject, app, ish_key(bridge.proc));
@@ -21,9 +31,10 @@ static BOOL ish_restore(IGDiagnosticBridge *bridge, uint64_t app) {
     return YES;
 }
 
-NSString *lara_icon_shapes(RemoteCall *proc, bool enabled, int shape) {
+static NSString *ish_apply(RemoteCall *proc, bool enabled, int shape, NSData *customMask) {
     if (!proc) return @"Icon shapes: RemoteCall is not ready.";
-    if (enabled && (shape < 0 || shape > 2)) return @"Icon shapes: unsupported shape.";
+    BOOL custom = customMask.length > 0;
+    if (enabled && !custom && (shape < 0 || shape > 3)) return @"Icon shapes: unsupported shape.";
     IGDiagnosticBridge *bridge = [IGDiagnosticBridge new];
     bridge.proc = proc;
     bridge.selectors = [NSMutableDictionary dictionary];
@@ -38,8 +49,8 @@ NSString *lara_icon_shapes(RemoteCall *proc, bool enabled, int shape) {
         uint64_t iconClass = remote_getClass(proc, "SBIconView");
         uint64_t imageClass = remote_getClass(proc, "SBIconImageView");
         if (!iconClass || !imageClass) return @"Icon shapes: native icon views are unavailable.";
-        CGImageRef artwork = LarpCreateIconShapeMask(shape, 256);
-        if (!artwork) return @"Icon shapes: mask drawing failed.";
+        CGImageRef artwork = custom ? ish_custom_mask(customMask) : LarpCreateIconShapeMask(shape, 256);
+        if (!artwork) return custom ? @"Icon shapes: custom mask PNG could not be decoded." : @"Icon shapes: mask drawing failed.";
         uint64_t image = fc_png_image(bridge, artwork, nil), contents = 0;
         CGImageRelease(artwork);
         if (!image || !gr_call(bridge, image, "CGImage", @[], &contents, sizeof(contents)) || !contents) return @"Icon shapes: mask image loading failed.";
@@ -91,11 +102,19 @@ NSString *lara_icon_shapes(RemoteCall *proc, bool enabled, int shape) {
         if (bridge.failed || head < tail) return @"Icon shapes: inspection timed out; original masks restored.";
         if (!applied) return @"Icon shapes: no loaded icons found. Visit Home, reopen Larp and apply again.";
         installing = NO;
-        NSString *name = shape == 0 ? @"Circle" : (shape == 1 ? @"Heart" : @"Triple Drop");
+        NSString *name = custom ? @"Custom" : (shape == 0 ? @"Circle" : (shape == 1 ? @"Heart" : (shape == 2 ? @"Triple Drop" : @"Square")));
         return [NSString stringWithFormat:@"%@ mask applied to %u loaded icons. Return Home.", name, applied];
     } @finally {
         if (installing) { bridge.failed = NO; ish_restore(bridge, app); }
         ig_msg(proc, pool, "drain", 0, 0);
         if (bridge.operations) [bridge send:bridge.operations selector:"performSelectorOnMainThread:withObject:waitUntilDone:" a:remote_sel(proc, "release") b:0 c:1];
     }
+}
+
+NSString *lara_icon_shapes(RemoteCall *proc, bool enabled, int shape) {
+    return ish_apply(proc, enabled, shape, nil);
+}
+
+NSString *lara_icon_shapes_mask(RemoteCall *proc, bool enabled, NSData *customMask) {
+    return ish_apply(proc, enabled, 0, customMask);
 }

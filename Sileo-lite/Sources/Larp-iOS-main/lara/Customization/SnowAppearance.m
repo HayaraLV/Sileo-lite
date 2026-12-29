@@ -21,7 +21,9 @@ NSArray<NSDictionary<NSString *, NSNumber *> *> *LarpSnowCellSettings(
             @"birthRate": @(rate * (i ? .4 : .6)),
             @"lifetime": @(lives[i]), @"lifetimeRange": @(lives[i] * .1),
             @"velocity": @(velocities[i]), @"velocityRange": @(velocities[i] * .15),
-            @"emissionLongitude": @(M_PI_2), @"emissionRange": @(M_PI / 12),
+            // UIKit/Core Animation emitter angles: pi points down the screen.
+            // The upstream value (pi/2) emitted flakes sideways along the top.
+            @"emissionLongitude": @(M_PI), @"emissionRange": @(M_PI / 12),
             @"scale": @(scale), @"scaleRange": @(scale * .15),
             @"spin": @0, @"spinRange": @.4,
             @"alphaSpeed": @(-.25 / lives[i])

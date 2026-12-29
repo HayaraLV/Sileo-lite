@@ -199,6 +199,12 @@ enum TweakSandbox {
         function sileo_icon_orbit_stop() { __record("sileo_icon_orbit_stop", "mock"); return true; }
         function sileo_anitime_apply(options) { __record("sileo_anitime_apply", "mock"); return true; }
         function sileo_anitime_stop() { __record("sileo_anitime_stop", "mock"); return true; }
+        function sileo_status_clock_apply(options) { __record("sileo_status_clock_apply", "mock"); return true; }
+        function sileo_status_clock_stop() { __record("sileo_status_clock_stop", "mock"); return true; }
+        function sileo_statusbar_colors_apply(options) { __record("sileo_statusbar_colors_apply", "mock"); return true; }
+        function sileo_statusbar_colors_stop() { __record("sileo_statusbar_colors_stop", "mock"); return true; }
+        function sileo_island_glow_apply(options) { __record("sileo_island_glow_apply", "mock"); return true; }
+        function sileo_island_glow_stop() { __record("sileo_island_glow_stop", "mock"); return true; }
         """
     }
 

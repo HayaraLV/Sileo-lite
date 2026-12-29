@@ -479,7 +479,8 @@ final class JSTweakEngine {
         let shapesApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
             guard let self, self.isActive(gen) else { return NSNumber(value: false) }
             let result = SileoLiteVisualTweaks.iconShapesApply(
-                shape: Int(intOption(options, "shape", default: 0)))
+                shape: Int(intOption(options, "shape", default: 0)),
+                customMaskPath: stringOption(options, "customMask"))
             self.log("sileo_icon_shapes_apply -> \(result.0 ? "ok" : "failed"): \(result.1)")
             return NSNumber(value: result.0)
         }
@@ -570,6 +571,63 @@ final class JSTweakEngine {
             return NSNumber(value: result.0)
         }
         install("sileo_anitime_stop", aniTimeStop, in: ctx)
+
+        let statusClockApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.statusClockApply(
+                format: stringOption(options, "format"))
+            self.log("sileo_status_clock_apply -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_status_clock_apply", statusClockApply, in: ctx)
+
+        let statusClockStop: @convention(block) () -> NSNumber = { [weak self] in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.statusClockStop()
+            self.log("sileo_status_clock_stop -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_status_clock_stop", statusClockStop, in: ctx)
+
+        let statusBarColorsApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.statusBarColorsApply(
+                wifi: stringOption(options, "wifi"),
+                cellular: stringOption(options, "cellular"),
+                network: stringOption(options, "network"),
+                battery: stringOption(options, "battery"))
+            self.log("sileo_statusbar_colors_apply -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_statusbar_colors_apply", statusBarColorsApply, in: ctx)
+
+        let statusBarColorsStop: @convention(block) () -> NSNumber = { [weak self] in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.statusBarColorsStop()
+            self.log("sileo_statusbar_colors_stop -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_statusbar_colors_stop", statusBarColorsStop, in: ctx)
+
+        let islandGlowApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.islandGlowApply(
+                color: stringOption(options, "color"),
+                radius: doubleOption(options, "radius", default: 18),
+                opacity: doubleOption(options, "opacity", default: 0.8),
+                keepVisible: boolOption(options, "keepVisible", default: true))
+            self.log("sileo_island_glow_apply -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_island_glow_apply", islandGlowApply, in: ctx)
+
+        let islandGlowStop: @convention(block) () -> NSNumber = { [weak self] in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.islandGlowStop()
+            self.log("sileo_island_glow_stop -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_island_glow_stop", islandGlowStop, in: ctx)
     }
 
     private func makeTimer(fn: JSValue, delay: JSValue, repeating: Bool, gen: UInt64) -> NSNumber {

@@ -29,10 +29,11 @@ PACKAGES = [
     ("Gravity", "DemoGravity", "Visual", ["springboard", "physics", "tilt", "shake"]),
     ("Snow", "DemoSnow", "Visual", ["home-screen", "snow", "sliders"]),
     ("IconShapes", "DemoIconShapes", "Visual", ["home-screen", "icon-mask"]),
-    ("IconBounce", "DemoIconBounce", "Visual", ["home-screen", "animation"]),
-    ("Cylinder", "DemoCylinder", "Visual", ["home-screen", "perspective"]),
     ("SileoOrbit", "DemoSileoOrbit", "Visual", ["floating-icon", "core-animation", "sileo"]),
     ("AniTime", "DemoAniTime", "Visual", ["lock-screen", "clock", "characters", "gif"]),
+    ("StatusClock", "DemoStatusClock", "Visual", ["status-bar", "clock", "format"]),
+    ("StatusBarColors", "DemoStatusBarColors", "Visual", ["status-bar", "colors", "tint"]),
+    ("IslandGlow", "DemoIslandGlow", "Visual", ["dynamic-island", "glow", "color"]),
 ]
 
 

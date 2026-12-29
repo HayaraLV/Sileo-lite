@@ -1,7 +1,7 @@
 #import "IconShapeArtwork.h"
 
 CGImageRef LarpCreateIconShapeMask(NSInteger shape, size_t size) {
-    if ((shape < 0 || shape > 2) || size < 16 || size > 1024) return NULL;
+    if ((shape < 0 || shape > 3) || size < 16 || size > 1024) return NULL;
     CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
     CGContextRef context = CGBitmapContextCreate(NULL, size, size, 8, size * 4,
         colorSpace, kCGImageAlphaPremultipliedLast | kCGBitmapByteOrder32Big);
@@ -22,7 +22,7 @@ CGImageRef LarpCreateIconShapeMask(NSInteger shape, size_t size) {
         CGContextAddCurveToPoint(context, .94, .60, .61, .84, .5, .94);
         CGContextClosePath(context);
         CGContextFillPath(context);
-    } else {
+    } else if (shape == 2) {
         // A clean, symmetric triple-drop silhouette: a tall rounded drop flowing
         // into two lower lobes with a soft centered notch.
         CGContextMoveToPoint(context, .50, .035);
@@ -38,6 +38,9 @@ CGImageRef LarpCreateIconShapeMask(NSInteger shape, size_t size) {
         CGContextFillEllipseInRect(context, CGRectMake(.19, .67, .32, .32));
         CGContextFillEllipseInRect(context, CGRectMake(.49, .67, .32, .32));
         CGContextFillRect(context, CGRectMake(.35, .67, .30, .15));
+    } else {
+        // A clean square fits the normalized icon bounds without rounding.
+        CGContextFillRect(context, CGRectMake(.02, .02, .96, .96));
     }
     CGImageRef image = CGBitmapContextCreateImage(context);
     CGContextRelease(context);

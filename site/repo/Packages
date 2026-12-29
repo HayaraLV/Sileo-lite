@@ -31,49 +31,17 @@ SileoLite-MinIOS: 27.0
 SileoLite-Updated: 2026-12-29
 
 Package: com.hayaralv.demo.iconshapes
-Version: 1.0.0
+Version: 1.1.0
 Architecture: iphoneos-arm64
 Name: Sileo-lite Demo: Icon Shapes
 Author: HayaraLV
 Maintainer: HayaraLV
-Description: Masks Home Screen icon artwork into circle, heart or triple-drop shapes without replacing the app icons themselves.
+Description: Masks Home Screen icon artwork into circle, heart, square or a custom PNG mask without replacing the app icons themselves. Custom masks use the PNG alpha channel and keep the icon at its original size.
 Section: Tweaks
 Depends: firmware (>= 27.0)
-Filename: debs/DemoIconShapes-1.0.0.deb
+Filename: debs/DemoIconShapes-1.1.0.deb
 Size: 20672
-SHA256: 0289b846526eac8e10f90f62f2fd17734b1c9e64708ca90ee1a353bbf91747f3
-SileoLite-Runtime: javascript
-SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2026-12-29
-
-Package: com.hayaralv.demo.iconbounce
-Version: 1.0.0
-Architecture: iphoneos-arm64
-Name: Sileo-lite Demo: Icon Bounce
-Author: HayaraLV
-Maintainer: HayaraLV
-Description: Continuous staggered bounce and wiggle animation on Home Screen and Dock icons. The lift slider controls travel distance.
-Section: Tweaks
-Depends: firmware (>= 27.0)
-Filename: debs/DemoIconBounce-1.0.0.deb
-Size: 20672
-SHA256: 47b76a10bba0b663f892eb9ffe0a9745141fd8dd3f8c89aed1d0953770586520
-SileoLite-Runtime: javascript
-SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2026-12-29
-
-Package: com.hayaralv.demo.cylinder
-Version: 1.0.0
-Architecture: iphoneos-arm64
-Name: Sileo-lite Demo: Cylinder
-Author: HayaraLV
-Maintainer: HayaraLV
-Description: Static cylinder perspective for Home Screen icons. Rotation and reversed curve are configurable; Dock icons are excluded.
-Section: Tweaks
-Depends: firmware (>= 27.0)
-Filename: debs/DemoCylinder-1.0.0.deb
-Size: 20672
-SHA256: e9a96fae357e0e517f92dc90000a26818b99a988174d8f4cdb1753d4203ac7c3
+SHA256: 4565ba10f5daa572835e5723423baf6a80a960a1da53036b12e0a914c1b7d2b3
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
 SileoLite-Updated: 2026-12-29
@@ -106,6 +74,54 @@ Depends: firmware (>= 27.0)
 Filename: debs/DemoAniTime-1.0.0.deb
 Size: 20672
 SHA256: 41e0db9404563e47b4d6ae800cf1644b808e1e2422bf0a660f03043a327eff6f
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.statusclock
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: Status Clock
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Customizes the SpringBoard status-bar time format, including seconds, using the native date formatters. Original formats are restored when disabled.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoStatusClock-1.0.0.deb
+Size: 20672
+SHA256: 2b8c630e89606596248ff8778ee97ace6426d430cc499b01b7bd392e6f015401
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.statusbarcolors
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: Status Bar Colors
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Recolors the Home Screen status-bar Wi-Fi, cellular, network and battery glyphs with live color filters. Original colors return when disabled.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoStatusBarColors-1.0.0.deb
+Size: 20672
+SHA256: 4baed84b1b231be0ea7b48c89ceb77871fcb15577deab60c6c0b1697018c9477
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.islandglow
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: Island Glow
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Adds a configurable colored glow to the Dynamic Island shadow. Requires a device with Dynamic Island (iPhone 14 Pro, iPhone 16 Pro and newer supported models); other devices report unavailable.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoIslandGlow-1.0.0.deb
+Size: 20672
+SHA256: 238a3e41891a3c1f51cde6ed16bcb0d55a2c69e3e1b366f84099afe37c9f718a
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
 SileoLite-Updated: 2026-12-29

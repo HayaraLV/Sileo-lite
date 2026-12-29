@@ -2,6 +2,8 @@
 
 **Разработчик Sileo-lite — HayaraLV.**
 
+**Поддержка:** все устройства на **iOS 27.0–27.2.1**; протестировано на **iPhone 16 Pro и iPhone 14 Pro (оба на iOS 27.2.1)**.
+
 Актуальный полный текст также встроен в приложение: **Settings → About → Developer & Thanks → Acknowledgements & Licenses** (исходник — [`SileoCredits.swift`](../Sileo-lite/SileoCompat/SileoCredits.swift)). Экран благодарностей локальный: он больше не загружает `sileo-team.json` или другие данные с серверов Sileo. Ссылки ниже проверены и открывают GitHub-страницы проектов.
 
 ## Оригинальный интерфейс
@@ -18,7 +20,7 @@
 - **MinePlayer16** — JavaScriptCore tweak runner, QuickLoader/RepoTweaks bridge, вклад в JavaScript-движок lara. [github.com/MinePlayer16](https://github.com/MinePlayer16).
 - **Terminus / Revealer Team** — compiler-clone transport и семантика полей профиля; производный код под GPL-3.0. Демо Terminus (SpringBoard overlay-окно с PNG и `CABasicAnimation`) использовано как технический ориентир для собственного Sileo Orbit; реализация Sileo Orbit написана в Sileo-lite. Вклад: 0xjohnny (ANE exploit), ecc521, forcequit, htrowii, weezerOSINT, Zword, Alfie CG, opa334, wh1te4ever, Siguza. [github.com/Revealer-team/Terminus](https://github.com/Revealer-team/Terminus).
 - **kolbicz / Cyanide и участники** — feature/UI-порты, включая JavaScript tweak tooling, под AGPL-3.0. Вклад: opa334, wh1te4ever, rooootdev/lara, d1y/cyanide-ios, hxhlb, tomt000, rpetrich, Julio Verne, leminlimez и участники Cyanide. [github.com/kolbicz/Cyanide](https://github.com/kolbicz/Cyanide).
-- **Larp-iOS / Larp contributors** — upstream native visual core из `Sileo-lite/Sources/Larp-iOS-main`: Gravity 2 (CoreMotion/NSInvocation), Home Snow, Icon Shapes, Icon Bounce, Cylinder, TweakLoader-хелперы, `AnimeClock.h` и GIF-ресурсы FlexClock. Исходники и лицензии лежат в этой папке; используются Julio Verne's Gravity-происхождение и наработки Cyanide/сообщества. [github.com/Lumid-Off/Larp-iOS](https://github.com/Lumid-Off/Larp-iOS).
+- **Larp-iOS / Larp contributors** — upstream native visual core из `Sileo-lite/Sources/Larp-iOS-main`: Gravity 2 (CoreMotion/NSInvocation), Home Snow, Icon Shapes, TweakLoader-хелперы, `NativeTweaks.m` (включая Status Clock/Status Bar Colors/Island Glow), `AnimeClock.h` и GIF-ресурсы FlexClock. Экспериментальные Icon Bounce/Cylinder остаются в upstream-дереве, но с build 13 не публикуются. Исходники и лицензии лежат в этой папке; используются Julio Verne's Gravity-происхождение и наработки Cyanide/сообщества. [github.com/Lumid-Off/Larp-iOS](https://github.com/Lumid-Off/Larp-iOS).
 - **tr3tol / FlexClock** — anime digit GIF artwork и источник вдохновения для `AnimeClock.h`; artwork остаётся собственностью авторов, исходные файлы и provenance сохранены. [github.com/tr3tol/FlexClock](https://github.com/tr3tol/FlexClock).
 - **yandevelop** — AniTime name и оригинальная концепция анимированных lock-screen character clock; реализация Sileo-lite основана на Larp AnimeClock/FlexClock. [github.com/yandevelop/AniTime](https://github.com/yandevelop/AniTime).
 - **RomashkaTea / Fluidity** — animation-speed tweak logic, GPL-3.0. [github.com/RomashkaTea/Fluidity](https://github.com/RomashkaTea/Fluidity).

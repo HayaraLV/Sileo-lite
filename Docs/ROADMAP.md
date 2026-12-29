@@ -1,6 +1,6 @@
 # Sileo-lite: состояние и roadmap
 
-Обновлено: 2026-12-29. Это рабочий план, а не обещание сроков. Всё, что помечено «проверено», подтверждено сборкой/тестами/логом на физическом iPhone 14 Pro (iOS 27.2.1), если не указано иное.
+Обновлено: 2026-12-29. Это рабочий план, а не обещание сроков. Всё, что помечено «проверено», подтверждено сборкой/тестами/логом на физическом iPhone 14 Pro (iOS 27.2.1), если не указано иное. **Поддержка:** все устройства на **iOS 27.0–27.2.1**; протестировано на **iPhone 16 Pro и iPhone 14 Pro (оба на iOS 27.2.1)**.
 
 ## Уже сделано
 
@@ -12,7 +12,13 @@
 - [x] Gravity 2.0.0 на новом Larp CoreMotion/NSInvocation core: live 35 иконок, Tilt & Shake, штатный `on_cleanup` → `sileo_gravity_stop`.
 - [x] Gravity 2.0.1 (build 11): cleanup, не выполненный при отсоединённом RemoteCall, запоминается и повторяется при следующем connect; выключенный пакет дополнительно получает force-stop. Tilt/shake: 20 Гц CoreMotion, порог 0.5 g, восходящий shake-импульс с magnitude 1.5. Проверено сборкой и тестами; физическое встряхивание не автоматизировано.
 - [x] v1.0.0: обычный прогон 53 теста (44 прошло, 9 live пропущено). Safari-тест перенесён последним (`testLiveZOpenURLThroughSpringBoard`), после чего полный недеструктивный live-прогон прошёл: 52 теста, 0 падений. До этой перестановки комбинированный прогон с Safari-тестом в середине дал watchdog panic (счётчик `panic-full` — 60); один Snow/Icon Shapes/Icon Bounce/Cylinder прогон получил временные `libkrw` timeouts и прошёл при повторе. Destructive respring не запускался.
-- [x] Live Snow, Icon Shapes (13 иконок), Icon Bounce, Cylinder: native apply/cleanup каждого через JS bridge.
+- [x] **Build 13: lifecycle-hang исправлен.** `RemoteCallBridge` сериализует `connect()` и `suspendForBackground()`: background-цикл резервируется сразу, suspend ждёт до 10 с уже идущую инициализацию, новый connect во время цикла отклоняется, foreground ждёт завершения suspend. Устранена гонка, из-за которой `Session initialization failed` блокировал cleanup Gravity/AniTime. Live: отложенный cleanup и connect↔suspend прошли.
+- [x] **Build 13: PNG в Orbit выбирается нажатием на строку.** Удалена неработавшая accessory-кнопка; `image`-поле открывает picker, заполненное — меню замены/сброса. Live native apply/cleanup Orbit сохранён; сам тап не снят на видео (iPhone Mirroring недоступен).
+- [x] **Build 13: Snow исправлен на сверху-вниз**, `emissionLongitude π`; unit-тест обновлён. Визуально на экране не записывалось.
+- [x] **Build 13: Icon Shapes square и custom PNG-маска** (alpha-канал), live apply/restore подтверждён; `tripleDrop` убран из picker, но остаётся в native.
+- [x] **Build 13: новые Status Clock, Status Bar Colors и Island Glow** — live apply/cleanup, config, pending cleanup и force-stop. Island Glow требует Dynamic Island.
+- [x] **Build 13: проверки.** Обычный прогон — 57 выполнено, 13 live пропущено, 44 прошло, 0 падений; полный недеструктивный — 56 тестов, 0 падений. `panic-full` — 60, новых нет. Debug build 13 установлен и запущен; каталог и welcome — 8 пакетов, Runtime не стартовал.
+- [x] Live Snow, Icon Shapes (включая square/custom), Sileo Orbit (включая custom PNG), Status Clock, Status Bar Colors, Island Glow: native apply/cleanup каждого через JS bridge.
 - [x] Live Sileo Orbit: настоящая иконка приложения применена в SpringBoard, cleanup снял окно; эффект пережил RemoteCall suspension в background и был снят после foreground.
 - [x] Visual-эффект с `background: persist` переживает RemoteCall suspension, не снимается при уходе в Home Screen.
 - [x] Destructive live respring: teardown до payload, SpringBoard PID 37→625, завершение приложения после respring; новых `panic-full` нет (57 файлов до и после).
@@ -23,7 +29,7 @@
 - [x] Confirm в очереди запускает compat-транзакцию; после завершения download-lock сбрасывается, а кнопки Install/Modify не блокируются устаревшим lock.
 - [x] Вкладка Packages показывает весь каталог репозитория, а не только установленные пакеты; на устройстве подтверждён `Package list loaded ... count=6`.
 - [x] Встроенная библиотека автоматически пере-пинит изменённый HTTPS-index при публикации; пользовательские источники по-прежнему требуют проверки смены digest.
-- [x] IPA больше не содержит `.deb`; публикуются только шесть визуалов. Четыре старых встроенных test/demo-пакета автоматически удалены с устройства, устаревшие queue-действия отброшены.
+- [x] IPA больше не содержит `.deb`; в build 13 публикуются восемь визуалов. Четыре старых встроенных test/demo-пакета автоматически удалены с устройства, устаревшие queue-действия отброшены.
 - [x] Локальный `.deb`: Install больше не блокируется непустой очередью. После успешной установки заменяются только queue-действия для изменившихся пакетов; на устройстве подтверждено `Local review install button ... enabled=true queue=4`, затем реальными локальными установками Gravity и Sileo Orbit при очереди 4 (она стала 2; Icon Bounce/Icon Shapes сохранились).
 - [x] Встроенные **Install/Update** и **Update All** применяют действия напрямую через `applyBuiltInQueueActions`, без белого Downloads-popup; Update All обновляет только update-действия, pending install-действия сохраняются. На устройстве Gravity обновлён до 2.0.0, остальные репозиторные твики установлены.
 - [x] Категории внутри репозитория показывают установленные пакеты; `repository category count :: Tweaks=6`.
@@ -37,23 +43,23 @@
 
 - [x] Manifest `activation`: `persistent` (switch) и `action` (кнопка Run, engine освобождается сразу).
 - [x] `on_cleanup(function)` — общий контракт восстановления для будущих цветовых/визуальных твиков.
-- [x] Generic native visual bridges: Gravity (`tilt/fall/shake`, strength, bounce), Snow (density/size/speed/fillScreen), Icon Shapes, Icon Bounce, Cylinder; `on_cleanup` для каждого.
+- [x] Generic native visual bridges: Gravity (`tilt/fall/shake`, strength, bounce), Snow (density/size/speed/fillScreen), Icon Shapes (circle/heart/square/custom PNG), Sileo Orbit, AniTime, Status Clock, Status Bar Colors, Island Glow; `on_cleanup` для каждого.
 - [x] Собственный Sileo Orbit: PNG настоящей иконки из app bundle → SpringBoard overlay → две `CABasicAnimation`; параметры speed/size/range, `background: persist`, cleanup.
 - [x] Sileo Orbit 1.1.0: собственный PNG через новое config-поле `image`; `SileoImageStorage` нормализует любой PNG в прозрачный квадрат 512×512, поэтому размер файла/пропорции не меняют размер на экране; отображаемый размер задаёт только параметр `size`. Live-тест `LIVE_ORBIT_CUSTOM_APPLY=true` / `STOP=true` прошёл.
 - [x] AniTime 1.0.0: lock-screen character clock из Larp `AnimeClock.h`/FlexClock с анимированными/статическими цифрами, секундами, высотой, offset и tint. Добавлены bridge-функции `sileo_anitime_*`, `on_cleanup`, pending cleanup, force-stop и 22 оригинальных GIF-ресурса. Live-тест apply/stop прошёл.
-- [x] Config-UI `image`: выбор PNG в Files, меню «Use Built-in Icon», нормализация 512×512 и сохранение в app-контейнере.
+- [x] Config-UI `image`: нажатие на строку открывает выбор PNG в Files; заполненное поле — меню «Change PNG… / Use Built-in / Cancel»; нормализация 512×512 и сохранение в app-контейнере. Pre-b13 неработавшая accessory-кнопка удалена.
 - [x] `background: persist` в manifest: native-эффект остаётся в SpringBoard после ухода приложения в фон; RemoteCall/carrier всё равно отключаются.
 - [x] Runtime-управление перенесено из нижней вкладки в секцию **Runtime** внизу меню по аватару на Featured; News-вкладка удалена, вкладок четыре. Секция меню содержит только preflight/запуск Runtime — список твиков из неё убран, чтобы не ломать вёрстку меню. Твики остались в **Packages**: в карточке пакета switch включения/выключения, **Run** для action-твиков и **Change** для конфигурации; включение при незапущенном Runtime предлагает его запустить.
 - [x] Удаление свайпом применяет `.remove` напрямую; шесть pending removals применились одной транзакцией.
 - [x] Альтернативные иконки: 28 вариантов (26 официальных Sileo + Larp/Terminus из 1024px ассетов); выбор и возврат на stock проверены на устройстве.
 - [x] Карточка установленного пакета: кнопка **Change** для любого непустого `config`.
 - [x] `color` редактируется системным `UIColorWell`; sliders, toggles, pickers уже были и остаются.
-- [x] Gravity 2.0.1, Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit 1.1.0 и AniTime 1.0.0 — семь визуалов в репозитории. One-shot Open Settings/Open Safari и test fixtures Lumen/Aurora выведены из поставки и публикации.
+- [x] **Восемь визуалов в репозитории (build 13):** Gravity 2.0.1, Snow 1.0.0, Icon Shapes 1.1.0, Sileo Orbit 1.1.0, AniTime 1.0.0, Status Clock 1.0.0, Status Bar Colors 1.0.0, Island Glow 1.0.0. One-shot Open Settings/Open Safari, Lumen/Aurora fixtures и демо Icon Bounce/Cylinder выведены из поставки и публикации; их установленные пакеты удаляются автоматически.
 
 ### Библиотека
 
 - [x] GitHub Pages: [hayaralv.github.io/Sileo-lite/](https://hayaralv.github.io/Sileo-lite/).
-- [x] `site/library.json` с семью визуальными твиками; `site/welcome.json` для приветствия.
+- [x] `site/library.json` с восемью визуальными твиками; `site/welcome.json` для приветствия с заявленной поддержкой iOS 27.0–27.2.1.
 - [x] Debian-репозиторий `site/repo/` с `Packages` и `debs/*.deb`; он встроен в приложение как источник **Sileo-lite Library**.
 - [x] `Tools/build_library_site.py` собирает `.deb` из исходников во временный каталог и публикует только репозиторий; отдельные demo-`.deb` в IPA не входят.
 - [x] Генератор [`Tools/build_library_site.py`](../Tools/build_library_site.py) проверяет id/version и SHA-256, копирует пакеты и пересобирает индексы.
@@ -81,11 +87,11 @@
 - тесты: roundtrip «собрать → импортировать своим же `PackageManager` → сверить SHA/manifest», path traversal, лимиты, запрет native runtime;
 - никаких maintainer scripts, подписи или native-инъекций даже в будущем.
 
-Почему отложено: сначала нужны надёжная модель твиков, реальные визуальные примеры (Gravity, Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit, AniTime) и публичная библиотека. Сборщик должен переиспользовать уже проверенные manifest/verifier/sandbox, а не создавать второй несовместимый формат.
+Почему отложено: сначала нужны надёжная модель твиков, реальные визуальные примеры (Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors, Island Glow) и публичная библиотека. Сборщик должен переиспользовать уже проверенные manifest/verifier/sandbox, а не создавать второй несовместимый формат.
 
 ### 2. Следующие визуальные твики
 
-Уже есть: Gravity 2.0.1 (tilt/fall/shake), Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit 1.1.0 (custom PNG) и AniTime 1.0.0. Кандидаты дальше:
+Уже есть: Gravity 2.0.1 (tilt/fall/shake), Snow, Icon Shapes 1.1.0 (square/custom PNG), Sileo Orbit 1.1.0 (custom PNG), AniTime 1.0.0, Status Clock, Status Bar Colors и Island Glow. Кандидаты дальше:
 
 - [ ] **Realtime-применение параметров** при перетаскивании ползунков (отложено пользователем). Сейчас изменения конфигурации применяются после сохранения с перезапуском твика; нужно добавить лёгкий preview-callback из конфиг-UI в runtime без полного teardown.
 - [ ] **Анимационный «всплеск» при включении твика** (отложено пользователем). В первые миллисекунды виден эффект/загрузка всех элементов, затем остаётся только выбранный; нужно убрать промежуточное состояние/повторный запуск.
@@ -93,7 +99,7 @@
 
 - accent/color tweaks для SpringBoard (подсветка иконок/dock) с `on_cleanup`;
 - скрытие/изменение подписей, размеров иконок, blur/alpha/depth;
-- перенос большего числа native visual bridge из Larp (status bar/clock и т.п.) после отдельной проверки;
+- сетка Home Screen / dock columns / hide icon labels / upside-down из native-кода Larp — только после отдельной безопасной проверки и cleanup;
 - расширение Gravity (наклон, сила shake) после стресс-тестов.
 
 Критерий готовности каждого: `.deb` с manifest, `activation` и config; `on_cleanup` возвращает исходное состояние; обычные unit-тесты; opt-in live-тест на iPhone; запись в `site/library.json`; отсутствие новых panic в `systemCrashLogs`.

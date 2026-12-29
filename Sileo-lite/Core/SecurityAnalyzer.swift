@@ -61,6 +61,9 @@ enum SecurityAnalyzer {
         "sileo_cylinder_apply", "sileo_cylinder_stop",
         "sileo_icon_orbit_apply", "sileo_icon_orbit_stop",
         "sileo_anitime_apply", "sileo_anitime_stop",
+        "sileo_status_clock_apply", "sileo_status_clock_stop",
+        "sileo_statusbar_colors_apply", "sileo_statusbar_colors_stop",
+        "sileo_island_glow_apply", "sileo_island_glow_stop",
         "setTimeout", "clearTimeout", "setInterval", "clearInterval"
     ]
 
@@ -339,6 +342,24 @@ enum SecurityAnalyzer {
                             privilegedCallSeen = true
                             permissions.insert("remote-call")
                             permissions.insert("anitime")
+                            if highestKernelRisk == .none { highestKernelRisk = .low }
+                            possibleRespring = moreRestrictive(possibleRespring, .recommended)
+                        } else if name.hasPrefix("sileo_status_clock_") {
+                            privilegedCallSeen = true
+                            permissions.insert("remote-call")
+                            permissions.insert("status-clock")
+                            if highestKernelRisk == .none { highestKernelRisk = .low }
+                            possibleRespring = moreRestrictive(possibleRespring, .recommended)
+                        } else if name.hasPrefix("sileo_statusbar_colors_") {
+                            privilegedCallSeen = true
+                            permissions.insert("remote-call")
+                            permissions.insert("status-bar-colors")
+                            if highestKernelRisk == .none { highestKernelRisk = .low }
+                            possibleRespring = moreRestrictive(possibleRespring, .recommended)
+                        } else if name.hasPrefix("sileo_island_glow_") {
+                            privilegedCallSeen = true
+                            permissions.insert("remote-call")
+                            permissions.insert("island-glow")
                             if highestKernelRisk == .none { highestKernelRisk = .low }
                             possibleRespring = moreRestrictive(possibleRespring, .recommended)
                         } else if name.hasPrefix("r_pref_") {

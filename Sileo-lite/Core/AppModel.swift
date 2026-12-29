@@ -249,16 +249,16 @@ final class AppModel: ObservableObject {
     }
 
     /// The app no longer bundles or publishes the one-shot Open Settings /
-    /// Open Safari demos or the two local configuration fixtures. They were
-    /// test-only packages created by earlier Sileo-lite builds. Remove those
-    /// retired packages once so an upgrade does not leave hidden, stale test
-    /// state behind. Visual tweaks with still-published IDs (including older
-    /// Gravity versions) are intentionally left installed and updatable.
+    /// Open Safari demos, the two local configuration fixtures, or the retired
+    /// Icon Bounce / Cylinder visuals. Remove those retired packages once so an
+    /// upgrade does not leave hidden or stale experimental tweaks behind.
     private static let retiredBuiltInPackageIDs: Set<String> = [
         "com.hayaralv.demo.openapp",
         "com.hayaralv.demo.opensafari",
         "com.sileolite.fixtures.aurora",
-        "com.sileolite.fixtures.library"
+        "com.sileolite.fixtures.library",
+        "com.hayaralv.demo.iconbounce",
+        "com.hayaralv.demo.cylinder"
     ]
 
     private func cleanupRetiredBuiltInPackages() async {
@@ -782,6 +782,67 @@ final class AppModel: ObservableObject {
                                   detail: aniTimeEnabled ? "enabled" : "disabled")
             } else {
                 AppLog.shared.log(.warning, .runtime, "AniTime cleanup deferred", detail: aniTimeCleanup.1)
+            }
+            let snowEnabled = installed.contains {
+                $0.packageID == "com.hayaralv.demo.snow" && $0.enabled
+            }
+            let snowCleanup = snowEnabled
+                ? SileoLiteVisualTweaks.flushPendingSnowCleanup()
+                : SileoLiteVisualTweaks.forceSnowStop()
+            if snowCleanup.0 {
+                AppLog.shared.log(.debug, .runtime, "Snow cleanup checked",
+                                  detail: snowEnabled ? "enabled" : "disabled")
+            } else {
+                AppLog.shared.log(.warning, .runtime, "Snow cleanup deferred", detail: snowCleanup.1)
+            }
+            let shapesEnabled = installed.contains {
+                $0.packageID == "com.hayaralv.demo.iconshapes" && $0.enabled
+            }
+            let shapesCleanup = shapesEnabled
+                ? SileoLiteVisualTweaks.flushPendingIconShapesCleanup()
+                : SileoLiteVisualTweaks.forceIconShapesStop()
+            if shapesCleanup.0 {
+                AppLog.shared.log(.debug, .runtime, "Icon Shapes cleanup checked",
+                                  detail: shapesEnabled ? "enabled" : "disabled")
+            } else {
+                AppLog.shared.log(.warning, .runtime, "Icon Shapes cleanup deferred", detail: shapesCleanup.1)
+            }
+            let statusClockEnabled = installed.contains {
+                $0.packageID == "com.hayaralv.demo.statusclock" && $0.enabled
+            }
+            let statusClockCleanup = statusClockEnabled
+                ? SileoLiteVisualTweaks.flushPendingStatusClockCleanup()
+                : SileoLiteVisualTweaks.forceStatusClockStop()
+            if statusClockCleanup.0 {
+                AppLog.shared.log(.debug, .runtime, "Status clock cleanup checked",
+                                  detail: statusClockEnabled ? "enabled" : "disabled")
+            } else {
+                AppLog.shared.log(.warning, .runtime, "Status clock cleanup deferred", detail: statusClockCleanup.1)
+            }
+            let statusBarColorsEnabled = installed.contains {
+                $0.packageID == "com.hayaralv.demo.statusbarcolors" && $0.enabled
+            }
+            let statusBarColorsCleanup = statusBarColorsEnabled
+                ? SileoLiteVisualTweaks.flushPendingStatusBarColorsCleanup()
+                : SileoLiteVisualTweaks.forceStatusBarColorsStop()
+            if statusBarColorsCleanup.0 {
+                AppLog.shared.log(.debug, .runtime, "Status bar colors cleanup checked",
+                                  detail: statusBarColorsEnabled ? "enabled" : "disabled")
+            } else {
+                AppLog.shared.log(.warning, .runtime, "Status bar colors cleanup deferred",
+                                  detail: statusBarColorsCleanup.1)
+            }
+            let islandGlowEnabled = installed.contains {
+                $0.packageID == "com.hayaralv.demo.islandglow" && $0.enabled
+            }
+            let islandGlowCleanup = islandGlowEnabled
+                ? SileoLiteVisualTweaks.flushPendingIslandGlowCleanup()
+                : SileoLiteVisualTweaks.forceIslandGlowStop()
+            if islandGlowCleanup.0 {
+                AppLog.shared.log(.debug, .runtime, "Island Glow cleanup checked",
+                                  detail: islandGlowEnabled ? "enabled" : "disabled")
+            } else {
+                AppLog.shared.log(.warning, .runtime, "Island Glow cleanup deferred", detail: islandGlowCleanup.1)
             }
             await restoreRuntimeIfConnected()
         }

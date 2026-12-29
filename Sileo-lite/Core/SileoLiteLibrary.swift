@@ -17,7 +17,7 @@ enum SileoLiteLibrary {
         eyebrow: "HAYARALV / SILEO-LITE",
         title: "Welcome to Sileo-lite.",
         message: "One place for real JavaScript tweaks that run through SpringBoard RemoteCall. Read the library, install a .deb, then enable, run and configure it from its package card in Packages. Start Kernel R/W + RemoteCall from the Runtime section of the profile menu.",
-        notice: "v1.0.0 · stable release, unsigned. Kernel R/W, RemoteCall and visual tweaks can restart your device or cause a kernel panic. Use a test device.",
+        notice: "v1.0.0 · stable release, unsigned. Kernel R/W, RemoteCall and visual tweaks can restart your device or cause a kernel panic. Use a test device. Supports all devices on iOS 27.0–27.2.1; tested on iPhone 16 Pro and iPhone 14 Pro (both iOS 27.2.1).",
         libraryTitle: "Sileo-lite Library",
         librarySummary: "The live library could not be loaded. Open the site to browse the current packages."
     )

@@ -238,6 +238,162 @@ final class LiveTweakDemoTests: XCTestCase {
         await remote.teardownForLifecycle(reason: "live gravity test")
     }
 
+    @MainActor
+    func testLiveGravityAndAniTimePendingCleanupAfterBackground() async throws {
+        guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
+            throw XCTSkip("Set SILEO_LIVE_TWEAK_DEMO=1 to run the live device demo")
+        }
+        let kernel = KernelRWBridge.shared
+        await kernel.initializeKernelRW()
+        guard kernel.state == .ready else {
+            XCTFail("Kernel R/W did not initialize: \(kernel.errorMessage ?? kernel.statusMessage)")
+            return
+        }
+        let remote = RemoteCallBridge.shared
+        let connected = await remote.connect()
+        XCTAssertTrue(connected, "RemoteCall did not attach: \(remote.lastError ?? "unknown error")")
+        guard connected else { return }
+
+        let gravity = SileoLiteVisualTweaks.gravityApply(mode: "tilt", strength: 1.0, bounce: 0.35)
+        XCTAssertTrue(gravity.0, "Gravity did not apply: \(gravity.1)")
+        let aniTime = SileoLiteVisualTweaks.aniTimeApply(
+            animated: false, height: 92, offset: 0, tintHex: nil, seconds: false)
+        XCTAssertTrue(aniTime.0, "AniTime did not apply: \(aniTime.1)")
+
+        await remote.suspendForBackground()
+        XCTAssertEqual(remote.state, .disconnected)
+        let offlineGravity = SileoLiteVisualTweaks.gravityStop()
+        XCTAssertFalse(offlineGravity.0, "Offline Gravity cleanup should be deferred")
+        let offlineAniTime = SileoLiteVisualTweaks.aniTimeStop()
+        XCTAssertFalse(offlineAniTime.0, "Offline AniTime cleanup should be deferred")
+
+        let shouldReconnect = await remote.resumeAfterBackgroundIfNeeded()
+        XCTAssertTrue(shouldReconnect)
+        let reconnected = await remote.connect()
+        XCTAssertTrue(reconnected, "RemoteCall did not reattach: \(remote.lastError ?? "unknown error")")
+        let gravityCleanup = SileoLiteVisualTweaks.flushPendingGravityCleanup()
+        XCTAssertTrue(gravityCleanup.0, "Gravity deferred cleanup failed: \(gravityCleanup.1)")
+        let aniTimeCleanup = SileoLiteVisualTweaks.flushPendingAniTimeCleanup()
+        XCTAssertTrue(aniTimeCleanup.0, "AniTime deferred cleanup failed: \(aniTimeCleanup.1)")
+        await remote.teardownForLifecycle(reason: "live gravity/anitime pending cleanup test")
+    }
+
+    /// Starts a real RemoteCall initialization and immediately suspends the
+    /// carrier. The bridge must wait for the in-flight attach before suspending
+    /// and then attach cleanly after foreground. This is the rapid lifecycle
+    /// race that previously left the session permanently failed.
+    @MainActor
+    func testLiveSuspendDuringConnectKeepsNextSessionHealthy() async throws {
+        guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
+            throw XCTSkip("Set SILEO_LIVE_TWEAK_DEMO=1 to run the live device demo")
+        }
+        let kernel = KernelRWBridge.shared
+        await kernel.initializeKernelRW()
+        guard kernel.state == .ready else {
+            XCTFail("Kernel R/W did not initialize: \(kernel.errorMessage ?? kernel.statusMessage)")
+            return
+        }
+        let remote = RemoteCallBridge.shared
+        await remote.disconnect(keepEngine: true)
+        let connectTask = Task { await remote.connect() }
+        var sawInitializing = false
+        for _ in 0..<100 {
+            if remote.state == .initializing { sawInitializing = true; break }
+            try await Task.sleep(nanoseconds: 20_000_000)
+        }
+        XCTAssertTrue(sawInitializing, "RemoteCall connect never reached initializing")
+        await remote.suspendForBackground()
+        _ = await connectTask.value
+        XCTAssertEqual(remote.state, .disconnected)
+        let shouldReconnect = await remote.resumeAfterBackgroundIfNeeded()
+        XCTAssertTrue(shouldReconnect)
+        let reconnected = await remote.connect()
+        XCTAssertTrue(reconnected, "RemoteCall did not reattach after the connect/suspend race: \(remote.lastError ?? "unknown error")")
+        await remote.teardownForLifecycle(reason: "live connect/suspend race test")
+    }
+
+    @MainActor
+    func testLiveStatusClockStatusBarColorsAndIslandGlowApplyAndRestore() async throws {
+        guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
+            throw XCTSkip("Set SILEO_LIVE_TWEAK_DEMO=1 to run the live device demo")
+        }
+        let kernel = KernelRWBridge.shared
+        await kernel.initializeKernelRW()
+        guard kernel.state == .ready else {
+            XCTFail("Kernel R/W did not initialize: \(kernel.errorMessage ?? kernel.statusMessage)")
+            return
+        }
+        let remote = RemoteCallBridge.shared
+        let connected = await remote.connect()
+        XCTAssertTrue(connected, "RemoteCall did not attach: \(remote.lastError ?? "unknown error")")
+        guard connected else { return }
+
+        let clock = SileoLiteVisualTweaks.statusClockApply(format: "HH:mm:ss")
+        XCTAssertTrue(clock.0, "Status Clock did not apply: \(clock.1)")
+        let colors = SileoLiteVisualTweaks.statusBarColorsApply(
+            wifi: "#39D5FF", cellular: "#A783FF", network: "#FFB755", battery: "#4BDF88")
+        XCTAssertTrue(colors.0, "Status Bar Colors did not apply: \(colors.1)")
+        let glow = SileoLiteVisualTweaks.islandGlowApply(
+            color: "#AF52DE", radius: 18, opacity: 0.8, keepVisible: true)
+        XCTAssertTrue(glow.0, "Island Glow did not apply: \(glow.1)")
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+
+        let clockStop = SileoLiteVisualTweaks.statusClockStop()
+        XCTAssertTrue(clockStop.0, "Status Clock did not restore: \(clockStop.1)")
+        let colorsStop = SileoLiteVisualTweaks.statusBarColorsStop()
+        XCTAssertTrue(colorsStop.0, "Status Bar Colors did not restore: \(colorsStop.1)")
+        let glowStop = SileoLiteVisualTweaks.islandGlowStop()
+        XCTAssertTrue(glowStop.0, "Island Glow did not restore: \(glowStop.1)")
+        await remote.teardownForLifecycle(reason: "live status bar/island test")
+    }
+
+    @MainActor
+    func testLiveIconShapesSquareAndCustomMask() async throws {
+        guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
+            throw XCTSkip("Set SILEO_LIVE_TWEAK_DEMO=1 to run the live device demo")
+        }
+        let kernel = KernelRWBridge.shared
+        await kernel.initializeKernelRW()
+        guard kernel.state == .ready else {
+            XCTFail("Kernel R/W did not initialize: \(kernel.errorMessage ?? kernel.statusMessage)")
+            return
+        }
+        let remote = RemoteCallBridge.shared
+        let connected = await remote.connect()
+        XCTAssertTrue(connected, "RemoteCall did not attach: \(remote.lastError ?? "unknown error")")
+        guard connected else { return }
+
+        let square = SileoLiteVisualTweaks.iconShapesApply(shape: 3)
+        XCTAssertTrue(square.0, "Square mask did not apply: \(square.1)")
+        XCTAssertTrue(square.1.contains("Square"), "Unexpected square reply: \(square.1)")
+        XCTAssertTrue(SileoLiteVisualTweaks.iconShapesStop().0)
+
+        let source = FileManager.default.temporaryDirectory
+            .appendingPathComponent("live-icon-mask-\(UUID().uuidString).png")
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = false
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 96, height: 96), format: format)
+        let mask = renderer.image { context in
+            UIColor.white.setFill()
+            context.fill(CGRect(x: 18, y: 18, width: 60, height: 60))
+        }
+        try XCTUnwrap(mask.pngData()).write(to: source)
+        let storedPath = try SileoImageStorage.importPNG(
+            from: source, packageID: "com.sileolite.live.shapes", key: "customMask")
+        defer {
+            if let storedURL = SileoImageStorage.fileURL(for: storedPath) {
+                try? FileManager.default.removeItem(at: storedURL)
+            }
+            try? FileManager.default.removeItem(at: source)
+        }
+        let custom = SileoLiteVisualTweaks.iconShapesApply(shape: 4, customMaskPath: storedPath)
+        XCTAssertTrue(custom.0, "Custom mask did not apply: \(custom.1)")
+        XCTAssertTrue(custom.1.contains("Custom"), "Unexpected custom mask reply: \(custom.1)")
+        XCTAssertTrue(SileoLiteVisualTweaks.iconShapesStop().0)
+        await remote.teardownForLifecycle(reason: "live icon-shape custom mask test")
+    }
+
     /// Runs the AniTime package through the same JavaScriptCore/native bridge
     /// path. The lock-screen-only overlay stays hidden while the app is in the
     /// foreground, but the native session and cleanup are real.
