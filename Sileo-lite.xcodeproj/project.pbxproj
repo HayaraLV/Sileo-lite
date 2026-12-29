@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2483BA360DE64541A57B4D67 /* FlexClock in Resources */ = {isa = PBXBuildFile; fileRef = 40BBC1734FE94313B570ACA3 /* FlexClock */; };
 		00410166D98527253AB2535B /* vm.m in Sources */ = {isa = PBXBuildFile; fileRef = C69DC4F259CEA0AAF06B0478 /* vm.m */; };
 		012697300AE89BDDA3D85F25 /* UIColor-ThemeColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59717352797061E23A703813 /* UIColor-ThemeColors.swift */; };
 		0130BCF39FE45A405FCC60D5 /* FeaturedBaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DCFF3D3A8D5E8EC36FAC706 /* FeaturedBaseView.swift */; };
@@ -412,6 +413,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		40BBC1734FE94313B570ACA3 /* FlexClock */ = {isa = PBXFileReference; lastKnownFileType = folder; name = FlexClock; path = "Sileo-lite/Sources/Larp-iOS-main/lara/Resources/FlexClock"; sourceTree = SOURCE_ROOT; };
 		002AC82BCB4F57BF401E1AE0 /* ClockLayout.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = ClockLayout.m; sourceTree = "<group>"; };
 		007C591C25F5EA2BABA9CAA5 /* DepictionSpacerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepictionSpacerView.swift; sourceTree = "<group>"; };
 		007F7150ED6B27E89A774499 /* FeaturedViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = FeaturedViewController.xib; sourceTree = "<group>"; };
@@ -1924,6 +1926,7 @@
 			isa = PBXGroup;
 			children = (
 				27DB61DF61BAE4F15AF48A11 /* JavaScript */,
+				40BBC1734FE94313B570ACA3 /* FlexClock */,
 				A473B8B060F8D8C74D420195 /* BlueLemonade@2x.png */,
 				9A858898AA3F78DB0E3D1126 /* BlueLemonade@3x.png */,
 				F8DBECCE6242BF1E2534B627 /* BlueLemonade~ipad@2x.png */,
@@ -2150,6 +2153,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				5FAEC12EBC3EAC93408B7382 /* Assets.xcassets in Resources */,
+				2483BA360DE64541A57B4D67 /* FlexClock in Resources */,
 				5CD49C29870E670077F85F4D /* BlueLemonade@2x.png in Resources */,
 				B40B09DE82C0E60B58D825CE /* BlueLemonade@3x.png in Resources */,
 				122AC41489ED4ACB98C0DEF9 /* BlueLemonade~ipad@2x.png in Resources */,
@@ -2633,7 +2637,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = VFGLP57Q4B;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -2650,7 +2654,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
-				MARKETING_VERSION = 0.0.1;
+				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -2705,7 +2709,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = VFGLP57Q4B;
 				ENABLE_PREVIEWS = YES;
@@ -2728,7 +2732,7 @@
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.5;
-				MARKETING_VERSION = 0.0.1;
+				MARKETING_VERSION = 1.0.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

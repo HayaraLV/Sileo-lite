@@ -60,6 +60,7 @@ enum SecurityAnalyzer {
         "sileo_icon_bounce_apply", "sileo_icon_bounce_stop",
         "sileo_cylinder_apply", "sileo_cylinder_stop",
         "sileo_icon_orbit_apply", "sileo_icon_orbit_stop",
+        "sileo_anitime_apply", "sileo_anitime_stop",
         "setTimeout", "clearTimeout", "setInterval", "clearInterval"
     ]
 
@@ -332,6 +333,12 @@ enum SecurityAnalyzer {
                             privilegedCallSeen = true
                             permissions.insert("remote-call")
                             permissions.insert("sileo-icon-orbit")
+                            if highestKernelRisk == .none { highestKernelRisk = .low }
+                            possibleRespring = moreRestrictive(possibleRespring, .recommended)
+                        } else if name.hasPrefix("sileo_anitime_") {
+                            privilegedCallSeen = true
+                            permissions.insert("remote-call")
+                            permissions.insert("anitime")
                             if highestKernelRisk == .none { highestKernelRisk = .low }
                             possibleRespring = moreRestrictive(possibleRespring, .recommended)
                         } else if name.hasPrefix("r_pref_") {

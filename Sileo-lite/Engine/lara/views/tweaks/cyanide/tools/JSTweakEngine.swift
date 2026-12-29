@@ -430,6 +430,11 @@ final class JSTweakEngine {
             guard let value = options.objectForKeyedSubscript(key), !value.isUndefined else { return fallback }
             return value.toInt32()
         }
+        func stringOption(_ options: JSValue, _ key: String, default fallback: String = "") -> String {
+            guard let value = options.objectForKeyedSubscript(key),
+                  !value.isUndefined, !value.isNull else { return fallback }
+            return value.toString() ?? fallback
+        }
 
         let gravityApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
             guard let self, self.isActive(gen) else { return NSNumber(value: false) }
@@ -525,10 +530,12 @@ final class JSTweakEngine {
 
         let orbitApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
             guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let customImage = stringOption(options, "customPNG")
             let result = SileoLiteVisualTweaks.sileoOrbitApply(
                 speed: doubleOption(options, "speed", default: 6.0),
                 size: doubleOption(options, "size", default: 64.0),
-                range: doubleOption(options, "range", default: 0.9))
+                range: doubleOption(options, "range", default: 0.9),
+                customImagePath: customImage)
             self.log("sileo_icon_orbit_apply -> \(result.0 ? "ok" : "failed"): \(result.1)")
             return NSNumber(value: result.0)
         }
@@ -541,6 +548,28 @@ final class JSTweakEngine {
             return NSNumber(value: result.0)
         }
         install("sileo_icon_orbit_stop", orbitStop, in: ctx)
+
+        let aniTimeApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let tint = stringOption(options, "tint")
+            let result = SileoLiteVisualTweaks.aniTimeApply(
+                animated: boolOption(options, "animated", default: true),
+                height: doubleOption(options, "height", default: 92.0),
+                offset: doubleOption(options, "offset", default: 0.0),
+                tintHex: tint.isEmpty ? nil : tint,
+                seconds: boolOption(options, "seconds", default: false))
+            self.log("sileo_anitime_apply -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_anitime_apply", aniTimeApply, in: ctx)
+
+        let aniTimeStop: @convention(block) () -> NSNumber = { [weak self] in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.aniTimeStop()
+            self.log("sileo_anitime_stop -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_anitime_stop", aniTimeStop, in: ctx)
     }
 
     private func makeTimer(fn: JSValue, delay: JSValue, repeating: Bool, gen: UInt64) -> NSNumber {

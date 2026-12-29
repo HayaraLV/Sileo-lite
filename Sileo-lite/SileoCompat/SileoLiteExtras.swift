@@ -1,5 +1,6 @@
 import UIKit
 import WebKit
+import UniformTypeIdentifiers
 
 // New Sileo-lite menus drawn with the original Sileo table/cell theme.
 // They use Sileo-lite's own diagnostics, logging, security policy and runtime.
@@ -354,11 +355,12 @@ final class SileoLitePackageOptionsController: SileoTableViewController {
     }
 }
 
-final class SileoConfigViewController: SileoTableViewController, UITextFieldDelegate {
+final class SileoConfigViewController: SileoTableViewController, UITextFieldDelegate, UIDocumentPickerDelegate {
     let packageID: String
     private var record: InstalledPackage? { compatMain { AppModel.shared.installedPackage(for: packageID) } }
     private var draft: [String: String] = [:]
     private var fields: [ConfigField] = []
+    private var pendingImageKey: String?
     init(packageID: String) { self.packageID = packageID; super.init(style: .grouped) }
     required init?(coder: NSCoder) { fatalError() }
     override func viewDidLoad() {
@@ -418,6 +420,23 @@ final class SileoConfigViewController: SileoTableViewController, UITextFieldDele
             well.addTarget(self, action: #selector(colorChanged(_:)), for: .valueChanged)
             cell.accessoryView = well
             cell.detailTextLabel?.text = value
+        case .image:
+            let button = UIButton(type: .system)
+            button.setTitle(value.isEmpty ? "Built-in ▾" : "Custom ▾", for: .normal)
+            button.tag = indexPath.row
+            button.showsMenuAsPrimaryAction = true
+            var actions: [UIAction] = [
+                UIAction(title: "Choose PNG…") { [weak self] _ in self?.chooseImage(for: field) }
+            ]
+            if !value.isEmpty {
+                actions.append(UIAction(title: "Use Built-in Icon", attributes: .destructive) { [weak self] _ in
+                    self?.update(field.key, "")
+                    self?.tableView.reloadData()
+                })
+            }
+            button.menu = UIMenu(children: actions)
+            cell.accessoryView = button
+            cell.detailTextLabel?.text = value.isEmpty ? "Built-in Sileo icon" : "Custom PNG · normalized 512×512"
         case .text, .number:
             let tf = UITextField(frame: CGRect(x: 0, y: 0, width: 170, height: 34)); tf.text = value; tf.textAlignment = .right; tf.tag = indexPath.row; tf.delegate = self; tf.keyboardType = field.type == .number ? .decimalPad : .default; tf.autocorrectionType = .no; tf.autocapitalizationType = .none; tf.textColor = .sileoLabel; tf.addTarget(self, action: #selector(textChanged(_:)), for: .editingChanged); cell.accessoryView = tf
         }
@@ -440,6 +459,46 @@ final class SileoConfigViewController: SileoTableViewController, UITextFieldDele
         if let cell = s.superview?.superview as? UITableViewCell { cell.detailTextLabel?.text = v }
     }
     @objc private func textChanged(_ tf: UITextField) { update(fields[tf.tag].key, tf.text ?? "") }
+
+    private func chooseImage(for field: ConfigField) {
+        pendingImageKey = field.key
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.png], asCopy: true)
+        picker.delegate = self
+        picker.allowsMultipleSelection = false
+        present(picker, animated: true)
+    }
+
+    func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
+        pendingImageKey = nil
+    }
+
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        guard let key = pendingImageKey, let url = urls.first else {
+            pendingImageKey = nil
+            return
+        }
+        pendingImageKey = nil
+        let packageID = self.packageID
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            do {
+                let storedPath = try SileoImageStorage.importPNG(from: url, packageID: packageID, key: key)
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    self.update(key, storedPath)
+                    self.tableView.reloadData()
+                }
+            } catch {
+                DispatchQueue.main.async {
+                    guard let self else { return }
+                    let alert = UIAlertController(title: "PNG Import Error",
+                                                  message: error.localizedDescription,
+                                                  preferredStyle: .alert)
+                    alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+                    self.present(alert, animated: true)
+                }
+            }
+        }
+    }
 }
 
 final class SileoSecurityReportViewController: SileoTableViewController {

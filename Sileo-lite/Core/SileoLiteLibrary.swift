@@ -17,7 +17,7 @@ enum SileoLiteLibrary {
         eyebrow: "HAYARALV / SILEO-LITE",
         title: "Welcome to Sileo-lite.",
         message: "One place for real JavaScript tweaks that run through SpringBoard RemoteCall. Read the library, install a .deb, then enable, run and configure it from its package card in Packages. Start Kernel R/W + RemoteCall from the Runtime section of the profile menu.",
-        notice: "beta0.0.1 · experimental and unsigned. Kernel R/W, RemoteCall and visual tweaks can restart your device or cause a kernel panic. Use a test device.",
+        notice: "v1.0.0 · stable release, unsigned. Kernel R/W, RemoteCall and visual tweaks can restart your device or cause a kernel panic. Use a test device.",
         libraryTitle: "Sileo-lite Library",
         librarySummary: "The live library could not be loaded. Open the site to browse the current packages."
     )

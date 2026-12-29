@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 @testable import Sileo_lite
 
 final class VersionAndDependencyTests: XCTestCase {
@@ -309,5 +310,84 @@ final class CatalogSanitizerTests: XCTestCase {
         XCTAssertEqual(
             result.first(where: { $0.sourceID == otherSource })?.version,
             "1.5.0")
+    }
+}
+
+final class SileoImageStorageTests: XCTestCase {
+    private var root: URL!
+
+    override func setUpWithError() throws {
+        root = FileManager.default.temporaryDirectory
+            .appendingPathComponent("sileo-image-tests-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        AppPaths.overrideRoot = root
+        try AppPaths.ensureDirectories()
+    }
+
+    override func tearDownWithError() throws {
+        AppPaths.overrideRoot = nil
+        try? FileManager.default.removeItem(at: root)
+    }
+
+    func testImageConfigValidation() {
+        let empty = ConfigField(key: "customPNG", type: .image, defaultValue: "")
+        XCTAssertTrue(PackageVerifier.configFieldValid(empty))
+        XCTAssertTrue(PackageVerifier.configFieldValid(ConfigField(
+            key: "customPNG", type: .image,
+            defaultValue: "images/com.example.orbit-customPNG.png")))
+        XCTAssertFalse(PackageVerifier.configFieldValid(ConfigField(
+            key: "customPNG", type: .image, defaultValue: "../escape.png")))
+        XCTAssertFalse(PackageVerifier.configFieldValid(ConfigField(
+            key: "customPNG", type: .image, defaultValue: "images/nested/escape.png")))
+        XCTAssertFalse(PackageVerifier.configFieldValid(ConfigField(
+            key: "customPNG", type: .image, defaultValue: "images/escape.jpg")))
+        XCTAssertTrue(SileoImageStorage.isValidStoredPath("images/a.png"))
+        XCTAssertFalse(SileoImageStorage.isValidStoredPath("images/../a.png"))
+        XCTAssertFalse(SileoImageStorage.isValidStoredPath("/images/a.png"))
+        XCTAssertNil(SileoImageStorage.fileURL(for: "images/../../outside.png"))
+    }
+
+    @MainActor
+    func testImportPNGNormalizesDifferentSourcesToFixedSquare() throws {
+        let wide = root.appendingPathComponent("wide.png")
+        try writePNG(width: 800, height: 200, to: wide)
+        let first = try SileoImageStorage.importPNG(
+            from: wide, packageID: "com.example.orbit", key: "customPNG")
+        XCTAssertEqual(first, "images/com.example.orbit-customPNG.png")
+        XCTAssertEqual(try SileoImageStorage.importPNG(
+            from: wide, packageID: "com.example.orbit", key: "customPNG"), first)
+
+        let tall = root.appendingPathComponent("tall.png")
+        try writePNG(width: 37, height: 89, to: tall)
+        let second = try SileoImageStorage.importPNG(
+            from: tall, packageID: "com.example.orbit", key: "customPNG")
+        XCTAssertEqual(second, first)
+        guard let data = SileoImageStorage.data(for: second),
+              let normalized = UIImage(data: data)?.cgImage else {
+            XCTFail("The normalized PNG could not be read back")
+            return
+        }
+        XCTAssertEqual(normalized.width, 512)
+        XCTAssertEqual(normalized.height, 512)
+
+        let invalid = root.appendingPathComponent("not-a-png.png")
+        try Data("not a png".utf8).write(to: invalid)
+        XCTAssertThrowsError(try SileoImageStorage.importPNG(
+            from: invalid, packageID: "com.example.orbit", key: "customPNG"))
+    }
+
+    @MainActor
+    private func writePNG(width: Int, height: Int, to url: URL) throws {
+        let size = CGSize(width: width, height: height)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let renderer = UIGraphicsImageRenderer(size: size, format: format)
+        let image = renderer.image { context in
+            UIColor.systemRed.setFill()
+            context.fill(CGRect(origin: .zero, size: size))
+        }
+        let data = try XCTUnwrap(image.pngData())
+        try data.write(to: url)
     }
 }

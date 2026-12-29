@@ -40,6 +40,15 @@ enum SileoCredits {
         entry("kolbicz", author: "kolbicz & Cyanide contributors",
               role: "Cyanide feature/UI ports and JavaScript tweak tooling",
               link: "https://github.com/kolbicz/Cyanide"),
+        entry("Lumid-Off", author: "Larp-iOS / Larp contributors",
+              role: "Native visual core: Gravity 2, Snow, Icon Shapes, Icon Bounce, Cylinder and AnimeClock",
+              link: "https://github.com/Lumid-Off/Larp-iOS"),
+        entry("tr3tol", author: "tr3tol / FlexClock",
+              role: "Anime character clock artwork and AniTime GIF digits",
+              link: "https://github.com/tr3tol/FlexClock"),
+        entry("yandevelop", author: "yandevelop",
+              role: "AniTime name and original animated lock-screen clock concept",
+              link: "https://github.com/yandevelop/AniTime"),
         entry("RomashkaTea", author: "RomashkaTea",
               role: "Fluidity animation tweak logic",
               link: "https://github.com/RomashkaTea/Fluidity"),
@@ -122,6 +131,17 @@ enum SileoCredits {
     Feature and UI ports, including JavaScript tweak tooling, are adapted from Cyanide under AGPL-3.0.
     Credits: opa334 (ChOma/XPF), wh1te4ever, rooootdev/lara, kolbicz, d1y/cyanide-ios, hxhlb (iPad Dock), tomt000, rpetrich (Powercuff), Julio Verne (Gravity), leminlimez (Nugget) and the Cyanide contributors.
     https://github.com/kolbicz/Cyanide
+
+    Larp-iOS / Larp contributors — native visual core
+    Gravity 2 (CoreMotion/NSInvocation), Home Snow, Icon Shapes, Icon Bounce, Cylinder, TweakLoader and AnimeClock are adapted from Larp-iOS. The upstream AnimeClock implementation was inspired by FlexClock; the bundled digit GIFs are attributed below.
+    https://github.com/Lumid-Off/Larp-iOS
+
+    FlexClock — tr3tol
+    AniTime uses the FlexClock anime digit GIF artwork. The artwork is not covered by the FlexClock source license and remains the property of its respective authors; the original GIF files and provenance are preserved. https://github.com/tr3tol/FlexClock
+    Upstream source: GNU GPL v3.0. Artwork: tr3tol/FlexClock, commit d83bab703d5ea2b99c4cbbc574a1ad53b43e4d55.
+
+    AniTime — yandevelop
+    The AniTime name and original animated lock-screen character clock concept are credited to yandevelop. This implementation is based on Larp's AnimeClock core and FlexClock artwork. https://github.com/yandevelop/AniTime
 
     Fluidity — RomashkaTea
     Animation-speed tweak logic is adapted from Fluidity under GPL-3.0.

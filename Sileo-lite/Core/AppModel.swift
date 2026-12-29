@@ -771,6 +771,18 @@ final class AppModel: ObservableObject {
             } else {
                 AppLog.shared.log(.warning, .runtime, "Gravity cleanup deferred", detail: gravityCleanup.1)
             }
+            let aniTimeEnabled = installed.contains {
+                $0.packageID == "com.hayaralv.demo.anitime" && $0.enabled
+            }
+            let aniTimeCleanup = aniTimeEnabled
+                ? SileoLiteVisualTweaks.flushPendingAniTimeCleanup()
+                : SileoLiteVisualTweaks.forceAniTimeStop()
+            if aniTimeCleanup.0 {
+                AppLog.shared.log(.debug, .runtime, "AniTime cleanup checked",
+                                  detail: aniTimeEnabled ? "enabled" : "disabled")
+            } else {
+                AppLog.shared.log(.warning, .runtime, "AniTime cleanup deferred", detail: aniTimeCleanup.1)
+            }
             await restoreRuntimeIfConnected()
         }
         await refreshDiagnostics(verifyRemote: false)

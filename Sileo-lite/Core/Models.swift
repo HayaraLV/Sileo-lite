@@ -285,7 +285,7 @@ enum TweakRuntimeKind: String, Codable, CaseIterable, Sendable {
 }
 
 enum ConfigFieldType: String, Codable, Sendable {
-    case toggle, text, color, slider, number, picker
+    case toggle, text, color, slider, number, picker, image
 }
 
 /// How Sileo-lite presents a JavaScript tweak in Runtime.

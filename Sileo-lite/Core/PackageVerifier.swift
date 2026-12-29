@@ -191,6 +191,9 @@ enum PackageVerifier {
             return value.dropFirst().allSatisfy { $0.isHexDigit }
         case .picker:
             return field.options?.isEmpty == false && field.options?.contains(field.defaultValue) == true
+        case .image:
+            if field.defaultValue.isEmpty { return true }
+            return SileoImageStorage.isValidStoredPath(field.defaultValue)
         case .text:
             return field.defaultValue.utf8.count <= 1024
         }

@@ -1,6 +1,13 @@
-# Sileo-lite beta0.0.1 (build 11) — экспериментальная сборка
+# Sileo-lite v1.0.0 (build 12) — stable release
 
-> **НЕ ПРИГОДНА К ИСПОЛЬЗОВАНИЮ.** Это ранняя beta для разработки и тестирования. Приложенный IPA не подписан и не устанавливается обычным способом на заблокированный iPhone. Kernel R/W, RemoteCall и JS-твики могут перезапустить SpringBoard, вызвать kernel panic или потерю данных. Не устанавливайте на основное устройство.
+> **Unsigned IPA и kernel-функции.** Приложенный IPA не подписан и не устанавливается обычным способом на заблокированный iPhone. Kernel R/W, RemoteCall и JS-твики могут перезапустить SpringBoard, вызвать kernel panic или потерю данных. v1.0.0 — stable-релиз для протестированных сценариев, но известные ограничения lara (включая риск `sbflush` при forceful kill с активным RemoteCall и watchdog-инцидент неверно упорядоченного live-прогона) сохраняются. Используйте тестовое устройство и backup.
+
+## Что вошло в v1.0.0
+
+- **Sileo Orbit 1.1.0: пользовательский PNG.** В карточке Orbit → **Change → Custom PNG → Choose PNG…** можно выбрать собственный PNG из Files. Файл проверяется как PNG, уменьшается и вписывается с сохранением пропорций в прозрачный квадрат 512×512 (`SileoImageStorage`). Поэтому исходные пиксели и соотношение сторон больше не влияют на размер иконки на экране: отображаемый размер задаёт только встроенный параметр **Icon Size** (40–110 pt). Вернуть стандартную иконку Sileo можно пунктом **Use Built-in Icon**. В manifest появился новый тип config-поля `image`.
+- **AniTime 1.0.0 из Larp.** Реализован lock-screen character clock на базе Larp `AnimeClock.h` и GIF-набора FlexClock: анимированные или статичные цифры, секунды, высота 40–200 pt, вертикальное смещение −100…+140 pt, необязательный tint. Доступны `sileo_anitime_apply` / `sileo_anitime_stop`, `on_cleanup`, отложенный cleanup после потери RemoteCall и force-stop stale-эффекта при выключенном пакете. В приложение встроены 22 оригинальных GIF-цифры FlexClock и notice.
+- **В repo теперь семь твиков:** Gravity 2.0.1, Snow 1.0.0, Icon Shapes 1.0.0, Icon Bounce 1.0.0, Cylinder 1.0.0, Sileo Orbit 1.1.0 и AniTime 1.0.0. Все `.deb`, `Packages`, `library.json` и landing page пересобраны; IPA по-прежнему не содержит встроенных `.deb`.
+- **Стабильность и проверка.** Обычный прогон: `TEST SUCCEEDED`, **53 выполнено, 9 live пропущено, 44 прошло, 0 падений**. Полный недеструктивный live-прогон (без destructive respring) прошёл после перестановки Safari-теста последним: **52 теста, 0 падений**. Проверены SpringBoard bindings, OpenURL, background/foreground cycle, Gravity, AniTime, Orbit с custom PNG и со стандартной иконкой, Snow/Icon Shapes/Icon Bounce/Cylinder и сохранение эффектов при RemoteCall suspension. Destructive respring-тест не запускался. `panic-full` — 60: два старых `sbflush` и один `watchdog timeout` в live-прогоне, где Safari-тест оставил тестовый хост в фоне; после перестановки Safari-теста последним новых panic нет. Snow/Icon Shapes/Icon Bounce/Cylinder один раз получил временные таймауты `libkrw` и прошёл при повторе. Debug build 12 (1.0.0) установлен и запущен на iPhone: welcome загрузил 7, каталог обновился до 7, Runtime не стартовал.
 
 ## Изменения в build 11
 
@@ -83,11 +90,12 @@ Build 7 включает все изменения build 6.
 
 ## Известные ограничения
 
-- **Unsigned IPA** — обычная установка невозможна; нужна ваша подпись/переподпись. Релиз помечен prerelease и предупреждением «НЕ ПРИГОДНА К ИСПОЛЬЗОВАНИЮ».
+- **Unsigned IPA** — обычная установка невозможна; нужна ваша подпись/переподпись. v1.0.0 не помечен prerelease, но предупреждение о kernel-рисках и известных ограничениях lara остаётся в силе.
 - **Визуальный осмотр глазами** недоступен на этом Hackintosh (iPhone Mirroring нет). Применение Sileo Orbit подтверждено native-логами и live-тестом, но не скриншотом/записью экрана.
 - **Force kill.** `on_cleanup` не выполняется, если приложение убито из app switcher; native-эффект может остаться до respring. При respring/terminate cleanup выполняется.
 - **Наблюдение по стабильности (до build 8).** 29.12 в 22:18 (локальное время устройства) появился `panic-full` с причиной `sbflush`. Он произошёл на build 7, до установки build 8. `sbflush` — известный риск forceful kill при активном RemoteCall; отдельный стресс-тест этого сценария остаётся в roadmap.
 - **Наблюдение по стабильности (во время проверки build 9).** При попытке тестового запуска с уже активным RemoteCall предыдущий процесс был принудительно убит (`SIGKILL`) до нового запуска; это дало ещё один `panic-full` `sbflush` (22:52, счётчик 59). Это не дефект UI-изменений, а сохраняющийся риск forceful kill; добавлен ранний suspend на `willResignActive`, но гарантировать очистку при SIGKILL без callback невозможно. Дальнейшие проверки выполнялись без убийства процесса с активным RemoteCall.
+- **Watchdog panic в live-тестах.** `panic-full-2026-12-29-235909.0002.ips` (23:59) — `watchdog timeout: no checkins from watchdogd in 90 seconds`. Он появился в комбинированном opt-in live-прогоне: Safari-тест оставил тестовый хост в фоне, а следующие kernel-тесты продолжили инициализацию kernel/RemoteCall. Это не обычный foreground-сценарий приложения: AppDelegate при уходе в фон штатно отцепляет RemoteCall/carrier. Safari-тест переименован в `testLiveZOpenURLThroughSpringBoard` и должен выполняться последним; destructive respring по-прежнему запускается только отдельно. Всего `panic-full` — 60.
 - **Очередь установки (UI, отложено).** Встроенные Install/Update/Replace и Update All больше не зависят от downloads-popup. Для ручных queue-действий (особенно remove) оригинальный popup на iOS 27 всё ещё может показать белую плашку на весь экран с обрезанной синей кнопкой внизу. Это [`ROADMAP.md`](../Docs/ROADMAP.md), раздел 3a.
 - **Trust.** Встроенная библиотека не подписана Ed25519; после HTTPS-pin она Trusted, но origin не подтверждён криптографически. Пользовательский источник при смене digest без подписи становится Unknown; локальный `.deb` всегда Unknown и требует подтверждения.
 - **Старый Gravity.** Установленный Gravity 1.0.0 или 2.0.0 не удаляется автоматически, потому что его ID и версия 2.0.1 всё ещё публикуются: в Packages он остаётся доступным обновлением. Retired-пакеты, которых больше нет в каталоге, удаляются.
@@ -103,6 +111,6 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 ```
 
-Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 11).
+Артефакт релиза: `Sileo-lite-v1.0.0-unsigned.ipa` (CFBundleShortVersionString 1.0.0, CFBundleVersion 12).
 
-SHA-256 IPA: `053d0ba8e8b13c2e7d625bb424a8e52c787d5e129d6870b3db73855521f00b95`
+SHA-256 IPA: `72b0229d056095532027f8f04fee644154a78f1c8d5a2a3d201fb475a49357c4`

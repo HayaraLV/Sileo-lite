@@ -84,8 +84,11 @@ final class LiveTweakDemoTests: XCTestCase {
         await remote.teardownForLifecycle(reason: "live test")
     }
 
+    /// Opens Safari, which backgrounds the test host. Keep this method
+    /// alphabetically last among the live opt-in tests so later tests never
+    /// initialize kernel/RemoteCall while the test process is backgrounded.
     @MainActor
-    func testLiveOpenURLThroughSpringBoard() async throws {
+    func testLiveZOpenURLThroughSpringBoard() async throws {
         guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
             throw XCTSkip("Set SILEO_LIVE_TWEAK_DEMO=1 to run the live device demo")
         }
@@ -233,6 +236,144 @@ final class LiveTweakDemoTests: XCTestCase {
         XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("LIVE_GRAVITY_STOP=true") }),
                       "Gravity cleanup did not run:\n\(logs.snapshot().joined(separator: "\n"))")
         await remote.teardownForLifecycle(reason: "live gravity test")
+    }
+
+    /// Runs the AniTime package through the same JavaScriptCore/native bridge
+    /// path. The lock-screen-only overlay stays hidden while the app is in the
+    /// foreground, but the native session and cleanup are real.
+    @MainActor
+    func testLiveAniTimeAppliesAndRestoresThroughJSBridge() async throws {
+        guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
+            throw XCTSkip("Set SILEO_LIVE_TWEAK_DEMO=1 to run the live device demo")
+        }
+        let kernel = KernelRWBridge.shared
+        await kernel.initializeKernelRW()
+        guard kernel.state == .ready else {
+            XCTFail("Kernel R/W did not initialize: \(kernel.errorMessage ?? kernel.statusMessage)")
+            return
+        }
+        let remote = RemoteCallBridge.shared
+        let connected = await remote.connect()
+        XCTAssertTrue(connected, "RemoteCall did not attach: \(remote.lastError ?? "unknown error")")
+        guard connected else { return }
+
+        let script = """
+        (() => {
+          var applied = sileo_anitime_apply({
+            animated: false,
+            height: 92,
+            offset: 0,
+            tint: "",
+            seconds: false
+          });
+          log("LIVE_ANITIME_APPLY=" + applied);
+          if (applied) {
+            on_cleanup(function() {
+              log("LIVE_ANITIME_STOP=" + sileo_anitime_stop());
+            });
+          }
+        })();
+        """
+        let logs = LiveLogBox()
+        let engine = JSTweakEngine(label: "live-anitime-test")
+        engine.setLogHandler { message in
+            logs.append(message)
+            AppLog.shared.log(.info, .runtime, "[LiveAniTime] \(message)")
+        }
+        let runOK: Bool = await withCheckedContinuation { continuation in
+            engine.run(script: script, name: "AniTimeDemo", values: [:]) { ok in
+                continuation.resume(returning: ok)
+            }
+        }
+        XCTAssertTrue(runOK, "JavaScriptCore rejected the AniTime test script")
+        XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("LIVE_ANITIME_APPLY=true") }),
+                      "AniTime did not apply:\n\(logs.snapshot().joined(separator: "\n"))")
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            engine.stop { continuation.resume() }
+        }
+        XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("LIVE_ANITIME_STOP=true") }),
+                      "AniTime cleanup did not run:\n\(logs.snapshot().joined(separator: "\n"))")
+        await remote.teardownForLifecycle(reason: "live anitime test")
+    }
+
+    /// Exercises the custom-PNG path of Orbit through the real JS bridge. The
+    /// image is normalized by SileoImageStorage and then transferred to
+    /// SpringBoard; the native view keeps the configured 64 pt frame.
+    @MainActor
+    func testLiveOrbitAcceptsCustomPNGThroughJSBridge() async throws {
+        guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
+            throw XCTSkip("Set SILEO_LIVE_TWEAK_DEMO=1 to run the live device demo")
+        }
+        let source = FileManager.default.temporaryDirectory
+            .appendingPathComponent("live-orbit-\(UUID().uuidString).png")
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: 96, height: 48), format: format)
+        let sourceImage = renderer.image { context in
+            UIColor.systemTeal.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 96, height: 48))
+        }
+        try XCTUnwrap(sourceImage.pngData()).write(to: source)
+        let storedPath = try SileoImageStorage.importPNG(
+            from: source, packageID: "com.sileolite.live.orbit", key: "customPNG")
+        defer {
+            if let storedURL = SileoImageStorage.fileURL(for: storedPath) {
+                try? FileManager.default.removeItem(at: storedURL)
+            }
+            try? FileManager.default.removeItem(at: source)
+        }
+        XCTAssertTrue(SileoImageStorage.data(for: storedPath)?.isEmpty == false)
+
+        let kernel = KernelRWBridge.shared
+        await kernel.initializeKernelRW()
+        guard kernel.state == .ready else {
+            XCTFail("Kernel R/W did not initialize: \(kernel.errorMessage ?? kernel.statusMessage)")
+            return
+        }
+        let remote = RemoteCallBridge.shared
+        let connected = await remote.connect()
+        XCTAssertTrue(connected, "RemoteCall did not attach: \(remote.lastError ?? "unknown error")")
+        guard connected else { return }
+
+        let script = """
+        (() => {
+          var applied = sileo_icon_orbit_apply({
+            speed: 8.0,
+            size: 64.0,
+            range: 0.9,
+            customPNG: "\(storedPath)"
+          });
+          log("LIVE_ORBIT_CUSTOM_APPLY=" + applied);
+          if (applied) {
+            on_cleanup(function() {
+              log("LIVE_ORBIT_CUSTOM_STOP=" + sileo_icon_orbit_stop());
+            });
+          }
+        })();
+        """
+        let logs = LiveLogBox()
+        let engine = JSTweakEngine(label: "live-orbit-custom-test")
+        engine.setLogHandler { message in
+            logs.append(message)
+            AppLog.shared.log(.info, .runtime, "[LiveOrbitCustom] \(message)")
+        }
+        let runOK: Bool = await withCheckedContinuation { continuation in
+            engine.run(script: script, name: "OrbitCustomPNGDemo", values: [:]) { ok in
+                continuation.resume(returning: ok)
+            }
+        }
+        XCTAssertTrue(runOK, "JavaScriptCore rejected the Orbit custom-PNG test script")
+        XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("LIVE_ORBIT_CUSTOM_APPLY=true") }),
+                      "Orbit did not accept the custom PNG:\n\(logs.snapshot().joined(separator: "\n"))")
+        try await Task.sleep(nanoseconds: 1_000_000_000)
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            engine.stop { continuation.resume() }
+        }
+        XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("LIVE_ORBIT_CUSTOM_STOP=true") }),
+                      "Orbit custom-PNG cleanup did not run:\n\(logs.snapshot().joined(separator: "\n"))")
+        await remote.teardownForLifecycle(reason: "live orbit custom png test")
     }
 
     /// Destructive opt-in check of the original repeat path: prepare a live

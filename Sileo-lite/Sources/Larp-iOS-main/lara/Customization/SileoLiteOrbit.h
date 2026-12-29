@@ -14,6 +14,7 @@
 #import <UIKit/UIKit.h>
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
+#import <ImageIO/ImageIO.h>
 
 // Included after the shared Larp helpers in NativeTweaks.m. Keeping this
 // implementation in the same translation unit lets it reuse the audited
@@ -36,6 +37,15 @@ static CGImageRef slo_icon_image(void) {
     if (!image) image = [UIImage imageNamed:@"AppIcon"];
     CGImageRef cg = image.CGImage;
     return cg ? CGImageRetain(cg) : NULL;
+}
+
+static CGImageRef slo_png_image(NSData *data) {
+    if (!data.length) return NULL;
+    CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)data, NULL);
+    if (!source) return NULL;
+    CGImageRef image = CGImageSourceCreateImageAtIndex(source, 0, NULL);
+    CFRelease(source);
+    return image;
 }
 
 static BOOL slo_remove(IGDiagnosticBridge *bridge, uint64_t app) {
@@ -94,8 +104,8 @@ static uint64_t slo_animation(IGDiagnosticBridge *bridge, const char *keyPath,
 /// enabled=false removes the overlay. speed is the horizontal period in
 /// seconds, size is the icon edge in points, and range is the fraction of the
 /// safe screen area the icon travels across (0.3...1.0).
-NSString *lara_sileo_orbit(RemoteCall *proc, bool enabled, double speed,
-                           double size, double range) {
+static NSString *slo_apply_orbit(RemoteCall *proc, bool enabled, double speed,
+                                 double size, double range, NSData *customPNG) {
     if (!proc) return @"Sileo Orbit failed: RemoteCall is not ready.";
     if (enabled && (!isfinite(speed) || !isfinite(size) || !isfinite(range) ||
                     speed < 2.0 || speed > 12.0 || size < 40.0 || size > 110.0 ||
@@ -118,11 +128,20 @@ NSString *lara_sileo_orbit(RemoteCall *proc, bool enabled, double speed,
         }
         if (!enabled) return @"Sileo Orbit removed.";
 
-        CGImageRef localIcon = slo_icon_image();
-        if (!localIcon) return @"Sileo Orbit failed: the Sileo app icon could not be loaded.";
+        BOOL usingCustom = customPNG.length > 0;
+        CGImageRef localIcon = usingCustom ? slo_png_image(customPNG) : slo_icon_image();
+        if (!localIcon) {
+            return usingCustom
+                ? @"Sileo Orbit failed: the custom PNG could not be decoded."
+                : @"Sileo Orbit failed: the Sileo app icon could not be loaded.";
+        }
         uint64_t image = fc_png_image(bridge, localIcon, nil);
         CGImageRelease(localIcon);
-        if (!image) return @"Sileo Orbit failed: the Sileo icon could not be transferred to SpringBoard.";
+        if (!image) {
+            return usingCustom
+                ? @"Sileo Orbit failed: the custom PNG could not be transferred to SpringBoard."
+                : @"Sileo Orbit failed: the Sileo icon could not be transferred to SpringBoard.";
+        }
 
         uint64_t windows = [bridge readOnMain:app selector:"windows" argument:0];
         uint64_t windowCount = windows ? [bridge send:windows selector:"count" a:0 b:0 c:0] : 0;
@@ -232,6 +251,16 @@ NSString *lara_sileo_orbit(RemoteCall *proc, bool enabled, double speed,
                      a:remote_sel(proc, "release") b:0 c:1];
         }
     }
+}
+
+NSString *lara_sileo_orbit(RemoteCall *proc, bool enabled, double speed,
+                           double size, double range) {
+    return slo_apply_orbit(proc, enabled, speed, size, range, nil);
+}
+
+NSString *lara_sileo_orbit_image(RemoteCall *proc, bool enabled, double speed,
+                                 double size, double range, NSData *customPNG) {
+    return slo_apply_orbit(proc, enabled, speed, size, range, customPNG);
 }
 
 #endif /* SILEOLITE_ORBIT_H */

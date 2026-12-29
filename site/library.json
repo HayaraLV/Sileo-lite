@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Sileo-lite Library",
-  "updatedAt": "2026-12-29T16:36:46Z",
+  "updatedAt": "2026-12-29T17:15:01Z",
   "siteURL": "https://hayaralv.github.io/Sileo-lite/",
   "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
   "packages": [
@@ -166,9 +166,9 @@
     {
       "id": "com.hayaralv.demo.sileoorbit",
       "name": "Sileo-lite Visual: Sileo Orbit",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "HayaraLV",
-      "summary": "A floating Sileo icon drifts across the Home Screen using Core Animation. The icon is transferred from the app's own bundle into SpringBoard; travel time, icon size and screen coverage are configurable.",
+      "summary": "A floating Sileo icon drifts across the Home Screen using Core Animation. Choose the built-in Sileo icon or your own PNG; every PNG is normalized to one square canvas, so source dimensions never change the on-screen size. Travel time, icon size and screen coverage are configurable.",
       "category": "Visual",
       "activation": "persistent",
       "runtime": "javascript",
@@ -193,10 +193,67 @@
           "key": "range",
           "title": "Screen Coverage",
           "type": "slider"
+        },
+        {
+          "key": "customPNG",
+          "title": "Custom PNG",
+          "type": "image"
         }
       ],
-      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoSileoOrbit-1.0.0.deb",
-      "sha256": "b31cc9384cdef817a95acb4a6dc86c0b3bbe999ba98748604678162d0b77d257",
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoSileoOrbit-1.1.0.deb",
+      "sha256": "c7319b39cf4e516de09d26578a38a086b6a37b31a9886d886d04a633a37d43a2",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.anitime",
+      "name": "Sileo-lite Visual: AniTime",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "AniTime animated anime-character clock on the Lock Screen, based on Larp's AnimeClock/FlexClock implementation. Animated or static digits, seconds, clock height, vertical offset and optional tint are configurable.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "lock-screen",
+        "clock",
+        "characters",
+        "gif"
+      ],
+      "config": [
+        {
+          "key": "animated",
+          "title": "Animated Characters",
+          "type": "toggle"
+        },
+        {
+          "key": "seconds",
+          "title": "Show Seconds",
+          "type": "toggle"
+        },
+        {
+          "key": "height",
+          "title": "Clock Height (points)",
+          "type": "slider"
+        },
+        {
+          "key": "offset",
+          "title": "Vertical Offset (points)",
+          "type": "slider"
+        },
+        {
+          "key": "tintEnabled",
+          "title": "Tint Characters",
+          "type": "toggle"
+        },
+        {
+          "key": "tint",
+          "title": "Tint Color",
+          "type": "color"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoAniTime-1.0.0.deb",
+      "sha256": "41e0db9404563e47b4d6ae800cf1644b808e1e2422bf0a660f03043a327eff6f",
       "size": 20672
     }
   ]

@@ -32,6 +32,7 @@ PACKAGES = [
     ("IconBounce", "DemoIconBounce", "Visual", ["home-screen", "animation"]),
     ("Cylinder", "DemoCylinder", "Visual", ["home-screen", "perspective"]),
     ("SileoOrbit", "DemoSileoOrbit", "Visual", ["floating-icon", "core-animation", "sileo"]),
+    ("AniTime", "DemoAniTime", "Visual", ["lock-screen", "clock", "characters", "gif"]),
 ]
 
 

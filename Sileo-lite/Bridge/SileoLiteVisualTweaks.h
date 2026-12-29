@@ -18,3 +18,9 @@ bool lara_cylinder(bool enabled, double rotation, bool reverse);
 // Sources/Larp-iOS-main/lara/Customization/SileoLiteOrbit.h.
 NSString *lara_sileo_orbit(RemoteCall *proc, bool enabled, double speed,
                            double size, double range);
+NSString *lara_sileo_orbit_image(RemoteCall *proc, bool enabled, double speed,
+                                 double size, double range, NSData *customPNG);
+
+// AniTime: Larp's AnimeClock/FlexClock lock-screen character clock.
+NSString *lara_flexclock(RemoteCall *proc, bool enabled, bool animated,
+                         double height, double offset, NSString *tintHex, bool seconds);

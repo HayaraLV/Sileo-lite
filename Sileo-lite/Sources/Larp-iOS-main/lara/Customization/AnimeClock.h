@@ -8,6 +8,7 @@ static unsigned fc_gcd(unsigned a,unsigned b){while(b){unsigned t=a%b;a=b;b=t;}r
 static NSURL*fc_asset(NSString*glyph,BOOL animated){
     NSString*name=[NSString stringWithFormat:@"fc_anime_%@_%@",animated?@"a":@"s",glyph];
     NSURL*url=[NSBundle.mainBundle URLForResource:name withExtension:@"gif"];if(url)return url;
+    url=[NSBundle.mainBundle URLForResource:name withExtension:@"gif" subdirectory:@"FlexClock"];if(url)return url;
     return [NSBundle.mainBundle URLForResource:name withExtension:@"gif" subdirectory:@"Resources/FlexClock"];
 }
 static uint64_t fc_png_image(IGDiagnosticBridge*b,CGImageRef original,NSArray<NSNumber*>*tint){
@@ -140,4 +141,3 @@ NSString *lara_flexclock(RemoteCall*proc,bool enabled,bool animated,double heigh
         ig_msg(proc,pool,"drain",0,0);if(b.operations)[b send:b.operations selector:"performSelectorOnMainThread:withObject:waitUntilDone:" a:remote_sel(proc,"release") b:0 c:1];
     }
 }
-

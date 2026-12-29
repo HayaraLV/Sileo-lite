@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "eyebrow": "HAYARALV / SILEO-LITE",
   "title": "Welcome to Sileo-lite.",
-  "message": "Six original visual effects for the Home Screen: Gravity 2.0 with tilt and shake, Snow, Icon Shapes, Icon Bounce, Cylinder and Sileo Orbit. Every tweak comes from the repository; nothing is bundled in the app.",
-  "notice": "beta0.0.1 · experimental and unsigned. Kernel R/W, RemoteCall and visual tweaks can restart your device or cause a kernel panic. Use a test device.",
+  "message": "Seven original visual effects: Gravity 2.0 with tilt and shake, Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit and the AniTime lock-screen character clock. Every tweak comes from the repository; nothing is bundled in the app.",
+  "notice": "v1.0.0 · stable release, unsigned. Kernel R/W, RemoteCall and visual tweaks can restart your device or cause a kernel panic. Use a test device.",
   "libraryTitle": "Sileo-lite Library",
-  "librarySummary": "Six native visual tweaks delivered by the repository. The same catalog is embedded as a Sileo-lite source; the app itself ships no .deb files.",
+  "librarySummary": "Seven native visual tweaks delivered by the repository. The same catalog is embedded as a Sileo-lite source; the app itself ships no .deb files.",
   "repositoryLabel": "Add as a Sileo-lite source"
 }

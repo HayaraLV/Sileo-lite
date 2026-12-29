@@ -23,6 +23,8 @@ enum SileoLiteVisualTweaks {
     private static var activeOrbit = false
     private static var pendingOrbitStop = false
     private static var pendingGravityStop = false
+    private static var activeAniTime = false
+    private static var pendingAniTimeStop = false
 
     private static func bindSessionLocked() -> Bool {
         if !didBootstrap {
@@ -211,13 +213,90 @@ enum SileoLiteVisualTweaks {
 
     /// Original Sileo-lite effect: the app's own icon is sent to SpringBoard
     /// and floats across the Home Screen in a repeating Core Animation motion.
-    static func sileoOrbitApply(speed: Double, size: Double, range: Double) -> (Bool, String) {
+    static func sileoOrbitApply(speed: Double, size: Double, range: Double,
+                                customImagePath: String = "") -> (Bool, String) {
+        let customData: Data?
+        if customImagePath.isEmpty {
+            customData = nil
+        } else {
+            guard let data = SileoImageStorage.data(for: customImagePath) else {
+                return (false, "Sileo Orbit: the selected PNG could not be read. Choose it again in Change.")
+            }
+            customData = data
+        }
         let result = call { proc in
-            let text = lara_sileo_orbit(proc, true, speed, size, range)
+            let text = lara_sileo_orbit_image(proc, true, speed, size, range, customData)
                 ?? "Sileo Orbit: no response."
             activeOrbit = text.hasPrefix("Sileo Orbit applied")
             if activeOrbit { pendingOrbitStop = false }
             return (activeOrbit, text)
+        }
+        return result
+    }
+
+    // MARK: - AniTime (Larp's AnimeClock / FlexClock character clock)
+
+    static func aniTimeApply(animated: Bool, height: Double, offset: Double,
+                             tintHex: String?, seconds: Bool) -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_flexclock(proc, true, animated, height, offset, tintHex, seconds)
+                ?? "AniTime: no response."
+            activeAniTime = text.hasPrefix("Anime clock applied")
+            if activeAniTime { pendingAniTimeStop = false }
+            return (activeAniTime, text)
+        }
+        return result
+    }
+
+    static func aniTimeStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_flexclock(proc, false, true, 92, 0, nil, false)
+                ?? "AniTime: no response."
+            let lower = text.lowercased()
+            let ok = !lower.contains("failed") && !lower.contains("could not")
+                && !lower.contains("not ready")
+            if ok {
+                activeAniTime = false
+                pendingAniTimeStop = false
+            } else {
+                pendingAniTimeStop = true
+            }
+            return (ok, text)
+        }
+        if !result.0 { pendingAniTimeStop = true }
+        return result
+    }
+
+    static func flushPendingAniTimeCleanup() -> (Bool, String) {
+        guard pendingAniTimeStop else { return (true, "No pending AniTime cleanup.") }
+        let result = call { proc in
+            let text = lara_flexclock(proc, false, true, 92, 0, nil, false)
+                ?? "AniTime: no response."
+            let lower = text.lowercased()
+            let ok = !lower.contains("failed") && !lower.contains("could not")
+                && !lower.contains("not ready")
+            if ok {
+                activeAniTime = false
+                pendingAniTimeStop = false
+            }
+            return (ok, text)
+        }
+        if result.0 { pendingAniTimeStop = false }
+        return result
+    }
+
+    static func forceAniTimeStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_flexclock(proc, false, true, 92, 0, nil, false)
+                ?? "AniTime: no response."
+            let lower = text.lowercased()
+            let ok = !lower.contains("failed") && !lower.contains("could not")
+                && !lower.contains("not ready")
+            if ok {
+                activeAniTime = false
+                pendingAniTimeStop = false
+            }
+            return (ok, text)
         }
         return result
     }
@@ -284,14 +363,17 @@ enum SileoLiteVisualTweaks {
         if activeBounce { _ = lara_icon_bounce(false, 0) }
         if activeCylinder { _ = lara_cylinder(false, 0, false) }
         if activeOrbit { _ = lara_sileo_orbit(laramgr.shared.sbProc, false, 6.0, 64.0, 0.9) }
+        if activeAniTime { _ = lara_flexclock(laramgr.shared.sbProc, false, true, 92, 0, nil, false) }
         pendingOrbitStop = false
         pendingGravityStop = false
+        pendingAniTimeStop = false
         activeGravity = false
         activeSnow = false
         activeShapes = false
         activeBounce = false
         activeCylinder = false
         activeOrbit = false
+        activeAniTime = false
     }
 
     static func releaseSession() {

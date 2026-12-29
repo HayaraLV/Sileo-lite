@@ -79,17 +79,33 @@ SileoLite-MinIOS: 27.0
 SileoLite-Updated: 2026-12-29
 
 Package: com.hayaralv.demo.sileoorbit
-Version: 1.0.0
+Version: 1.1.0
 Architecture: iphoneos-arm64
 Name: Sileo-lite Visual: Sileo Orbit
 Author: HayaraLV
 Maintainer: HayaraLV
-Description: A floating Sileo icon drifts across the Home Screen using Core Animation. The icon is transferred from the app's own bundle into SpringBoard; travel time, icon size and screen coverage are configurable.
+Description: A floating Sileo icon drifts across the Home Screen using Core Animation. Choose the built-in Sileo icon or your own PNG; every PNG is normalized to one square canvas, so source dimensions never change the on-screen size. Travel time, icon size and screen coverage are configurable.
 Section: Tweaks
 Depends: firmware (>= 27.0)
-Filename: debs/DemoSileoOrbit-1.0.0.deb
+Filename: debs/DemoSileoOrbit-1.1.0.deb
 Size: 20672
-SHA256: b31cc9384cdef817a95acb4a6dc86c0b3bbe999ba98748604678162d0b77d257
+SHA256: c7319b39cf4e516de09d26578a38a086b6a37b31a9886d886d04a633a37d43a2
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.anitime
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: AniTime
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: AniTime animated anime-character clock on the Lock Screen, based on Larp's AnimeClock/FlexClock implementation. Animated or static digits, seconds, clock height, vertical offset and optional tint are configurable.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoAniTime-1.0.0.deb
+Size: 20672
+SHA256: 41e0db9404563e47b4d6ae800cf1644b808e1e2422bf0a660f03043a327eff6f
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
 SileoLite-Updated: 2026-12-29

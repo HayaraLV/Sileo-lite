@@ -11,6 +11,7 @@
 - [x] Live-тест background/foreground цикла: carrier resume `rc=0`, RemoteCall пересоздан, teardown завершён, новых panic-логов нет.
 - [x] Gravity 2.0.0 на новом Larp CoreMotion/NSInvocation core: live 35 иконок, Tilt & Shake, штатный `on_cleanup` → `sileo_gravity_stop`.
 - [x] Gravity 2.0.1 (build 11): cleanup, не выполненный при отсоединённом RemoteCall, запоминается и повторяется при следующем connect; выключенный пакет дополнительно получает force-stop. Tilt/shake: 20 Гц CoreMotion, порог 0.5 g, восходящий shake-импульс с magnitude 1.5. Проверено сборкой и тестами; физическое встряхивание не автоматизировано.
+- [x] v1.0.0: обычный прогон 53 теста (44 прошло, 9 live пропущено). Safari-тест перенесён последним (`testLiveZOpenURLThroughSpringBoard`), после чего полный недеструктивный live-прогон прошёл: 52 теста, 0 падений. До этой перестановки комбинированный прогон с Safari-тестом в середине дал watchdog panic (счётчик `panic-full` — 60); один Snow/Icon Shapes/Icon Bounce/Cylinder прогон получил временные `libkrw` timeouts и прошёл при повторе. Destructive respring не запускался.
 - [x] Live Snow, Icon Shapes (13 иконок), Icon Bounce, Cylinder: native apply/cleanup каждого через JS bridge.
 - [x] Live Sileo Orbit: настоящая иконка приложения применена в SpringBoard, cleanup снял окно; эффект пережил RemoteCall suspension в background и был снят после foreground.
 - [x] Visual-эффект с `background: persist` переживает RemoteCall suspension, не снимается при уходе в Home Screen.
@@ -38,18 +39,21 @@
 - [x] `on_cleanup(function)` — общий контракт восстановления для будущих цветовых/визуальных твиков.
 - [x] Generic native visual bridges: Gravity (`tilt/fall/shake`, strength, bounce), Snow (density/size/speed/fillScreen), Icon Shapes, Icon Bounce, Cylinder; `on_cleanup` для каждого.
 - [x] Собственный Sileo Orbit: PNG настоящей иконки из app bundle → SpringBoard overlay → две `CABasicAnimation`; параметры speed/size/range, `background: persist`, cleanup.
+- [x] Sileo Orbit 1.1.0: собственный PNG через новое config-поле `image`; `SileoImageStorage` нормализует любой PNG в прозрачный квадрат 512×512, поэтому размер файла/пропорции не меняют размер на экране; отображаемый размер задаёт только параметр `size`. Live-тест `LIVE_ORBIT_CUSTOM_APPLY=true` / `STOP=true` прошёл.
+- [x] AniTime 1.0.0: lock-screen character clock из Larp `AnimeClock.h`/FlexClock с анимированными/статическими цифрами, секундами, высотой, offset и tint. Добавлены bridge-функции `sileo_anitime_*`, `on_cleanup`, pending cleanup, force-stop и 22 оригинальных GIF-ресурса. Live-тест apply/stop прошёл.
+- [x] Config-UI `image`: выбор PNG в Files, меню «Use Built-in Icon», нормализация 512×512 и сохранение в app-контейнере.
 - [x] `background: persist` в manifest: native-эффект остаётся в SpringBoard после ухода приложения в фон; RemoteCall/carrier всё равно отключаются.
 - [x] Runtime-управление перенесено из нижней вкладки в секцию **Runtime** внизу меню по аватару на Featured; News-вкладка удалена, вкладок четыре. Секция меню содержит только preflight/запуск Runtime — список твиков из неё убран, чтобы не ломать вёрстку меню. Твики остались в **Packages**: в карточке пакета switch включения/выключения, **Run** для action-твиков и **Change** для конфигурации; включение при незапущенном Runtime предлагает его запустить.
 - [x] Удаление свайпом применяет `.remove` напрямую; шесть pending removals применились одной транзакцией.
 - [x] Альтернативные иконки: 28 вариантов (26 официальных Sileo + Larp/Terminus из 1024px ассетов); выбор и возврат на stock проверены на устройстве.
 - [x] Карточка установленного пакета: кнопка **Change** для любого непустого `config`.
 - [x] `color` редактируется системным `UIColorWell`; sliders, toggles, pickers уже были и остаются.
-- [x] Gravity 2.0.1, Snow, Icon Shapes, Icon Bounce, Cylinder и Sileo Orbit — шесть визуалов в репозитории. One-shot Open Settings/Open Safari и test fixtures Lumen/Aurora выведены из поставки и публикации.
+- [x] Gravity 2.0.1, Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit 1.1.0 и AniTime 1.0.0 — семь визуалов в репозитории. One-shot Open Settings/Open Safari и test fixtures Lumen/Aurora выведены из поставки и публикации.
 
 ### Библиотека
 
 - [x] GitHub Pages: [hayaralv.github.io/Sileo-lite/](https://hayaralv.github.io/Sileo-lite/).
-- [x] `site/library.json` с шестью визуальными твиками; `site/welcome.json` для приветствия.
+- [x] `site/library.json` с семью визуальными твиками; `site/welcome.json` для приветствия.
 - [x] Debian-репозиторий `site/repo/` с `Packages` и `debs/*.deb`; он встроен в приложение как источник **Sileo-lite Library**.
 - [x] `Tools/build_library_site.py` собирает `.deb` из исходников во временный каталог и публикует только репозиторий; отдельные demo-`.deb` в IPA не входят.
 - [x] Генератор [`Tools/build_library_site.py`](../Tools/build_library_site.py) проверяет id/version и SHA-256, копирует пакеты и пересобирает индексы.
@@ -77,11 +81,11 @@
 - тесты: roundtrip «собрать → импортировать своим же `PackageManager` → сверить SHA/manifest», path traversal, лимиты, запрет native runtime;
 - никаких maintainer scripts, подписи или native-инъекций даже в будущем.
 
-Почему отложено: сначала нужны надёжная модель твиков, реальные визуальные примеры (Gravity, Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit) и публичная библиотека. Сборщик должен переиспользовать уже проверенные manifest/verifier/sandbox, а не создавать второй несовместимый формат.
+Почему отложено: сначала нужны надёжная модель твиков, реальные визуальные примеры (Gravity, Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit, AniTime) и публичная библиотека. Сборщик должен переиспользовать уже проверенные manifest/verifier/sandbox, а не создавать второй несовместимый формат.
 
 ### 2. Следующие визуальные твики
 
-Уже есть: Gravity 2.0.1 (tilt/fall/shake), Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit. Кандидаты дальше:
+Уже есть: Gravity 2.0.1 (tilt/fall/shake), Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit 1.1.0 (custom PNG) и AniTime 1.0.0. Кандидаты дальше:
 
 - [ ] **Realtime-применение параметров** при перетаскивании ползунков (отложено пользователем). Сейчас изменения конфигурации применяются после сохранения с перезапуском твика; нужно добавить лёгкий preview-callback из конфиг-UI в runtime без полного teardown.
 - [ ] **Анимационный «всплеск» при включении твика** (отложено пользователем). В первые миллисекунды виден эффект/загрузка всех элементов, затем остаётся только выбранный; нужно убрать промежуточное состояние/повторный запуск.
@@ -98,7 +102,7 @@
 
 - [x] Подтверждённый respring → завершение приложения → проверка отсутствия panic: выполнено destructive live-тестом; сам WebKit respring payload остаётся best-effort и требует ручного повтора через UI.
 - [ ] Прогон нескольких background/foreground циклов подряд с Gravity и Sileo Orbit.
-- [ ] **sbflush при forceful kill:** в логах появились два `panic-full` с классической причиной `sbflush` (22:18 и 22:52, оба при принудительном завершении с активным RemoteCall; счётчик 59). Добавлен suspend на `willResignActive`, но нужен отдельный безопасный стресс-сценарий: активный RemoteCall → штатный app switcher → kill, затем проверка очистки сокета. Прямой SIGKILL без callback гарантировать нельзя.
+- [ ] **sbflush при forceful kill:** в логах появились два `panic-full` с классической причиной `sbflush` (22:18 и 22:52, оба при принудительном завершении с активным RemoteCall); всего `panic-full` теперь 60 с учётом тестового watchdog-инцидента 23:59. Добавлен suspend на `willResignActive`, но нужен отдельный безопасный стресс-сценарий: активный RemoteCall → штатный app switcher → kill, затем проверка очистки сокета. Прямой SIGKILL без callback гарантировать нельзя.
 - [x] Повторный аудит lifecycle-путей respring/terminate/background (build 10) не выявил нового небезопасного пути; исправления build 9 (идемпотентный suspend, ранний `willResignActive`, preflight без повторного `ds_run`, retry connect, stack-overflow fix) сохранены. Force-kill без callback остаётся известным ограничением.
 - [ ] Автоматическая проверка `systemCrashLogs` после тестового прогона.
 - [ ] Явная диагностика незавершённого teardown в UI при следующем запуске.
