@@ -1,8 +1,13 @@
-# Sileo-lite v1.0.0 (build 16) — stable release
+# Sileo-lite v1.0.0 (build 17) — stable release
 
 > **Unsigned IPA и kernel-функции.** Приложенный IPA не подписан и не устанавливается обычным способом на заблокированный iPhone. Kernel R/W, RemoteCall и JS-твики могут перезапустить SpringBoard, вызвать kernel panic или потерю данных. v1.0.0 — stable-релиз для протестированных сценариев, но известные ограничения lara (включая риск `sbflush` при forceful kill с активным RemoteCall и watchdog-инцидент неверно упорядоченного live-прогона) сохраняются. Используйте тестовое устройство и backup.
 
 **Поддержка:** все устройства на **iOS 27.0–27.2.1**. Протестировано на **iPhone 16 Pro и iPhone 14 Pro (оба на iOS 27.2.1)**.
+
+## Изменения в build 17
+
+- **Нижний tab bar снова работает после «Продолжить».** После закрытия очереди `LNPopupController` включал `userInteractionEnabled = true` и растягивал невидимый `popupDockView` на область нижнего бара. Поскольку docking view лежит в корневом view поверх вкладок, он перехватывал все касания, хотя визуально ничего не показывал. Теперь `PopupDockView` всегда возвращает `nil` из `hitTest` и не блокирует вкладки.
+- **Проверка.** Debug-сборка с фиксом установлена и запущена на физическом iPhone 14 Pro, старт чистый. Release build 17 (1.0.0, CFBundleVersion 17) собран без подписи; IPA проверен `unzip -t`, внутри arm64-бинарь, 0 `.deb`.
 
 ## Изменения в build 16
 
@@ -154,6 +159,6 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 ```
 
-Артефакт релиза: `Sileo-lite-v1.0.0-unsigned.ipa` (CFBundleShortVersionString 1.0.0, CFBundleVersion 16; bundle `HayaraLV.Sileo-lite`).
+Артефакт релиза: `Sileo-lite-v1.0.0-unsigned.ipa` (CFBundleShortVersionString 1.0.0, CFBundleVersion 17; bundle `HayaraLV.Sileo-lite`).
 
-SHA-256 IPA: `efcf52eda21af49276e644cab61c0c98d02c7ff791393253352b77f507b7a3a7`
+SHA-256 IPA: `f72b7213b63f36f38fe9f777979609cb2f0f468394e13d82da0c4ed6d95a1d91`
