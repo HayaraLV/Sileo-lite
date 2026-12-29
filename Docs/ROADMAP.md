@@ -90,6 +90,7 @@
 
 - [x] Подтверждённый respring → завершение приложения → проверка отсутствия panic: выполнено destructive live-тестом; сам WebKit respring payload остаётся best-effort и требует ручного повтора через UI.
 - [ ] Прогон нескольких background/foreground циклов подряд с Gravity и Sileo Orbit.
+- [ ] **sbflush при forceful kill:** в логах появился один `panic-full` (22:18, до build 8) с классической причиной `sbflush`. Нужен отдельный стресс-сценарий: активный RemoteCall → app switcher → kill, затем проверка очистки сокета до исчезновения приложения.
 - [ ] Автоматическая проверка `systemCrashLogs` после тестового прогона.
 - [ ] Явная диагностика незавершённого teardown в UI при следующем запуске.
 
