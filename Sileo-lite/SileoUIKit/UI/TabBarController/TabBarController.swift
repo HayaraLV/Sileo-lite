@@ -9,6 +9,12 @@
 import Foundation
 import LNPopupController
 
+private final class PopupDockView: UIView {
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        nil
+    }
+}
+
 class TabBarController: UITabBarController, UITabBarControllerDelegate {
     static var singleton: TabBarController?
     private var downloadsController: UINavigationController?
@@ -128,7 +134,7 @@ class TabBarController: UITabBarController, UITabBarControllerDelegate {
     /// view that lives directly in our full-screen root view so both the popup
     /// bar and its content are siblings of our root view in root coordinates.
     private lazy var popupDockView: UIView = {
-        let view = UIView(frame: .zero)
+        let view = PopupDockView(frame: .zero)
         view.isUserInteractionEnabled = false
         view.backgroundColor = .clear
         return view
