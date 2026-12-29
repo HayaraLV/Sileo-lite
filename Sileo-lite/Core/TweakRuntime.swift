@@ -130,12 +130,19 @@ final class TweakRuntimeManager: ObservableObject {
         // SpringBoard. Reattach before running cleanup when possible.
         if RemoteCallBridge.shared.state != .connected,
            KernelRWBridge.shared.state == .ready {
-            for _ in 0..<3 {
+            if RemoteCallBridge.shared.state == .initializing {
+                for _ in 0..<20 where RemoteCallBridge.shared.state == .initializing {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+            }
+            for attempt in 0..<6 {
+                if RemoteCallBridge.shared.state == .connected { break }
                 if await RemoteCallBridge.shared.connect() {
                     AppLog.shared.log(.info, .runtime, "RemoteCall reattached for tweak cleanup")
                     break
                 }
-                try? await Task.sleep(for: .milliseconds(300))
+                guard attempt < 5 else { break }
+                try? await Task.sleep(for: .milliseconds(400))
             }
         }
         guard let engine = engines.removeValue(forKey: packageID) else {

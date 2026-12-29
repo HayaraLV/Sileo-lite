@@ -759,6 +759,18 @@ final class AppModel: ObservableObject {
             } else {
                 AppLog.shared.log(.warning, .runtime, "Sileo Orbit cleanup deferred", detail: cleanup.1)
             }
+            let gravityEnabled = installed.contains {
+                $0.packageID == "com.hayaralv.demo.gravity" && $0.enabled
+            }
+            let gravityCleanup = gravityEnabled
+                ? SileoLiteVisualTweaks.flushPendingGravityCleanup()
+                : SileoLiteVisualTweaks.forceGravityStop()
+            if gravityCleanup.0 {
+                AppLog.shared.log(.debug, .runtime, "Gravity cleanup checked",
+                                  detail: gravityEnabled ? "enabled" : "disabled")
+            } else {
+                AppLog.shared.log(.warning, .runtime, "Gravity cleanup deferred", detail: gravityCleanup.1)
+            }
             await restoreRuntimeIfConnected()
         }
         await refreshDiagnostics(verifyRemote: false)

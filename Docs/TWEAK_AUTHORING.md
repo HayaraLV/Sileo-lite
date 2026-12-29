@@ -41,9 +41,9 @@ MyTweak/
 Исходники всех шести визуалов: `DemoTweaks/Sources/<Name>/SileoLite/`. Собранные `.deb` не хранятся в проекте как встроенные ресурсы; генератор сайта кладёт их только в публикуемый репозиторий.
 
 ```sh
-# Gravity 2.0.0
+# Gravity 2.0.1
 python3 Tools/build_sileolite_deb.py DemoTweaks/Sources/Gravity \
-  build/package-output/DemoGravity-2.0.0.deb --depends "firmware (>= 27.0)"
+  build/package-output/DemoGravity-2.0.1.deb --depends "firmware (>= 27.0)"
 
 # Snow
 python3 Tools/build_sileolite_deb.py DemoTweaks/Sources/Snow \
@@ -148,7 +148,7 @@ Cleanup выполняется при выключении, respring/terminate t
 
 | Функция | Параметры | Допустимые значения | Что делает |
 |---|---|---|---|
-| `sileo_gravity_apply(options)` | `mode`, `strength`, `bounce` | `mode`: `tilt` / `fall` / `shake`; `strength` 0.10–5.0; `bounce` 0–1 | Падение, наклон по CoreMotion или shake-toggle иконок Home Screen |
+| `sileo_gravity_apply(options)` | `mode`, `strength`, `bounce` | `mode`: `tilt` / `fall` / `shake`; `strength` 0.10–5.0; `bounce` 0–1 | Падение, наклон по CoreMotion (20 Гц) с восходящими shake-импульсами от 0.5 g или shake-toggle иконок Home Screen |
 | `sileo_gravity_stop()` | — | — | Снимает behaviors, CoreMotion, таймер и возвращает иконки |
 | `sileo_snow_apply(options)` | `density`, `size`, `speed`, `fillScreen` | `density` 8–40; `size` 2–8; `speed` 25–120; `fillScreen` bool | CAEmitter-снег на Home Screen |
 | `sileo_snow_stop()` | — | — | Удаляет только свои снежные слои |
@@ -161,7 +161,7 @@ Cleanup выполняется при выключении, respring/terminate t
 | `sileo_icon_orbit_apply(options)` | `speed`, `size`, `range` | `speed` 2.0–12.0 с; `size` 40–110 pt; `range` 0.30–1.0 | Собственная иконка Sileo в отдельном неинтерактивном окне SpringBoard движется по экрану через две `CABasicAnimation` |
 | `sileo_icon_orbit_stop()` | — | — | Скрывает окно, отпускает root view и снимает associated session |
 
-Для `tilt` и `shake` нужен CoreMotion внутри SpringBoard. Если CoreMotion недоступен, `tilt` оставляет обычную физику (и сообщает об этом), `shake` вернёт `false`.
+Для `tilt` и `shake` нужен CoreMotion внутри SpringBoard. Если CoreMotion недоступен, `tilt` оставляет обычную физику (и сообщает об этом), `shake` вернёт `false`. Если в момент `sileo_gravity_stop()` RemoteCall отсоединён, приложение запоминает отложенный cleanup и повторяет его после следующего подключения; при выключенном пакете stale-эффект снимается force-stop.
 
 Пример Gravity:
 
@@ -271,7 +271,7 @@ Native bridge — не потолок. Всё, что доступно Objective
 
 ```sh
 python3 Tools/build_sileolite_deb.py DemoTweaks/Sources/Gravity \
-  build/package-output/DemoGravity-2.0.0.deb --depends "firmware (>= 27.0)"
+  build/package-output/DemoGravity-2.0.1.deb --depends "firmware (>= 27.0)"
 ```
 
 С зависимостью из библиотеки:

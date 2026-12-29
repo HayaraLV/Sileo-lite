@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "name": "Sileo-lite Library",
-  "updatedAt": "2026-12-29T14:54:49Z",
+  "updatedAt": "2026-12-29T16:36:46Z",
   "siteURL": "https://hayaralv.github.io/Sileo-lite/",
   "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
   "packages": [
     {
       "id": "com.hayaralv.demo.gravity",
       "name": "Sileo-lite Demo: Gravity",
-      "version": "2.0.0",
+      "version": "2.0.1",
       "author": "HayaraLV",
-      "summary": "Makes Home Screen icons fall and bounce with real SpringBoard physics. Modes: fall, tilt with CoreMotion, or shake to toggle. The effect stays visible on the Home Screen while Sileo-lite is backgrounded.",
+      "summary": "Makes Home Screen icons fall and bounce with real SpringBoard physics. Modes: fall, tilt with 20 Hz CoreMotion and upward shake responses, or shake to toggle. The effect stays visible on the Home Screen while Sileo-lite is backgrounded.",
       "category": "Visual",
       "activation": "persistent",
       "runtime": "javascript",
@@ -38,8 +38,8 @@
           "type": "slider"
         }
       ],
-      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoGravity-2.0.0.deb",
-      "sha256": "cd27da0e512212e27139acea9680bcfd0894b963e83878b92d52f5f2d93167df",
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoGravity-2.0.1.deb",
+      "sha256": "b60e5e7349cb5be6c176d7be6477300c30bc0cb3cf4c37cb342acc16b33f7f13",
       "size": 20672
     },
     {

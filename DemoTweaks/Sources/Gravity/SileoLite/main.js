@@ -1,6 +1,6 @@
 // Sileo-lite demo: Gravity, backed by the newer Larp-iOS native core.
 // Modes:
-//   tilt  — fixed gravity plus 10 Hz CoreMotion tilt/shake responses
+//   tilt  — fixed gravity plus 20 Hz CoreMotion tilt/shake responses
 //   fall  — one-way falling physics; disable the toggle to restore icons
 //   shake — armed mode: first shake drops icons, next shake restores them
 (() => {

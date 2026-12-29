@@ -100,10 +100,10 @@ static BOOL gt_build(IGDiagnosticBridge*b,uint64_t seq,uint64_t groups,uint64_t 
     ig_put(p,dict,"falling",zeroNumber);ig_put(p,dict,"latch",zeroNumber);ig_put(p,dict,"lastToggleTime",zeroNumber);
     uint64_t clock=ig_msg(p,remote_getClass(p,"NSProcessInfo"),"processInfo",0,0);
     ok=ok&&gm_step(b,seq,clock,"systemUptime",@[],bytes+104)&&gt_number(b,seq,dict,"sampleTime",bytes+104,NO,bytes+112);
-    uint64_t format=ig_string(p,"x*x + y*y + z*z > 0.64 AND latch == 0 AND sampleTime - lastToggleTime >= 0.9"),predicate=ig_msg(p,remote_getClass(p,"NSPredicate"),"predicateWithFormat:",format,0);ig_release(p,format);
+    uint64_t format=ig_string(p,"x*x + y*y + z*z > 0.25 AND latch == 0 AND sampleTime - lastToggleTime >= 0.9"),predicate=ig_msg(p,remote_getClass(p,"NSPredicate"),"predicateWithFormat:",format,0);ig_release(p,format);
     ok=ok&&predicate&&gm_step(b,seq,predicate,"evaluateWithObject:",@[GR_ARG(dict)],bytes+80)&&gt_choose(b,seq,bytes+80,eventChoices,bytes+88);
     // Hysteresis: re-arm below 0.35g, rather than at the activation threshold.
-    format=ig_string(p,"x*x + y*y + z*z > 0.1225 AND (latch == 1 OR x*x + y*y + z*z > 0.64)");predicate=ig_msg(p,remote_getClass(p,"NSPredicate"),"predicateWithFormat:",format,0);ig_release(p,format);
+    format=ig_string(p,"x*x + y*y + z*z > 0.0625 AND (latch == 1 OR x*x + y*y + z*z > 0.25)");predicate=ig_msg(p,remote_getClass(p,"NSPredicate"),"predicateWithFormat:",format,0);ig_release(p,format);
     ok=ok&&predicate&&gm_step(b,seq,predicate,"evaluateWithObject:",@[GR_ARG(dict)],bytes+72)&&gt_number(b,seq,dict,"latch",bytes+72,YES,bytes+112);
     return ok;
 }
@@ -115,7 +115,7 @@ static BOOL gm_install(IGDiagnosticBridge*b,uint64_t groups,NSMutableString*repo
     uint64_t manager=gr_new(b,"CMMotionManager","init",@[]);if(!manager)return NO;
     uint64_t motion=ig_msg(p,remote_getClass(p,"NSMutableDictionary"),"dictionary",0,0);ig_put(p,motion,"manager",manager);ig_put(p,first,"motion",motion);
     BOOL available=NO;if(!gr_call(b,manager,"isDeviceMotionAvailable",@[],&available,sizeof(available))||!available){[report appendString:@"CoreMotion is unavailable in SpringBoard."];return NO;}
-    gr_values(b,manager,@{@"deviceMotionUpdateInterval":@0.1});[b readOnMain:manager selector:"startDeviceMotionUpdates" argument:0];
+    gr_values(b,manager,@{@"deviceMotionUpdateInterval":@0.05});[b readOnMain:manager selector:"startDeviceMotionUpdates" argument:0];
     uint64_t sample=0;for(unsigned i=0;i<20&&!sample&&!b.failed;i++){sample=[b readOnMain:manager selector:"deviceMotion" argument:0];if(!sample)usleep(100000);}
     if(!sample){[report appendString:@"CoreMotion started but supplied no sample; fixed gravity remains available."];gm_stop(b,motion);return NO;}
     uint64_t bytes=RemoteArbCall(p,malloc,128);if(!bytes){gm_stop(b,motion);return NO;}uint8_t zeros[128]={0};[p remote_write:bytes from:zeros size:128];
@@ -142,23 +142,24 @@ static BOOL gm_install(IGDiagnosticBridge*b,uint64_t groups,NSMutableString*repo
         ok=ok&&gm_dynamic(b,seq,bytes+56,"NSDecimalNumber","decimalNumberByMultiplyingBy:",@[GR_ARG(minus)],bytes+64);
         ok=ok&&gm_dynamic(b,seq,bytes+64,"NSNumber","doubleValue",@[],slot);
     }
-    uint64_t format=ig_string(p,"x*x + y*y + z*z > 0.64"),predicate=ig_msg(p,remote_getClass(p,"NSPredicate"),"predicateWithFormat:",format,0);ig_release(p,format);
+    uint64_t format=ig_string(p,"x*x + y*y + z*z > 0.25"),predicate=ig_msg(p,remote_getClass(p,"NSPredicate"),"predicateWithFormat:",format,0);ig_release(p,format);
     if(!predicate)ok=NO;
     ok=ok&&gm_step(b,seq,predicate,"evaluateWithObject:",@[GR_ARG(dict)],bytes+72);
     for(uint64_t i=0;i<count&&ok;i++){
         uint64_t group=[b send:groups selector:"objectAtIndex:" a:i b:0 c:0],gravity=ig_diag_value(b,group,"gravity"),items=ig_diag_value(b,group,"items"),animator=ig_diag_value(b,group,"animator");
         if(!gravity||!items||!animator){ok=NO;break;}
-        CGVector v={0,1};uint64_t direction=gm_inv(b,gravity,NULL,"setGravityDirection:",@[GR_ARG(v)]);ok=gm_feed(b,seq,direction,bytes+8,2)&&gm_append(b,seq,direction,0);
+        CGVector v={0,1},shake={0,-1};uint64_t direction=gm_inv(b,gravity,NULL,"setGravityDirection:",@[GR_ARG(v)]);ok=gm_feed(b,seq,direction,bytes+8,2)&&gm_append(b,seq,direction,0);
         if(toggle)continue;
         NSInteger instantaneous=1;uint64_t oldPush=ig_diag_value(b,group,"motionPush");if(oldPush)[b readOnMain:animator selector:"removeBehavior:" argument:oldPush];
         uint64_t push=gr_new(b,"UIPushBehavior","initWithItems:mode:",@[GR_ARG(items),GR_ARG(instantaneous)]);if(!push){ok=NO;break;}
         ig_put(p,group,"motionPush",push);[b readOnMain:animator selector:"addBehavior:" argument:push];
-        uint64_t pushDirection=gm_inv(b,push,NULL,"setPushDirection:",@[GR_ARG(v)]);BOOL active=NO;uint64_t activate=gm_inv(b,push,NULL,"setActive:",@[GR_ARG(active)]);
+        ok=ok&&gr_values(b,push,@{@"magnitude":@1.5});
+        uint64_t pushDirection=gm_inv(b,push,NULL,"setPushDirection:",@[GR_ARG(shake)]);BOOL active=NO;uint64_t activate=gm_inv(b,push,NULL,"setActive:",@[GR_ARG(active)]);
         ok=ok&&gm_feed(b,seq,pushDirection,bytes+32,2)&&gm_append(b,seq,pushDirection,0)&&gm_feed(b,seq,activate,bytes+72,2)&&gm_append(b,seq,activate,0);
     }
     if(toggle)ok=ok&&gt_build(b,seq,groups,dict,bytes);
     uint64_t remoteInvoke=remote_sel(p,"invoke"),driver=gm_inv(b,seq,NULL,"makeObjectsPerformSelector:",@[GR_ARG(remoteInvoke)]);
-    double interval=0.1;uint64_t timerSelector=remote_sel(p,"invoke"),nilObject=0,timer=0;BOOL repeats=YES;
+    double interval=0.05;uint64_t timerSelector=remote_sel(p,"invoke"),nilObject=0,timer=0;BOOL repeats=YES;
     ok=ok&&driver&&gr_call(b,remote_getClass(p,"NSTimer"),"scheduledTimerWithTimeInterval:target:selector:userInfo:repeats:",@[GR_ARG(interval),GR_ARG(driver),GR_ARG(timerSelector),GR_ARG(nilObject),GR_ARG(repeats)],&timer,8);
     if(timer){
         ig_put(p,motion,"timer",timer);uint64_t loop=[b readOnMain:remote_getClass(p,"NSRunLoop") selector:"mainRunLoop" argument:0],mode=ig_string(p,NSRunLoopCommonModes.UTF8String);
@@ -166,7 +167,7 @@ static BOOL gm_install(IGDiagnosticBridge*b,uint64_t groups,NSMutableString*repo
     }
     if(!ok||b.failed){gm_stop(b,motion);return NO;}
     if(toggle){[report appendString:@"Shake Toggle armed: first shake drops icons; next shake smoothly restores them in 0.45s. Cooldown 0.9s with hysteresis. Restore Icons disables the mode. "];return YES;}
-    [report appendFormat:@"Motion enabled for %llu groups: 10 Hz native CoreMotion, tilt gravity, shake impulses above 0.8 g. Restore Icons stops sensors and timer. ",count];return YES;
+    [report appendFormat:@"Motion enabled for %llu groups: 20 Hz native CoreMotion, tilt gravity, upward shake impulses above 0.5 g. Restore Icons stops sensors and timer. ",count];return YES;
 }
 static NSString *gr_motion_mode(RemoteCall*proc,BOOL toggle){
     if(!proc)return @"Motion: RemoteCall is not ready.";IGDiagnosticBridge*b=[IGDiagnosticBridge new];b.proc=proc;b.selectors=[NSMutableDictionary dictionary];

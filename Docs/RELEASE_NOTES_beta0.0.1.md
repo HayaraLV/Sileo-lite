@@ -1,6 +1,13 @@
-# Sileo-lite beta0.0.1 (build 10) — экспериментальная сборка
+# Sileo-lite beta0.0.1 (build 11) — экспериментальная сборка
 
 > **НЕ ПРИГОДНА К ИСПОЛЬЗОВАНИЮ.** Это ранняя beta для разработки и тестирования. Приложенный IPA не подписан и не устанавливается обычным способом на заблокированный iPhone. Kernel R/W, RemoteCall и JS-твики могут перезапустить SpringBoard, вызвать kernel panic или потерю данных. Не устанавливайте на основное устройство.
+
+## Изменения в build 11
+
+- **Gravity снова выключается после возврата из Home Screen.** В логе устройства выключение Gravity падало с `sileo_gravity_stop -> failed: RemoteCall session is not ready`: фон сохраняет эффект в SpringBoard, а RemoteCall к этому моменту уже отсоединён. Теперь запрос на удаление запоминается (`pendingGravityStop`), `TweakRuntimeManager.stop` ждёт текущую инициализацию и делает до шести попыток reconnect, а `AppModel.connectRemote` повторяет отложенный cleanup. Если пакет Gravity уже выключен, при следующем подключении stale-эффект дополнительно снимается force-stop.
+- **Встряхивание Gravity теперь видно.** Tilt/shake-путь переведён с 10 Гц и порога 0.8 g на 20 Гц и 0.5 g. В обычном tilt-режиме shake-импульс раньше был направлен вниз — после оседания иконок у нижней границы он не давал видимого движения; теперь импульс направлен вверх и имеет magnitude 1.5. Shake-toggle использует тот же порог и более частые сэмплы. Физическое встряхивание автоматизировать нельзя; проверены сборка, unit-тесты и установка.
+- **Gravity 2.0.1 опубликован в репозитории.** Manifest и `.deb` подняты до 2.0.1, `site/library.json`, `site/repo/Packages`, `site/repo/debs/` и gh-pages обновлены. Для native-исправлений нужно обновить приложение до build 11, затем обновить Gravity из репозитория.
+- **Проверка.** `TEST SUCCEEDED`, **49 выполнено, 7 live пропущено, 42 прошло, 0 падений**. Debug build 11 установлен и запущен на iPhone; Runtime не запускался. `panic-full` — 59, новых нет. Live-проверка встряхивания руками и сценария «background → reconnect → disable» остаётся ручной.
 
 ## Изменения в build 10
 
@@ -83,7 +90,7 @@ Build 7 включает все изменения build 6.
 - **Наблюдение по стабильности (во время проверки build 9).** При попытке тестового запуска с уже активным RemoteCall предыдущий процесс был принудительно убит (`SIGKILL`) до нового запуска; это дало ещё один `panic-full` `sbflush` (22:52, счётчик 59). Это не дефект UI-изменений, а сохраняющийся риск forceful kill; добавлен ранний suspend на `willResignActive`, но гарантировать очистку при SIGKILL без callback невозможно. Дальнейшие проверки выполнялись без убийства процесса с активным RemoteCall.
 - **Очередь установки (UI, отложено).** Встроенные Install/Update/Replace и Update All больше не зависят от downloads-popup. Для ручных queue-действий (особенно remove) оригинальный popup на iOS 27 всё ещё может показать белую плашку на весь экран с обрезанной синей кнопкой внизу. Это [`ROADMAP.md`](../Docs/ROADMAP.md), раздел 3a.
 - **Trust.** Встроенная библиотека не подписана Ed25519; после HTTPS-pin она Trusted, но origin не подтверждён криптографически. Пользовательский источник при смене digest без подписи становится Unknown; локальный `.deb` всегда Unknown и требует подтверждения.
-- **Старый Gravity.** Установленный Gravity 1.0.0 не удаляется автоматически, потому что его ID и версия 2.0.0 всё ещё публикуются: в Packages он остаётся доступным обновлением. Retired-пакеты, которых больше нет в каталоге, удаляются.
+- **Старый Gravity.** Установленный Gravity 1.0.0 или 2.0.0 не удаляется автоматически, потому что его ID и версия 2.0.1 всё ещё публикуются: в Packages он остаётся доступным обновлением. Retired-пакеты, которых больше нет в каталоге, удаляются.
 - In-app JS→deb builder пока отсутствует и вынесен в [`ROADMAP.md`](../Docs/ROADMAP.md). Native libraries/SpringBoard extensions, XZ/zstd и maintainer scripts не поддерживаются. CoreMotion-режимы `tilt`/`shake` зависят от состояния SpringBoard.
 - Конфликтующие визуальные эффекты могут сочетаться непредсказуемо; применяйте и снимайте их осознанно.
 
@@ -96,6 +103,6 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 ```
 
-Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 10).
+Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 11).
 
-SHA-256 IPA: `49be1a9bc45f7e15fa6825753e722e9780929ffca99d634c9924f8bd3559b914`
+SHA-256 IPA: `053d0ba8e8b13c2e7d625bb424a8e52c787d5e129d6870b3db73855521f00b95`

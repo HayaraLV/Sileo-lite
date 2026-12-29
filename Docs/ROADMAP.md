@@ -10,6 +10,7 @@
 - [x] Background: остановка persistent-твиков, `ds_suspend_carrier()`, foreground `ds_resume_carrier()`, повторный RemoteCall без повторного `ds_run()`.
 - [x] Live-тест background/foreground цикла: carrier resume `rc=0`, RemoteCall пересоздан, teardown завершён, новых panic-логов нет.
 - [x] Gravity 2.0.0 на новом Larp CoreMotion/NSInvocation core: live 35 иконок, Tilt & Shake, штатный `on_cleanup` → `sileo_gravity_stop`.
+- [x] Gravity 2.0.1 (build 11): cleanup, не выполненный при отсоединённом RemoteCall, запоминается и повторяется при следующем connect; выключенный пакет дополнительно получает force-stop. Tilt/shake: 20 Гц CoreMotion, порог 0.5 g, восходящий shake-импульс с magnitude 1.5. Проверено сборкой и тестами; физическое встряхивание не автоматизировано.
 - [x] Live Snow, Icon Shapes (13 иконок), Icon Bounce, Cylinder: native apply/cleanup каждого через JS bridge.
 - [x] Live Sileo Orbit: настоящая иконка приложения применена в SpringBoard, cleanup снял окно; эффект пережил RemoteCall suspension в background и был снят после foreground.
 - [x] Visual-эффект с `background: persist` переживает RemoteCall suspension, не снимается при уходе в Home Screen.
@@ -43,7 +44,7 @@
 - [x] Альтернативные иконки: 28 вариантов (26 официальных Sileo + Larp/Terminus из 1024px ассетов); выбор и возврат на stock проверены на устройстве.
 - [x] Карточка установленного пакета: кнопка **Change** для любого непустого `config`.
 - [x] `color` редактируется системным `UIColorWell`; sliders, toggles, pickers уже были и остаются.
-- [x] Gravity 2.0.0, Snow, Icon Shapes, Icon Bounce, Cylinder и Sileo Orbit — шесть визуалов в репозитории. One-shot Open Settings/Open Safari и test fixtures Lumen/Aurora выведены из поставки и публикации.
+- [x] Gravity 2.0.1, Snow, Icon Shapes, Icon Bounce, Cylinder и Sileo Orbit — шесть визуалов в репозитории. One-shot Open Settings/Open Safari и test fixtures Lumen/Aurora выведены из поставки и публикации.
 
 ### Библиотека
 
@@ -80,7 +81,7 @@
 
 ### 2. Следующие визуальные твики
 
-Уже есть: Gravity 2.0.0 (tilt/fall/shake), Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit. Кандидаты дальше:
+Уже есть: Gravity 2.0.1 (tilt/fall/shake), Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit. Кандидаты дальше:
 
 - [ ] **Realtime-применение параметров** при перетаскивании ползунков (отложено пользователем). Сейчас изменения конфигурации применяются после сохранения с перезапуском твика; нужно добавить лёгкий preview-callback из конфиг-UI в runtime без полного teardown.
 - [ ] **Анимационный «всплеск» при включении твика** (отложено пользователем). В первые миллисекунды виден эффект/загрузка всех элементов, затем остаётся только выбранный; нужно убрать промежуточное состояние/повторный запуск.

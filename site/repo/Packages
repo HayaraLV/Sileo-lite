@@ -1,15 +1,15 @@
 Package: com.hayaralv.demo.gravity
-Version: 2.0.0
+Version: 2.0.1
 Architecture: iphoneos-arm64
 Name: Sileo-lite Demo: Gravity
 Author: HayaraLV
 Maintainer: HayaraLV
-Description: Makes Home Screen icons fall and bounce with real SpringBoard physics. Modes: fall, tilt with CoreMotion, or shake to toggle. The effect stays visible on the Home Screen while Sileo-lite is backgrounded.
+Description: Makes Home Screen icons fall and bounce with real SpringBoard physics. Modes: fall, tilt with 20 Hz CoreMotion and upward shake responses, or shake to toggle. The effect stays visible on the Home Screen while Sileo-lite is backgrounded.
 Section: Tweaks
 Depends: firmware (>= 27.0)
-Filename: debs/DemoGravity-2.0.0.deb
+Filename: debs/DemoGravity-2.0.1.deb
 Size: 20672
-SHA256: cd27da0e512212e27139acea9680bcfd0894b963e83878b92d52f5f2d93167df
+SHA256: b60e5e7349cb5be6c176d7be6477300c30bc0cb3cf4c37cb342acc16b33f7f13
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
 SileoLite-Updated: 2026-12-29

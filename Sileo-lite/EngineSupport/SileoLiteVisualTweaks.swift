@@ -22,6 +22,7 @@ enum SileoLiteVisualTweaks {
     private static var activeCylinder = false
     private static var activeOrbit = false
     private static var pendingOrbitStop = false
+    private static var pendingGravityStop = false
 
     private static func bindSessionLocked() -> Bool {
         if !didBootstrap {
@@ -69,6 +70,7 @@ enum SileoLiteVisualTweaks {
             activeGravity = true
             return (true, text)
         }
+        if result.0 { pendingGravityStop = false }
         return result
     }
 
@@ -76,7 +78,49 @@ enum SileoLiteVisualTweaks {
         let result = call { proc in
             let text = lara_gravity(proc, false, 1.0, 0.35) ?? "Gravity: no response."
             let ok = !text.lowercased().contains("failed") && !text.lowercased().contains("not ready")
-            activeGravity = false
+            if ok {
+                activeGravity = false
+                pendingGravityStop = false
+            } else {
+                pendingGravityStop = true
+            }
+            return (ok, text)
+        }
+        // `call` does not run the closure while RemoteCall is detached. The
+        // effect stays in SpringBoard (background: persist), so remember that
+        // the user asked to remove it and replay the cleanup on reconnect.
+        if !result.0 { pendingGravityStop = true }
+        return result
+    }
+
+    /// Re-run a Gravity cleanup that was requested while RemoteCall was
+    /// detached (for example, switching Gravity off after returning from the
+    /// Home Screen). Called after an explicit/recovered connection.
+    static func flushPendingGravityCleanup() -> (Bool, String) {
+        guard pendingGravityStop else { return (true, "No pending Gravity cleanup.") }
+        let result = call { proc in
+            let text = lara_gravity(proc, false, 1.0, 0.35) ?? "Gravity: no response."
+            let ok = !text.lowercased().contains("failed") && !text.lowercased().contains("not ready")
+            if ok {
+                activeGravity = false
+                pendingGravityStop = false
+            }
+            return (ok, text)
+        }
+        if result.0 { pendingGravityStop = false }
+        return result
+    }
+
+    /// Reconcile a stale Gravity effect after an app relaunch or after the
+    /// package was disabled while the cleanup could not run.
+    static func forceGravityStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_gravity(proc, false, 1.0, 0.35) ?? "Gravity: no response."
+            let ok = !text.lowercased().contains("failed") && !text.lowercased().contains("not ready")
+            if ok {
+                activeGravity = false
+                pendingGravityStop = false
+            }
             return (ok, text)
         }
         return result
@@ -241,6 +285,7 @@ enum SileoLiteVisualTweaks {
         if activeCylinder { _ = lara_cylinder(false, 0, false) }
         if activeOrbit { _ = lara_sileo_orbit(laramgr.shared.sbProc, false, 6.0, 64.0, 0.9) }
         pendingOrbitStop = false
+        pendingGravityStop = false
         activeGravity = false
         activeSnow = false
         activeShapes = false
