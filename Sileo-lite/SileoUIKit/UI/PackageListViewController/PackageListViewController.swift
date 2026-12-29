@@ -218,6 +218,8 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
                 let pkgs = packageMan.packageList(identifier: self.packagesLoadIdentifier, sortPackages: true, repoContext: self.repoContext)
                 self.packages = pkgs
                 self.searchCache[""] = pkgs
+                AppLog.shared.log(.debug, .package, "Package list loaded",
+                                  detail: "identifier=\(self.packagesLoadIdentifier) count=\(pkgs.count)")
                 if let controller = self.searchController {
                     DispatchQueue.main.async { self.updateSearchResults(for: controller) }
                 }
@@ -867,6 +869,8 @@ extension PackageListViewController: UISearchResultsUpdating {
             }
             DispatchQueue.main.async {
                 self.packages = packages
+                AppLog.shared.log(.debug, .package, "Package list results",
+                                  detail: "identifier=\(self.packagesLoadIdentifier) query=\(query) count=\(packages.count)")
                 self.updateProvisional()
                 
                 if self.updatingCount == 0 {

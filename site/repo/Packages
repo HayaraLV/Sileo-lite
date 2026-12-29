@@ -78,66 +78,18 @@ SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
 SileoLite-Updated: 2026-12-29
 
-Package: com.hayaralv.demo.openapp
-Version: 1.2.0
+Package: com.hayaralv.demo.sileoorbit
+Version: 1.0.0
 Architecture: iphoneos-arm64
-Name: Sileo-lite Demo: Open Settings
+Name: Sileo-lite Visual: Sileo Orbit
 Author: HayaraLV
 Maintainer: HayaraLV
-Description: Opens Settings through SpringBoard UIApplication.openURL:options:completionHandler:.
+Description: A floating Sileo icon drifts across the Home Screen using Core Animation. The icon is transferred from the app's own bundle into SpringBoard; travel time, icon size and screen coverage are configurable.
 Section: Tweaks
 Depends: firmware (>= 27.0)
-Filename: debs/DemoOpenApp-1.2.0.deb
+Filename: debs/DemoSileoOrbit-1.0.0.deb
 Size: 20672
-SHA256: 9d1332e355ff5e2e612ad46bd237e23ce6b84329cb5a8b449734b17de7ef46cf
-SileoLite-Runtime: javascript
-SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2026-12-29
-
-Package: com.hayaralv.demo.opensafari
-Version: 1.2.0
-Architecture: iphoneos-arm64
-Name: Sileo-lite Demo: Open Safari
-Author: HayaraLV
-Maintainer: HayaraLV
-Description: Opens Safari at a configurable URL through SpringBoard UIApplication.openURL:options:completionHandler:.
-Section: Tweaks
-Depends: firmware (>= 27.0)
-Filename: debs/DemoOpenSafari-1.2.0.deb
-Size: 20672
-SHA256: bc3ba33f89365fe74875b9c700606e97de9f171a85d23af0073407c65c0f551d
-SileoLite-Runtime: javascript
-SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2026-12-29
-
-Package: com.sileolite.fixtures.library
-Version: 1.3.0
-Architecture: iphoneos-arm64
-Name: Lumen Core
-Author: Sileo-lite Labs
-Maintainer: Sileo-lite Labs
-Description: Shared safe JavaScript fixture with live configuration.
-Section: Test fixture
-Depends: firmware (>= 27.0)
-Filename: debs/LumenCore-1.3.0.deb
-Size: 20672
-SHA256: 4e13449484062c619be783ca5f44d2c3bd0f9f6e560a0087f8ad57e6f81811f5
-SileoLite-Runtime: javascript
-SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2026-12-29
-
-Package: com.sileolite.fixtures.aurora
-Version: 2.1.0
-Architecture: iphoneos-arm64
-Name: Aurora Accent
-Author: Sileo-lite Labs
-Maintainer: Sileo-lite Labs
-Description: Dependency-bearing fixture that demonstrates validated configuration and RemoteCall inspection.
-Section: Test fixture
-Depends: firmware (>= 27.0), com.sileolite.fixtures.library (>= 1.3.0)
-Filename: debs/AuroraAccent-2.1.0.deb
-Size: 20672
-SHA256: c22ed7cf883710dd3f90b0d9b135503a4f6b19065ed00260ede3e422f30c7063
+SHA256: b31cc9384cdef817a95acb4a6dc86c0b3bbe999ba98748604678162d0b77d257
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
 SileoLite-Updated: 2026-12-29

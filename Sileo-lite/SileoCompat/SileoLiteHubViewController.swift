@@ -49,38 +49,6 @@ final class SileoLiteHubViewController: SileoTableViewController {
     private var startingRuntime = false
     private var reloadScheduled = false
 
-    private struct DemoPackage {
-        let id: String
-        let title: String
-        let detail: String
-        let resource: String
-        let version: String
-    }
-
-    private static let demoPackages: [DemoPackage] = [
-        .init(id: "com.hayaralv.demo.openapp", title: "Demo: Open Settings",
-              detail: "One-shot: opens Settings through SpringBoard UIApplication.openURL:options:completionHandler:. The URL is configurable.",
-              resource: "DemoOpenApp-1.2.0", version: "1.2.0"),
-        .init(id: "com.hayaralv.demo.opensafari", title: "Demo: Open Safari",
-              detail: "One-shot: opens the project page in Safari through SpringBoard. The URL is configurable.",
-              resource: "DemoOpenSafari-1.2.0", version: "1.2.0"),
-        .init(id: "com.hayaralv.demo.gravity", title: "Demo: Gravity",
-              detail: "Persistent visual tweak: real SpringBoard physics for Home Screen icons. Modes: tilt with CoreMotion, fall, or shake toggle.",
-              resource: "DemoGravity-2.0.0", version: "2.0.0"),
-        .init(id: "com.hayaralv.demo.snow", title: "Demo: Snow",
-              detail: "Persistent visual tweak: animated snowfall on the Home Screen with density, flake size, speed and full-screen spawning.",
-              resource: "DemoSnow-1.0.0", version: "1.0.0"),
-        .init(id: "com.hayaralv.demo.iconshapes", title: "Demo: Icon Shapes",
-              detail: "Persistent visual tweak: masks Home Screen icons into circle, heart or triple-drop shapes.",
-              resource: "DemoIconShapes-1.0.0", version: "1.0.0"),
-        .init(id: "com.hayaralv.demo.iconbounce", title: "Demo: Icon Bounce",
-              detail: "Persistent visual tweak: continuous staggered bounce and wiggle on Home Screen and Dock icons.",
-              resource: "DemoIconBounce-1.0.0", version: "1.0.0"),
-        .init(id: "com.hayaralv.demo.cylinder", title: "Demo: Cylinder",
-              detail: "Persistent visual tweak: static cylinder perspective for Home Screen icons with rotation and reversed curve.",
-              resource: "DemoCylinder-1.0.0", version: "1.0.0")
-    ]
-
     private var installedJS: [InstalledPackage] {
         compatMain { AppModel.shared.installed.filter { $0.manifest.runtime == .javascript } }
     }
@@ -141,25 +109,24 @@ final class SileoLiteHubViewController: SileoTableViewController {
         tableView.separatorColor = .sileoSeparatorColor
     }
 
-    override func numberOfSections(in tableView: UITableView) -> Int { 3 }
+    override func numberOfSections(in tableView: UITableView) -> Int { 2 }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch section {
         case 0: return max(installedJS.count, 1)
-        case 1: return 3
-        default: return Self.demoPackages.count
+        default: return 3
         }
     }
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        ["Installed JS Tweaks", "Kernel R/W & RemoteCall", "Bundled Demo Tweaks"][section]
+        ["Installed JS Tweaks", "Kernel R/W & RemoteCall"][section]
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         switch section {
         case 0:
             if installedJS.isEmpty {
-                return "No JavaScript tweaks installed yet. Import a local .deb or install one of the bundled demo .deb packages below. New packages start disabled."
+                return "No JavaScript tweaks installed yet. Install a visual from the built-in Sileo-lite Library source. New packages start disabled."
             }
             if runtimeReady {
                 return "Switches keep persistent tweaks running; Run buttons execute one-shot actions once. Tap a tweak name for configuration and verification."
@@ -176,8 +143,6 @@ final class SileoLiteHubViewController: SileoTableViewController {
                 return "Last error: \(error)"
             }
             return "Start Runtime runs lara's real ds_run() and attaches to SpringBoard with RemoteCall after one confirmation. Nothing runs automatically at launch."
-        case 2:
-            return "Bundled .deb packages still go through local review, SHA-256/manifest checks, static analysis and explicit installation. The growing library lives at hayaralv.github.io/Sileo-lite/."
         default:
             return nil
         }
@@ -186,8 +151,7 @@ final class SileoLiteHubViewController: SileoTableViewController {
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         switch indexPath.section {
         case 0: return tweakCell(indexPath)
-        case 1: return runtimeCell(indexPath)
-        default: return demoCell(indexPath)
+        default: return runtimeCell(indexPath)
         }
     }
 
@@ -361,19 +325,6 @@ final class SileoLiteHubViewController: SileoTableViewController {
         return cell
     }
 
-    private func demoCell(_ indexPath: IndexPath) -> UITableViewCell {
-        let cell = baseCell()
-        let demo = Self.demoPackages[indexPath.row]
-        let installed = compatMain { AppModel.shared.installedPackage(for: demo.id) }
-        let state = installed == nil ? "Bundled .deb"
-            : (installed?.version == demo.version ? "Installed — tap to reinstall." : "\(demo.version) update available — tap to install.")
-        cell.textLabel?.text = demo.title
-        cell.detailTextLabel?.text = "\(demo.detail) \(state)"
-        cell.accessoryType = .disclosureIndicator
-        cell.selectionStyle = .default
-        return cell
-    }
-
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         switch indexPath.section {
@@ -392,13 +343,6 @@ final class SileoLiteHubViewController: SileoTableViewController {
             if indexPath.row == 0 && !runtimeBusy && !runtimeReady {
                 confirmRuntimeStart()
             }
-        case 2:
-            let resource = Self.demoPackages[indexPath.row].resource
-            guard let url = Bundle.main.url(forResource: resource, withExtension: "deb") else {
-                showAlert("Demo Package Missing", "The bundled \(resource).deb was not found in this build.")
-                return
-            }
-            navigationController?.pushViewController(SileoLocalPackageReviewController(fileURL: url), animated: true)
         default:
             break
         }

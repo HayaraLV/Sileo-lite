@@ -307,7 +307,10 @@ final class LiveTweakDemoTests: XCTestCase {
              "LIVE_BOUNCE_STOP=true"),
             ("Cylinder",
              "var applied = sileo_cylinder_apply({rotation: 90, reverse: false}); log('LIVE_CYLINDER_APPLY=' + applied); if (applied) on_cleanup(function(){ log('LIVE_CYLINDER_STOP=' + sileo_cylinder_stop()); });",
-             "LIVE_CYLINDER_STOP=true")
+             "LIVE_CYLINDER_STOP=true"),
+            ("SileoOrbit",
+             "var applied = sileo_icon_orbit_apply({speed: 4.0, size: 64, range: 0.9}); log('LIVE_ORBIT_APPLY=' + applied); if (applied) on_cleanup(function(){ log('LIVE_ORBIT_STOP=' + sileo_icon_orbit_stop()); });",
+             "LIVE_ORBIT_STOP=true")
         ]
 
         for check in checks {
@@ -337,9 +340,10 @@ final class LiveTweakDemoTests: XCTestCase {
     }
 
     /// The visible effect must survive the app's RemoteCall/kernel-carrier
-    /// suspension, otherwise Gravity disappears as soon as the user goes to
+    /// suspension, otherwise the effects disappear as soon as the user goes to
     /// the Home Screen. This test suspends the bridge without running cleanup,
-    /// verifies the JS cleanup marker did not fire, reconnects, then stops it.
+    /// verifies both JS cleanup markers did not fire, reconnects, then stops
+    /// Gravity and Sileo Orbit through their own on_cleanup handlers.
     @MainActor
     func testLiveVisualEffectSurvivesRemoteCallSuspension() async throws {
         guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
@@ -366,21 +370,27 @@ final class LiveTweakDemoTests: XCTestCase {
         var applied = sileo_gravity_apply({ mode: "shake", strength: 1.0, bounce: 0.35 });
         log("LIVE_BG_GRAVITY_APPLY=" + applied);
         if (applied) on_cleanup(function(){ log("LIVE_BG_GRAVITY_STOP=" + sileo_gravity_stop()); });
+        var orbit = sileo_icon_orbit_apply({ speed: 5.0, size: 64, range: 0.9 });
+        log("LIVE_BG_ORBIT_APPLY=" + orbit);
+        if (orbit) on_cleanup(function(){ log("LIVE_BG_ORBIT_STOP=" + sileo_icon_orbit_stop()); });
         """
         let runOK: Bool = await withCheckedContinuation { continuation in
-            engine.run(script: script, name: "BackgroundGravity", values: [:]) { ok in
+            engine.run(script: script, name: "BackgroundVisuals", values: [:]) { ok in
                 continuation.resume(returning: ok)
             }
         }
         XCTAssertTrue(runOK)
         XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("LIVE_BG_GRAVITY_APPLY=true") }))
+        XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("LIVE_BG_ORBIT_APPLY=true") }))
 
         await remote.suspendForBackground()
         XCTAssertEqual(remote.state, .disconnected)
         try await Task.sleep(nanoseconds: 2_000_000_000)
         XCTAssertFalse(logs.snapshot().contains(where: { $0.contains("LIVE_BG_GRAVITY_STOP") }),
                        "Background suspension must not remove the visible Gravity effect")
-        AppLog.shared.log(.info, .runtime, "[LiveBackgroundVisual] effect survived RemoteCall suspension")
+        XCTAssertFalse(logs.snapshot().contains(where: { $0.contains("LIVE_BG_ORBIT_STOP") }),
+                       "Background suspension must not remove the visible Sileo Orbit effect")
+        AppLog.shared.log(.info, .runtime, "[LiveBackgroundVisual] Gravity and Sileo Orbit survived RemoteCall suspension")
 
         let shouldReconnect = await remote.resumeAfterBackgroundIfNeeded()
         XCTAssertTrue(shouldReconnect)
@@ -391,6 +401,8 @@ final class LiveTweakDemoTests: XCTestCase {
         }
         XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("LIVE_BG_GRAVITY_STOP=true") }),
                       "Foreground cleanup did not remove Gravity:\n\(logs.snapshot().joined(separator: "\n"))")
+        XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("LIVE_BG_ORBIT_STOP=true") }),
+                      "Foreground cleanup did not remove Sileo Orbit:\n\(logs.snapshot().joined(separator: "\n"))")
         await remote.teardownForLifecycle(reason: "live background visual test")
     }
 }

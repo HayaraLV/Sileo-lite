@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Sileo-lite Library",
-  "updatedAt": "2026-12-29T14:10:03Z",
+  "updatedAt": "2026-12-29T14:54:49Z",
   "siteURL": "https://hayaralv.github.io/Sileo-lite/",
   "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
   "packages": [
@@ -40,8 +40,7 @@
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoGravity-2.0.0.deb",
       "sha256": "cd27da0e512212e27139acea9680bcfd0894b963e83878b92d52f5f2d93167df",
-      "size": 20672,
-      "testFixture": false
+      "size": 20672
     },
     {
       "id": "com.hayaralv.demo.snow",
@@ -82,8 +81,7 @@
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoSnow-1.0.0.deb",
       "sha256": "b244a50e1eafe144393c48848cc77b187ccdcc7c452f4d291ff295592efa8792",
-      "size": 20672,
-      "testFixture": false
+      "size": 20672
     },
     {
       "id": "com.hayaralv.demo.iconshapes",
@@ -108,8 +106,7 @@
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoIconShapes-1.0.0.deb",
       "sha256": "0289b846526eac8e10f90f62f2fd17734b1c9e64708ca90ee1a353bbf91747f3",
-      "size": 20672,
-      "testFixture": false
+      "size": 20672
     },
     {
       "id": "com.hayaralv.demo.iconbounce",
@@ -134,8 +131,7 @@
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoIconBounce-1.0.0.deb",
       "sha256": "47b76a10bba0b663f892eb9ffe0a9745141fd8dd3f8c89aed1d0953770586520",
-      "size": 20672,
-      "testFixture": false
+      "size": 20672
     },
     {
       "id": "com.hayaralv.demo.cylinder",
@@ -165,128 +161,43 @@
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoCylinder-1.0.0.deb",
       "sha256": "e9a96fae357e0e517f92dc90000a26818b99a988174d8f4cdb1753d4203ac7c3",
-      "size": 20672,
-      "testFixture": false
+      "size": 20672
     },
     {
-      "id": "com.hayaralv.demo.openapp",
-      "name": "Sileo-lite Demo: Open Settings",
-      "version": "1.2.0",
+      "id": "com.hayaralv.demo.sileoorbit",
+      "name": "Sileo-lite Visual: Sileo Orbit",
+      "version": "1.0.0",
       "author": "HayaraLV",
-      "summary": "Opens Settings through SpringBoard UIApplication.openURL:options:completionHandler:.",
-      "category": "Action",
-      "activation": "action",
-      "runtime": "javascript",
-      "minIOS": "27.0",
-      "features": [
-        "one-shot",
-        "springboard"
-      ],
-      "config": [
-        {
-          "key": "url",
-          "title": "URL to open",
-          "type": "text"
-        }
-      ],
-      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoOpenApp-1.2.0.deb",
-      "sha256": "9d1332e355ff5e2e612ad46bd237e23ce6b84329cb5a8b449734b17de7ef46cf",
-      "size": 20672,
-      "testFixture": false
-    },
-    {
-      "id": "com.hayaralv.demo.opensafari",
-      "name": "Sileo-lite Demo: Open Safari",
-      "version": "1.2.0",
-      "author": "HayaraLV",
-      "summary": "Opens Safari at a configurable URL through SpringBoard UIApplication.openURL:options:completionHandler:.",
-      "category": "Action",
-      "activation": "action",
-      "runtime": "javascript",
-      "minIOS": "27.0",
-      "features": [
-        "one-shot",
-        "springboard"
-      ],
-      "config": [
-        {
-          "key": "url",
-          "title": "URL to open",
-          "type": "text"
-        }
-      ],
-      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoOpenSafari-1.2.0.deb",
-      "sha256": "bc3ba33f89365fe74875b9c700606e97de9f171a85d23af0073407c65c0f551d",
-      "size": 20672,
-      "testFixture": false
-    },
-    {
-      "id": "com.sileolite.fixtures.library",
-      "name": "Lumen Core",
-      "version": "1.3.0",
-      "author": "Sileo-lite Labs",
-      "summary": "Shared safe JavaScript fixture with live configuration.",
-      "category": "Test fixture",
+      "summary": "A floating Sileo icon drifts across the Home Screen using Core Animation. The icon is transferred from the app's own bundle into SpringBoard; travel time, icon size and screen coverage are configurable.",
+      "category": "Visual",
       "activation": "persistent",
       "runtime": "javascript",
       "minIOS": "27.0",
       "features": [
-        "configuration",
-        "test-only"
+        "floating-icon",
+        "core-animation",
+        "sileo"
       ],
       "config": [
         {
-          "key": "enabled",
-          "title": "Enable Lumen",
-          "type": "toggle"
-        },
-        {
-          "key": "label",
-          "title": "Scene label",
-          "type": "text"
-        }
-      ],
-      "download": "https://hayaralv.github.io/Sileo-lite/library/LumenCore-1.3.0.deb",
-      "sha256": "4e13449484062c619be783ca5f44d2c3bd0f9f6e560a0087f8ad57e6f81811f5",
-      "size": 20672,
-      "testFixture": true
-    },
-    {
-      "id": "com.sileolite.fixtures.aurora",
-      "name": "Aurora Accent",
-      "version": "2.1.0",
-      "author": "Sileo-lite Labs",
-      "summary": "Dependency-bearing fixture that demonstrates validated configuration and RemoteCall inspection.",
-      "category": "Test fixture",
-      "activation": "persistent",
-      "runtime": "javascript",
-      "minIOS": "27.0",
-      "features": [
-        "color-picker",
-        "slider",
-        "test-only"
-      ],
-      "config": [
-        {
-          "key": "accent",
-          "title": "Accent colour",
-          "type": "color"
-        },
-        {
-          "key": "intensity",
-          "title": "Intensity",
+          "key": "speed",
+          "title": "Travel Time (seconds)",
           "type": "slider"
         },
         {
-          "key": "style",
-          "title": "Style",
-          "type": "picker"
+          "key": "size",
+          "title": "Icon Size",
+          "type": "slider"
+        },
+        {
+          "key": "range",
+          "title": "Screen Coverage",
+          "type": "slider"
         }
       ],
-      "download": "https://hayaralv.github.io/Sileo-lite/library/AuroraAccent-2.1.0.deb",
-      "sha256": "c22ed7cf883710dd3f90b0d9b135503a4f6b19065ed00260ede3e422f30c7063",
-      "size": 20672,
-      "testFixture": true
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoSileoOrbit-1.0.0.deb",
+      "sha256": "b31cc9384cdef817a95acb4a6dc86c0b3bbe999ba98748604678162d0b77d257",
+      "size": 20672
     }
   ]
 }

@@ -522,6 +522,25 @@ final class JSTweakEngine {
             return NSNumber(value: result.0)
         }
         install("sileo_cylinder_stop", cylinderStop, in: ctx)
+
+        let orbitApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.sileoOrbitApply(
+                speed: doubleOption(options, "speed", default: 6.0),
+                size: doubleOption(options, "size", default: 64.0),
+                range: doubleOption(options, "range", default: 0.9))
+            self.log("sileo_icon_orbit_apply -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_icon_orbit_apply", orbitApply, in: ctx)
+
+        let orbitStop: @convention(block) () -> NSNumber = { [weak self] in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.sileoOrbitStop()
+            self.log("sileo_icon_orbit_stop -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_icon_orbit_stop", orbitStop, in: ctx)
     }
 
     private func makeTimer(fn: JSValue, delay: JSValue, repeating: Bool, gen: UInt64) -> NSNumber {

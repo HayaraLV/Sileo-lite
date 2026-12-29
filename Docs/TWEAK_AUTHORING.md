@@ -8,7 +8,7 @@
 |---|---|---|
 | `persistent` JavaScript | Постоянный твик: switch, параметры, `on_cleanup`. Может вызывать RemoteCall и native visual bridges | Секция Runtime |
 | `action` JavaScript | Однократное действие: кнопка **Run**, после выполнения engine уничтожается | Кнопка **Run** в Runtime |
-| Native visual bridge внутри JS | Реальные эффекты SpringBoard: Gravity, снег, формы иконок, bounce, Cylinder | `sileo_gravity_*`, `sileo_snow_*`, `sileo_icon_shapes_*`, `sileo_icon_bounce_*`, `sileo_cylinder_*` |
+| Native visual bridge внутри JS | Реальные эффекты SpringBoard: Gravity, снег, формы иконок, bounce, Cylinder, плавающая иконка Sileo | `sileo_gravity_*`, `sileo_snow_*`, `sileo_icon_shapes_*`, `sileo_icon_bounce_*`, `sileo_cylinder_*`, `sileo_icon_orbit_*` |
 | `resource` | Файлы внутри контейнера приложения | Ставятся локально, в системные процессы не попадают |
 | `configuration` | App-local значения | То же |
 | `native-library`, `springboard-extension` | **Не поддерживаются**: нет загрузки пользовательских dylib/расширений, подписи и инъекции | Отклоняются на проверке |
@@ -38,16 +38,16 @@ MyTweak/
 4. Постоянный твик включите switch-ом, one-shot — кнопкой **Run**.
 5. Параметры меняйте кнопкой **Change** в карточке пакета.
 
-Исходники всех встроенных примеров: `DemoTweaks/Sources/<Name>/SileoLite/`.
+Исходники всех шести визуалов: `DemoTweaks/Sources/<Name>/SileoLite/`. Собранные `.deb` не хранятся в проекте как встроенные ресурсы; генератор сайта кладёт их только в публикуемый репозиторий.
 
 ```sh
 # Gravity 2.0.0
 python3 Tools/build_sileolite_deb.py DemoTweaks/Sources/Gravity \
-  DemoTweaks/Packages/DemoGravity-2.0.0.deb --depends "firmware (>= 27.0)"
+  build/package-output/DemoGravity-2.0.0.deb --depends "firmware (>= 27.0)"
 
 # Snow
 python3 Tools/build_sileolite_deb.py DemoTweaks/Sources/Snow \
-  DemoTweaks/Packages/DemoSnow-1.0.0.deb --depends "firmware (>= 27.0)"
+  build/package-output/DemoSnow-1.0.0.deb --depends "firmware (>= 27.0)"
 ```
 
 Сборщик требует только Python 3 и стандартную библиотеку. Он формирует `control`, `SileoLite/manifest.json` и plain ar/tar; xz/zstd и maintainer scripts не используются.
@@ -158,6 +158,8 @@ Cleanup выполняется при выключении, respring/terminate t
 | `sileo_icon_bounce_stop()` | — | — | Удаляет только свои animation keys |
 | `sileo_cylinder_apply(options)` | `rotation`, `reverse` | `rotation` 30–180; `reverse` bool | Статическая перспектива «цилиндра» для иконок Home Screen |
 | `sileo_cylinder_stop()` | — | — | Удаляет transform-анимацию |
+| `sileo_icon_orbit_apply(options)` | `speed`, `size`, `range` | `speed` 2.0–12.0 с; `size` 40–110 pt; `range` 0.30–1.0 | Собственная иконка Sileo в отдельном неинтерактивном окне SpringBoard движется по экрану через две `CABasicAnimation` |
+| `sileo_icon_orbit_stop()` | — | — | Скрывает окно, отпускает root view и снимает associated session |
 
 Для `tilt` и `shake` нужен CoreMotion внутри SpringBoard. Если CoreMotion недоступен, `tilt` оставляет обычную физику (и сообщает об этом), `shake` вернёт `false`.
 
@@ -211,11 +213,24 @@ Icon Bounce и Cylinder:
 })();
 ```
 
+Плавающая иконка Sileo:
+
+```js
+(() => {
+  var applied = sileo_icon_orbit_apply({
+    speed: r_pref_num("speed"), size: r_pref_num("size"), range: r_pref_num("range")
+  });
+  if (applied) on_cleanup(function() { sileo_icon_orbit_stop(); });
+})();
+```
+
+Иконка берётся из `AppIcon60x60` самого приложения, передаётся в SpringBoard как PNG и двигается по двум синусоидальным траекториям с разными периодами. Окно имеет `userInteractionEnabled = false` и не перехватывает касания. Значения по умолчанию и полный manifest — в `DemoTweaks/Sources/SileoOrbit/SileoLite/`.
+
 Не запускайте несколько конфликтующих эффектов на одних и тех же слоях без необходимости. Штатные примеры применяют и снимают каждый эффект отдельно.
 
 ### 5.2 Свой визуал через RemoteCall (advanced)
 
-Native bridge — не потолок. Всё, что доступно Objective-C runtime в SpringBoard, можно вызвать через `r_class`/`r_msg2`. Так сделаны, например, Open Settings/Safari. Для собственного эффекта:
+Native bridge — не потолок. Всё, что доступно Objective-C runtime в SpringBoard, можно вызвать через `r_class`/`r_msg2`. Таким способом можно, например, открыть URL или изменить системный view. Для собственного эффекта:
 
 1. Найдите классы/селекторы в SpringBoard.
 2. Примените изменение через `r_msg2`/`r_msg2_main`.
@@ -256,7 +271,7 @@ Native bridge — не потолок. Всё, что доступно Objective
 
 ```sh
 python3 Tools/build_sileolite_deb.py DemoTweaks/Sources/Gravity \
-  DemoTweaks/Packages/DemoGravity-2.0.0.deb --depends "firmware (>= 27.0)"
+  build/package-output/DemoGravity-2.0.0.deb --depends "firmware (>= 27.0)"
 ```
 
 С зависимостью из библиотеки:
@@ -270,9 +285,9 @@ python3 Tools/build_sileolite_deb.py MyTweak MyTweak-1.0.0.deb \
 
 ### 6.2 Установка
 
-- **Встроенный источник:** `Sileo-lite Library` уже добавлен в приложение и указывает на `https://hayaralv.github.io/Sileo-lite/repo/`. Он обновляется при старте (если включено обновление источников). Пакеты устанавливаются обычным UI Sileo/lite после app install — твики не должны быть заранее «включены» в IPA.
+- **Встроенный источник:** `Sileo-lite Library` уже добавлен в приложение и указывает на `https://hayaralv.github.io/Sileo-lite/repo/`. Он обновляется при старте. Пакеты устанавливаются обычным UI Sileo/lite после app install — `.deb` не входят в IPA. Вкладка **Packages** показывает каталог и установленные пакеты; один и тот же пакет не дублируется.
 - **Локальный файл:** **Settings → Sileo-lite → Import Local .deb…** или AirDrop/Share. Файл проходит SHA-256, manifest, анализ и mock-песочницу.
-- **Встроенные демо для тестов:** временно упакованы в IPA и доступны в Runtime → Bundled Demo Tweaks. Это только тестовый fallback; основной путь — репозиторий/локальная установка после установки приложения.
+- **Репозиторий — единственный путь поставки визуалов.** Старые one-shot Open Settings/Open Safari и test fixtures Lumen/Aurora удалены из публикации. Установленные ранее пакеты с этими известными ID автоматически удаляются при bootstrap, а queue-действия для исчезнувших пакетов отбрасываются.
 
 После установки:
 
@@ -285,11 +300,11 @@ python3 Tools/build_sileolite_deb.py MyTweak MyTweak-1.0.0.deb \
 
 Публичная страница: [hayaralv.github.io/Sileo-lite/](https://hayaralv.github.io/Sileo-lite/). Источник: `site/`; каталог, `welcome.json` и `repo/Packages` собираются генератором.
 
-1. Соберите `.deb`.
+1. Добавьте исходник в `DemoTweaks/Sources/` с `SileoLite/manifest.json` и `main.js`.
 2. Добавьте его в `PACKAGES` в `Tools/build_library_site.py`:
 
 ```python
-("DemoTweaks/Packages/DemoMyEffect-1.0.0.deb", "Visual", ["home-screen", "fade"], False),
+("MyEffect", "DemoMyEffect", "Visual", ["home-screen", "fade"]),
 ```
 
 3. Запустите:
@@ -298,7 +313,7 @@ python3 Tools/build_sileolite_deb.py MyTweak MyTweak-1.0.0.deb \
 python3 Tools/build_library_site.py
 ```
 
-Генератор сверит `control` с манифестом, посчитает SHA-256, скопирует пакет в `site/library/` и `site/repo/debs/`, обновит `library.json` и `repo/Packages`. Публикуются только явно перечисленные пакеты; намеренно опасные/повреждённые test fixtures с `danger`/`corrupt`/native туда не попадают.
+Генератор сам соберёт `.deb` из исходника во временный каталог через `Tools/build_sileolite_deb.py` с `Depends: firmware (>= 27.0)`, сверит `control` с манифестом, посчитает SHA-256, скопирует пакет в `site/library/` и `site/repo/debs/`, обновит `library.json`, `repo/Packages` и список пакетов на `repo/index.html`. Публикуются только явно перечисленные persistent JavaScript-визуалы; `DemoTweaks/Packages/` и намеренно опасные test fixtures туда не попадают.
 
 4. Опубликуйте `site/` в `gh-pages`:
 
@@ -313,9 +328,9 @@ git push --force https://github.com/HayaraLV/Sileo-lite.git gh-pages
 
 5. Проверьте `welcome.json`, `library.json`, `repo/Packages` и `.deb` по HTTPS. Приложение автоматически подхватит обновлённые `welcome.json`/`library.json` при следующем запуске; для новых пакетов в источнике нужно обновить Sources.
 
-Сейчас источник неподписанный (Debian `Packages`), поэтому пакеты имеют trust Unknown и требуют подтверждения. Для Verified нужен Ed25519-подписанный JSON-индекс и закреплённый public key; генератор сайта этого пока не делает.
+Встроенный источник неподписанный (Debian `Packages`) и использует HTTPS-пиннинг. При обновлении встроенной библиотеки её digest пере-пинится автоматически, чтобы новые визуалы не скрывались за устаревшим pin; пользовательский источник при смене digest без подписи становится Unknown. Для Verified нужен Ed25519-подписанный JSON-индекс и закреплённый public key; генератор сайта этого пока не делает.
 
-Каталог сайта содержит Gravity, Snow, Icon Shapes, Icon Bounce, Cylinder, Open Settings, Open Safari и безопасные fixture-пакеты LumenCore/AuroraAccent. Количество и версии — в `site/library.json`.
+Каталог сайта содержит шесть визуалов: Gravity, Snow, Icon Shapes, Icon Bounce, Cylinder и Sileo Orbit. Количество и версии — в `site/library.json`.
 
 ## 8. Проверка и отладка
 
@@ -331,11 +346,11 @@ TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1 xcodebuild -project Sileo-lite.xcodeproj \
   -derivedDataPath /tmp/SileoLiteDeviceDerived -allowProvisioningUpdates test
 ```
 
-Обычный прогон выполняет 40 unit-тестов и пропускает 7 live-тестов. Live-набор покрывает: `ds_run`/libkrw, RemoteCall, `openURL` в Safari, background/foreground carrier, реальный respring, Gravity, Snow/Icon Shapes/Icon Bounce/Cylinder и сохранение эффекта при RemoteCall suspension.
+Обычный прогон выполняет 41 unit-тест и пропускает 7 live-тестов. Live-набор покрывает: `ds_run`/libkrw, RemoteCall, `openURL` в Safari, background/foreground carrier, реальный respring, Gravity, Snow/Icon Shapes/Icon Bounce/Cylinder/Sileo Orbit и сохранение эффекта при RemoteCall suspension.
 
 **Внимание:** `testLiveRespringTearsDownBeforeShowingPayload` — destructive: он реально показывает WebKit respring payload. `xcodebuild` при этом может завершиться с потерей runner; проверяйте логи и `panic-full` на устройстве. Для обычной проверки запускайте отдельные безопасные live-тесты.
 
-Для ручного background-теста в Debug можно запустить приложение с env `SILEO_DEBUG_AUTOSTART_RUNTIME=1` (автозапуск Kernel R/W + RemoteCall), затем вывести его в фон через Safari. В Release этот env отсутствует.
+Для ручного background-теста в Debug можно запустить приложение с env `SILEO_DEBUG_AUTOSTART_RUNTIME=1` (автозапуск Kernel R/W + RemoteCall), затем вывести его в фон через Safari. `SILEO_DEBUG_SHOW_PACKAGES=1` выбирает вкладку Packages и пишет в лог `Package list loaded ... count=`, `SILEO_DEBUG_REFRESH_SOURCES=1` вызывает настоящий refresh Sources. В Release эти env отсутствуют.
 
 ## 9. Lifecycle визуального твика
 

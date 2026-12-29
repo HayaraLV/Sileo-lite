@@ -68,6 +68,8 @@ final class AppModel: ObservableObject {
             cached.append(contentsOf: await repositoryManager.loadCached(sourceID: source.id))
         }
         catalog = CatalogSanitizer.unique(cached)
+        pruneQueueForCurrentCatalog()
+        await cleanupRetiredBuiltInPackages()
         runtime.applyInstalledState(installed)
         AppLog.shared.log(.info, .app, "Sileo-lite started",
                           detail: "\(sources.count) source(s), \(installed.count) installed package(s), \(cached.count) catalog record(s)")
@@ -171,6 +173,7 @@ final class AppModel: ObservableObject {
         }
         sources.removeAll { $0.id == id }
         catalog.removeAll { $0.sourceID == id }
+        pruneQueueForCurrentCatalog()
         saveSources()
         await repositoryManager.removeCache(sourceID: id)
         AppLog.shared.log(.info, .repository, "Repository removed: \(source.displayName)")
@@ -217,6 +220,63 @@ final class AppModel: ObservableObject {
         for (id, message) in failures { markSourceError(id, message: message) }
         saveSources()
         if settingsAllowCatalogRefresh { catalog.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending } }
+        pruneQueueForCurrentCatalog()
+    }
+
+    /// A repository may drop or rename packages between releases. Never leave
+    /// an action queued for a package that can no longer be resolved: such a
+    /// queue would fail at transaction time and block later installs. This
+    /// only removes actions whose target is genuinely unavailable (or whose
+    /// installed source package was removed), never a valid pending action.
+    private func pruneQueueForCurrentCatalog() {
+        guard !queue.isEmpty else { return }
+        let installedIDs = Set(installed.map(\.packageID))
+        let catalogIDs = Set(catalog.map(\.packageID))
+        let stale = queue.filter { action in
+            let id = action.package.packageID
+            switch action.kind {
+            case .install: return !catalogIDs.contains(id)
+            case .update, .reinstall: return !installedIDs.contains(id) || !catalogIDs.contains(id)
+            case .remove: return !installedIDs.contains(id)
+            }
+        }
+        guard !stale.isEmpty else { return }
+        let staleIDs = Set(stale.map(\.id))
+        queue.removeAll { staleIDs.contains($0.id) }
+        saveQueue()
+        AppLog.shared.log(.warning, .package, "Removed stale queued actions",
+                          detail: stale.map { "\($0.kind.rawValue) \($0.package.packageID) \($0.package.version)" }.joined(separator: ", "))
+    }
+
+    /// The app no longer bundles or publishes the one-shot Open Settings /
+    /// Open Safari demos or the two local configuration fixtures. They were
+    /// test-only packages created by earlier Sileo-lite builds. Remove those
+    /// retired packages once so an upgrade does not leave hidden, stale test
+    /// state behind. Visual tweaks with still-published IDs (including older
+    /// Gravity versions) are intentionally left installed and updatable.
+    private static let retiredBuiltInPackageIDs: Set<String> = [
+        "com.hayaralv.demo.openapp",
+        "com.hayaralv.demo.opensafari",
+        "com.sileolite.fixtures.aurora",
+        "com.sileolite.fixtures.library"
+    ]
+
+    private func cleanupRetiredBuiltInPackages() async {
+        let retired = installed.filter { Self.retiredBuiltInPackageIDs.contains($0.packageID) }
+        guard !retired.isEmpty else { return }
+        let actions = retired.map {
+            PackageAction(kind: .remove, package: compatPackageRecord($0), fromVersion: $0.version)
+        }
+        AppLog.shared.log(.info, .package, "Removing retired built-in test packages",
+                          detail: retired.map { "\($0.packageID) \($0.version)" }.joined(separator: ", "))
+        // Removal-only transactions never download or inspect new artifacts.
+        let removed = await apply(actions: actions, localArtifacts: [:], confirmedLocalImport: false,
+                                  allowLocalSuspiciousOverride: false, allowUnknownOverride: false,
+                                  allowSuspiciousOverride: false, clearsQueue: false)
+        if !removed {
+            AppLog.shared.log(.warning, .package, "Retired built-in package cleanup failed",
+                              detail: errorMessage ?? "unknown error")
+        }
     }
 
     private var settingsAllowCatalogRefresh: Bool { true }

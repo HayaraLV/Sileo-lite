@@ -64,6 +64,25 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
                 AppLog.shared.log(.info, .app, "DEBUG Sources refresh returned")
             }
         }
+        if ProcessInfo.processInfo.environment["SILEO_DEBUG_SHOW_PACKAGES"] == "1" {
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(3))
+                guard let tab = self?.window?.rootViewController as? UITabBarController,
+                      let controllers = tab.viewControllers,
+                      let index = controllers.firstIndex(where: { controller in
+                          guard let navigation = controller as? UINavigationController,
+                                let list = navigation.viewControllers.first as? PackageListViewController else {
+                              return false
+                          }
+                          return list.localizableTitle == "Packages_Page"
+                      }) else {
+                    AppLog.shared.log(.error, .app, "DEBUG Packages tab not found")
+                    return
+                }
+                tab.selectedIndex = index
+                AppLog.shared.log(.info, .app, "DEBUG Packages tab selected", detail: "index=\(index)")
+            }
+        }
         #endif
         if let url = launchOptions?[.url] as? URL, url.pathExtension.lowercased() == "deb" {
             scheduleLocalDebReview(url)

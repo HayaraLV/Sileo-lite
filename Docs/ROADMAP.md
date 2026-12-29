@@ -11,6 +11,7 @@
 - [x] Live-тест background/foreground цикла: carrier resume `rc=0`, RemoteCall пересоздан, teardown завершён, новых panic-логов нет.
 - [x] Gravity 2.0.0 на новом Larp CoreMotion/NSInvocation core: live 35 иконок, Tilt & Shake, штатный `on_cleanup` → `sileo_gravity_stop`.
 - [x] Live Snow, Icon Shapes (13 иконок), Icon Bounce, Cylinder: native apply/cleanup каждого через JS bridge.
+- [x] Live Sileo Orbit: настоящая иконка приложения применена в SpringBoard, cleanup снял окно; эффект пережил RemoteCall suspension в background и был снят после foreground.
 - [x] Visual-эффект с `background: persist` переживает RemoteCall suspension, не снимается при уходе в Home Screen.
 - [x] Destructive live respring: teardown до payload, SpringBoard PID 37→625, завершение приложения после respring; новых `panic-full` нет (57 файлов до и после).
 - [x] Реальный background через Safari + SIGKILL фонового процесса (DEBUG env): carrier приостановлен, SpringBoard жив, новых `panic-full` нет.
@@ -18,6 +19,9 @@
 - [x] Завершение background-приложения больше не блокирует main-thread на ANE teardown: cleanup ставится в очередь, watchdog-падение при graceful terminate устранено.
 - [x] `/repo/` получил HTML landing page; `repo`, `repo/`, `Packages` и `.deb` проверены по HTTPS (200/301).
 - [x] Confirm в очереди запускает compat-транзакцию; после завершения download-lock сбрасывается, а кнопки Install/Modify не блокируются устаревшим lock.
+- [x] Вкладка Packages показывает весь каталог репозитория, а не только установленные пакеты; на устройстве подтверждён `Package list loaded ... count=6`.
+- [x] Встроенная библиотека автоматически пере-пинит изменённый HTTPS-index при публикации; пользовательские источники по-прежнему требуют проверки смены digest.
+- [x] IPA больше не содержит `.deb`; публикуются только шесть визуалов. Четыре старых встроенных test/demo-пакета автоматически удалены с устройства, устаревшие queue-действия отброшены.
 - [x] Stacked remote teardown защищён generation guards и serial cleanup queue; pending teardown при активном `ds_run`.
 
 ### Твики и UI
@@ -25,17 +29,19 @@
 - [x] Manifest `activation`: `persistent` (switch) и `action` (кнопка Run, engine освобождается сразу).
 - [x] `on_cleanup(function)` — общий контракт восстановления для будущих цветовых/визуальных твиков.
 - [x] Generic native visual bridges: Gravity (`tilt/fall/shake`, strength, bounce), Snow (density/size/speed/fillScreen), Icon Shapes, Icon Bounce, Cylinder; `on_cleanup` для каждого.
+- [x] Собственный Sileo Orbit: PNG настоящей иконки из app bundle → SpringBoard overlay → две `CABasicAnimation`; параметры speed/size/range, `background: persist`, cleanup.
 - [x] `background: persist` в manifest: native-эффект остаётся в SpringBoard после ухода приложения в фон; RemoteCall/carrier всё равно отключаются.
 - [x] Runtime: three sections only; dev tools перенесены в Settings; контраст detail-текста исправлен на полный `.sileoLabel`.
 - [x] Карточка установленного пакета: кнопка **Change** для любого непустого `config`.
 - [x] `color` редактируется системным `UIColorWell`; sliders, toggles, pickers уже были и остаются.
-- [x] Демо 1.2.0 Open Settings/Open Safari переведены на one-shot actions; добавлены Gravity 2.0.0, Snow, Icon Shapes, Icon Bounce, Cylinder.
+- [x] Gravity 2.0.0, Snow, Icon Shapes, Icon Bounce, Cylinder и Sileo Orbit — шесть визуалов в репозитории. One-shot Open Settings/Open Safari и test fixtures Lumen/Aurora выведены из поставки и публикации.
 
 ### Библиотека
 
 - [x] GitHub Pages: [hayaralv.github.io/Sileo-lite/](https://hayaralv.github.io/Sileo-lite/).
-- [x] `site/library.json` со всеми безопасными тестовыми пакетами; `site/welcome.json` для приветствия.
+- [x] `site/library.json` с шестью визуальными твиками; `site/welcome.json` для приветствия.
 - [x] Debian-репозиторий `site/repo/` с `Packages` и `debs/*.deb`; он встроен в приложение как источник **Sileo-lite Library**.
+- [x] `Tools/build_library_site.py` собирает `.deb` из исходников во временный каталог и публикует только репозиторий; отдельные demo-`.deb` в IPA не входят.
 - [x] Генератор [`Tools/build_library_site.py`](../Tools/build_library_site.py) проверяет id/version и SHA-256, копирует пакеты и пересобирает индексы.
 - [x] Welcome-экран в приложении: получает greeting и список пакетов с сайта при холодном запуске, показывает offline fallback, не устанавливает пакеты и не запускает kernel.
 
@@ -61,11 +67,11 @@
 - тесты: roundtrip «собрать → импортировать своим же `PackageManager` → сверить SHA/manifest», path traversal, лимиты, запрет native runtime;
 - никаких maintainer scripts, подписи или native-инъекций даже в будущем.
 
-Почему отложено: сначала нужны надёжная модель твиков, реальные визуальные примеры (Gravity, Snow, Icon Shapes, Icon Bounce, Cylinder) и публичная библиотека. Сборщик должен переиспользовать уже проверенные manifest/verifier/sandbox, а не создавать второй несовместимый формат.
+Почему отложено: сначала нужны надёжная модель твиков, реальные визуальные примеры (Gravity, Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit) и публичная библиотека. Сборщик должен переиспользовать уже проверенные manifest/verifier/sandbox, а не создавать второй несовместимый формат.
 
 ### 2. Следующие визуальные твики
 
-Уже есть: Gravity 2.0.0 (tilt/fall/shake), Snow, Icon Shapes, Icon Bounce, Cylinder. Кандидаты дальше:
+Уже есть: Gravity 2.0.0 (tilt/fall/shake), Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit. Кандидаты дальше:
 
 - accent/color tweaks для SpringBoard (подсветка иконок/dock) с `on_cleanup`;
 - скрытие/изменение подписей, размеров иконок, blur/alpha/depth;
@@ -77,7 +83,7 @@
 ### 3. Lifecycle и стабильность
 
 - [x] Подтверждённый respring → завершение приложения → проверка отсутствия panic: выполнено destructive live-тестом; сам WebKit respring payload остаётся best-effort и требует ручного повтора через UI.
-- [ ] Прогон нескольких background/foreground циклов подряд с Gravity и one-shot действием.
+- [ ] Прогон нескольких background/foreground циклов подряд с Gravity и Sileo Orbit.
 - [ ] Автоматическая проверка `systemCrashLogs` после тестового прогона.
 - [ ] Явная диагностика незавершённого teardown в UI при следующем запуске.
 

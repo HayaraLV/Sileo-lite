@@ -509,6 +509,8 @@ static BOOL sb_is_owned_filter(IGDiagnosticBridge *bridge, uint64_t filter) {
 
 #include "HomeSnow.h"
 
+#include "SileoLiteOrbit.h"
+
 
 #include "StatusBarClock.h"
 

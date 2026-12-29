@@ -31,7 +31,7 @@
       <div class="hero-copy">
         <p class="eyebrow" id="welcomeEyebrow">HAYARALV / SILEO-LITE</p>
         <h1 id="welcomeTitle">Welcome to <span>Sileo-lite.</span></h1>
-        <p class="lead" id="welcomeMessage">Real visual effects for the Home Screen: Gravity 2.0 with tilt and shake, Snow, Icon Shapes, Icon Bounce and Cylinder, plus one-shot actions. Read the library, install a .deb, then control it from Runtime.</p>
+        <p class="lead" id="welcomeMessage">Six original visual effects for the Home Screen: Gravity 2.0 with tilt and shake, Snow, Icon Shapes, Icon Bounce, Cylinder and Sileo Orbit. Every tweak comes from the repository; nothing is bundled in the app.</p>
         <p class="notice" id="welcomeNotice">beta0.0.1 · experimental and unsigned. Kernel R/W, RemoteCall and visual tweaks can restart your device or cause a kernel panic. Use a test device.</p>
         <div class="hero-actions">
           <a class="button button-primary" href="#library">Browse the library</a>
@@ -39,7 +39,7 @@
         </div>
         <dl class="hero-stats" aria-label="Library facts">
           <div><dt>Runtime</dt><dd>SpringBoard RemoteCall</dd></div>
-          <div><dt>Actions</dt><dd>JavaScript + native Gravity</dd></div>
+          <div><dt>Library</dt><dd>6 repository visuals</dd></div>
           <div><dt>Target</dt><dd>iOS 27 · arm64</dd></div>
         </dl>
       </div>
@@ -60,17 +60,17 @@
           </div>
           <div class="preview-divider"></div>
           <div class="preview-tweak">
-            <div class="preview-tweak-head"><span>Demo: Gravity</span><i class="switch on" aria-hidden="true"></i></div>
-            <p>One-shot actions use a Run button. Persistent visual tweaks keep their switch and parameters.</p>
-            <label><span>Magnitude</span><output>1.00</output></label>
-            <input type="range" min="0.05" max="3" step="0.05" value="1" disabled aria-label="Magnitude preview">
-            <label><span>Bounce</span><output>0.25</output></label>
-            <input type="range" min="0" max="1" step="0.05" value="0.25" disabled aria-label="Bounce preview">
+            <div class="preview-tweak-head"><span>Sileo Orbit</span><i class="switch on" aria-hidden="true"></i></div>
+            <p>Persistent visual tweaks keep their switch and parameters. The Sileo icon drifts across the Home Screen using Core Animation.</p>
+            <label><span>Travel time</span><output>6.0 s</output></label>
+            <input type="range" min="2" max="12" step="0.5" value="6" disabled aria-label="Travel time preview">
+            <label><span>Screen coverage</span><output>90%</output></label>
+            <input type="range" min="0.3" max="1" step="0.05" value="0.9" disabled aria-label="Screen coverage preview">
           </div>
           <div class="preview-divider"></div>
           <div class="preview-one-shot">
-            <div><span>Demo: Open Safari</span><small>One-shot action</small></div>
-            <b>Run</b>
+            <div><span>Sileo Orbit</span><small>Repository installation</small></div>
+            <b>6</b>
           </div>
         </div>
       </aside>
@@ -82,13 +82,11 @@
           <p class="eyebrow">DOWNLOADABLE .deb PACKAGES</p>
           <h2 id="libraryTitle">Sileo-lite Library</h2>
         </div>
-        <p id="librarySummary">Five native visual tweaks, one-shot actions and safe configuration fixtures. The same catalog is embedded as a Sileo-lite source.</p>
+        <p id="librarySummary">Six native visual tweaks delivered by the repository. The same catalog is embedded as a Sileo-lite source; the app itself ships no .deb files.</p>
       </div>
       <div class="filter-row" id="filters" role="group" aria-label="Filter library">
         <button class="filter is-active" data-filter="all">All <span id="countAll">—</span></button>
         <button class="filter" data-filter="Visual">Visual</button>
-        <button class="filter" data-filter="Action">Action</button>
-        <button class="filter" data-filter="Test fixture">Test fixtures</button>
       </div>
       <div class="library-grid" id="libraryGrid" aria-live="polite">
         <p class="loading">Loading the library index…</p>
@@ -124,9 +122,9 @@
         </div>
       </div>
       <ol class="steps">
-        <li><span>01</span><h3>Install</h3><p>Download a .deb here or add the repository in Sileo-lite. Review the package and confirm installation.</p></li>
+        <li><span>01</span><h3>Install from the repository</h3><p>Open the built-in Sileo-lite Library source or download a .deb here. Review the package and confirm installation; the app bundle contains no tweak packages.</p></li>
         <li><span>02</span><h3>Start the runtime</h3><p>Open the Runtime tab and start Kernel R/W + RemoteCall after the explicit kernel warning. Nothing kernel-related starts at launch.</p></li>
-        <li><span>03</span><h3>Run or toggle</h3><p>One-shot actions have a Run button. Persistent tweaks keep a switch; Gravity also exposes magnitude, bounce and friction sliders.</p></li>
+        <li><span>03</span><h3>Toggle and configure</h3><p>Every visual keeps a switch and its own parameters. Gravity exposes mode, strength and bounce; Sileo Orbit exposes travel time, icon size and screen coverage.</p></li>
         <li><span>04</span><h3>Change or stop</h3><p>Use Change on a package page for colours and parameters. Every persistent tweak must restore what it changed through its cleanup hook.</p></li>
       </ol>
       <div class="notice-block">

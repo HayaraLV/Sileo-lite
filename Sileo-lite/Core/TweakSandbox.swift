@@ -195,6 +195,8 @@ enum TweakSandbox {
         function sileo_icon_bounce_stop() { __record("sileo_icon_bounce_stop", "mock"); return true; }
         function sileo_cylinder_apply(options) { __record("sileo_cylinder_apply", "mock"); return true; }
         function sileo_cylinder_stop() { __record("sileo_cylinder_stop", "mock"); return true; }
+        function sileo_icon_orbit_apply(options) { __record("sileo_icon_orbit_apply", "mock"); return true; }
+        function sileo_icon_orbit_stop() { __record("sileo_icon_orbit_stop", "mock"); return true; }
         """
     }
 

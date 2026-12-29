@@ -20,6 +20,7 @@ enum SileoLiteVisualTweaks {
     private static var activeShapes = false
     private static var activeBounce = false
     private static var activeCylinder = false
+    private static var activeOrbit = false
 
     private static func bindSessionLocked() -> Bool {
         if !didBootstrap {
@@ -163,6 +164,28 @@ enum SileoLiteVisualTweaks {
         return (ok, ok ? "Cylinder perspective removed." : "Cylinder could not be removed.")
     }
 
+    /// Original Sileo-lite effect: the app's own icon is sent to SpringBoard
+    /// and floats across the Home Screen in a repeating Core Animation motion.
+    static func sileoOrbitApply(speed: Double, size: Double, range: Double) -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_sileo_orbit(proc, true, speed, size, range)
+                ?? "Sileo Orbit: no response."
+            activeOrbit = text.hasPrefix("Sileo Orbit applied")
+            return (activeOrbit, text)
+        }
+        return result
+    }
+
+    static func sileoOrbitStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_sileo_orbit(proc, false, 6.0, 64.0, 0.9)
+                ?? "Sileo Orbit: no response."
+            activeOrbit = false
+            return (!text.lowercased().contains("failed"), text)
+        }
+        return result
+    }
+
     /// Graceful termination/respring only. This is deliberately NOT called on
     /// background, where background-persistent visual effects must keep running
     /// in SpringBoard so the user can see them on the Home Screen.
@@ -175,11 +198,13 @@ enum SileoLiteVisualTweaks {
         if activeShapes { _ = lara_icon_shapes(laramgr.shared.sbProc, false, 0) }
         if activeBounce { _ = lara_icon_bounce(false, 0) }
         if activeCylinder { _ = lara_cylinder(false, 0, false) }
+        if activeOrbit { _ = lara_sileo_orbit(laramgr.shared.sbProc, false, 6.0, 64.0, 0.9) }
         activeGravity = false
         activeSnow = false
         activeShapes = false
         activeBounce = false
         activeCylinder = false
+        activeOrbit = false
     }
 
     static func releaseSession() {

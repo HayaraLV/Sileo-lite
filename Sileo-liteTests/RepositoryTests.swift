@@ -109,6 +109,19 @@ final class RepositoryTests: XCTestCase {
         XCTAssertNotNil(second.source.lastError)
         XCTAssertEqual(PackageVerifier.sourceTrust(second.source).0, .unknown)
         XCTAssertEqual(first.source.pinnedIndexDigest, sha256(Data((stanza(version: "1.0.0", name: "First Pin") + "\n").utf8)))
+
+        // The bundled library is republished with each app release. Its
+        // unsigned pin is refreshed instead of leaving the source permanently
+        // flagged and hiding newly published tweaks.
+        let builtInSource = RepositorySource(id: SileoLiteLibrary.builtInRepositoryID,
+                                             url: "https://fixture.example/repo", indexKind: .debianFlat)
+        let builtInFirst = try await manager.refresh(builtInSource)
+        body = Data((stanza(version: "1.0.0", name: "Republished Library") + "\n").utf8)
+        let builtInSecond = try await manager.refresh(builtInFirst.source)
+        XCTAssertFalse(builtInSecond.source.indexChangedSincePin)
+        XCTAssertNil(builtInSecond.source.lastError)
+        XCTAssertEqual(builtInSecond.source.pinnedIndexDigest, sha256(body))
+        XCTAssertEqual(PackageVerifier.sourceTrust(builtInSecond.source).0, .trusted)
     }
 
     func testGzipCompressedPackagesIndexIsDecompressed() async throws {

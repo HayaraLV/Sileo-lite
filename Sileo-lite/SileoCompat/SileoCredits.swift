@@ -114,6 +114,7 @@ enum SileoCredits {
 
     Terminus / Revealer Team
     The compiler-clone transport and profile field semantics are adapted from Terminus. The derived code is under GPL-3.0.
+    The Terminus demo's SpringBoard overlay window and Core Animation approach informed Sileo-lite's own Sileo Orbit implementation.
     Credits: 0xjohnny (ANE exploit), ecc521 (freed-page KASLR resolver), forcequit (RemoteCall), htrowii (ANE research), weezerOSINT and Zword (tooling), Alfie CG (libgrabkernel2), opa334 (ChOma/XPF/Dopamine), wh1te4ever and Siguza (libkrw).
     https://github.com/Revealer-team/Terminus
 

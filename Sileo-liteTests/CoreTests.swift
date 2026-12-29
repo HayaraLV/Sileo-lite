@@ -226,6 +226,23 @@ final class SecurityAnalyzerTests: XCTestCase {
         let callbackReport = SecurityAnalyzer.analyze(script: callback, manifest: FixtureSpec().manifest, snapshot: fixtureSnapshot())
         XCTAssertTrue(callbackReport.findings.contains { $0.ruleID == "js.timer-callback" }, "findings=\(callbackReport.findings.map { "\($0.ruleID):\($0.title)" }) apis=\(callbackReport.detectedAPIs) perms=\(callbackReport.requiredPermissions)")
     }
+
+    func testSileoOrbitBridgeIsKnownAndRunsInMockSandbox() async {
+        let script = """
+        var applied = sileo_icon_orbit_apply({ speed: 6, size: 64, range: 0.9 });
+        log("orbit=" + applied);
+        if (applied) on_cleanup(function() { sileo_icon_orbit_stop(); });
+        """
+        let report = SecurityAnalyzer.analyze(script: script, manifest: FixtureSpec().manifest, snapshot: fixtureSnapshot())
+        XCTAssertFalse(report.findings.contains { $0.ruleID == "js.unknown-function" }, "findings=\(report.findings)")
+        XCTAssertTrue(report.detectedAPIs.contains("sileo_icon_orbit_apply"))
+        XCTAssertTrue(report.detectedAPIs.contains("sileo_icon_orbit_stop"))
+        XCTAssertTrue(report.requiredPermissions.contains("sileo-icon-orbit"))
+        let result = await TweakSandbox.simulate(script: script, manifest: FixtureSpec().manifest)
+        XCTAssertEqual(result.status, "completed", "\(result.errors)")
+        XCTAssertEqual(result.apiCalls["sileo_icon_orbit_apply"], 1)
+        XCTAssertEqual(result.apiCalls["on_cleanup"], 1)
+    }
 }
 
 final class SandboxSimulationTests: XCTestCase {

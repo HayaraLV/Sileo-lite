@@ -13,8 +13,8 @@
   };
 
   const hex = (value) => String(value || "").replace(/[^a-f0-9]/gi, "").slice(0, 16);
-  const glyph = (category) => category === "Visual" ? "↯" : category === "Action" ? "↗" : "✳";
-  const categoryClass = (category) => category === "Visual" ? "visual" : category === "Action" ? "action" : "";
+  const glyph = (category) => category === "Visual" ? "↯" : "✳";
+  const categoryClass = (category) => category === "Visual" ? "visual" : "";
   const relativeDate = (value) => {
     const date = new Date(value);
     if (Number.isNaN(date.getTime())) return "Library";
@@ -33,7 +33,6 @@
       <div class="card-meta"></div>
       <p class="summary"></p>
       <div class="pill-row"></div>
-      <p class="fixture-note" hidden></p>
       <div class="card-bottom">
         <div class="sha"></div>
         <div class="card-actions"></div>
@@ -58,11 +57,6 @@
       pill.textContent = value;
       pills.appendChild(pill);
     });
-    if (pkg.testFixture) {
-      const note = element.querySelector(".fixture-note");
-      note.hidden = false;
-      note.textContent = "Test fixture — validates configuration UI and package handling, not a visual system tweak.";
-    }
     const sha = element.querySelector(".sha");
     sha.textContent = "sha256 " + hex(pkg.sha256) + "…";
     sha.title = pkg.sha256;

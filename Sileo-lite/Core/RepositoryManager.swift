@@ -177,8 +177,22 @@ actor RepositoryManager {
         var updated = source
         updated.lastSignatureVerified = verified
         if let pinned = source.pinnedIndexDigest, pinned != digest, !verified {
-            updated.indexChangedSincePin = true
-            updated.lastError = "Index digest changed since first pin and no valid signature was verified"
+            if source.id == SileoLiteLibrary.builtInRepositoryID {
+                // The built-in library is published from this project's
+                // gh-pages deployment and gains packages with app releases.
+                // Its unsigned digest legitimately changes on every publish;
+                // an old pin must not leave the bundled source in a permanent
+                // error state or hide newly published visual tweaks. Keep the
+                // existing fail-closed behavior for user-added repositories.
+                updated.pinnedIndexDigest = digest
+                updated.indexChangedSincePin = false
+                updated.lastError = nil
+                AppLog.shared.log(.info, .repository, "Built-in library index re-pinned",
+                                  detail: "SHA-256 \(digest.prefix(16))…")
+            } else {
+                updated.indexChangedSincePin = true
+                updated.lastError = "Index digest changed since first pin and no valid signature was verified"
+            }
         } else {
             updated.pinnedIndexDigest = digest
             updated.indexChangedSincePin = false

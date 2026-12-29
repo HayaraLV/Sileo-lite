@@ -21,7 +21,6 @@
 		07EEA7069F457E23393A3A14 /* RespringManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78D97B6F168E5A3BAF112610 /* RespringManager.swift */; };
 		0A1DE62D848A5B1783E982D5 /* AltIconTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D01FB116A2D3274C8479DBFD /* AltIconTableViewController.swift */; };
 		0BADA0F510398BAC21AB7A30 /* SileoLiteVisualTweaks.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9DA5EDDE71688B19A311012 /* SileoLiteVisualTweaks.swift */; };
-		0C67CCA3357D67D30A628658 /* DemoOpenSafari-1.2.0.deb in Resources */ = {isa = PBXBuildFile; fileRef = D97B44D4F9BDFE3BCF594FC1 /* DemoOpenSafari-1.2.0.deb */; };
 		0D084F78C5A19FC69C0C57D8 /* SileoSeparatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA82D9961925526D831ECC4 /* SileoSeparatorView.swift */; };
 		0DD15ED330CDD8BA6CFD904A /* Cosmos in Frameworks */ = {isa = PBXBuildFile; productRef = A2FEA466B596277DED3A053C /* Cosmos */; };
 		1025225B0E34C60E5C2A8328 /* CompatManagers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EE02C79246EBD34B5ADF626 /* CompatManagers.swift */; };
@@ -66,7 +65,6 @@
 		3834117691F7B51B3A9CD6FB /* SettingsColorTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9DF9FB0FECC60C34B8F8A8B /* SettingsColorTableViewCell.swift */; };
 		3887F9726A764632AE8A9B3D /* CategoryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 009F047984A90345B9940889 /* CategoryViewController.swift */; };
 		3AD617F6ABF6F5ED384C301C /* SileoSelectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 633C9DEBC46AC2DF56D02B5A /* SileoSelectionView.swift */; };
-		3ED259220791D26E3C00DC59 /* DemoIconShapes-1.0.0.deb in Resources */ = {isa = PBXBuildFile; fileRef = B551364694C41E386CE03C36 /* DemoIconShapes-1.0.0.deb */; };
 		3EE0B67974E43E22A1350990 /* InstalledContentsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D8E6A25B30832A14BCB607E /* InstalledContentsViewController.swift */; };
 		4082D323CAA4A40C28CB0BB7 /* SileoTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8BE487752781465344CA3AF7 /* SileoTheme.swift */; };
 		40E440F30A76601AC387AE3C /* Licenses.plist in Resources */ = {isa = PBXBuildFile; fileRef = D5B6ABCAF5819397CF7C9AA7 /* Licenses.plist */; };
@@ -128,7 +126,6 @@
 		76CAAD49ED377EB2283658BA /* SearchHistoryCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = B02F6E270B8B5F91E600BDAB /* SearchHistoryCollectionViewCell.swift */; };
 		777A1CC89E56AB8CAF9DB8A3 /* krw_bridge.m in Sources */ = {isa = PBXBuildFile; fileRef = A429ACB50F368A7A8507C5F4 /* krw_bridge.m */; };
 		780472533A449DB8B6CBCD14 /* AppLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8690F007132AD7AF5F7CFE52 /* AppLog.swift */; };
-		78078978C870BEB96F1C3AA2 /* DemoIconBounce-1.0.0.deb in Resources */ = {isa = PBXBuildFile; fileRef = 55C1D3E75CD32C9CDCF47B09 /* DemoIconBounce-1.0.0.deb */; };
 		781862DD2B0442C32E22904F /* libkrw.m in Sources */ = {isa = PBXBuildFile; fileRef = 8F09C636A751466299E7140C /* libkrw.m */; };
 		7A135A2F0081C01EC043767B /* NewsGradientBackgroundView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 219B15284280EB64F63EF514 /* NewsGradientBackgroundView.swift */; };
 		7A1A446A28B0CD36DFD285B0 /* InstalledContentsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 879B913B8F3188F9FB37A604 /* InstalledContentsViewController.xib */; };
@@ -150,7 +147,6 @@
 		8812FAD14BF8EA02F2CD1CFA /* JSTweakEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1972ED80759E5BA46DC84A01 /* JSTweakEngine.swift */; };
 		89F25C32ABD234C2F4A6700B /* ThemeCreatorViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10524B304B8E00D0F53F8F72 /* ThemeCreatorViewController.swift */; };
 		8A50B831C7D37F748A5E903F /* vfs.m in Sources */ = {isa = PBXBuildFile; fileRef = 3BABF4B709A69A959F9D5D7B /* vfs.m */; };
-		8A5A477D6D9883245FB51CFB /* DemoGravity-2.0.0.deb in Resources */ = {isa = PBXBuildFile; fileRef = A3A677AF2190D7FD70384975 /* DemoGravity-2.0.0.deb */; };
 		8AFE4E8F6C3DF955C269CF13 /* AppPaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3EB536B496362E1FF29F7AE /* AppPaths.swift */; };
 		8B697668B90E020B106B642B /* LICENSE_Terminus.txt in Resources */ = {isa = PBXBuildFile; fileRef = 1BFCC03E1096C967E6B642E9 /* LICENSE_Terminus.txt */; };
 		8C5661A3ABD0435D5B00930C /* CatalogSanitizer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDA722956BC9D0EB4C990E0D /* CatalogSanitizer.swift */; };
@@ -225,7 +221,6 @@
 		D388D32909800F56E7539A28 /* IconShapeArtwork.m in Sources */ = {isa = PBXBuildFile; fileRef = 20AC1E568C022E30BADB62B0 /* IconShapeArtwork.m */; };
 		D3EBE851CFFE9A0363B90FDD /* ImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = B67D30C1B2F747DAD24EE56E /* ImageLoader.swift */; };
 		D5538E0C9A41B87AEE7640D4 /* libxpf.dylib in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 115222B59CC86B4B2F4C36AD /* libxpf.dylib */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		D598FCC79BB9755C5039878E /* DemoSnow-1.0.0.deb in Resources */ = {isa = PBXBuildFile; fileRef = 07BC97CEAD3C6E6077D08FA6 /* DemoSnow-1.0.0.deb */; };
 		D6B2C792D31219B7BFBAF4AA /* SileoRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45C3F6DAB83801636C98B134 /* SileoRootView.swift */; };
 		D7BAE239EB346B883EF6E66C /* RemoteCall.m in Sources */ = {isa = PBXBuildFile; fileRef = 11F2BE5E2395606F20405EC4 /* RemoteCall.m */; };
 		D92F10BEF3F0502DCD94B841 /* SileoCredits.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28184C132B716D12EC8B3065 /* SileoCredits.swift */; };
@@ -240,7 +235,6 @@
 		DED34DC791DE8877848067B5 /* DepictionFormTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15BF0BDAB9F0324A03C09F64 /* DepictionFormTextView.swift */; };
 		DF764F3D324F5FB76875360E /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 7F35158DE09F5F4A04FC67D5 /* Main.storyboard */; };
 		DF88058DF22009039FE99E96 /* SourcesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7411837920969D69CF0ED8C /* SourcesViewController.swift */; };
-		E12336A3723B482028F1D5BF /* DemoOpenApp-1.2.0.deb in Resources */ = {isa = PBXBuildFile; fileRef = CBECA86B3F7A7002E0AB669B /* DemoOpenApp-1.2.0.deb */; };
 		E624ED8DF3E2478AB8BD0E58 /* DepictionVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FD9BE4E8777CF401428F7E30 /* DepictionVideoView.swift */; };
 		E62FEB64EB123454E5DC0785 /* DepictionFontCollection.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9632B9DDE93B0574BF104BD /* DepictionFontCollection.swift */; };
 		E6E742C36A681B367868CFFB /* DepictionScreenshotsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4ECA7A081D6538F4E5B77FF /* DepictionScreenshotsView.swift */; };
@@ -265,7 +259,6 @@
 		F4FF101DEAFDB8E0945054DB /* DepictionScreenshotsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2180DE6FB24BBC650D72987B /* DepictionScreenshotsViewController.swift */; };
 		F5A29B33E13E7AD630E7B007 /* NativeTweaks.m in Sources */ = {isa = PBXBuildFile; fileRef = 4C1461E49955A280225880A8 /* NativeTweaks.m */; };
 		F6864C0EB757A128CF0BB4BC /* PackageViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC51E4A57F4E92C225A20B03 /* PackageViewController.swift */; };
-		F6AE7860FD86C21DBE029EEE /* DemoCylinder-1.0.0.deb in Resources */ = {isa = PBXBuildFile; fileRef = A15F1C31B5C0B4B01D2D0069 /* DemoCylinder-1.0.0.deb */; };
 		F82245D73A010014C038FD03 /* NewsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 1F9B1373C53D3E3988E422EF /* NewsViewController.xib */; };
 		F8E2AA595CAD9F6ADD76DD74 /* exc.m in Sources */ = {isa = PBXBuildFile; fileRef = C648A8CCDA17F0C54805A7CF /* exc.m */; };
 		F978A205DD4596E79A51398B /* DepictionTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5C3BB31813832629BE51FA3 /* DepictionTabView.swift */; };
@@ -315,7 +308,6 @@
 		03C641D06EFED28A1C6A53D3 /* PackageCollectionViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PackageCollectionViewCell.xib; sourceTree = "<group>"; };
 		0400FF533A837AA7B3B6DC93 /* FeaturedBannersView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeaturedBannersView.swift; sourceTree = "<group>"; };
 		04EADE97B917F27000DEFB02 /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = Base; path = Base.lproj/Errors.strings; sourceTree = "<group>"; };
-		07BC97CEAD3C6E6077D08FA6 /* DemoSnow-1.0.0.deb */ = {isa = PBXFileReference; path = "DemoSnow-1.0.0.deb"; sourceTree = "<group>"; };
 		08BCE3FEA3AFB054D75EB4FF /* DepictionLayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepictionLayerView.swift; sourceTree = "<group>"; };
 		0A0BA2284076112AB3BD2ADF /* f2leak_tpl_h13.hwx */ = {isa = PBXFileReference; path = f2leak_tpl_h13.hwx; sourceTree = "<group>"; };
 		0AACBDABE14DE00252721728 /* PaymentProfileViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentProfileViewController.swift; sourceTree = "<group>"; };
@@ -412,7 +404,6 @@
 		52B62D9B2BDF9DB43D59B23A /* Sileo_liteApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sileo_liteApp.swift; sourceTree = "<group>"; };
 		53C8E22A1F13D42BC81C6238 /* LocalDebPackage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalDebPackage.swift; sourceTree = "<group>"; };
 		5540F183EDEAE5D401C7FCE3 /* offsets.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = offsets.m; sourceTree = "<group>"; };
-		55C1D3E75CD32C9CDCF47B09 /* DemoIconBounce-1.0.0.deb */ = {isa = PBXFileReference; path = "DemoIconBounce-1.0.0.deb"; sourceTree = "<group>"; };
 		567C3F8F29647A05C67279C6 /* DebVersion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebVersion.swift; sourceTree = "<group>"; };
 		575307724BD0DA84667FDB57 /* DepictionColorCollection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepictionColorCollection.swift; sourceTree = "<group>"; };
 		59717352797061E23A703813 /* UIColor-ThemeColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIColor-ThemeColors.swift"; sourceTree = "<group>"; };
@@ -483,8 +474,6 @@
 		9F1D8EC070DC562D3E4E7B60 /* DepictionLabelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepictionLabelView.swift; sourceTree = "<group>"; };
 		9FE429B2FB07B56615209026 /* NewsArticlesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsArticlesViewController.swift; sourceTree = "<group>"; };
 		A11310A80457708DDD6CD00F /* decrypt.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = decrypt.h; sourceTree = "<group>"; };
-		A15F1C31B5C0B4B01D2D0069 /* DemoCylinder-1.0.0.deb */ = {isa = PBXFileReference; path = "DemoCylinder-1.0.0.deb"; sourceTree = "<group>"; };
-		A3A677AF2190D7FD70384975 /* DemoGravity-2.0.0.deb */ = {isa = PBXFileReference; path = "DemoGravity-2.0.0.deb"; sourceTree = "<group>"; };
 		A3D0C86161D8EC52ACB545CC /* CHRemote.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = CHRemote.m; sourceTree = "<group>"; };
 		A429ACB50F368A7A8507C5F4 /* krw_bridge.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = krw_bridge.m; sourceTree = "<group>"; };
 		A4B7A0A9333550BE9C0053DE /* SileoTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SileoTableView.swift; sourceTree = "<group>"; };
@@ -504,7 +493,6 @@
 		B1A5FE91C45F72A0295B824B /* ZKSwizzle.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = ZKSwizzle.h; sourceTree = "<group>"; };
 		B1F7E40B90D058DDA8A2F522 /* SettingsLoadingTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsLoadingTableViewCell.swift; sourceTree = "<group>"; };
 		B544AD76FE0F4E745174427B /* LicenseViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LicenseViewController.swift; sourceTree = "<group>"; };
-		B551364694C41E386CE03C36 /* DemoIconShapes-1.0.0.deb */ = {isa = PBXFileReference; path = "DemoIconShapes-1.0.0.deb"; sourceTree = "<group>"; };
 		B5ADEF48380D89930FB295C6 /* SileoLiteHubViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SileoLiteHubViewController.swift; sourceTree = "<group>"; };
 		B5C3BB31813832629BE51FA3 /* DepictionTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepictionTabView.swift; sourceTree = "<group>"; };
 		B67D30C1B2F747DAD24EE56E /* ImageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageLoader.swift; sourceTree = "<group>"; };
@@ -539,7 +527,6 @@
 		C9DF9FB0FECC60C34B8F8A8B /* SettingsColorTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsColorTableViewCell.swift; sourceTree = "<group>"; };
 		C9FABB3D14FF4D13479D9303 /* xpaci.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = xpaci.h; sourceTree = "<group>"; };
 		CB83C46769E4112B3BE48048 /* SileoLiteLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SileoLiteLibrary.swift; sourceTree = "<group>"; };
-		CBECA86B3F7A7002E0AB669B /* DemoOpenApp-1.2.0.deb */ = {isa = PBXFileReference; path = "DemoOpenApp-1.2.0.deb"; sourceTree = "<group>"; };
 		CC51E4A57F4E92C225A20B03 /* PackageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageViewController.swift; sourceTree = "<group>"; };
 		CD0630985E2B69D8FFB21C5D /* TweakLoader.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = TweakLoader.m; sourceTree = "<group>"; };
 		CD2F0B29FB17FF690B579E5A /* FeaturedPackageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeaturedPackageView.swift; sourceTree = "<group>"; };
@@ -560,7 +547,6 @@
 		D74735C7B67EF1DD94EE3F0C /* ru */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ru; path = ru.lproj/Errors.strings; sourceTree = "<group>"; };
 		D783164D3210917296656D7C /* PaymentProviderTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaymentProviderTableViewCell.swift; sourceTree = "<group>"; };
 		D7B9E88D822521EE884E0D1D /* PackageListHeaderBlank.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PackageListHeaderBlank.xib; sourceTree = "<group>"; };
-		D97B44D4F9BDFE3BCF594FC1 /* DemoOpenSafari-1.2.0.deb */ = {isa = PBXFileReference; path = "DemoOpenSafari-1.2.0.deb"; sourceTree = "<group>"; };
 		D9A4A0E56221407136CED4CE /* CSTextRenderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSTextRenderView.swift; sourceTree = "<group>"; };
 		DAFDFA4457206B67C9B209E8 /* RemoteCall.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RemoteCall.h; sourceTree = "<group>"; };
 		DB886363206E5507A9FC544F /* DepictionSeparatorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepictionSeparatorView.swift; sourceTree = "<group>"; };
@@ -788,21 +774,6 @@
 			path = "Sileo-lite/Sources/Larp-iOS-main/lara/Customization";
 			sourceTree = "<group>";
 		};
-		2BCB255106CA174F4768FAA7 /* Packages */ = {
-			isa = PBXGroup;
-			children = (
-				A15F1C31B5C0B4B01D2D0069 /* DemoCylinder-1.0.0.deb */,
-				A3A677AF2190D7FD70384975 /* DemoGravity-2.0.0.deb */,
-				55C1D3E75CD32C9CDCF47B09 /* DemoIconBounce-1.0.0.deb */,
-				B551364694C41E386CE03C36 /* DemoIconShapes-1.0.0.deb */,
-				CBECA86B3F7A7002E0AB669B /* DemoOpenApp-1.2.0.deb */,
-				D97B44D4F9BDFE3BCF594FC1 /* DemoOpenSafari-1.2.0.deb */,
-				07BC97CEAD3C6E6077D08FA6 /* DemoSnow-1.0.0.deb */,
-			);
-			name = Packages;
-			path = DemoTweaks/Packages;
-			sourceTree = "<group>";
-		};
 		2CFD73E39AA7D5ED428A8D92 /* Profile */ = {
 			isa = PBXGroup;
 			children = (
@@ -838,7 +809,6 @@
 				755572DA8CE6DE01B8EBC696 /* kexploit */,
 				7EECFAE9E3113D1EE7916C21 /* other */,
 				0F90BE147BFAA896FA843181 /* Packages */,
-				2BCB255106CA174F4768FAA7 /* Packages */,
 				F96D917F65F68FE10D9152F0 /* Resources */,
 				91488E62DE5FE32B5532DDF2 /* Resources */,
 				783F0115BA8545A83EF3E51A /* Sileo-lite */,
@@ -1842,13 +1812,6 @@
 			files = (
 				5FAEC12EBC3EAC93408B7382 /* Assets.xcassets in Resources */,
 				AC99EB3957D9C5925D09CEC8 /* Categories.strings in Resources */,
-				F6AE7860FD86C21DBE029EEE /* DemoCylinder-1.0.0.deb in Resources */,
-				8A5A477D6D9883245FB51CFB /* DemoGravity-2.0.0.deb in Resources */,
-				78078978C870BEB96F1C3AA2 /* DemoIconBounce-1.0.0.deb in Resources */,
-				3ED259220791D26E3C00DC59 /* DemoIconShapes-1.0.0.deb in Resources */,
-				E12336A3723B482028F1D5BF /* DemoOpenApp-1.2.0.deb in Resources */,
-				0C67CCA3357D67D30A628658 /* DemoOpenSafari-1.2.0.deb in Resources */,
-				D598FCC79BB9755C5039878E /* DemoSnow-1.0.0.deb in Resources */,
 				47E6580C281645D2F0B099C5 /* DepictionSubpageViewController.xib in Resources */,
 				2818A232A63A72B4FF4B1FA2 /* DownloadsTableViewController.xib in Resources */,
 				4BDB300E829D11793785F71A /* ESPRIMA-LICENSE.txt in Resources */,
@@ -2218,7 +2181,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = VFGLP57Q4B;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -2290,7 +2253,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 5;
+				CURRENT_PROJECT_VERSION = 6;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = VFGLP57Q4B;
 				ENABLE_PREVIEWS = YES;
