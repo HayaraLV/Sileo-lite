@@ -137,7 +137,15 @@ class PackageQueueButton: PackageButton {
         }
         
         self.isProminent = prominent
-        self.isEnabled = !DownloadManager.shared.lockedForInstallation
+        // In the original Sileo the download phase owned this lock. Sileo-lite
+        // applies AppModel transactions directly; do not leave package buttons
+        // disabled if that legacy lock outlived a completed/aborted queue UI.
+        let applying = compatMain { AppModel.shared.isApplying }
+        self.isEnabled = !DownloadManager.shared.lockedForInstallation || !applying
+        if !self.isEnabled {
+            AppLog.shared.log(.debug, .package, "Queue button disabled",
+                              detail: "\(package.packageID) locked=\(DownloadManager.shared.lockedForInstallation) applying=\(applying)")
+        }
     }
     
     func updatePurchaseStatus() {

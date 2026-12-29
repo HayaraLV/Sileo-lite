@@ -16,6 +16,8 @@
 - [x] Реальный background через Safari + SIGKILL фонового процесса (DEBUG env): carrier приостановлен, SpringBoard жив, новых `panic-full` нет.
 - [x] Sources pull-to-refresh crash на iOS 27 (`_badge` KVC) исправлен; каталог защищён от дублей package ID. Проверено реальным refresh-путём на устройстве.
 - [x] Завершение background-приложения больше не блокирует main-thread на ANE teardown: cleanup ставится в очередь, watchdog-падение при graceful terminate устранено.
+- [x] `/repo/` получил HTML landing page; `repo`, `repo/`, `Packages` и `.deb` проверены по HTTPS (200/301).
+- [x] Confirm в очереди запускает compat-транзакцию; после завершения download-lock сбрасывается, а кнопки Install/Modify не блокируются устаревшим lock.
 - [x] Stacked remote teardown защищён generation guards и serial cleanup queue; pending teardown при активном `ds_run`.
 
 ### Твики и UI
@@ -78,6 +80,11 @@
 - [ ] Прогон нескольких background/foreground циклов подряд с Gravity и one-shot действием.
 - [ ] Автоматическая проверка `systemCrashLogs` после тестового прогона.
 - [ ] Явная диагностика незавершённого teardown в UI при следующем запуске.
+
+### 3a. Очередь установки и экран пакета (отложено пользователем)
+
+- [ ] **Белая плашка на весь экран с обрезанной синей кнопкой внизу** после нажатия на пакет в Packages → «Очередь» / синяя «Изменить». Это UI оригинального Downloads/LNPopup-контроллера, не Runtime. Нужно проверить layout/nib для iOS 27, размеры popup-контейнера и кнопок подтверждения/завершения. Пока не трогаем: приоритет — стабильность твиков.
+- [ ] После ремонта popup проверить полный сценарий: install → confirm → transaction → Done/позже → повторный Install/Replace → удаление старой версии.
 
 ### 4. Библиотека и формат источников
 

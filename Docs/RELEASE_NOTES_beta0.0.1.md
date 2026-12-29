@@ -1,4 +1,4 @@
-# Sileo-lite beta0.0.1 (build 4) — экспериментальная сборка
+# Sileo-lite beta0.0.1 (build 5) — экспериментальная сборка
 
 > **НЕ ПРИГОДНА К ИСПОЛЬЗОВАНИЮ.** Это ранняя beta для разработки и тестирования. Приложенный IPA не подписан и не устанавливается обычным способом на заблокированный iPhone. Kernel R/W, RemoteCall и JS-твики могут перезапустить SpringBoard, вызвать kernel panic или потерю данных. Не устанавливайте на основное устройство.
 
@@ -15,6 +15,8 @@
 - **Исправлен краш Sources при свайпе вниз.** Причина на iOS 27: private KVC `value(forKey: "_badge")` в `SourcesViewController.refreshSources` бросал `NSUnknownKeyException`. Убраны все `_badge`-KVC и `UIActivityIndicatorView.Style(rawValue: 5)`; refresh использует публичные `tabBarItem.badgeValue` и `UIRefreshControl`. Регрессия проверена реальным refresh-путём на устройстве через DEBUG-only `SILEO_DEBUG_REFRESH_SOURCES=1`.
 - **Защита от дублей package ID.** Старый краш `Dictionary(uniqueKeysWithValues:)` в `RepoManager` устранён: `CatalogSanitizer` схлопывает записи по source+package с сохранением новейшей версии, а `packageDict` использует безопасный `uniquingKeysWith`.
 - **Завершение в background.** Если приложение уже приостановило carrier, `applicationWillTerminate` больше не блокирует main-thread на длительном `ds_fini` (ANE unload мог превышать 5-секундный watchdog). Зачистка ставится в очередь и не мешает штатному завершению.
+- **`/repo/` больше не 404.** Добавлена HTML-страница репозитория `site/repo/index.html` со ссылками на `Packages`, `.deb` и библиотеку. Проверено: `repo` → 301 → `repo/` 200, `repo/Packages` 200, `repo/debs/DemoGravity-2.0.0.deb` 200.
+- **Install / Replace в Packages.** Confirm в очереди теперь действительно запускает compatibility-транзакцию (`queueStarted` больше не просто ставит флаг). Устаревший download-lock не оставляет кнопки Install/Modify серыми: они блокируются только при реально идущем `AppModel.isApplying`. После успешной/неуспешной транзакции lock и queue-состояние сбрасываются.
 
 ## Что реально проверено
 
@@ -33,6 +35,7 @@
 - **Unsigned IPA** — обычная установка невозможна; нужна ваша подпись/переподпись.
 - **Визуальный осмотр глазами** недоступен на этом Hackintosh (iPhone Mirroring нет). Применение подтверждено live-логами SpringBoard и тестами, но не скриншотами.
 - **Force kill.** `on_cleanup` не выполняется, если приложение убито из app switcher; native-эффект может остаться до respring. Для Gravity в режиме `shake` второй shake возвращает иконки. При respring/terminate cleanup выполняется.
+- **Очередь установки (UI, отложено).** После нажатия на «Очередь»/«Изменить» оригинальный downloads-popup на iOS 27 может показать белую плашку на весь экран с обрезанной синей кнопкой внизу. Это записано в [`ROADMAP.md`](../Docs/ROADMAP.md), раздел 3a; логика Confirm/Install/Replace при этом исправлена.
 - **CoreMotion.** `tilt`/`shake` требуют CoreMotion в SpringBoard. Если tilt недоступен, остаётся обычное падение (и это пишется в Logs).
 - **In-app JS→deb builder** пока отсутствует и вынесен в [`ROADMAP.md`](../Docs/ROADMAP.md).
 - Native library/SpringBoard extension пользователя не поддерживаются. XZ/zstd и maintainer scripts не поддерживаются. Репозиторий неподписанный, поэтому пакеты требуют подтверждения Unknown.
@@ -47,6 +50,6 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 ```
 
-Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 4).
+Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 5).
 
-SHA-256 IPA: `d27b68c427854220f2a8dcaba51b7059a4a536e500206c9db0ed06b8f516929c`
+SHA-256 IPA: `050f501f5e3f3df821eca172f0308122344f0c4be5fca6ebadaf4e1f73682849`

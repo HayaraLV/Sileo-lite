@@ -203,7 +203,20 @@ final class DownloadManager {
     var uninstalldeps = SafeSet<DownloadPackage>()
     var errors = SafeSet<APTBrokenPackage>()
     var currentDownloads = 0
-    public var queueStarted = false
+    public var queueStarted = false {
+        didSet {
+            // The stock download manager drove this transition via download
+            // completion callbacks. Sileo-lite has no separate download phase:
+            // queued AppModel actions are ready immediately, so reload the queue
+            // screen as soon as the user confirms. Without this, Confirm only
+            // set the flag and nothing entered the install phase.
+            guard queueStarted else { return }
+            AppLog.shared.log(.debug, .package, "Queue started; entering Sileo-lite install phase")
+            DispatchQueue.main.async { [weak self] in
+                self?.viewController.reloadData()
+            }
+        }
+    }
     var downloads: [String: Download] = [:]
     var cachedFiles: [URL] = []
     lazy var viewController: DownloadsTableViewController = DownloadsTableViewController(nibName: "DownloadsTableViewController", bundle: nil)
@@ -384,6 +397,12 @@ enum APTWrapper {
         Task { @MainActor in
             progressCallback(0, true, "Verifying and staging packages...", "")
             let ok = await AppModel.shared.applyQueue()
+            // Finish the original queue UI's install phase explicitly. With
+            // the stock download manager this happened through download
+            // completion callbacks; here the transaction is already complete.
+            DownloadManager.shared.lockedForInstallation = false
+            DownloadManager.shared.queueStarted = false
+            DownloadManager.shared.reloadData(recheckPackages: false)
             let message = ok ? "Transaction committed." : (AppModel.shared.errorMessage ?? "Transaction failed")
             outputCallback(message + "\n", ok ? STDOUT_FILENO : STDERR_FILENO)
             progressCallback(1, ok, ok ? "Done" : "Failed", "")
