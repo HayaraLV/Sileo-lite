@@ -572,6 +572,7 @@ final class AppModel: ObservableObject {
                 queue.removeAll()
                 saveQueue()
             }
+            await activateQueuedPersistentTweaks(actions)
             runtime.applyInstalledState(installed)
             await restoreRuntimeIfConnected()
             AppLog.shared.log(.success, .package, "Package transaction completed",
@@ -606,6 +607,29 @@ final class AppModel: ObservableObject {
     }
 
     // MARK: - Runtime and configuration
+
+    /// In original-style queue mode a freshly installed persistent tweak is
+    /// activated by the same transaction that installed it. If the runtime is
+    /// not live yet the enabled flag is persisted and the existing reconnect
+    /// path starts it as soon as Kernel R/W + RemoteCall become ready.
+    private func activateQueuedPersistentTweaks(_ actions: [PackageAction]) async {
+        guard preferences.settings.effectiveTweakActivationPolicy == .queue else { return }
+        for action in actions
+            where action.kind == .install && !action.automaticDependency {
+            guard let package = installedPackage(for: action.package.packageID),
+                  package.manifest.runtime == .javascript,
+                  package.manifest.activation == .persistent,
+                  !package.enabled else { continue }
+            do {
+                installed = try await packageManager.setEnabled(true, packageID: package.packageID)
+                AppLog.shared.log(.info, .runtime, "Queue activation: enabled \(package.name)")
+            } catch {
+                AppLog.shared.log(.warning, .runtime,
+                                  "Queue activation could not enable \(package.name)",
+                                  detail: error.localizedDescription)
+            }
+        }
+    }
 
     func restoreRuntimeIfConnected() async {
         guard remote.state == .connected else { return }

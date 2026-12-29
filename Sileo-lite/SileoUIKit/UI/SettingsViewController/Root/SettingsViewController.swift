@@ -101,7 +101,7 @@ extension SettingsViewController { // UITableViewDataSource
         case 3: // About section
             return 5
         case 4:
-            return 5
+            return 6
         case 5:
             return 1
         default:
@@ -220,8 +220,16 @@ extension SettingsViewController { // UITableViewDataSource
             }
             return cell
         case 4:
+            let titles = ["Import Local .deb…", "System Console", "Logs", "Security & Install Policy", "Package Queue", "Tweak Activation"]
+            if indexPath.row == 5 {
+                let cell = self.reusableCell(withStyle: .subtitle, reuseIdentifier: "SileoLiteTweakActivationCellIdentifier")
+                cell.textLabel?.text = titles[indexPath.row]
+                cell.detailTextLabel?.text = AppModel.shared.preferences.settings.effectiveTweakActivationPolicy.title
+                cell.detailTextLabel?.numberOfLines = 2
+                cell.accessoryType = .disclosureIndicator
+                return cell
+            }
             let cell = self.reusableCell(withStyle: .default, reuseIdentifier: "SileoLiteCellIdentifier")
-            let titles = ["Import Local .deb…", "System Console", "Logs", "Security & Install Policy", "Package Queue"]
             cell.textLabel?.text = titles[indexPath.row]
             cell.accessoryType = .disclosureIndicator
             return cell
@@ -315,6 +323,8 @@ extension SettingsViewController { // UITableViewDataSource
             case 4:
                 if DownloadManager.shared.operationCount() > 0 { TabBarController.singleton?.presentPopupController() }
                 else { let a = UIAlertController(title: "Package Queue", message: "The queue is empty. Add or remove a package from its page.", preferredStyle: .alert); a.addAction(UIAlertAction(title: "OK", style: .cancel)); self.present(a, animated: true) }
+            case 5:
+                presentTweakActivationModePicker()
             default: break
             }
         case 3: // About section
@@ -405,6 +415,25 @@ extension SettingsViewController { // UITableViewDataSource
             .sink { _ in reload() }.store(in: &tweakCancellables)
         RemoteCallBridge.shared.objectWillChange.receive(on: DispatchQueue.main)
             .sink { _ in reload() }.store(in: &tweakCancellables)
+    }
+
+    private func presentTweakActivationModePicker() {
+        let current = AppModel.shared.preferences.settings.effectiveTweakActivationPolicy
+        let alert = UIAlertController(
+            title: "Tweak Activation",
+            message: "Choose how repository installs and updates are applied. Manual package-card switches stay available in both modes.",
+            preferredStyle: .alert
+        )
+        for mode in TweakActivationPolicy.allCases {
+            let title = (mode == current ? "✓ " : "") + mode.title
+            alert.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in
+                AppModel.shared.preferences.settings.tweakActivationPolicy = mode
+                AppLog.shared.log(.info, .app, "Tweak activation mode changed", detail: "\(mode.title) — \(mode.detail)")
+                self?.tableView.reloadSections(IndexSet(integer: 4), with: .none)
+            })
+        }
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        present(alert, animated: true)
     }
 
     private func settingsTweakCell(_ indexPath: IndexPath) -> UITableViewCell {
@@ -644,6 +673,9 @@ extension SettingsViewController { // UITableViewDataSource
         }
         if indexPath.section == 5 {
             return indexPath.row == 0 ? 78 : 92
+        }
+        if indexPath.section == 4 && indexPath.row == 5 {
+            return 62
         }
         return super.tableView(tableView, heightForRowAt: indexPath)
     }

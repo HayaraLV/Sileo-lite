@@ -1,8 +1,19 @@
-# Sileo-lite v1.0.0 (build 13) — stable release
+# Sileo-lite v1.0.0 (build 14) — stable release
 
 > **Unsigned IPA и kernel-функции.** Приложенный IPA не подписан и не устанавливается обычным способом на заблокированный iPhone. Kernel R/W, RemoteCall и JS-твики могут перезапустить SpringBoard, вызвать kernel panic или потерю данных. v1.0.0 — stable-релиз для протестированных сценариев, но известные ограничения lara (включая риск `sbflush` при forceful kill с активным RemoteCall и watchdog-инцидент неверно упорядоченного live-прогона) сохраняются. Используйте тестовое устройство и backup.
 
 **Поддержка:** все устройства на **iOS 27.0–27.2.1**. Протестировано на **iPhone 16 Pro и iPhone 14 Pro (оба на iOS 27.2.1)**.
+
+## Изменения в build 14
+
+- **Установка через оригинальную очередь Sileo.** В новом режиме по умолчанию кнопки Install/Update/Replace из репозитория и Update All больше не применяют пакеты мгновенно: действие попадает в оригинальную очередь и ждёт Confirm в Downloads-попапе. Это работает для всех пакетов репозитория, а не только для визуалов.
+- **Твики включаются вместе с установкой.** После успешной транзакции очереди свежеустановленные persistent JavaScript-твики автоматически получают enabled-флаг и запускаются, если Kernel R/W + RemoteCall уже готовы. Если Runtime ещё не подключён, флаг сохраняется, а существующий путь восстановления запустит твики при следующем успешном подключении. Обновление/reinstall не сбрасывает уже выбранное пользователем состояние; one-shot action-твики по-прежнему запускаются кнопкой Run.
+- **Выбор режима в настройках.** **Settings → Sileo-lite → Tweak Activation** предлагает:
+  - **Sileo install queue** (по умолчанию) — оригинальная очередь и авто-активация после установки;
+  - **Package card switches** — прежнее мгновенное применение и ручное включение переключателями.
+  Ручные переключатели в карточке пакета и в Settings сохранены в обоих режимах, поэтому твик можно выключить/включить без удаления.
+- **Совместимость настроек.** Новое поле `tweakActivationPolicy` опционально: старые сохранённые настройки без него декодируются и получают режим очереди. Добавлен unit-тест миграции `testTweakActivationSettingMigratesAndDefaultsToQueue`.
+- **Проверка.** Обычный прогон изменённого кода (Debug build 13 перед bump версии): `TEST SUCCEEDED`, **58 выполнено, 13 live пропущено, 45 прошло, 0 падений**. Release build 14 собран; Debug build 14 установлен и запущен на iPhone. Queue-путь проверен компиляцией, логикой `AppModel`/`DownloadManager` и unit-тестом настройки; UI-подтверждение оригинального попапа и auto-enable на устройстве вручную не снимались. Повторная тестовая установка поверх активного RemoteCall дала `sbflush` panic (счётчик 61), поэтому финальный test-прогон build 14 не выполнялся. Kernel/RemoteCall-код не менялся.
 
 ## Изменения в build 13
 
@@ -109,8 +120,9 @@ Build 7 включает все изменения build 6.
 - **Force kill.** `on_cleanup` не выполняется, если приложение убито из app switcher; native-эффект может остаться до respring. При respring/terminate cleanup выполняется.
 - **Наблюдение по стабильности (до build 8).** 29.12 в 22:18 (локальное время устройства) появился `panic-full` с причиной `sbflush`. Он произошёл на build 7, до установки build 8. `sbflush` — известный риск forceful kill при активном RemoteCall; отдельный стресс-тест этого сценария остаётся в roadmap.
 - **Наблюдение по стабильности (во время проверки build 9).** При попытке тестового запуска с уже активным RemoteCall предыдущий процесс был принудительно убит (`SIGKILL`) до нового запуска; это дало ещё один `panic-full` `sbflush` (22:52, счётчик 59). Это не дефект UI-изменений, а сохраняющийся риск forceful kill; добавлен ранний suspend на `willResignActive`, но гарантировать очистку при SIGKILL без callback невозможно. Дальнейшие проверки выполнялись без убийства процесса с активным RemoteCall.
-- **Watchdog panic в live-тестах.** `panic-full-2026-12-29-235909.0002.ips` (23:59) — `watchdog timeout: no checkins from watchdogd in 90 seconds`. Он появился в комбинированном opt-in live-прогоне: Safari-тест оставил тестовый хост в фоне, а следующие kernel-тесты продолжили инициализацию kernel/RemoteCall. Это не обычный foreground-сценарий приложения: AppDelegate при уходе в фон штатно отцепляет RemoteCall/carrier. Safari-тест переименован в `testLiveZOpenURLThroughSpringBoard` и должен выполняться последним; destructive respring по-прежнему запускается только отдельно. Всего `panic-full` — 60.
-- **Очередь установки (UI, отложено).** Встроенные Install/Update/Replace и Update All больше не зависят от downloads-popup. Для ручных queue-действий (особенно remove) оригинальный popup на iOS 27 всё ещё может показать белую плашку на весь экран с обрезанной синей кнопкой внизу. Это [`ROADMAP.md`](../Docs/ROADMAP.md), раздел 3a.
+- **Watchdog panic в live-тестах.** `panic-full-2026-12-29-235909.0002.ips` (23:59) — `watchdog timeout: no checkins from watchdogd in 90 seconds`. Он появился в комбинированном opt-in live-прогоне: Safari-тест оставил тестовый хост в фоне, а следующие kernel-тесты продолжили инициализацию kernel/RemoteCall. Это не обычный foreground-сценарий приложения: AppDelegate при уходе в фон штатно отцепляет RemoteCall/carrier. Safari-тест переименован в `testLiveZOpenURLThroughSpringBoard` и должен выполняться последним; destructive respring по-прежнему запускается только отдельно.
+- **Наблюдение build 14.** При попытке повторного `xcodebuild test` поверх активного RemoteCall (на устройстве были включены твики) установка тестового хоста дала `sbflush` panic — файл `panic-full-2026-12-30-011912.0002.ips` (10:19 локального времени). Устройство перезагрузилось, после reboot Debug build 14 установлен и запущен. Это известный риск замены приложения при живом RemoteCall, не ошибка queue-режима; всего `panic-full` — **61**, новых после reboot нет.
+- **Очередь установки (UI, отложено).** В режиме `Sileo install queue` (по умолчанию в build 14) Install/Update/Replace и Update All снова проходят через оригинальный Downloads-popup. На iOS 27 он всё ещё может показать белую плашку на весь экран с обрезанной синей кнопкой внизу. Режим `Package card switches` сохраняет прежний обход попапа. Это [`ROADMAP.md`](../Docs/ROADMAP.md), раздел 3a.
 - **Trust.** Встроенная библиотека не подписана Ed25519; после HTTPS-pin она Trusted, но origin не подтверждён криптографически. Пользовательский источник при смене digest без подписи становится Unknown; локальный `.deb` всегда Unknown и требует подтверждения.
 - **Старый Gravity.** Установленный Gravity 1.0.0 или 2.0.0 не удаляется автоматически, потому что его ID и версия 2.0.1 всё ещё публикуются: в Packages он остаётся доступным обновлением. Retired-пакеты, которых больше нет в каталоге, удаляются.
 - In-app JS→deb builder пока отсутствует и вынесен в [`ROADMAP.md`](../Docs/ROADMAP.md). Native libraries/SpringBoard extensions, XZ/zstd и maintainer scripts не поддерживаются. CoreMotion-режимы `tilt`/`shake` зависят от состояния SpringBoard.
@@ -125,6 +137,6 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 ```
 
-Артефакт релиза: `Sileo-lite-v1.0.0-unsigned.ipa` (CFBundleShortVersionString 1.0.0, CFBundleVersion 13; bundle `HayaraLV.Sileo-lite`).
+Артефакт релиза: `Sileo-lite-v1.0.0-unsigned.ipa` (CFBundleShortVersionString 1.0.0, CFBundleVersion 14; bundle `HayaraLV.Sileo-lite`).
 
-SHA-256 IPA: `389c7fedf905d727001ea389b6e2e735c201ec70d2b7123cf71ec7249673c7fb`
+SHA-256 IPA: `14e3b48aca8d61b2a11bc1434e9e1f5929f6057e755bc2d92349c10bdeca9309`

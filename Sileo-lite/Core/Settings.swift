@@ -14,12 +14,40 @@ enum AccentChoice: String, Codable, CaseIterable, Identifiable, Sendable {
     }
 }
 
+enum TweakActivationPolicy: String, Codable, CaseIterable, Sendable {
+    case queue
+    case switchControl
+
+    var title: String {
+        switch self {
+        case .queue: return "Sileo install queue"
+        case .switchControl: return "Package card switches"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .queue:
+            return "Repository installs and updates go through the original Sileo queue. Persistent tweaks activate automatically after the transaction; manual switches still work."
+        case .switchControl:
+            return "Repository installs and updates apply immediately as before. Persistent tweaks start only when you use their switches."
+        }
+    }
+}
+
 struct AppSettings: Codable, Hashable, Sendable {
     var accent: AccentChoice = .azure
     var allowUnknownSources = false
     var allowSuspiciousPackages = false
     var runRuntimeSimulation = true
     var refreshSourcesOnLaunch = true
+    /// Optional so settings written by older builds (without this key) still decode.
+    /// The effective default is the original-style install queue.
+    var tweakActivationPolicy: TweakActivationPolicy?
+
+    var effectiveTweakActivationPolicy: TweakActivationPolicy {
+        tweakActivationPolicy ?? .queue
+    }
 }
 
 @MainActor

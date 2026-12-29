@@ -3,6 +3,16 @@ import UIKit
 @testable import Sileo_lite
 
 final class VersionAndDependencyTests: XCTestCase {
+    func testTweakActivationSettingMigratesAndDefaultsToQueue() throws {
+        let legacy = #"{"accent":"azure","allowUnknownSources":false,"allowSuspiciousPackages":false,"runRuntimeSimulation":true,"refreshSourcesOnLaunch":true}"#.data(using: .utf8)!
+        let decoded = try JSONDecoder().decode(AppSettings.self, from: legacy)
+        XCTAssertEqual(decoded.effectiveTweakActivationPolicy, .queue)
+        var settings = decoded
+        settings.tweakActivationPolicy = .switchControl
+        let roundTripped = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
+        XCTAssertEqual(roundTripped.effectiveTweakActivationPolicy, .switchControl)
+    }
+
     func testDebianVersionOrdering() {
         XCTAssertLessThan(DebVersion.compare("1.0~rc1", "1.0"), 0)
         XCTAssertGreaterThan(DebVersion.compare("1.0", "1.0~rc1"), 0)

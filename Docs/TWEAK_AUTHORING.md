@@ -338,14 +338,16 @@ python3 Tools/build_sileolite_deb.py MyTweak MyTweak-1.0.0.deb \
 
 ### 6.2 Установка
 
-- **Встроенный источник:** `Sileo-lite Library` уже добавлен в приложение и указывает на `https://hayaralv.github.io/Sileo-lite/repo/`. Он обновляется при старте. Пакеты устанавливаются обычным UI Sileo/lite после app install — `.deb` не входят в IPA. Вкладка **Packages** и категории репозитория показывают каталог и установленные пакеты; один и тот же пакет не дублируется. Кнопки **Install/Update** и **Update All** применяют действие сразу, без Downloads-popup; pending-действия других типов сохраняются.
+- **Встроенный источник:** `Sileo-lite Library` уже добавлен в приложение и указывает на `https://hayaralv.github.io/Sileo-lite/repo/`. Он обновляется при старте. Пакеты устанавливаются обычным UI Sileo/lite после app install — `.deb` не входят в IPA. Вкладка **Packages** и категории репозитория показывают каталог и установленные пакеты; один и тот же пакет не дублируется. Поведение Install/Update/Replace и Update All зависит от **Settings → Sileo-lite → Tweak Activation**: режим `Sileo install queue` (по умолчанию) отправляет действие в оригинальный queue-попап с Confirm, режим `Package card switches` применяет его сразу и включает твики вручную. Pending-действия других типов сохраняются в обоих режимах.
 - **Локальный файл:** **Settings → Sileo-lite → Import Local .deb…** или AirDrop/Share. Файл проходит SHA-256, manifest, анализ и mock-песочницу.
 - **Локальный файл при активной очереди:** Install/Replace остаётся доступным, если пакет не `Blocked` и не идёт другая транзакция. После успешной установки AppModel убирает из очереди только действия для изменившихся пакетов; остальные пункты остаются. Поэтому локальный импорт больше не требует предварительно чистить очередь.
 - **Репозиторий — единственный путь поставки визуалов.** Старые one-shot Open Settings/Open Safari, test fixtures Lumen/Aurora и демо Icon Bounce/Cylinder удалены из публикации и исходников. Установленные ранее пакеты с этими известными ID автоматически удаляются при bootstrap, а queue-действия для исчезнувших пакетов отбрасываются.
 
+**Авто-активация в режиме очереди.** После успешной транзакции `AppModel.apply` автоматически включает свежеустановленные persistent JS-твики (`kind == .install`, не зависимости). Если RemoteCall уже подключён, эффект запускается сразу; если Runtime не готов, enabled-флаг сохраняется и `restoreEnabledTweaks` подхватит твик при следующем успешном connect. Обновление и reinstall сохраняют ранее выбранное состояние `enabled`; one-shot action-твики не запускаются автоматически.
+
 После установки:
 
-- persistent-твик сначала `Stopped`; включите его switch в карточке пакета во вкладке **Packages**;
+- persistent-твик в режиме `Sileo install queue` включается автоматически после установки; в режиме `Package card switches` сначала `Stopped`, включите его switch в карточке пакета во вкладке **Packages**. Ручной switch доступен в обоих режимах;
 - action-твик не имеет `enabled`, запускайте **Run**;
 - **Change** в карточке пакета открывает `config`; при сохранении работающий persistent-твик перезапускается;
 - все установленные JS-твики открываются во вкладке **Packages**; switch/Run и **Change** — в карточке пакета.
@@ -400,7 +402,7 @@ TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1 xcodebuild -project Sileo-lite.xcodeproj \
   -derivedDataPath /tmp/SileoLiteDeviceDerived -allowProvisioningUpdates test
 ```
 
-Обычный прогон: **57 выполнено, 13 live-тестов пропущено, 44 прошло**. Live-набор покрывает: `ds_run`/libkrw, RemoteCall, `openURL` в Safari, background/foreground carrier, реальный respring, Gravity, AniTime, Sileo Orbit с custom PNG и без него, Snow, Icon Shapes (включая square/custom PNG-маску), Status Clock, Status Bar Colors, Island Glow, сохранение эффекта при RemoteCall suspension, отложенный cleanup Gravity/AniTime после background и гонку connect↔suspend.
+Обычный прогон изменённого кода (Debug build 13 перед bump версии): **58 выполнено, 13 live-тестов пропущено, 45 прошло**. Live-набор покрывает: `ds_run`/libkrw, RemoteCall, `openURL` в Safari, background/foreground carrier, реальный respring, Gravity, AniTime, Sileo Orbit с custom PNG и без него, Snow, Icon Shapes (включая square/custom PNG-маску), Status Clock, Status Bar Colors, Island Glow, сохранение эффекта при RemoteCall suspension, отложенный cleanup Gravity/AniTime после background и гонку connect↔suspend. Для build 14 добавлен unit-тест миграции настройки `testTweakActivationSettingMigratesAndDefaultsToQueue`; UI очереди и авто-активация проверены логикой, без отдельного live-прогона. Повторный test-прогон build 14 не выполнялся после `sbflush` panic 61, возникшей при установке тестового хоста поверх активного RemoteCall.
 
 **Внимание:** `testLiveRespringTearsDownBeforeShowingPayload` — destructive: он реально показывает WebKit respring payload. `xcodebuild` при этом может завершиться с потерей runner; проверяйте логи и `panic-full` на устройстве. Для обычной проверки запускайте отдельные безопасные live-тесты.
 

@@ -305,7 +305,8 @@ class PackageQueueButton: PackageButton {
             case .installations: kinds = [.install, .reinstall]
             default: kinds = []
             }
-            if !kinds.isEmpty {
+            let originalQueueMode = AppModel.shared.preferences.settings.effectiveTweakActivationPolicy == .queue
+            if !kinds.isEmpty && !originalQueueMode {
                 Task { @MainActor in
                     _ = await AppModel.shared.applyBuiltInQueueActions(
                         kinds: kinds, packageIDs: [package.packageID])

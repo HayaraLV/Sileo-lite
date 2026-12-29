@@ -184,6 +184,16 @@ final class PackageListManager {
             for new in manager.availableUpdates().map({ $0.0 }) {
                 if let record = AppModel.shared.bestRecord(for: new.packageID) { try? AppModel.shared.enqueue(kind: .update, package: record) }
             }
+            if AppModel.shared.preferences.settings.effectiveTweakActivationPolicy == .queue {
+                DownloadManager.shared.reloadData()
+                DispatchQueue.main.async {
+                    if DownloadManager.shared.operationCount() > 0 {
+                        TabBarController.singleton?.presentPopup()
+                    }
+                    completion?()
+                }
+                return
+            }
             _ = await AppModel.shared.applyBuiltInQueueActions(kinds: [.update])
             DispatchQueue.main.async { completion?() }
         }
@@ -266,7 +276,10 @@ final class DownloadManager {
             try? model.enqueue(kind: kind, package: record)
         }
         reloadData(recheckPackages: false)
-        if !autoKinds.isEmpty {
+        let originalQueueMode = compatMain {
+            AppModel.shared.preferences.settings.effectiveTweakActivationPolicy == .queue
+        }
+        if !autoKinds.isEmpty && !originalQueueMode {
             // Sileo-lite has no separate download phase; the original
             // Downloads popup only adds a confirmation step. Apply the
             // Install/Update action directly for built-in repository UI.
