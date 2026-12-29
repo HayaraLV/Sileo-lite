@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "id": "com.hayaralv.demo.opensafari",
   "name": "Sileo-lite Demo: Open Safari",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "HayaraLV",
-  "summary": "Opens Safari through SpringBoard RemoteCall. No console-only effect.",
+  "summary": "Opens Safari at a configurable URL through SpringBoard UIApplication.openURL:.",
   "runtime": "javascript",
   "entryPoint": "SileoLite/main.js",
   "minIOS": "27.0",
@@ -18,10 +18,10 @@
   ],
   "config": [
     {
-      "key": "bundleID",
-      "title": "App bundle ID",
+      "key": "url",
+      "title": "URL to open",
       "type": "text",
-      "defaultValue": "com.apple.mobilesafari"
+      "defaultValue": "https://github.com/HayaraLV/Sileo-lite"
     }
   ]
 }

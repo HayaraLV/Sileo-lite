@@ -1,48 +1,41 @@
-// Sileo-lite demo tweak. This is executed inside SpringBoard through
-// JavaScriptCore + lara RemoteCall. It does not use a native injection loader.
+// Sileo-lite demo tweak. Runs inside Sileo-lite with JavaScriptCore and asks
+// SpringBoard's UIApplication to open a URL through lara RemoteCall.
 (() => {
-  var bundleID = r_pref_str("bundleID") || "com.apple.Preferences";
-  var controllerClass = r_class("SBApplicationController");
-  var uiClass = r_class("SBUIController");
-  if (controllerClass === "0x0" || uiClass === "0x0") {
-    log("Demo Open App: SpringBoard application classes are unavailable");
+  var target = r_pref_str("url") || "App-Prefs:root=General";
+  var applicationClass = r_class("UIApplication");
+  var urlClass = r_class("NSURL");
+  if (applicationClass === "0x0" || urlClass === "0x0") {
+    log("Demo Open Settings: UIApplication or NSURL is unavailable");
     return;
   }
-  var controller = r_msg2_main(controllerClass, "sharedInstance", "0x0", "0x0", "0x0", "0x0");
-  var ui = r_msg2_main(uiClass, "sharedInstance", "0x0", "0x0", "0x0", "0x0");
-  if (controller === "0x0" || ui === "0x0") {
-    log("Demo Open App: SpringBoard application services returned null");
+  var application = r_msg2_main(applicationClass, "sharedApplication", "0x0", "0x0", "0x0", "0x0");
+  if (application === "0x0") {
+    log("Demo Open Settings: UIApplication.sharedApplication returned null");
     return;
   }
-  if (!r_responds(controller, "applicationWithBundleIdentifier:")) {
-    log("Demo Open App: applicationWithBundleIdentifier: is unavailable");
+  if (!r_responds(application, "openURL:")) {
+    log("Demo Open Settings: UIApplication.openURL: is unavailable");
     return;
   }
-  if (!r_responds(ui, "activateApplication:") && !r_responds(ui, "activateApplicationFromSwitcher:")) {
-    log("Demo Open App: no supported SpringBoard application activation selector");
-    return;
-  }
-  var nsBundle = r_nsstr(bundleID);
-  if (nsBundle === "0x0") {
-    log("Demo Open App: could not allocate the bundle identifier");
-    return;
-  }
-  try {
-    var application = r_msg2_main(controller, "applicationWithBundleIdentifier:", nsBundle, "0x0", "0x0", "0x0");
-    if (application === "0x0") {
-      log("Demo Open App: application not found for " + bundleID);
-      return;
+  var candidates = [target, "App-Prefs:"];
+  for (var index = 0; index < candidates.length; index++) {
+    var candidate = candidates[index];
+    if (!candidate) continue;
+    var string = r_nsstr(candidate);
+    if (string === "0x0") continue;
+    var url = r_msg2_main(urlClass, "URLWithString:", string, "0x0", "0x0", "0x0");
+    if (url === "0x0") {
+      r_msg2_main(string, "release", "0x0", "0x0", "0x0", "0x0");
+      continue;
     }
     var result = "0x0";
-    if (r_responds(ui, "activateApplication:")) {
-      result = r_msg2_main(ui, "activateApplication:", application, "0x0", "0x0", "0x0");
-    } else if (r_responds(ui, "activateApplicationFromSwitcher:")) {
-      result = r_msg2_main(ui, "activateApplicationFromSwitcher:", application, "0x0", "0x0", "0x0");
+    try {
+      result = r_msg2_main(application, "openURL:", url, "0x0", "0x0", "0x0");
+    } catch (error) {
+      log("Demo Open Settings failed: " + error);
     }
-    log("Demo Open App: activated " + bundleID + " through SpringBoard RemoteCall (" + result + ")");
-  } catch (error) {
-    log("Demo Open App failed: " + error);
-  } finally {
-    r_msg2_main(nsBundle, "release", "0x0", "0x0", "0x0", "0x0");
+    r_msg2_main(string, "release", "0x0", "0x0", "0x0", "0x0");
+    log("Demo Open Settings: openURL(" + candidate + ") returned " + result);
+    if (result !== "0x0") return;
   }
 })();

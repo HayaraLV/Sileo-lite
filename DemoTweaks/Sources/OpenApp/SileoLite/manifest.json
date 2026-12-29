@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "id": "com.hayaralv.demo.openapp",
-  "name": "Sileo-lite Demo: Open App",
-  "version": "1.0.0",
+  "name": "Sileo-lite Demo: Open Settings",
+  "version": "1.1.0",
   "author": "HayaraLV",
-  "summary": "Opens an app through SpringBoard RemoteCall. Defaults to Settings.",
+  "summary": "Opens Settings through SpringBoard UIApplication.openURL:.",
   "runtime": "javascript",
   "entryPoint": "SileoLite/main.js",
   "minIOS": "27.0",
@@ -18,10 +18,10 @@
   ],
   "config": [
     {
-      "key": "bundleID",
-      "title": "App bundle ID",
+      "key": "url",
+      "title": "URL to open",
       "type": "text",
-      "defaultValue": "com.apple.Preferences"
+      "defaultValue": "App-Prefs:root=General"
     }
   ]
 }

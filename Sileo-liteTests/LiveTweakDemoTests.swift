@@ -37,12 +37,27 @@ final class LiveTweakDemoTests: XCTestCase {
         let script = """
         (() => {
           var controllerClass = r_class("SBApplicationController");
-          var uiClass = r_class("SBUIController");
           var controller = controllerClass === "0x0" ? "0x0" : r_msg2_main(controllerClass, "sharedInstance", "0x0", "0x0", "0x0", "0x0");
-          var ui = uiClass === "0x0" ? "0x0" : r_msg2_main(uiClass, "sharedInstance", "0x0", "0x0", "0x0", "0x0");
-          var canOpen = controller !== "0x0" && r_responds(controller, "applicationWithBundleIdentifier:")
-            && ui !== "0x0" && (r_responds(ui, "activateApplication:") || r_responds(ui, "activateApplicationFromSwitcher:"));
-          log("DEMO_OPENAPP_PROBE controller=" + controller + " ui=" + ui + " canOpen=" + canOpen);
+          var bundle = r_nsstr("com.apple.Preferences");
+          var app = controller !== "0x0" && r_responds(controller, "applicationWithBundleIdentifier:")
+            ? r_msg2_main(controller, "applicationWithBundleIdentifier:", bundle, "0x0", "0x0", "0x0") : "0x0";
+          var uiClass = r_class("UIApplication");
+          var ui = uiClass === "0x0" ? "0x0" : r_msg2_main(uiClass, "sharedApplication", "0x0", "0x0", "0x0", "0x0");
+          var out = [];
+          out.push("controllerClass=" + controllerClass);
+          out.push("controller=" + controller);
+          out.push("app=" + app);
+          out.push("app.launch=" + (app !== "0x0" && r_responds(app, "launch")));
+          out.push("app.launchURL=" + (app !== "0x0" && r_responds(app, "launchWithURL:options:")));
+          out.push("uiClass=" + uiClass);
+          out.push("ui=" + ui);
+          out.push("openURL=" + (ui !== "0x0" && r_responds(ui, "openURL:")));
+          out.push("openURL2=" + (ui !== "0x0" && r_responds(ui, "openURL:options:completionHandler:")));
+          out.push("nsurlClass=" + r_class("NSURL"));
+          out.push("workspaceClass=" + r_class("SBWorkspace"));
+          out.push("springBoardClass=" + r_class("SpringBoard"));
+          log("DEMO_PROBE " + out.join(" "));
+          r_msg2_main(bundle, "release", "0x0", "0x0", "0x0", "0x0");
         })();
         """
 
@@ -59,8 +74,8 @@ final class LiveTweakDemoTests: XCTestCase {
         }
         XCTAssertTrue(runOK, "JavaScriptCore rejected the live probe script")
         let captured = logs.snapshot()
-        XCTAssertTrue(captured.contains(where: { $0.contains("canOpen=true") }),
-                      "SpringBoard did not expose the application-opening selector:\n\(captured.joined(separator: "\n"))")
+        XCTAssertTrue(captured.contains(where: { $0.contains("openURL=true") || $0.contains("app.launch=true") }),
+                      "SpringBoard did not expose a known application-opening selector:\n\(captured.joined(separator: "\n"))")
 
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             engine.stop { continuation.resume() }

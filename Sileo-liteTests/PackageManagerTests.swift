@@ -333,7 +333,7 @@ final class PackageManagerTests: XCTestCase {
     }
 
     func testBundledDemoDebsAreValidJavaScriptPackagesWithNoBlockingFindings() async throws {
-        for resource in ["DemoOpenApp-1.0.0", "DemoOpenSafari-1.0.0"] {
+        for resource in ["DemoOpenApp-1.1.0", "DemoOpenSafari-1.1.0"] {
             let url = try XCTUnwrap(Bundle.main.url(forResource: resource, withExtension: "deb"),
                                     "Bundled demo package \(resource).deb is missing")
             let data = try Data(contentsOf: url)

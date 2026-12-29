@@ -6,7 +6,7 @@
 
 - Нижняя вкладка **Runtime** вместо неиспользуемой News: установленные JS-твики с переключателями, настройка через Options, удаление/установка через существующий UI Sileo.
 - Единый запуск **Kernel R/W + RemoteCall** с подтверждением и живым прогрессом: процент и статус `ds_run`, спиннеры и реальные состояния обоих мостов. Если включить твик при остановленном рантайме, приложение предложит поднять его и затем сразу запустит твик.
-- Демо-пакеты `.deb`, встроенные в приложение: **Demo: Open Settings** и **Demo: Open Safari**. Они исполняются как JavaScript в SpringBoard через RemoteCall и открывают приложение; bundle ID меняется в конфигурации.
+- Демо-пакеты `.deb` 1.1.0, встроенные в приложение: **Demo: Open Settings** и **Demo: Open Safari**. Они исполняются как JavaScript и вызывают SpringBoard `UIApplication.openURL:` через RemoteCall; URL меняется в конфигурации.
 - Локальный импорт `.deb` из Files/Documents/AirDrop/Share с SHA-256, manifest, статическим анализом, mock-песочницей и транзакцией с backup/rollback.
 - Локальные благодарности с HayaraLV и использованными проектами; экран больше не запрашивает `sileo-team.json`.
 
@@ -16,13 +16,14 @@
 - **36 обычных тестов** прошли на устройстве; **1 opt-in live-тест** пропускается без `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`.
 - Локальные импорты LumenCore и AuroraAccent завершились `Transaction committed`.
 - Live-проверка подтвердила реальные `ds_run()`/libkrw (`selftest rc=0`) и RemoteCall-сессию SpringBoard; JavaScript-скрипт действительно исполнялся в SpringBoard.
-- Первая версия демо использовала `LSApplicationWorkspace`; live-лог показал, что этот класс недоступен в SpringBoard. Демо переведены на `SBApplicationController` + `SBUIController.activateApplication:`. Повторный live-прогон после замены не завершён из-за нестабильности устройства, поэтому демо открытия приложений считаются экспериментальными.
+- Первая версия демо использовала `LSApplicationWorkspace`, затем `SBUIController`; live-лог и probe показали, что оба класса недоступны в SpringBoard на iOS 27. Финальный live-probe подтвердил `UIApplication.sharedApplication` и селектор `openURL:`; демо 1.1.0 используют этот путь. Сами переключатели демо ещё требуется включить на устройстве для визуальной проверки.
 - Визуальный просмотр экрана через iPhone Mirroring невозможен на этом Hackintosh; интерактивная вёрстка проверялась по логам, сборкой и тестами.
 
 ## Известные ограничения
 
 - **Unsigned IPA** — релизный артефакт не подписан. Для запуска потребуется ваша собственная подпись/переподпись; обычная установка невозможна. Это причина пометки «пока не может использоваться».
 - **SpringBoard alert.** Live-проверка показала, что создание `UIAlertController` из SpringBoard через текущий JS-мост нестабильно и перезапускает SpringBoard. Это демо удалено. Встроенные демо используют более безопасное открытие приложений.
+- **App-Prefs URL.** Deep link `App-Prefs:` для Settings может измениться между сборками iOS; URL настраивается. Демо Safari использует обычный HTTPS URL.
 - Поддерживаются только Sileo-lite-совместимые `.deb` с `SileoLite/manifest.json`: JS, resource и configuration. MobileSubstrate dylib, native libraries и SpringBoard extensions не поддерживаются.
 - XZ/zstd не поддерживаются. Maintainer scripts не выполняются.
 - Kernel R/W и RemoteCall не запускаются автоматически; для реального использования нужен подходящий подписанный профиль и ваше подтверждение.
@@ -38,4 +39,4 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
 
 Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa`.
 
-SHA-256 IPA: `cc79cd5c3896cc8c32964930aeb779c8c8804e363a2c288cbb83e91b367a097f`
+SHA-256 IPA: `90d9ed3e68a3bc7c29a4c9e5fcace0d887f54a1dcbeea512eb0fcfc70a2a6585`

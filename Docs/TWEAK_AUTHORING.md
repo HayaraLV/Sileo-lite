@@ -137,7 +137,7 @@ if (r_pref_bool("enabled")) {
 
 Статический анализатор блокирует, среди прочего, `eval`/динамический код, критический `dz_zero_system_file_page`, отклоняет native/Mach-O компоненты и помечает подозрительные динамические селекторы и высокорисковые шаблоны как Suspicious. Симуляция в песочнице использует mock-API и не имеет C-моста. Она полезна как предварительная оценка, но не гарантирует безопасность.
 
-> **Проверено live:** создание `UIAlertController` из SpringBoard через текущий JS-мост оказывается нестабильным и может перезапустить SpringBoard. Не используйте этот путь для UI-демо. Встроенные примеры в `DemoTweaks/` открывают Settings/Safari через `SBApplicationController` + `SBUIController.activateApplication:`.
+> **Проверено live:** создание `UIAlertController` из SpringBoard через текущий JS-мост оказывается нестабильным и может перезапустить SpringBoard. Не используйте этот путь для UI-демо. Встроенные примеры в `DemoTweaks/` используют SpringBoard `UIApplication.openURL:` (вызов подтверждён live-probe).
 
 ## Локальная установка
 

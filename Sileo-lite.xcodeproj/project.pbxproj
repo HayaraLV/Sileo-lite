@@ -16,7 +16,6 @@
 		02B9641686B3EF032DAFDE2A /* NewsArticlesHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F3C849B61D431D62DFFE009 /* NewsArticlesHeader.swift */; };
 		039B3E8B23FCD15BD796CA66 /* DepictionButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30788B1059734FCDC73A0A10 /* DepictionButton.swift */; };
 		04E74E4C99E16352E409CC6B /* thread.m in Sources */ = {isa = PBXBuildFile; fileRef = 604C3FF9F96BC12864AE4470 /* thread.m */; };
-		062F4069219DA1C572BA38C3 /* DemoOpenApp-1.0.0.deb in Resources */ = {isa = PBXBuildFile; fileRef = 445B974FFC395E233EADA265 /* DemoOpenApp-1.0.0.deb */; };
 		07B177A1C00C26C1B87F902C /* SileoTableViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 144F43FEE499EA9B563E8CC6 /* SileoTableViewController.swift */; };
 		07CCF9F12513BAF16C98E139 /* vnode.m in Sources */ = {isa = PBXBuildFile; fileRef = 3F8E3CB02D3770122F06303A /* vnode.m */; };
 		07EEA7069F457E23393A3A14 /* RespringManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78D97B6F168E5A3BAF112610 /* RespringManager.swift */; };
@@ -24,6 +23,7 @@
 		0D084F78C5A19FC69C0C57D8 /* SileoSeparatorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCA82D9961925526D831ECC4 /* SileoSeparatorView.swift */; };
 		0DD15ED330CDD8BA6CFD904A /* Cosmos in Frameworks */ = {isa = PBXBuildFile; productRef = A2FEA466B596277DED3A053C /* Cosmos */; };
 		1025225B0E34C60E5C2A8328 /* CompatManagers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EE02C79246EBD34B5ADF626 /* CompatManagers.swift */; };
+		107E909D25215E61D2D1696D /* DemoOpenSafari-1.1.0.deb in Resources */ = {isa = PBXBuildFile; fileRef = 96AB15BF84A3A89595852C61 /* DemoOpenSafari-1.1.0.deb */; };
 		10E1CC1C34643B2F9479812E /* DebVersion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 567C3F8F29647A05C67279C6 /* DebVersion.swift */; };
 		12F086AD9ED7C627E88DA992 /* LiveTweakDemoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8725B1A8186F7631C599D9B /* LiveTweakDemoTests.swift */; };
 		1341B72B32CEB1258F4F037C /* SileoTeamViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 769711720689AC1DAA3902E5 /* SileoTeamViewController.swift */; };
@@ -93,6 +93,7 @@
 		546260C217E4B228A723B23D /* SileoNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F6DF7819B29AD696ADA9DC1 /* SileoNavigationController.swift */; };
 		5ABABC07E62CAEB78940D525 /* ota.m in Sources */ = {isa = PBXBuildFile; fileRef = 4634B759A9863A0ED240C2A1 /* ota.m */; };
 		5AC4F4E7E93368051EAAC928 /* NewsArticleCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFA4BDA5DF5D587C5F858410 /* NewsArticleCollectionViewCell.swift */; };
+		5B30F63B0F06995565558DE0 /* DemoOpenApp-1.1.0.deb in Resources */ = {isa = PBXBuildFile; fileRef = 8F83E625E8325DB6C714DBA1 /* DemoOpenApp-1.1.0.deb */; };
 		5CEE312EEB32FCBD2DECB990 /* FeaturedBannersView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0400FF533A837AA7B3B6DC93 /* FeaturedBannersView.swift */; };
 		5E20C21710122023A901E6AC /* SettingsSwitchTableViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A7B942BDDB049974EE3D304 /* SettingsSwitchTableViewCell.swift */; };
 		5E3CD3C8C78B0C7CBEF4A6CF /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 0C724393E2E5FCA21A078139 /* Localizable.strings */; };
@@ -230,7 +231,6 @@
 		E9C3DF356BED1639A1D1CC31 /* SileoContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E19C0B963F71836D91E92E /* SileoContentView.swift */; };
 		EA0D947BC1A0434C4DBE4070 /* SourcesErrorsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 2E6F6E8F6F4974349E20B240 /* SourcesErrorsViewController.xib */; };
 		EA1D7ABC67A61C430F331265 /* PaymentAuthenticationBannerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 247277AB23BFFCF038CF2A00 /* PaymentAuthenticationBannerView.swift */; };
-		EA289E754C638D645E5BF4BD /* DemoOpenSafari-1.0.0.deb in Resources */ = {isa = PBXBuildFile; fileRef = 381E9A537F22EEAF3ED97646 /* DemoOpenSafari-1.0.0.deb */; };
 		EA3DF381373A5BF6C9F1D771 /* DepictionLabelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F1D8EC070DC562D3E4E7B60 /* DepictionLabelView.swift */; };
 		EBBEE807C7D1AE3470BB60C8 /* PackageCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18E7A55219D4E097BF16280F /* PackageCollectionViewCell.swift */; };
 		EBD18A6802DE99F2F3FDCE7C /* PackageManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74CEF636FE6FEC987913DC51 /* PackageManagerTests.swift */; };
@@ -344,7 +344,6 @@
 		341D5272880C3F0DBB13B72E /* persistence.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = persistence.m; sourceTree = "<group>"; };
 		35175F6A5DA26761122DE577 /* TabBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TabBar.swift; sourceTree = "<group>"; };
 		3574FAA2B750C2B34EC01DB3 /* NativePackageViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePackageViewController.swift; sourceTree = "<group>"; };
-		381E9A537F22EEAF3ED97646 /* DemoOpenSafari-1.0.0.deb */ = {isa = PBXFileReference; path = "DemoOpenSafari-1.0.0.deb"; sourceTree = "<group>"; };
 		38B552A98DFECA2FF2F86EFB /* NewsPlaceholderCollectionViewCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = NewsPlaceholderCollectionViewCell.xib; sourceTree = "<group>"; };
 		3924DD3CD836B5DAAAB863EC /* f2leak_tpl.hwx */ = {isa = PBXFileReference; path = f2leak_tpl.hwx; sourceTree = "<group>"; };
 		3BA3C47EC8E6DF8A35AAE7E3 /* f2leak_tpl_h16.hwx */ = {isa = PBXFileReference; path = f2leak_tpl_h16.hwx; sourceTree = "<group>"; };
@@ -368,7 +367,6 @@
 		417406F079B75546F852208E /* DepictionMarkdownViewSlow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepictionMarkdownViewSlow.swift; sourceTree = "<group>"; };
 		41C9173E2D0A877F12CF6807 /* AltIconTableViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AltIconTableViewCell.swift; sourceTree = "<group>"; };
 		438BD2E936797509942EA356 /* LanguageHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LanguageHelper.swift; sourceTree = "<group>"; };
-		445B974FFC395E233EADA265 /* DemoOpenApp-1.0.0.deb */ = {isa = PBXFileReference; path = "DemoOpenApp-1.0.0.deb"; sourceTree = "<group>"; };
 		4529ED188D72968F200E89BC /* Dusk.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dusk.swift; sourceTree = "<group>"; };
 		45C3F6DAB83801636C98B134 /* SileoRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SileoRootView.swift; sourceTree = "<group>"; };
 		45F686735DDA0A255EF4D488 /* NewsResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewsResolver.swift; sourceTree = "<group>"; };
@@ -440,8 +438,10 @@
 		8EE02C79246EBD34B5ADF626 /* CompatManagers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompatManagers.swift; sourceTree = "<group>"; };
 		8F09C636A751466299E7140C /* libkrw.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = libkrw.m; sourceTree = "<group>"; };
 		8F16602C1F198903FCFBECFC /* CompressionSupport.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = CompressionSupport.h; sourceTree = "<group>"; };
+		8F83E625E8325DB6C714DBA1 /* DemoOpenApp-1.1.0.deb */ = {isa = PBXFileReference; path = "DemoOpenApp-1.1.0.deb"; sourceTree = "<group>"; };
 		8F88420372852E53806C4BB9 /* DepictionTableTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepictionTableTextView.swift; sourceTree = "<group>"; };
 		92442C96148E39DC4B17ECCD /* vfs.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = vfs.h; sourceTree = "<group>"; };
+		96AB15BF84A3A89595852C61 /* DemoOpenSafari-1.1.0.deb */ = {isa = PBXFileReference; path = "DemoOpenSafari-1.1.0.deb"; sourceTree = "<group>"; };
 		97109A8A2A9AC3A5948A7148 /* PackageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PackageManager.swift; sourceTree = "<group>"; };
 		97F27EB85BCBF87B1A613978 /* DepictionStackView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepictionStackView.swift; sourceTree = "<group>"; };
 		98FD7F50AA608D1845B57026 /* CSTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CSTextView.swift; sourceTree = "<group>"; };
@@ -735,8 +735,8 @@
 		2BCB255106CA174F4768FAA7 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				445B974FFC395E233EADA265 /* DemoOpenApp-1.0.0.deb */,
-				381E9A537F22EEAF3ED97646 /* DemoOpenSafari-1.0.0.deb */,
+				8F83E625E8325DB6C714DBA1 /* DemoOpenApp-1.1.0.deb */,
+				96AB15BF84A3A89595852C61 /* DemoOpenSafari-1.1.0.deb */,
 			);
 			name = Packages;
 			path = DemoTweaks/Packages;
@@ -1725,8 +1725,8 @@
 			files = (
 				5FAEC12EBC3EAC93408B7382 /* Assets.xcassets in Resources */,
 				AC99EB3957D9C5925D09CEC8 /* Categories.strings in Resources */,
-				062F4069219DA1C572BA38C3 /* DemoOpenApp-1.0.0.deb in Resources */,
-				EA289E754C638D645E5BF4BD /* DemoOpenSafari-1.0.0.deb in Resources */,
+				5B30F63B0F06995565558DE0 /* DemoOpenApp-1.1.0.deb in Resources */,
+				107E909D25215E61D2D1696D /* DemoOpenSafari-1.1.0.deb in Resources */,
 				47E6580C281645D2F0B099C5 /* DepictionSubpageViewController.xib in Resources */,
 				2818A232A63A72B4FF4B1FA2 /* DownloadsTableViewController.xib in Resources */,
 				4BDB300E829D11793785F71A /* ESPRIMA-LICENSE.txt in Resources */,
