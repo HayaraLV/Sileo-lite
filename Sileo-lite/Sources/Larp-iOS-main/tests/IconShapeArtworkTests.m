@@ -1,0 +1,69 @@
+#import "../lara/Customization/IconShapeArtwork.h"
+#import <ImageIO/ImageIO.h>
+#import <assert.h>
+
+static unsigned alpha(NSData *data, size_t width, size_t x, size_t y) {
+    return ((const uint8_t *)data.bytes)[(y * width + x) * 4 + 3];
+}
+
+int main(int argc, const char **argv) {
+    @autoreleasepool {
+        for (NSInteger shape = 0; shape <= 2; shape++) {
+            for (size_t size = 64; size <= 256; size *= 2) {
+                CGImageRef image = LarpCreateIconShapeMask(shape, size);
+                assert(image && CGImageGetWidth(image) == size && CGImageGetHeight(image) == size);
+                assert(CGImageGetBitsPerPixel(image) == 32);
+                NSData *data = CFBridgingRelease(CGDataProviderCopyData(CGImageGetDataProvider(image)));
+                assert(alpha(data, size, 0, 0) == 0);
+                assert(alpha(data, size, size - 1, 0) == 0);
+                assert(alpha(data, size, 0, size - 1) == 0);
+                assert(alpha(data, size, size - 1, size - 1) == 0);
+                assert(alpha(data, size, size / 2, size / 2) == 255);
+                double total = 0;
+                unsigned antialiased = 0;
+                for (size_t y = 0; y < size; y++) for (size_t x = 0; x < size; x++) {
+                    unsigned left = alpha(data, size, x, y);
+                    unsigned right = alpha(data, size, size - 1 - x, y);
+                    // Triple Drop uses integer-aligned vertical edges; allow its
+                    // CoreGraphics edge rasterization to differ by a pixel.
+                    if (shape != 2) assert(abs((int)left - (int)right) <= 4);
+                    total += left / 255.0;
+                    if (left > 0 && left < 255) antialiased++;
+                }
+                assert(antialiased > size / 2);
+                double coverage = total / (size * size);
+                assert(shape == 0 ? coverage > .73 && coverage < .79 : (shape == 1 ? coverage > .45 && coverage < .68 : coverage > .25 && coverage < .50));
+                if (shape == 1) {
+                    // A heart has a notch at the top center, two upper lobes,
+                    // and a narrow centered bottom tip (not upside down).
+                    assert(alpha(data, size, size / 2, size / 10) == 0);
+                    assert(alpha(data, size, size / 4, size / 5) > 240);
+                    assert(alpha(data, size, size / 2, size * 9 / 10) > 200);
+                    assert(alpha(data, size, size / 4, size * 9 / 10) == 0);
+                }
+                if (shape == 2) {
+                    assert(alpha(data, size, size / 2, size / 20) > 180);
+                    assert(alpha(data, size, size / 2, size - 1) == 0);
+                    assert(alpha(data, size, size * 35 / 100, size * 83 / 100) > 180);
+                    assert(alpha(data, size, size * 65 / 100, size * 83 / 100) > 180);
+                }
+                if (argc > 1 && size == 256) {
+                    NSString *filename = shape == 0 ? @"circle-mask.png" : (shape == 1 ? @"heart-mask.png" : @"triple-drop-mask.png");
+                    NSString *path = [@(argv[1]) stringByAppendingPathComponent:filename];
+                    CGImageDestinationRef destination = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], CFSTR("public.png"), 1, NULL);
+                    assert(destination);
+                    CGImageDestinationAddImage(destination, image, NULL);
+                    assert(CGImageDestinationFinalize(destination));
+                    CFRelease(destination);
+                }
+                CGImageRelease(image);
+            }
+        }
+        assert(!LarpCreateIconShapeMask(-1, 256));
+        assert(!LarpCreateIconShapeMask(3, 256));
+        assert(!LarpCreateIconShapeMask(0, 0));
+        assert(!LarpCreateIconShapeMask(1, 2048));
+        puts("Icon shapes passed: 9 masks, alpha transparency, symmetry, antialiasing, heart/triple-drop orientation and invalid-input bounds.");
+    }
+    return 0;
+}

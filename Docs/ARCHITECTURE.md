@@ -15,11 +15,11 @@ AppModel (@MainActor) ── AppLog (JSONL + in-memory)
       │        └─ journal/staging/backup → атомарный commit, rollback
       ├─ TweakRuntimeManager ─ JSTweakEngine (lara) → RemoteCall → SpringBoard
       │        ├─ activation persistent/action + on_cleanup
-      │        └─ SileoLiteGravity ─ CHGravityLite C → SpringBoard physics
+      │        └─ SileoLiteVisualTweaks ─ Larp native C → SpringBoard visuals
       ├─ KernelRWBridge ─ ds_run / ds_* (libkrw lara-f2), RemoteProfileUpdater
       ├─ RemoteCallBridge ─ RemoteCall + сериализованная очередь
       ├─ RespringManager ─ WebKit payload из lara (только явное согласие)
-      ├─ SileoLiteLibrary ─ URLSession → GitHub Pages welcome.json/library.json
+      ├─ SileoLiteLibrary ─ URLSession/встроенный source → GitHub Pages + repo
       └─ DiagnosticsCenter ─ реальные состояния подсистем
 ```
 
@@ -31,11 +31,11 @@ AppModel (@MainActor) ── AppLog (JSONL + in-memory)
 - `RemoteCallBridge` не выставляет Connected без реального `RemoteCall(process:)` и последующего `getpid`.
 - Ошибки, отсутствие signed profile, неподходящий билд или сеть отражаются как ошибочные/недоступные состояния.
 
-В цель также входят `CHGravityLite.m`, `CHRemote.m` и `CHViewWalk.m` из upstream lara: это RemoteCall-only порт Gravity, который использует `CHRemote` вместо собственного exploit. `SileoLiteGravity.swift` привязывает C-слой к текущему `sbProc`, сериализует вызовы через `cyRemoteLock` и вызывается из JS bridge `sileo_gravity_*`. Перед destruction RemoteCall lifecycle вызывает `stopIfActive()` и освобождает C-указатель. Cleanup JS может вызвать `sileo_gravity_stop()` штатно.
+Визуальное ядро перенесено из `Sources/Larp-iOS-main`: `NativeTweaks.m`, `Gravity.h`/`GravityMotion.h`, `HomeSnow.h`, `IconShapes.h`, helper-файлы `SnowAppearance.m`, `IconShapeArtwork.m`, `ClockArtwork.m`, `ClockLayout.m`, а также `TweakLoader.m` с `tweaks/{Snow,IconBounce,Cylinder}/TweakMain.m`. Используются `RemoteCall`, `RemoteArbCall` и `CHRemote`. `SileoLiteVisualTweaks.swift` привязывает native-функции к текущему `sbProc`, сериализует их через `cyRemoteLock` и вызывает из JS bridge `sileo_gravity_*`, `sileo_snow_*`, `sileo_icon_shapes_*`, `sileo_icon_bounce_*`, `sileo_cylinder_*`. Новый Gravity не зависит от JS-таймеров: CoreMotion и `NSTimer` с NSInvocation-цепочкой живут в SpringBoard.
 
 ### Lifecycle
 
-`laramgr` хранит generation, cleanup queue и флаги teardown/background. `AppModel.handleAppDidEnterBackground()` сначала останавливает persistent-твики (это запускает их `on_cleanup`), затем уничтожает RemoteCall и вызывает `ds_suspend_carrier()`. При foreground `handleAppDidBecomeActive()` вызывает `ds_resume_carrier()`, пересоздаёт RemoteCall только если он был подключён, и восстанавливает enabled persistent-твики; `ds_run()` не повторяется. `teardownForLifecycle()` (respring/background во время init) делает `RemoteCall.destroy → ds_fini`. `applicationWillTerminate` вызывает синхронный `terminateForLifecycle()`. Это закрывает утечку synthetic SpringBoard worker/socket carrier, которая приводила к `sbflush` panic после закрытия приложения.
+`laramgr` хранит generation, cleanup queue и флаги teardown/background. `AppModel.handleAppDidEnterBackground()` останавливает только persistent-твики с `background: restore` (запуская их `on_cleanup`); визуалы с `background: persist` остаются в SpringBoard. Затем RemoteCall уничтожается и вызывается `ds_suspend_carrier()`. При foreground `handleAppDidBecomeActive()` вызывает `ds_resume_carrier()`, пересоздаёт RemoteCall только если он был подключён, и восстанавливает отсутствующие enabled persistent-твики; `ds_run()` не повторяется. `teardownForLifecycle()` (respring/background во время init) делает `RemoteCall.destroy → ds_fini`; для respring/terminate native-визуалы снимаются, для background — нет. `applicationWillTerminate` вызывает синхронный `terminateForLifecycle()`. Это закрывает утечку synthetic SpringBoard worker/socket carrier, не ломая видимость native-эффектов на Home Screen.
 
 `JSTweakEngine.stop` инвентаризует `on_cleanup` callbacks, разрешает bridge-вызовы только на время cleanup и затем освобождает JSContext. Для one-shot действия `TweakRuntimeManager.runOnce` создаёт engine, выполняет скрипт и сразу его останавливает, не меняя `enabled`.
 
@@ -65,11 +65,11 @@ Manifest задаёт id/version/name/runtime/entryPoint/config/permissions/minI
 
 ## Песочница и JS
 
-Парсер Esprima 4.0.1 (vendored, лицензия рядом) строит настоящее AST; анализ идёт по вызовам, селекторам, циклам, таймерам, try/throw и динамическим вызовам. Runtime Simulation выполняет инструментированный скрипт в отдельном JSContext с mock-реализациями `log`, `r_pref_*`, `r_class/sel/responds/nsstr`, `r_msg2`, таймерами, `on_cleanup`/`sileo_gravity_*` и запрещённым `dz_zero_system_file_page`. Доступа к реальному RemoteCall, libkrw, VFS или файлам в этом контексте нет; Gravity mock только подтверждает контракт вызова. Лимит шагов ограничивает циклы/рекурсию; жёсткой ОС-изоляции памяти и отдельного процесса нет — это явно показывается в UI.
+Парсер Esprima 4.0.1 (vendored, лицензия рядом) строит настоящее AST; анализ идёт по вызовам, селекторам, циклам, таймерам, try/throw и динамическим вызовам. Runtime Simulation выполняет инструментированный скрипт в отдельном JSContext с mock-реализациями `log`, `r_pref_*`, `r_class/sel/responds/nsstr`, `r_msg2`, таймерами, `on_cleanup`, всеми `sileo_*_apply/stop` bridge-функциями и запрещённым `dz_zero_system_file_page`. Доступа к реальному RemoteCall, libkrw, VFS или файлам в этом контексте нет; visual mock только подтверждает контракт вызова. Лимит шагов ограничивает циклы/рекурсию; жёсткой ОС-изоляции памяти и отдельного процесса нет — это явно показывается в UI.
 
 ## Интерфейс
 
-Активное приложение стартует с `SileoLiteAppDelegate` и оригинального `Main.storyboard`: Featured, Sources, Installed/Packages, Search, Package Details, Downloads/попап, Settings. News заменён на вкладку **Runtime** (`SileoLiteHubViewController`) с установленными JS-твиками, live-статусами Kernel R/W/RemoteCall, единым запуском рантайма и встроенными демо-`.deb`. Runtime содержит только три секции; System Console, Logs и Security & Install Policy остаются в Settings. Все контроллеры и XIB взяты из `SileoUIKit/UI`; оригинальный backend не компилируется. `SileoCompat` подменяет модели и менеджеры Sileo на `AppModel`, `PackageManager`, `RepositoryManager`, `TweakRuntimeManager`, `KernelRWBridge` и `RemoteCallBridge`.
+Активное приложение стартует с `SileoLiteAppDelegate` и оригинального `Main.storyboard`: Featured, Sources, Installed/Packages, Search, Package Details, Downloads/попап, Settings. News заменён на вкладку **Runtime** (`SileoLiteHubViewController`) с установленными JS-твиками, live-статусами Kernel R/W/RemoteCall, единым запуском рантайма и временными встроенными демо-`.deb`. Runtime содержит только три секции; System Console, Logs и Security & Install Policy остаются в Settings. Все контроллеры и XIB взяты из `SileoUIKit/UI`; оригинальный backend не компилируется. `SileoCompat` подменяет модели и менеджеры Sileo на `AppModel`, `PackageManager`, `RepositoryManager`, `TweakRuntimeManager`, `KernelRWBridge` и `RemoteCallBridge`. В `AppModel` при старте гарантируется встроенный источник **Sileo-lite Library** (`site/repo/`), дубликаты источника схлопываются; он помечен `isSystem` и не удаляется.
 
 При холодном запуске (вне XCTest и если не открыт `.deb`) показывается `SileoLiteWelcomeViewController`: он асинхронно загружает `welcome.json` и `library.json` с зашитого в приложение HTTPS-хоста `hayaralv.github.io/Sileo-lite/`, показывает greeting и первые пять пакетов. Remote URL не может перенаправить приложение на другой хост; устанавливать пакеты с этого экрана нельзя. Без сети используется локальный fallback. Welcome не запускает kernel и не блокирует его.
 

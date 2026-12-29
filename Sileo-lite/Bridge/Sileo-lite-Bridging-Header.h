@@ -4,4 +4,5 @@
 
 #if !TARGET_OS_SIMULATOR
 #import "../Engine/lara/lara-Bridging-Header.h"
+#import "SileoLiteVisualTweaks.h"
 #endif

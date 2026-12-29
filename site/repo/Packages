@@ -1,15 +1,79 @@
 Package: com.hayaralv.demo.gravity
-Version: 1.0.0
+Version: 2.0.0
 Architecture: iphoneos-arm64
 Name: Sileo-lite Demo: Gravity
 Author: HayaraLV
 Maintainer: HayaraLV
-Description: Makes Home Screen icons fall and bounce with real SpringBoard physics. Sliders control magnitude, bounce and friction; turning it off restores icon positions.
+Description: Makes Home Screen icons fall and bounce with real SpringBoard physics. Modes: fall, tilt with CoreMotion, or shake to toggle. The effect stays visible on the Home Screen while Sileo-lite is backgrounded.
 Section: Tweaks
 Depends: firmware (>= 27.0)
-Filename: debs/DemoGravity-1.0.0.deb
+Filename: debs/DemoGravity-2.0.0.deb
 Size: 20672
-SHA256: 14fb2b26bfdb0e92ea7f83cf5aea18482ac82651448c1d82a04eb84e1f934b3e
+SHA256: cd27da0e512212e27139acea9680bcfd0894b963e83878b92d52f5f2d93167df
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.snow
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Demo: Snow
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Animated snowfall on the Home Screen using native Core Animation layers. Density, flake size, speed and full-screen spawning are configurable.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoSnow-1.0.0.deb
+Size: 20672
+SHA256: b244a50e1eafe144393c48848cc77b187ccdcc7c452f4d291ff295592efa8792
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.iconshapes
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Demo: Icon Shapes
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Masks Home Screen icon artwork into circle, heart or triple-drop shapes without replacing the app icons themselves.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoIconShapes-1.0.0.deb
+Size: 20672
+SHA256: 0289b846526eac8e10f90f62f2fd17734b1c9e64708ca90ee1a353bbf91747f3
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.iconbounce
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Demo: Icon Bounce
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Continuous staggered bounce and wiggle animation on Home Screen and Dock icons. The lift slider controls travel distance.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoIconBounce-1.0.0.deb
+Size: 20672
+SHA256: 47b76a10bba0b663f892eb9ffe0a9745141fd8dd3f8c89aed1d0953770586520
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.cylinder
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Demo: Cylinder
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Static cylinder perspective for Home Screen icons. Rotation and reversed curve are configurable; Dock icons are excluded.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoCylinder-1.0.0.deb
+Size: 20672
+SHA256: e9a96fae357e0e517f92dc90000a26818b99a988174d8f4cdb1753d4203ac7c3
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
 SileoLite-Updated: 2026-12-29

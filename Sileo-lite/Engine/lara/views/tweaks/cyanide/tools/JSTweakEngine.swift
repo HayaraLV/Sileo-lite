@@ -388,49 +388,7 @@ final class JSTweakEngine {
         }
         install("on_cleanup", onCleanup, in: ctx)
 
-        // Native visual primitives. These are thin bridges to the checked-in
-        // lara Gravity port; the real SpringBoard physics runs via RemoteCall.
-        let gravityApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
-            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
-            func boolValue(_ key: String, default fallback: Bool) -> Bool {
-                guard let value = options.objectForKeyedSubscript(key), !value.isUndefined else { return fallback }
-                return value.toBool()
-            }
-            func doubleValue(_ key: String, default fallback: Double) -> Double {
-                guard let value = options.objectForKeyedSubscript(key), !value.isUndefined else { return fallback }
-                return value.toDouble()
-            }
-            let ok = SileoLiteGravity.apply(
-                includeDock: boolValue("includeDock", default: false),
-                allowsRotation: boolValue("allowsRotation", default: true),
-                magnitude: doubleValue("magnitude", default: 1.0),
-                bounce: doubleValue("bounce", default: 0.25),
-                friction: doubleValue("friction", default: 0.1),
-                resistance: doubleValue("resistance", default: 0.0),
-                angularResistance: doubleValue("angularResistance", default: 0.0),
-                explosionForce: doubleValue("explosionForce", default: 0.5))
-            self.log("sileo_gravity_apply -> \(ok ? "ok" : "failed")")
-            return NSNumber(value: ok)
-        }
-        install("sileo_gravity_apply", gravityApply, in: ctx)
-
-        let gravityUpdate: @convention(block) (JSValue, JSValue) -> NSNumber = { [weak self] angle, magnitude in
-            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
-            return NSNumber(value: SileoLiteGravity.update(angle: angle.toDouble(), magnitude: magnitude.toDouble()))
-        }
-        install("sileo_gravity_update", gravityUpdate, in: ctx)
-
-        let gravityExplode: @convention(block) (JSValue) -> NSNumber = { [weak self] force in
-            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
-            return NSNumber(value: SileoLiteGravity.explode(force: force.toDouble()))
-        }
-        install("sileo_gravity_explode", gravityExplode, in: ctx)
-
-        let gravityStop: @convention(block) () -> NSNumber = { [weak self] in
-            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
-            return NSNumber(value: SileoLiteGravity.stop())
-        }
-        install("sileo_gravity_stop", gravityStop, in: ctx)
+        installVisualBridges(into: ctx, gen: gen)
 
         let setIntervalBlock: @convention(block) (JSValue, JSValue) -> NSNumber = { [weak self] fn, delay in
             guard let self, self.isActive(gen) else { return NSNumber(value: 0) }
@@ -455,6 +413,115 @@ final class JSTweakEngine {
             self.clearTimer(id: Int(timerVal.toInt32()))
         }
         install("clearTimeout", clearTimeoutBlock, in: ctx)
+    }
+
+    /// Thin JavaScript bridge to the Larp-iOS native visual core. Each effect
+    /// is applied by real SpringBoard code; Sileo-lite never fakes success here.
+    private func installVisualBridges(into ctx: JSContext, gen: UInt64) {
+        func boolOption(_ options: JSValue, _ key: String, default fallback: Bool) -> Bool {
+            guard let value = options.objectForKeyedSubscript(key), !value.isUndefined else { return fallback }
+            return value.toBool()
+        }
+        func doubleOption(_ options: JSValue, _ key: String, default fallback: Double) -> Double {
+            guard let value = options.objectForKeyedSubscript(key), !value.isUndefined else { return fallback }
+            return value.toDouble()
+        }
+        func intOption(_ options: JSValue, _ key: String, default fallback: Int32) -> Int32 {
+            guard let value = options.objectForKeyedSubscript(key), !value.isUndefined else { return fallback }
+            return value.toInt32()
+        }
+
+        let gravityApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let mode = options.objectForKeyedSubscript("mode")?.toString() ?? "fall"
+            let result = SileoLiteVisualTweaks.gravityApply(
+                mode: mode,
+                strength: doubleOption(options, "strength", default: 1.0),
+                bounce: doubleOption(options, "bounce", default: 0.35))
+            self.log("sileo_gravity_apply -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_gravity_apply", gravityApply, in: ctx)
+
+        let gravityStop: @convention(block) () -> NSNumber = { [weak self] in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.gravityStop()
+            self.log("sileo_gravity_stop -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_gravity_stop", gravityStop, in: ctx)
+
+        let snowApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.snowApply(
+                density: doubleOption(options, "density", default: 20),
+                size: doubleOption(options, "size", default: 5),
+                speed: doubleOption(options, "speed", default: 60),
+                fillScreen: boolOption(options, "fillScreen", default: false))
+            self.log("sileo_snow_apply -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_snow_apply", snowApply, in: ctx)
+
+        let snowStop: @convention(block) () -> NSNumber = { [weak self] in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.snowStop()
+            self.log("sileo_snow_stop -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_snow_stop", snowStop, in: ctx)
+
+        let shapesApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.iconShapesApply(
+                shape: Int(intOption(options, "shape", default: 0)))
+            self.log("sileo_icon_shapes_apply -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_icon_shapes_apply", shapesApply, in: ctx)
+
+        let shapesStop: @convention(block) () -> NSNumber = { [weak self] in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.iconShapesStop()
+            self.log("sileo_icon_shapes_stop -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_icon_shapes_stop", shapesStop, in: ctx)
+
+        let bounceApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.iconBounceApply(
+                lift: doubleOption(options, "lift", default: 12))
+            self.log("sileo_icon_bounce_apply -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_icon_bounce_apply", bounceApply, in: ctx)
+
+        let bounceStop: @convention(block) () -> NSNumber = { [weak self] in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.iconBounceStop()
+            self.log("sileo_icon_bounce_stop -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_icon_bounce_stop", bounceStop, in: ctx)
+
+        let cylinderApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.cylinderApply(
+                rotation: doubleOption(options, "rotation", default: 90),
+                reverse: boolOption(options, "reverse", default: false))
+            self.log("sileo_cylinder_apply -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_cylinder_apply", cylinderApply, in: ctx)
+
+        let cylinderStop: @convention(block) () -> NSNumber = { [weak self] in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            let result = SileoLiteVisualTweaks.cylinderStop()
+            self.log("sileo_cylinder_stop -> \(result.0 ? "ok" : "failed"): \(result.1)")
+            return NSNumber(value: result.0)
+        }
+        install("sileo_cylinder_stop", cylinderStop, in: ctx)
     }
 
     private func makeTimer(fn: JSValue, delay: JSValue, repeating: Bool, gen: UInt64) -> NSNumber {

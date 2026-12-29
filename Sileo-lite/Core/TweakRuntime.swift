@@ -193,8 +193,11 @@ final class TweakRuntimeManager: ObservableObject {
     }
     #endif
 
-    func stopAll(enabled: [InstalledPackage]) async {
+    func stopAll(enabled: [InstalledPackage], preservingBackgroundEffects: Bool = false) async {
         for package in enabled where package.enabled && package.manifest.activation == .persistent {
+            if preservingBackgroundEffects, package.manifest.background == .persist {
+                continue
+            }
             await stop(packageID: package.packageID, name: package.name)
         }
     }

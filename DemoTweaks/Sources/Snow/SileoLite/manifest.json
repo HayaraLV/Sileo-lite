@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "com.hayaralv.demo.snow",
+  "name": "Sileo-lite Demo: Snow",
+  "version": "1.0.0",
+  "author": "HayaraLV",
+  "summary": "Animated snowfall on the Home Screen using native Core Animation layers. Density, flake size, speed and full-screen spawning are configurable.",
+  "runtime": "javascript",
+  "activation": "persistent",
+  "background": "persist",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": ["iphoneos-arm64", "all"],
+  "permissions": ["remote-call", "configuration", "home-snow"],
+  "config": [
+    {"key": "density", "title": "Density", "type": "slider", "defaultValue": "20", "minimum": 8, "maximum": 40, "step": 1},
+    {"key": "size", "title": "Flake Size", "type": "slider", "defaultValue": "5", "minimum": 2, "maximum": 8, "step": 0.5},
+    {"key": "speed", "title": "Fall Speed", "type": "slider", "defaultValue": "60", "minimum": 25, "maximum": 120, "step": 5},
+    {"key": "fillScreen", "title": "Spawn Across Whole Screen", "type": "toggle", "defaultValue": "false"}
+  ]
+}

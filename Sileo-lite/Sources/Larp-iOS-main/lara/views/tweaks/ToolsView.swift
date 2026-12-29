@@ -1,0 +1,211 @@
+//
+//  ToolsView.swift
+//  lara
+//
+//  Created by ruter on 04.04.26.
+//
+
+import SwiftUI
+
+struct procentry: Identifiable, Hashable {
+    let id = UUID()
+    let pid: Int32
+    let name: String
+}
+
+struct ToolsView: View {
+    @ObservedObject private var mgr = laramgr.shared
+    @AppStorage("lara.sbx.issuedToken") private var token: String = ""
+    @State private var issueclass: tokenclass = .rw
+    @State private var issuepath: String = "/"
+    @State private var uid: uid_t = getuid()
+    @State private var pid: pid_t = getpid()
+    @State private var status: String?
+    
+    private enum tokenclass: String, CaseIterable, Identifiable {
+        case read = "com.apple.app-sandbox.read"
+        case write = "com.apple.app-sandbox.write"
+        case rw = "com.apple.app-sandbox.read-write"
+
+        var id: String { rawValue }
+
+        var label: String {
+            switch self {
+            case .read: return "read"
+            case .write: return "write"
+            case .rw: return "read-write"
+            }
+        }
+    }
+    
+    var body: some View {
+        List {
+            if !mgr.dsready {
+                Section {
+                    Text("Kernel R/W is not ready. Run Start on the Home tab first.")
+                        .foregroundColor(.secondary)
+                } header: {
+                    HeaderLabel(text: "Status", icon: "info.circle")
+                }
+            }
+            
+            Section {
+                Button("Respring") {
+                    mgr.respring()
+                }
+                
+                HStack {
+                    Text("ourproc: ")
+                    Spacer()
+                    Text(mgr.dsready ? String(format: "0x%llx", ds_get_our_proc()) : "N/A")
+                        .foregroundColor(.secondary)
+                        .monospaced()
+                }
+                
+                HStack {
+                    Text("ourtask: ")
+                    Spacer()
+                    Text(mgr.dsready ? String(format: "0x%llx", ds_get_our_task()) : "N/A")
+                        .foregroundColor(.secondary)
+                        .monospaced()
+                }
+                
+                HStack {
+                    Text("UID:")
+
+                    Spacer()
+
+                    Text("\(uid)")
+                        .font(.system(.body, design: .monospaced))
+                        .foregroundColor(.secondary)
+
+                    Button {
+                        uid = getuid()
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .accessibilityLabel(Text(L("Refresh UID")))
+                }
+
+                HStack {
+                    Text("PID:")
+                    Spacer()
+
+                    Text("\(pid)")
+                        .font(.system(.body, design: .monospaced))
+                        .foregroundColor(.secondary)
+
+                    Button {
+                        pid = getpid()
+                    } label: {
+                        Image(systemName: "arrow.clockwise")
+                    }
+                    .accessibilityLabel(Text(L("Refresh PID")))
+                }
+            } header: {
+                HeaderLabel(text: "Process", icon: "cpu")
+            }
+
+            Section {
+                Button {
+                    if mgr.PPHelper() {
+                        status = "Succeeded. Open the Pocket Poster app, open settings and tap Detect."
+                    } else {
+                        status = "Failed. Check logs."
+                    }
+                } label: {
+                    Text("Pocket Poster Helper")
+                }
+                .disabled(!mgr.sbxready)
+            } header: {
+                HeaderLabel(text: "Pocket Poster", icon: "photo.on.rectangle")
+            } footer: {
+                Text(mgr.sbxready ? "Get the needed hashes for Pocket Poster without the need of a PC." : "Needs sandbox escape (SBX).")
+            }
+            
+            Section {
+                HStack {
+                    if !token.isEmpty {
+                        Text(token)
+                            .foregroundColor(.secondary)
+                            .monospaced()
+                            .lineLimit(1)
+                            .truncationMode(.middle)
+                    } else {
+                        Text("No Saved Token.")
+                            .foregroundColor(.secondary)
+                    }
+                    
+                    Spacer()
+                    
+                    Button {
+                        UIPasteboard.general.string = token.isEmpty ? nil : token
+                    } label: {
+                        Image(systemName: "doc.on.doc")
+                    }
+                    .accessibilityLabel(Text(L("Copy Token")))
+                    .disabled(token.isEmpty)
+                }
+                .contextMenu {
+                    if !token.isEmpty {
+                        Button {
+                            UIPasteboard.general.string = token
+                        } label: {
+                            Label("Copy", systemImage: "doc.on.doc")
+                        }
+                    }
+                }
+
+                HStack {
+                    Text("Class:")
+                    Spacer()
+
+                    Picker(" ", selection: $issueclass) {
+                        ForEach(tokenclass.allCases) { tokenClass in
+                            Text(L(tokenClass.label)).tag(tokenClass)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                }
+
+                HStack {
+                    Text("Path:")
+                    Spacer()
+                    
+                    TextField("/", text: $issuepath)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .foregroundColor(.secondary)
+                        .monospaced()
+                        .lineLimit(1)
+                        .truncationMode(.middle)
+                        .multilineTextAlignment(.trailing)
+                }
+
+                Button {
+                    if let issued = mgr.sbxissuetoken(extClass: issueclass.rawValue, path: issuepath), !issued.isEmpty {
+                        token = issued
+                        status = "Sandbox token issued."
+                    } else {
+                        status = "Failed to issue sandbox token for this path."
+                    }
+                } label: {
+                    Text("Issue Token")
+                }
+                .disabled(!mgr.sbxready)
+            } header: {
+                HeaderLabel(text: "Sandbox", icon: "lock.open")
+            } footer: {
+                if !mgr.sbxready {
+                    Text("Needs sandbox escape (SBX).")
+                }
+            }
+        }
+        .navigationTitle("Extra Tools")
+        .alert("Status", isPresented: Binding(get: { status != nil }, set: { if !$0 { status = nil } })) {
+            Button("OK") { status = nil }
+        } message: {
+            Text(L(status ?? ""))
+        }
+    }
+}

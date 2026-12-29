@@ -186,9 +186,15 @@ enum TweakSandbox {
         function dz_zero_system_file_page(path, offset) { __record("dz_zero_system_file_page", String(path)); throw new Error("SILEO_SANDBOX_DENIED: VFS page mutation is unavailable in the simulator"); }
         function on_cleanup(fn) { __record("on_cleanup", "callback"); return typeof fn === "function"; }
         function sileo_gravity_apply(options) { __record("sileo_gravity_apply", "mock"); return true; }
-        function sileo_gravity_update(angle, magnitude) { __record("sileo_gravity_update", "mock"); return true; }
-        function sileo_gravity_explode(force) { __record("sileo_gravity_explode", "mock"); return true; }
         function sileo_gravity_stop() { __record("sileo_gravity_stop", "mock"); return true; }
+        function sileo_snow_apply(options) { __record("sileo_snow_apply", "mock"); return true; }
+        function sileo_snow_stop() { __record("sileo_snow_stop", "mock"); return true; }
+        function sileo_icon_shapes_apply(options) { __record("sileo_icon_shapes_apply", "mock"); return true; }
+        function sileo_icon_shapes_stop() { __record("sileo_icon_shapes_stop", "mock"); return true; }
+        function sileo_icon_bounce_apply(options) { __record("sileo_icon_bounce_apply", "mock"); return true; }
+        function sileo_icon_bounce_stop() { __record("sileo_icon_bounce_stop", "mock"); return true; }
+        function sileo_cylinder_apply(options) { __record("sileo_cylinder_apply", "mock"); return true; }
+        function sileo_cylinder_stop() { __record("sileo_cylinder_stop", "mock"); return true; }
         """
     }
 

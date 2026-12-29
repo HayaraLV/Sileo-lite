@@ -1,0 +1,190 @@
+import Foundation
+
+private func sileoLiteVisualLogTrampoline(_ message: UnsafePointer<CChar>?) {
+    guard let message else { return }
+    let line = String(cString: message)
+    DispatchQueue.main.async {
+        laramgr.shared.logmsg("(visual) \(line)")
+    }
+}
+
+/// Bridges the Larp-iOS native visual core to Sileo-lite's JavaScript tweaks.
+/// Gravity, snow, icon shapes, icon bounce and cylinder are real SpringBoard
+/// effects. Gravity's newer Lighthouse/Larp implementation uses native
+/// CoreMotion + scheduled NSInvocation chains, so the effect can remain active
+/// while Sileo-lite is in the background and RemoteCall is detached.
+enum SileoLiteVisualTweaks {
+    private static var didBootstrap = false
+    private static var activeGravity = false
+    private static var activeSnow = false
+    private static var activeShapes = false
+    private static var activeBounce = false
+    private static var activeCylinder = false
+
+    private static func bindSessionLocked() -> Bool {
+        if !didBootstrap {
+            didBootstrap = true
+            ch_set_log_callback(sileoLiteVisualLogTrampoline)
+        }
+        guard laramgr.shared.dsready, laramgr.shared.rcready,
+              let proc = laramgr.shared.sbProc else { return false }
+        ch_remote_set_session(proc)
+        return true
+    }
+
+    private static func call(_ work: (RemoteCall) -> (Bool, String)) -> (Bool, String) {
+        cyRemoteLock.lock()
+        defer { cyRemoteLock.unlock() }
+        guard bindSessionLocked(), let proc = laramgr.shared.sbProc else {
+            return (false, "RemoteCall session is not ready.")
+        }
+        return work(proc)
+    }
+
+    static func gravityApply(mode: String, strength: Double, bounce: Double) -> (Bool, String) {
+        let result = call { proc in
+            let mode = mode.lowercased()
+            if mode == "shake" {
+                let text = lara_gravity_toggle(proc) ?? "Gravity: no response."
+                activeGravity = text.hasPrefix("Motion ready")
+                return (activeGravity, text)
+            }
+            let text = lara_gravity(proc, true, strength, bounce) ?? "Gravity: no response."
+            guard text.hasPrefix("Gravity enabled") else {
+                activeGravity = false
+                return (false, text)
+            }
+            if mode == "tilt" {
+                let motion = lara_gravity_motion(proc) ?? "Tilt & Shake: no response."
+                if motion.hasPrefix("Motion ready") {
+                    activeGravity = true
+                    return (true, text + " Tilt & Shake enabled.")
+                }
+                // Fixed gravity is already active and is still a valid effect.
+                activeGravity = true
+                return (true, text + " Tilt unavailable: " + motion)
+            }
+            activeGravity = true
+            return (true, text)
+        }
+        return result
+    }
+
+    static func gravityStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_gravity(proc, false, 1.0, 0.35) ?? "Gravity: no response."
+            let ok = !text.lowercased().contains("failed") && !text.lowercased().contains("not ready")
+            activeGravity = false
+            return (ok, text)
+        }
+        return result
+    }
+
+    static func snowApply(density: Double, size: Double, speed: Double, fillScreen: Bool) -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_home_snow(proc, true, density, size, speed, fillScreen)
+                ?? "Snow: no response."
+            activeSnow = text.hasPrefix("Snow applied")
+            return (activeSnow, text)
+        }
+        return result
+    }
+
+    static func snowStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_home_snow(proc, false, 0, 0, 0, false) ?? "Snow: no response."
+            let ok = !text.lowercased().contains("failed")
+            activeSnow = false
+            return (ok, text)
+        }
+        return result
+    }
+
+    static func iconShapesApply(shape: Int) -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_icon_shapes(proc, true, Int32(shape)) ?? "Icon shapes: no response."
+            activeShapes = text.contains("mask applied")
+            return (activeShapes, text)
+        }
+        return result
+    }
+
+    static func iconShapesStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_icon_shapes(proc, false, 0) ?? "Icon shapes: no response."
+            let ok = text.contains("restored")
+            activeShapes = false
+            return (ok, text)
+        }
+        return result
+    }
+
+    private static func tweakLoaderCall(_ work: () -> Bool) -> (Bool, String) {
+        let result = call { _ in
+            let ok = work()
+            return (ok, ok ? "SpringBoard accepted the effect." : "SpringBoard rejected the effect.")
+        }
+        return result
+    }
+
+    static func iconBounceApply(lift: Double) -> (Bool, String) {
+        cyRemoteLock.lock()
+        defer { cyRemoteLock.unlock() }
+        guard bindSessionLocked() else { return (false, "RemoteCall session is not ready.") }
+        let ok = lara_icon_bounce(true, lift)
+        activeBounce = ok
+        return (ok, ok ? "Icon bounce enabled for the Home Screen." : "Icon bounce could not be enabled.")
+    }
+
+    static func iconBounceStop() -> (Bool, String) {
+        cyRemoteLock.lock()
+        defer { cyRemoteLock.unlock() }
+        guard bindSessionLocked() else { return (false, "RemoteCall session is not ready.") }
+        let ok = lara_icon_bounce(false, 0)
+        activeBounce = false
+        return (ok, ok ? "Icon bounce removed." : "Icon bounce could not be removed.")
+    }
+
+    static func cylinderApply(rotation: Double, reverse: Bool) -> (Bool, String) {
+        cyRemoteLock.lock()
+        defer { cyRemoteLock.unlock() }
+        guard bindSessionLocked() else { return (false, "RemoteCall session is not ready.") }
+        let ok = lara_cylinder(true, rotation, reverse)
+        activeCylinder = ok
+        return (ok, ok ? "Cylinder perspective enabled for the Home Screen." : "Cylinder could not be enabled.")
+    }
+
+    static func cylinderStop() -> (Bool, String) {
+        cyRemoteLock.lock()
+        defer { cyRemoteLock.unlock() }
+        guard bindSessionLocked() else { return (false, "RemoteCall session is not ready.") }
+        let ok = lara_cylinder(false, 0, false)
+        activeCylinder = false
+        return (ok, ok ? "Cylinder perspective removed." : "Cylinder could not be removed.")
+    }
+
+    /// Graceful termination/respring only. This is deliberately NOT called on
+    /// background, where background-persistent visual effects must keep running
+    /// in SpringBoard so the user can see them on the Home Screen.
+    static func cleanupAllIfActive() {
+        cyRemoteLock.lock()
+        defer { cyRemoteLock.unlock() }
+        guard bindSessionLocked() else { return }
+        if activeGravity { _ = lara_gravity(laramgr.shared.sbProc, false, 1.0, 0.35) }
+        if activeSnow { _ = lara_home_snow(laramgr.shared.sbProc, false, 0, 0, 0, false) }
+        if activeShapes { _ = lara_icon_shapes(laramgr.shared.sbProc, false, 0) }
+        if activeBounce { _ = lara_icon_bounce(false, 0) }
+        if activeCylinder { _ = lara_cylinder(false, 0, false) }
+        activeGravity = false
+        activeSnow = false
+        activeShapes = false
+        activeBounce = false
+        activeCylinder = false
+    }
+
+    static func releaseSession() {
+        cyRemoteLock.lock()
+        defer { cyRemoteLock.unlock() }
+        ch_remote_set_session(nil)
+    }
+}

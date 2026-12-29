@@ -6,6 +6,9 @@ import Foundation
 /// data and opens the hard-coded library URL.
 enum SileoLiteLibrary {
     static let baseURLString = "https://hayaralv.github.io/Sileo-lite/"
+    static let repositoryURLString = baseURLString + "repo/"
+    static let builtInRepositoryID = UUID(uuidString: "D4E5F6A7-B8C9-4D0E-9F1A-2B3C4D5E6F70")!
+    static let builtInRepositoryName = "Sileo-lite Library"
     static let libraryURL = URL(string: baseURLString + "library.json")!
     static let welcomeURL = URL(string: baseURLString + "welcome.json")!
     static let websiteURL = URL(string: baseURLString)!

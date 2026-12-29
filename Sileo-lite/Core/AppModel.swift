@@ -52,6 +52,7 @@ final class AppModel: ObservableObject {
     private init() {
         AppPaths.ensureDirectoriesIfNeeded()
         loadSources()
+        ensureBuiltInRepository()
         loadQueue()
     }
 
@@ -86,6 +87,40 @@ final class AppModel: ObservableObject {
         guard let data = try? Data(contentsOf: AppPaths.sourcesFile),
               let decoded = try? JSONDecoder().decode([RepositorySource].self, from: data) else { return }
         sources = decoded
+    }
+
+    /// The GitHub Pages library is a first-class source, available immediately
+    /// after installation. It is re-created/renamed/re-enabled on startup so a
+    /// stale source list or accidental deletion cannot remove the library.
+    private func ensureBuiltInRepository() {
+        let url = SileoLiteLibrary.repositoryURLString
+        let matchingIndices = sources.indices.filter { index in
+            sources[index].normalizedURL.caseInsensitiveCompare(url) == .orderedSame
+                || sources[index].id == SileoLiteLibrary.builtInRepositoryID
+        }
+        if let index = matchingIndices.first {
+            var changed = matchingIndices.count > 1
+            for duplicate in matchingIndices.dropFirst().reversed() {
+                sources.remove(at: duplicate)
+            }
+            if sources[index].url != url { sources[index].url = url; changed = true }
+            if sources[index].name != SileoLiteLibrary.builtInRepositoryName {
+                sources[index].name = SileoLiteLibrary.builtInRepositoryName; changed = true
+            }
+            if !sources[index].enabled { sources[index].enabled = true; changed = true }
+            if !sources[index].isSystem { sources[index].isSystem = true; changed = true }
+            if sources[index].indexKind != .debianFlat { sources[index].indexKind = .debianFlat; changed = true }
+            if changed { saveSources() }
+        } else {
+            let source = RepositorySource(id: SileoLiteLibrary.builtInRepositoryID,
+                                          url: url,
+                                          name: SileoLiteLibrary.builtInRepositoryName,
+                                          indexKind: .debianFlat,
+                                          enabled: true, isSystem: true)
+            sources.insert(source, at: 0)
+            saveSources()
+            AppLog.shared.log(.info, .repository, "Embedded Sileo-lite Library source installed")
+        }
     }
 
     private func loadQueue() {
@@ -129,6 +164,11 @@ final class AppModel: ObservableObject {
 
     func removeSource(_ id: UUID) async {
         guard let source = sources.first(where: { $0.id == id }) else { return }
+        guard !source.isSystem else {
+            errorMessage = "The built-in Sileo-lite Library source cannot be removed."
+            AppLog.shared.log(.warning, .repository, "Refused to remove built-in source", detail: source.displayName)
+            return
+        }
         sources.removeAll { $0.id == id }
         catalog.removeAll { $0.sourceID == id }
         saveSources()
@@ -574,7 +614,10 @@ final class AppModel: ObservableObject {
             AppLog.shared.log(.info, .app, "Application entered background during kernel setup; tearing down")
             await remote.teardownForLifecycle(reason: "background")
         } else if kernel.state == .ready || laramgr.shared.dsready {
-            await runtime.stopAll(enabled: installed)
+            // Native visual tweaks marked `background: persist` stay alive in
+            // SpringBoard so they are visible on the Home Screen. RemoteCall
+            // and the kernel carrier are still detached below.
+            await runtime.stopAll(enabled: installed, preservingBackgroundEffects: true)
             AppLog.shared.log(.info, .app, "Application entered background; suspending runtime carrier")
             await remote.suspendForBackground()
         }

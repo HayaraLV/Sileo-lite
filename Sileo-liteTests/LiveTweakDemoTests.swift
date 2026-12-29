@@ -200,14 +200,9 @@ final class LiveTweakDemoTests: XCTestCase {
         let script = """
         (() => {
           var applied = sileo_gravity_apply({
-            includeDock: false,
-            allowsRotation: true,
-            magnitude: 1.0,
-            bounce: 0.25,
-            friction: 0.1,
-            resistance: 0.0,
-            angularResistance: 0.0,
-            explosionForce: 0.5
+            mode: "tilt",
+            strength: 1.0,
+            bounce: 0.35
           });
           log("LIVE_GRAVITY_APPLY=" + applied);
           if (applied) {
@@ -279,5 +274,123 @@ final class LiveTweakDemoTests: XCTestCase {
         if payload.presentingViewController != nil {
             root.dismiss(animated: false)
         }
+    }
+
+    /// Opt-in live checks for the other native visual effects ported from
+    /// Larp-iOS. Each effect is applied from JavaScriptCore, then removed by
+    /// its own `on_cleanup` handler before the next one is attempted.
+    @MainActor
+    func testLiveSnowIconShapesBounceAndCylinderApplyAndRestore() async throws {
+        guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
+            throw XCTSkip("Set SILEO_LIVE_TWEAK_DEMO=1 to run the live device demo")
+        }
+        let kernel = KernelRWBridge.shared
+        await kernel.initializeKernelRW()
+        guard kernel.state == .ready else {
+            XCTFail("Kernel R/W did not initialize: \(kernel.errorMessage ?? kernel.statusMessage)")
+            return
+        }
+        let remote = RemoteCallBridge.shared
+        let connected = await remote.connect()
+        XCTAssertTrue(connected, "RemoteCall did not attach: \(remote.lastError ?? "unknown error")")
+        guard connected else { return }
+
+        let checks: [(name: String, apply: String, stop: String)] = [
+            ("Snow",
+             "var applied = sileo_snow_apply({density: 20, size: 5, speed: 60, fillScreen: false}); log('LIVE_SNOW_APPLY=' + applied); if (applied) on_cleanup(function(){ log('LIVE_SNOW_STOP=' + sileo_snow_stop()); });",
+             "LIVE_SNOW_STOP=true"),
+            ("IconShapes",
+             "var applied = sileo_icon_shapes_apply({shape: 0}); log('LIVE_SHAPES_APPLY=' + applied); if (applied) on_cleanup(function(){ log('LIVE_SHAPES_STOP=' + sileo_icon_shapes_stop()); });",
+             "LIVE_SHAPES_STOP=true"),
+            ("IconBounce",
+             "var applied = sileo_icon_bounce_apply({lift: 12}); log('LIVE_BOUNCE_APPLY=' + applied); if (applied) on_cleanup(function(){ log('LIVE_BOUNCE_STOP=' + sileo_icon_bounce_stop()); });",
+             "LIVE_BOUNCE_STOP=true"),
+            ("Cylinder",
+             "var applied = sileo_cylinder_apply({rotation: 90, reverse: false}); log('LIVE_CYLINDER_APPLY=' + applied); if (applied) on_cleanup(function(){ log('LIVE_CYLINDER_STOP=' + sileo_cylinder_stop()); });",
+             "LIVE_CYLINDER_STOP=true")
+        ]
+
+        for check in checks {
+            let logs = LiveLogBox()
+            let engine = JSTweakEngine(label: "live-visual-\(check.name)")
+            engine.setLogHandler { message in
+                logs.append(message)
+                AppLog.shared.log(.info, .runtime, "[LiveVisual:\(check.name)] \(message)")
+            }
+            let runOK: Bool = await withCheckedContinuation { continuation in
+                engine.run(script: check.apply, name: check.name, values: [:]) { ok in
+                    continuation.resume(returning: ok)
+                }
+            }
+            XCTAssertTrue(runOK, "JavaScriptCore rejected \(check.name)")
+            XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("APPLY=true") }),
+                          "\(check.name) did not apply:\n\(logs.snapshot().joined(separator: "\n"))")
+            try await Task.sleep(nanoseconds: 1_500_000_000)
+            await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+                engine.stop { continuation.resume() }
+            }
+            XCTAssertTrue(logs.snapshot().contains(where: { $0.contains(check.stop) }),
+                          "\(check.name) cleanup did not run:\n\(logs.snapshot().joined(separator: "\n"))")
+            AppLog.shared.log(.info, .runtime, "[LiveVisual] \(check.name) apply/cleanup confirmed")
+        }
+        await remote.teardownForLifecycle(reason: "live visuals test")
+    }
+
+    /// The visible effect must survive the app's RemoteCall/kernel-carrier
+    /// suspension, otherwise Gravity disappears as soon as the user goes to
+    /// the Home Screen. This test suspends the bridge without running cleanup,
+    /// verifies the JS cleanup marker did not fire, reconnects, then stops it.
+    @MainActor
+    func testLiveVisualEffectSurvivesRemoteCallSuspension() async throws {
+        guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
+            throw XCTSkip("Set SILEO_LIVE_TWEAK_DEMO=1 to run the live device demo")
+        }
+        let kernel = KernelRWBridge.shared
+        await kernel.initializeKernelRW()
+        guard kernel.state == .ready else {
+            XCTFail("Kernel R/W did not initialize: \(kernel.errorMessage ?? kernel.statusMessage)")
+            return
+        }
+        let remote = RemoteCallBridge.shared
+        let connected = await remote.connect()
+        XCTAssertTrue(connected, "RemoteCall did not attach: \(remote.lastError ?? "unknown error")")
+        guard connected else { return }
+
+        let logs = LiveLogBox()
+        let engine = JSTweakEngine(label: "live-background-visual")
+        engine.setLogHandler { message in
+            logs.append(message)
+            AppLog.shared.log(.info, .runtime, "[LiveBackgroundVisual] \(message)")
+        }
+        let script = """
+        var applied = sileo_gravity_apply({ mode: "shake", strength: 1.0, bounce: 0.35 });
+        log("LIVE_BG_GRAVITY_APPLY=" + applied);
+        if (applied) on_cleanup(function(){ log("LIVE_BG_GRAVITY_STOP=" + sileo_gravity_stop()); });
+        """
+        let runOK: Bool = await withCheckedContinuation { continuation in
+            engine.run(script: script, name: "BackgroundGravity", values: [:]) { ok in
+                continuation.resume(returning: ok)
+            }
+        }
+        XCTAssertTrue(runOK)
+        XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("LIVE_BG_GRAVITY_APPLY=true") }))
+
+        await remote.suspendForBackground()
+        XCTAssertEqual(remote.state, .disconnected)
+        try await Task.sleep(nanoseconds: 2_000_000_000)
+        XCTAssertFalse(logs.snapshot().contains(where: { $0.contains("LIVE_BG_GRAVITY_STOP") }),
+                       "Background suspension must not remove the visible Gravity effect")
+        AppLog.shared.log(.info, .runtime, "[LiveBackgroundVisual] effect survived RemoteCall suspension")
+
+        let shouldReconnect = await remote.resumeAfterBackgroundIfNeeded()
+        XCTAssertTrue(shouldReconnect)
+        let reconnected = await remote.connect()
+        XCTAssertTrue(reconnected, "RemoteCall did not reattach: \(remote.lastError ?? "unknown error")")
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            engine.stop { continuation.resume() }
+        }
+        XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("LIVE_BG_GRAVITY_STOP=true") }),
+                      "Foreground cleanup did not remove Gravity:\n\(logs.snapshot().joined(separator: "\n"))")
+        await remote.teardownForLifecycle(reason: "live background visual test")
     }
 }

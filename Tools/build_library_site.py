@@ -22,7 +22,11 @@ BASE_URL = "https://hayaralv.github.io/Sileo-lite"
 
 # file, category, short feature list, published test fixture?
 PACKAGES = [
-    ("DemoTweaks/Packages/DemoGravity-1.0.0.deb", "Visual", ["springboard", "physics", "sliders"], False),
+    ("DemoTweaks/Packages/DemoGravity-2.0.0.deb", "Visual", ["springboard", "physics", "tilt", "shake"], False),
+    ("DemoTweaks/Packages/DemoSnow-1.0.0.deb", "Visual", ["home-screen", "snow", "sliders"], False),
+    ("DemoTweaks/Packages/DemoIconShapes-1.0.0.deb", "Visual", ["home-screen", "icon-mask"], False),
+    ("DemoTweaks/Packages/DemoIconBounce-1.0.0.deb", "Visual", ["home-screen", "animation"], False),
+    ("DemoTweaks/Packages/DemoCylinder-1.0.0.deb", "Visual", ["home-screen", "perspective"], False),
     ("DemoTweaks/Packages/DemoOpenApp-1.2.0.deb", "Action", ["one-shot", "springboard"], False),
     ("DemoTweaks/Packages/DemoOpenSafari-1.2.0.deb", "Action", ["one-shot", "springboard"], False),
     ("LumenCore-1.3.0.deb", "Test fixture", ["configuration", "test-only"], True),

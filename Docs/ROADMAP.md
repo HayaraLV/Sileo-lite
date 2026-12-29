@@ -9,7 +9,9 @@
 - [x] Упорядоченный lifecycle для `ds_run` / RemoteCall: `on_cleanup` → RemoteCall destroy → `ds_fini()` перед respring и terminate.
 - [x] Background: остановка persistent-твиков, `ds_suspend_carrier()`, foreground `ds_resume_carrier()`, повторный RemoteCall без повторного `ds_run()`.
 - [x] Live-тест background/foreground цикла: carrier resume `rc=0`, RemoteCall пересоздан, teardown завершён, новых panic-логов нет.
-- [x] Live-тест Gravity: 9 иконок SpringBoard, physics behaviors, штатный `on_cleanup` → `sileo_gravity_stop`.
+- [x] Gravity 2.0.0 на новом Larp CoreMotion/NSInvocation core: live 35 иконок, Tilt & Shake, штатный `on_cleanup` → `sileo_gravity_stop`.
+- [x] Live Snow, Icon Shapes (13 иконок), Icon Bounce, Cylinder: native apply/cleanup каждого через JS bridge.
+- [x] Visual-эффект с `background: persist` переживает RemoteCall suspension, не снимается при уходе в Home Screen.
 - [x] Destructive live respring: teardown до payload, SpringBoard PID 37→625, завершение приложения после respring; новых `panic-full` нет (57 файлов до и после).
 - [x] Реальный background через Safari + SIGKILL фонового процесса (DEBUG env): carrier приостановлен, SpringBoard жив, новых `panic-full` нет.
 - [x] Stacked remote teardown защищён generation guards и serial cleanup queue; pending teardown при активном `ds_run`.
@@ -18,23 +20,24 @@
 
 - [x] Manifest `activation`: `persistent` (switch) и `action` (кнопка Run, engine освобождается сразу).
 - [x] `on_cleanup(function)` — общий контракт восстановления для будущих цветовых/визуальных твиков.
-- [x] Generic native bridge Gravity: `sileo_gravity_apply/update/explode/stop`; параметры magnitude, bounce, friction, resistance, angular resistance, include dock, rotation.
+- [x] Generic native visual bridges: Gravity (`tilt/fall/shake`, strength, bounce), Snow (density/size/speed/fillScreen), Icon Shapes, Icon Bounce, Cylinder; `on_cleanup` для каждого.
+- [x] `background: persist` в manifest: native-эффект остаётся в SpringBoard после ухода приложения в фон; RemoteCall/carrier всё равно отключаются.
 - [x] Runtime: three sections only; dev tools перенесены в Settings; контраст detail-текста исправлен на полный `.sileoLabel`.
 - [x] Карточка установленного пакета: кнопка **Change** для любого непустого `config`.
 - [x] `color` редактируется системным `UIColorWell`; sliders, toggles, pickers уже были и остаются.
-- [x] Демо 1.2.0 Open Settings/Open Safari переведены на one-shot actions; добавлен Gravity 1.0.0.
+- [x] Демо 1.2.0 Open Settings/Open Safari переведены на one-shot actions; добавлены Gravity 2.0.0, Snow, Icon Shapes, Icon Bounce, Cylinder.
 
 ### Библиотека
 
 - [x] GitHub Pages: [hayaralv.github.io/Sileo-lite/](https://hayaralv.github.io/Sileo-lite/).
 - [x] `site/library.json` со всеми безопасными тестовыми пакетами; `site/welcome.json` для приветствия.
-- [x] Debian-репозиторий `site/repo/` с `Packages` и `debs/*.deb`; его можно добавить как источник Sileo-lite.
+- [x] Debian-репозиторий `site/repo/` с `Packages` и `debs/*.deb`; он встроен в приложение как источник **Sileo-lite Library**.
 - [x] Генератор [`Tools/build_library_site.py`](../Tools/build_library_site.py) проверяет id/version и SHA-256, копирует пакеты и пересобирает индексы.
 - [x] Welcome-экран в приложении: получает greeting и список пакетов с сайта при холодном запуске, показывает offline fallback, не устанавливает пакеты и не запускает kernel.
 
 ### Документация
 
-- [x] [`Docs/TWEAK_AUTHORING.md`](TWEAK_AUTHORING.md): manifest, activation, config, JS bridge, cleanup, Gravity, сборка `.deb`, публикация в библиотеку.
+- [x] [`Docs/TWEAK_AUTHORING.md`](TWEAK_AUTHORING.md): все способы и возможности (one-shot/persistent/native visual bridges/RemoteCall), manifest, config, lifecycle, сборка `.deb`, публикация в библиотеку, checklist.
 - [x] [`Docs/TESTING.md`](TESTING.md): матрица, live-тесты, ограничения.
 - [x] README и release notes обновляются вместе с артефактом.
 
@@ -54,16 +57,16 @@
 - тесты: roundtrip «собрать → импортировать своим же `PackageManager` → сверить SHA/manifest», path traversal, лимиты, запрет native runtime;
 - никаких maintainer scripts, подписи или native-инъекций даже в будущем.
 
-Почему отложено: сначала нужны надёжная модель твиков, реальный визуальный пример (Gravity) и публичная библиотека. Сборщик должен переиспользовать уже проверенные manifest/verifier/sandbox, а не создавать второй несовместимый формат.
+Почему отложено: сначала нужны надёжная модель твиков, реальные визуальные примеры (Gravity, Snow, Icon Shapes, Icon Bounce, Cylinder) и публичная библиотека. Сборщик должен переиспользовать уже проверенные manifest/verifier/sandbox, а не создавать второй несовместимый формат.
 
-### 2. Больше визуальных твиков
+### 2. Следующие визуальные твики
 
-Кандидаты после Gravity:
+Уже есть: Gravity 2.0.0 (tilt/fall/shake), Snow, Icon Shapes, Icon Bounce, Cylinder. Кандидаты дальше:
 
-- accent/color tweaks для SpringBoard (например, подсветка иконок или dock) с `on_cleanup`;
-- скрытие/изменение подписей и размеров иконок;
-- blur/alpha/depth эффекты;
-- новые параметры Gravity (shake через accelerometer) после проверки стабильности.
+- accent/color tweaks для SpringBoard (подсветка иконок/dock) с `on_cleanup`;
+- скрытие/изменение подписей, размеров иконок, blur/alpha/depth;
+- перенос большего числа native visual bridge из Larp (status bar/clock и т.п.) после отдельной проверки;
+- расширение Gravity (наклон, сила shake) после стресс-тестов.
 
 Критерий готовности каждого: `.deb` с manifest, `activation` и config; `on_cleanup` возвращает исходное состояние; обычные unit-тесты; opt-in live-тест на iPhone; запись в `site/library.json`; отсутствие новых panic в `systemCrashLogs`.
 

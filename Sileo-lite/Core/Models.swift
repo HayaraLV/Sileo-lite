@@ -298,6 +298,16 @@ enum TweakActivationMode: String, Codable, Sendable {
     case action
 }
 
+/// What happens when Sileo-lite goes to background.
+///
+/// `restore` stops the tweak and runs its cleanup hook. `persist` leaves the
+/// native SpringBoard effect running so visual tweaks are visible on the Home
+/// Screen; RemoteCall and the kernel carrier are still safely detached.
+enum TweakBackgroundBehavior: String, Codable, Sendable {
+    case restore
+    case persist
+}
+
 struct ConfigField: Identifiable, Codable, Hashable, Sendable {
     let key: String
     let title: String
@@ -326,6 +336,7 @@ struct TweakManifest: Codable, Hashable, Sendable {
     let summary: String
     let runtime: TweakRuntimeKind
     let activation: TweakActivationMode
+    let background: TweakBackgroundBehavior
     let entryPoint: String?
     let minIOS: String?
     let architectures: [String]
@@ -333,18 +344,19 @@ struct TweakManifest: Codable, Hashable, Sendable {
     let config: [ConfigField]
 
     enum CodingKeys: String, CodingKey {
-        case schemaVersion, id, name, version, author, summary, description, runtime, activation
+        case schemaVersion, id, name, version, author, summary, description, runtime, activation, background
         case entryPoint, minIOS, architectures, permissions, config
     }
 
     init(schemaVersion: Int = 1, id: String, name: String, version: String, author: String,
          summary: String, runtime: TweakRuntimeKind, activation: TweakActivationMode = .persistent,
+         background: TweakBackgroundBehavior = .restore,
          entryPoint: String? = nil,
          minIOS: String? = nil, architectures: [String] = ["iphoneos-arm64", "all"],
          permissions: [String] = [], config: [ConfigField] = []) {
         self.schemaVersion = schemaVersion; self.id = id; self.name = name; self.version = version
         self.author = author; self.summary = summary; self.runtime = runtime
-        self.activation = activation; self.entryPoint = entryPoint
+        self.activation = activation; self.background = background; self.entryPoint = entryPoint
         self.minIOS = minIOS; self.architectures = architectures; self.permissions = permissions; self.config = config
     }
 
@@ -360,6 +372,8 @@ struct TweakManifest: Codable, Hashable, Sendable {
         runtime = TweakRuntimeKind(rawValue: try c.decodeIfPresent(String.self, forKey: .runtime) ?? "unknown") ?? .unknown
         let activationRaw = try c.decodeIfPresent(String.self, forKey: .activation) ?? TweakActivationMode.persistent.rawValue
         activation = TweakActivationMode(rawValue: activationRaw) ?? .persistent
+        let backgroundRaw = try c.decodeIfPresent(String.self, forKey: .background) ?? TweakBackgroundBehavior.restore.rawValue
+        background = TweakBackgroundBehavior(rawValue: backgroundRaw) ?? .restore
         entryPoint = try c.decodeIfPresent(String.self, forKey: .entryPoint)
         minIOS = try c.decodeIfPresent(String.self, forKey: .minIOS)
         architectures = try c.decodeIfPresent([String].self, forKey: .architectures) ?? ["iphoneos-arm64", "all"]
@@ -374,6 +388,7 @@ struct TweakManifest: Codable, Hashable, Sendable {
         try c.encode(version, forKey: .version); try c.encode(author, forKey: .author)
         try c.encode(summary, forKey: .summary); try c.encode(runtime, forKey: .runtime)
         try c.encode(activation, forKey: .activation)
+        try c.encode(background, forKey: .background)
         try c.encodeIfPresent(entryPoint, forKey: .entryPoint)
         try c.encodeIfPresent(minIOS, forKey: .minIOS)
         try c.encode(architectures, forKey: .architectures)

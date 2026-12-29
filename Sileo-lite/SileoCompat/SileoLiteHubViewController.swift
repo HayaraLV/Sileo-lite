@@ -65,8 +65,20 @@ final class SileoLiteHubViewController: SileoTableViewController {
               detail: "One-shot: opens the project page in Safari through SpringBoard. The URL is configurable.",
               resource: "DemoOpenSafari-1.2.0", version: "1.2.0"),
         .init(id: "com.hayaralv.demo.gravity", title: "Demo: Gravity",
-              detail: "Persistent visual tweak: real SpringBoard physics for Home Screen icons. Magnitude, bounce, friction and dock inclusion are configurable.",
-              resource: "DemoGravity-1.0.0", version: "1.0.0")
+              detail: "Persistent visual tweak: real SpringBoard physics for Home Screen icons. Modes: tilt with CoreMotion, fall, or shake toggle.",
+              resource: "DemoGravity-2.0.0", version: "2.0.0"),
+        .init(id: "com.hayaralv.demo.snow", title: "Demo: Snow",
+              detail: "Persistent visual tweak: animated snowfall on the Home Screen with density, flake size, speed and full-screen spawning.",
+              resource: "DemoSnow-1.0.0", version: "1.0.0"),
+        .init(id: "com.hayaralv.demo.iconshapes", title: "Demo: Icon Shapes",
+              detail: "Persistent visual tweak: masks Home Screen icons into circle, heart or triple-drop shapes.",
+              resource: "DemoIconShapes-1.0.0", version: "1.0.0"),
+        .init(id: "com.hayaralv.demo.iconbounce", title: "Demo: Icon Bounce",
+              detail: "Persistent visual tweak: continuous staggered bounce and wiggle on Home Screen and Dock icons.",
+              resource: "DemoIconBounce-1.0.0", version: "1.0.0"),
+        .init(id: "com.hayaralv.demo.cylinder", title: "Demo: Cylinder",
+              detail: "Persistent visual tweak: static cylinder perspective for Home Screen icons with rotation and reversed curve.",
+              resource: "DemoCylinder-1.0.0", version: "1.0.0")
     ]
 
     private var installedJS: [InstalledPackage] {
@@ -135,7 +147,7 @@ final class SileoLiteHubViewController: SileoTableViewController {
         switch section {
         case 0: return max(installedJS.count, 1)
         case 1: return 3
-        default: return 3
+        default: return Self.demoPackages.count
         }
     }
 
@@ -264,7 +276,8 @@ final class SileoLiteHubViewController: SileoTableViewController {
             let status = package.enabled
                 ? (runtimeReady ? runtimeState.title : "Enabled · waiting for runtime")
                 : runtimeState.title
-            cell.detailTextLabel?.text = "\(status) · v\(package.version) · \(package.manifest.config.count) parameter(s)\nTap the name for configuration, options and verification."
+            let backgroundNote = package.manifest.background == .persist ? " · visible on Home Screen" : ""
+            cell.detailTextLabel?.text = "\(status) · v\(package.version) · \(package.manifest.config.count) parameter(s)\(backgroundNote)\nTap the name for configuration, options and verification."
             let toggle = SileoLiteTweakSwitch()
             toggle.packageID = package.packageID
             toggle.isOn = package.enabled

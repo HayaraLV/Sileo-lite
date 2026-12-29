@@ -2,79 +2,19 @@
   "schemaVersion": 1,
   "id": "com.hayaralv.demo.gravity",
   "name": "Sileo-lite Demo: Gravity",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "author": "HayaraLV",
-  "summary": "Makes Home Screen icons fall and bounce with real SpringBoard physics. Sliders control magnitude, bounce and friction; turning it off restores icon positions.",
+  "summary": "Makes Home Screen icons fall and bounce with real SpringBoard physics. Modes: fall, tilt with CoreMotion, or shake to toggle. The effect stays visible on the Home Screen while Sileo-lite is backgrounded.",
   "runtime": "javascript",
   "activation": "persistent",
+  "background": "persist",
   "entryPoint": "SileoLite/main.js",
   "minIOS": "27.0",
-  "architectures": [
-    "iphoneos-arm64",
-    "all"
-  ],
-  "permissions": [
-    "remote-call",
-    "configuration",
-    "springboard-physics"
-  ],
+  "architectures": ["iphoneos-arm64", "all"],
+  "permissions": ["remote-call", "configuration", "springboard-physics"],
   "config": [
-    {
-      "key": "includeDock",
-      "title": "Include Dock",
-      "type": "toggle",
-      "defaultValue": "false"
-    },
-    {
-      "key": "allowsRotation",
-      "title": "Allows Rotation",
-      "type": "toggle",
-      "defaultValue": "true"
-    },
-    {
-      "key": "magnitude",
-      "title": "Gravity Magnitude",
-      "type": "slider",
-      "defaultValue": "1.00",
-      "minimum": 0.05,
-      "maximum": 3.0,
-      "step": 0.05
-    },
-    {
-      "key": "bounce",
-      "title": "Bounce",
-      "type": "slider",
-      "defaultValue": "0.25",
-      "minimum": 0.0,
-      "maximum": 1.0,
-      "step": 0.05
-    },
-    {
-      "key": "friction",
-      "title": "Friction",
-      "type": "slider",
-      "defaultValue": "0.10",
-      "minimum": 0.0,
-      "maximum": 1.0,
-      "step": 0.05
-    },
-    {
-      "key": "resistance",
-      "title": "Resistance",
-      "type": "slider",
-      "defaultValue": "0.00",
-      "minimum": 0.0,
-      "maximum": 1.0,
-      "step": 0.05
-    },
-    {
-      "key": "angularResistance",
-      "title": "Angular Resistance",
-      "type": "slider",
-      "defaultValue": "0.00",
-      "minimum": 0.0,
-      "maximum": 1.0,
-      "step": 0.05
-    }
+    {"key": "mode", "title": "Physics Mode", "type": "picker", "defaultValue": "tilt", "options": ["tilt", "fall", "shake"]},
+    {"key": "strength", "title": "Gravity Strength", "type": "slider", "defaultValue": "1.00", "minimum": 0.10, "maximum": 5.0, "step": 0.05},
+    {"key": "bounce", "title": "Bounce", "type": "slider", "defaultValue": "0.35", "minimum": 0.0, "maximum": 1.0, "step": 0.05}
   ]
 }

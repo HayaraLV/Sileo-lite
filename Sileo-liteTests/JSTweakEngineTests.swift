@@ -41,12 +41,19 @@ final class ManifestActivationTests: XCTestCase {
         """.data(using: .utf8)!
         let persistentManifest = try JSONDecoder().decode(TweakManifest.self, from: persistent)
         XCTAssertEqual(persistentManifest.activation, .persistent)
+        XCTAssertEqual(persistentManifest.background, .restore)
 
         let action = """
         {"id":"com.example.action","name":"Action","version":"1.0","runtime":"javascript","activation":"action"}
         """.data(using: .utf8)!
         let actionManifest = try JSONDecoder().decode(TweakManifest.self, from: action)
         XCTAssertEqual(actionManifest.activation, .action)
+
+        let background = """
+        {"id":"com.example.visual","name":"Visual","version":"1.0","runtime":"javascript","activation":"persistent","background":"persist"}
+        """.data(using: .utf8)!
+        let backgroundManifest = try JSONDecoder().decode(TweakManifest.self, from: background)
+        XCTAssertEqual(backgroundManifest.background, .persist)
     }
 
     func testColorAndSliderConfigurationFieldsDecode() throws {

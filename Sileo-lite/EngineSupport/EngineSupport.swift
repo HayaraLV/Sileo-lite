@@ -219,8 +219,8 @@ final class laramgr: ObservableObject {
         dispatchPrecondition(condition: .onQueue(.main))
         // Gravity borrows the RemoteCall session through CHRemote. Restore
         // SpringBoard icons before that session is released.
-        SileoLiteGravity.stopIfActive()
-        SileoLiteGravity.releaseSession()
+        SileoLiteVisualTweaks.cleanupAllIfActive()
+        SileoLiteVisualTweaks.releaseSession()
         lifecycleGeneration &+= 1
         let session = sbProc
         sbProc = nil
@@ -261,8 +261,12 @@ final class laramgr: ObservableObject {
         }
         lifecycleTeardownInFlight = true
         lifecycleGeneration &+= 1
-        SileoLiteGravity.stopIfActive()
-        SileoLiteGravity.releaseSession()
+        // Background-persistent visual effects stay in SpringBoard so the user
+        // can see them on the Home Screen. Respring/termination clean them up.
+        if reason != "background" {
+            SileoLiteVisualTweaks.cleanupAllIfActive()
+        }
+        SileoLiteVisualTweaks.releaseSession()
         let hadDS = dsready || ds_is_ready()
         let hadRC = rcready || sbProc != nil
         let session = sbProc
@@ -304,8 +308,8 @@ final class laramgr: ObservableObject {
     /// carrier and RemoteCall session must be gone before libkrw teardown.
     func terminateForLifecycle() {
         lifecycleGeneration &+= 1
-        SileoLiteGravity.stopIfActive()
-        SileoLiteGravity.releaseSession()
+        SileoLiteVisualTweaks.cleanupAllIfActive()
+        SileoLiteVisualTweaks.releaseSession()
         ds_request_cancel()
         let session = sbProc
         sbProc = nil
@@ -343,8 +347,10 @@ final class laramgr: ObservableObject {
         backgroundSuspendInFlight = true
         backgroundActive = true
         lifecycleGeneration &+= 1
-        SileoLiteGravity.stopIfActive()
-        SileoLiteGravity.releaseSession()
+        // Native visual effects are intentionally left alive while the app is
+        // suspended; releasing RemoteCall does not remove SpringBoard layers
+        // or CoreMotion timers owned by the target.
+        SileoLiteVisualTweaks.releaseSession()
         let hadRC = rcready || sbProc != nil
         wasRcReadyForBackground = hadRC
         let session = sbProc

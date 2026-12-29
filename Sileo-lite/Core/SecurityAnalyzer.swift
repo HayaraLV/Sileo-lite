@@ -53,8 +53,12 @@ enum SecurityAnalyzer {
     static let knownRuntimeAPIs: Set<String> = [
         "log", "r_pref_str", "r_pref_num", "r_pref_bool", "r_class", "r_sel", "r_responds",
         "r_msg2", "r_msg2_main", "r_nsstr", "dz_zero_system_file_page",
-        "on_cleanup", "sileo_gravity_apply", "sileo_gravity_update",
-        "sileo_gravity_explode", "sileo_gravity_stop",
+        "on_cleanup",
+        "sileo_gravity_apply", "sileo_gravity_stop",
+        "sileo_snow_apply", "sileo_snow_stop",
+        "sileo_icon_shapes_apply", "sileo_icon_shapes_stop",
+        "sileo_icon_bounce_apply", "sileo_icon_bounce_stop",
+        "sileo_cylinder_apply", "sileo_cylinder_stop",
         "setTimeout", "clearTimeout", "setInterval", "clearInterval"
     ]
 
@@ -297,6 +301,30 @@ enum SecurityAnalyzer {
                             privilegedCallSeen = true
                             permissions.insert("remote-call")
                             permissions.insert("springboard-physics")
+                            if highestKernelRisk == .none { highestKernelRisk = .low }
+                            possibleRespring = moreRestrictive(possibleRespring, .recommended)
+                        } else if name.hasPrefix("sileo_snow_") {
+                            privilegedCallSeen = true
+                            permissions.insert("remote-call")
+                            permissions.insert("home-snow")
+                            if highestKernelRisk == .none { highestKernelRisk = .low }
+                            possibleRespring = moreRestrictive(possibleRespring, .recommended)
+                        } else if name.hasPrefix("sileo_icon_shapes_") {
+                            privilegedCallSeen = true
+                            permissions.insert("remote-call")
+                            permissions.insert("icon-shapes")
+                            if highestKernelRisk == .none { highestKernelRisk = .low }
+                            possibleRespring = moreRestrictive(possibleRespring, .recommended)
+                        } else if name.hasPrefix("sileo_icon_bounce_") {
+                            privilegedCallSeen = true
+                            permissions.insert("remote-call")
+                            permissions.insert("icon-bounce")
+                            if highestKernelRisk == .none { highestKernelRisk = .low }
+                            possibleRespring = moreRestrictive(possibleRespring, .recommended)
+                        } else if name.hasPrefix("sileo_cylinder_") {
+                            privilegedCallSeen = true
+                            permissions.insert("remote-call")
+                            permissions.insert("cylinder")
                             if highestKernelRisk == .none { highestKernelRisk = .low }
                             possibleRespring = moreRestrictive(possibleRespring, .recommended)
                         } else if name.hasPrefix("r_pref_") {

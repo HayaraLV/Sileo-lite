@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "com.hayaralv.demo.iconbounce",
+  "name": "Sileo-lite Demo: Icon Bounce",
+  "version": "1.0.0",
+  "author": "HayaraLV",
+  "summary": "Continuous staggered bounce and wiggle animation on Home Screen and Dock icons. The lift slider controls travel distance.",
+  "runtime": "javascript",
+  "activation": "persistent",
+  "background": "persist",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": ["iphoneos-arm64", "all"],
+  "permissions": ["remote-call", "configuration", "icon-bounce"],
+  "config": [
+    {"key": "lift", "title": "Bounce Lift", "type": "slider", "defaultValue": "12", "minimum": 5, "maximum": 24, "step": 1}
+  ]
+}

@@ -1,16 +1,16 @@
 {
   "schemaVersion": 1,
   "name": "Sileo-lite Library",
-  "updatedAt": "2026-12-29T13:16:17Z",
+  "updatedAt": "2026-12-29T14:10:03Z",
   "siteURL": "https://hayaralv.github.io/Sileo-lite/",
   "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
   "packages": [
     {
       "id": "com.hayaralv.demo.gravity",
       "name": "Sileo-lite Demo: Gravity",
-      "version": "1.0.0",
+      "version": "2.0.0",
       "author": "HayaraLV",
-      "summary": "Makes Home Screen icons fall and bounce with real SpringBoard physics. Sliders control magnitude, bounce and friction; turning it off restores icon positions.",
+      "summary": "Makes Home Screen icons fall and bounce with real SpringBoard physics. Modes: fall, tilt with CoreMotion, or shake to toggle. The effect stays visible on the Home Screen while Sileo-lite is backgrounded.",
       "category": "Visual",
       "activation": "persistent",
       "runtime": "javascript",
@@ -18,47 +18,153 @@
       "features": [
         "springboard",
         "physics",
-        "sliders"
+        "tilt",
+        "shake"
       ],
       "config": [
         {
-          "key": "includeDock",
-          "title": "Include Dock",
-          "type": "toggle"
+          "key": "mode",
+          "title": "Physics Mode",
+          "type": "picker"
         },
         {
-          "key": "allowsRotation",
-          "title": "Allows Rotation",
-          "type": "toggle"
-        },
-        {
-          "key": "magnitude",
-          "title": "Gravity Magnitude",
+          "key": "strength",
+          "title": "Gravity Strength",
           "type": "slider"
         },
         {
           "key": "bounce",
           "title": "Bounce",
           "type": "slider"
-        },
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoGravity-2.0.0.deb",
+      "sha256": "cd27da0e512212e27139acea9680bcfd0894b963e83878b92d52f5f2d93167df",
+      "size": 20672,
+      "testFixture": false
+    },
+    {
+      "id": "com.hayaralv.demo.snow",
+      "name": "Sileo-lite Demo: Snow",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Animated snowfall on the Home Screen using native Core Animation layers. Density, flake size, speed and full-screen spawning are configurable.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "home-screen",
+        "snow",
+        "sliders"
+      ],
+      "config": [
         {
-          "key": "friction",
-          "title": "Friction",
+          "key": "density",
+          "title": "Density",
           "type": "slider"
         },
         {
-          "key": "resistance",
-          "title": "Resistance",
+          "key": "size",
+          "title": "Flake Size",
           "type": "slider"
         },
         {
-          "key": "angularResistance",
-          "title": "Angular Resistance",
+          "key": "speed",
+          "title": "Fall Speed",
+          "type": "slider"
+        },
+        {
+          "key": "fillScreen",
+          "title": "Spawn Across Whole Screen",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoSnow-1.0.0.deb",
+      "sha256": "b244a50e1eafe144393c48848cc77b187ccdcc7c452f4d291ff295592efa8792",
+      "size": 20672,
+      "testFixture": false
+    },
+    {
+      "id": "com.hayaralv.demo.iconshapes",
+      "name": "Sileo-lite Demo: Icon Shapes",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Masks Home Screen icon artwork into circle, heart or triple-drop shapes without replacing the app icons themselves.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "home-screen",
+        "icon-mask"
+      ],
+      "config": [
+        {
+          "key": "shape",
+          "title": "Shape",
+          "type": "picker"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoIconShapes-1.0.0.deb",
+      "sha256": "0289b846526eac8e10f90f62f2fd17734b1c9e64708ca90ee1a353bbf91747f3",
+      "size": 20672,
+      "testFixture": false
+    },
+    {
+      "id": "com.hayaralv.demo.iconbounce",
+      "name": "Sileo-lite Demo: Icon Bounce",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Continuous staggered bounce and wiggle animation on Home Screen and Dock icons. The lift slider controls travel distance.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "home-screen",
+        "animation"
+      ],
+      "config": [
+        {
+          "key": "lift",
+          "title": "Bounce Lift",
           "type": "slider"
         }
       ],
-      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoGravity-1.0.0.deb",
-      "sha256": "14fb2b26bfdb0e92ea7f83cf5aea18482ac82651448c1d82a04eb84e1f934b3e",
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoIconBounce-1.0.0.deb",
+      "sha256": "47b76a10bba0b663f892eb9ffe0a9745141fd8dd3f8c89aed1d0953770586520",
+      "size": 20672,
+      "testFixture": false
+    },
+    {
+      "id": "com.hayaralv.demo.cylinder",
+      "name": "Sileo-lite Demo: Cylinder",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Static cylinder perspective for Home Screen icons. Rotation and reversed curve are configurable; Dock icons are excluded.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "home-screen",
+        "perspective"
+      ],
+      "config": [
+        {
+          "key": "rotation",
+          "title": "Rotation",
+          "type": "slider"
+        },
+        {
+          "key": "reverse",
+          "title": "Reversed Curve",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoCylinder-1.0.0.deb",
+      "sha256": "e9a96fae357e0e517f92dc90000a26818b99a988174d8f4cdb1753d4203ac7c3",
       "size": 20672,
       "testFixture": false
     },
