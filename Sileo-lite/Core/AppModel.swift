@@ -442,6 +442,38 @@ final class AppModel: ObservableObject {
                            clearsQueue: true)
     }
 
+    /// Applies built-in repository UI actions (Install/Update buttons and
+    /// Update All) without requiring the broken Downloads/LNPopup confirmation
+    /// screen. Only the requested action kinds (and optionally package IDs)
+    /// are executed; unrelated pending queue items are left untouched.
+    @discardableResult
+    func applyBuiltInQueueActions(kinds: Set<PackageActionKind>,
+                                  packageIDs: Set<String>? = nil) async -> Bool {
+        guard !isApplying else { return false }
+        let matching = queue.filter { action in
+            kinds.contains(action.kind) && (packageIDs == nil || packageIDs!.contains(action.package.packageID))
+        }
+        guard !matching.isEmpty else { return false }
+        let before = Dictionary(uniqueKeysWithValues: installed.map { ($0.packageID, $0.updatedAt) })
+        let ok = await apply(actions: matching, localArtifacts: [:], confirmedLocalImport: false,
+                             allowLocalSuspiciousOverride: false,
+                             allowUnknownOverride: false, allowSuspiciousOverride: false,
+                             clearsQueue: false)
+        if ok {
+            let changed = Set(installed.filter { before[$0.packageID] != $0.updatedAt }.map(\.packageID))
+            let appliedIDs = Set(matching.map(\.id))
+            let finished = queue.filter { appliedIDs.contains($0.id) || changed.contains($0.package.packageID) }
+            if !finished.isEmpty {
+                let finishedIDs = Set(finished.map(\.id))
+                queue.removeAll { finishedIDs.contains($0.id) }
+                saveQueue()
+                AppLog.shared.log(.info, .package, "Built-in action completed",
+                                  detail: finished.map { "\($0.kind.rawValue) \($0.package.packageID) \($0.package.version)" }.joined(separator: ", "))
+            }
+        }
+        return ok
+    }
+
     /// Installs or replaces a package from a local `.deb` using the regular
     /// verified transaction pipeline. The root payload is supplied locally;
     /// any missing dependencies still come from configured repositories.
@@ -672,7 +704,21 @@ final class AppModel: ObservableObject {
     @discardableResult
     func connectRemote() async -> Bool {
         let ok = await remote.connect()
-        if ok { await restoreRuntimeIfConnected() }
+        if ok {
+            let orbitEnabled = installed.contains {
+                $0.packageID == "com.hayaralv.demo.sileoorbit" && $0.enabled
+            }
+            let cleanup = orbitEnabled
+                ? SileoLiteVisualTweaks.flushPendingOrbitCleanup()
+                : SileoLiteVisualTweaks.forceOrbitStop()
+            if cleanup.0 {
+                AppLog.shared.log(.debug, .runtime, "Sileo Orbit cleanup checked",
+                                  detail: orbitEnabled ? "enabled" : "disabled")
+            } else {
+                AppLog.shared.log(.warning, .runtime, "Sileo Orbit cleanup deferred", detail: cleanup.1)
+            }
+            await restoreRuntimeIfConnected()
+        }
         await refreshDiagnostics(verifyRemote: false)
         return ok
     }

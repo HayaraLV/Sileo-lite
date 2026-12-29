@@ -296,7 +296,23 @@ class PackageQueueButton: PackageButton {
         let downloadManager = DownloadManager.shared
         let queueFound = downloadManager.find(package: package)
         if queueFound != .none {
-            // but it's a already queued! user changed their mind about installing this new package => nuke it from the queue
+            // Install/Update must still work when its action is already
+            // queued. Apply just that pending action directly; removals keep
+            // the original queue-popup behavior.
+            let kinds: Set<PackageActionKind>
+            switch queueFound {
+            case .upgrades: kinds = [.update]
+            case .installations: kinds = [.install, .reinstall]
+            default: kinds = []
+            }
+            if !kinds.isEmpty {
+                Task { @MainActor in
+                    _ = await AppModel.shared.applyBuiltInQueueActions(
+                        kinds: kinds, packageIDs: [package.packageID])
+                }
+                downloadManager.reloadData(recheckPackages: true)
+                return
+            }
             TabBarController.singleton?.presentPopupController()
             downloadManager.reloadData(recheckPackages: true)
         } else if let installedPackage = installedPackage {

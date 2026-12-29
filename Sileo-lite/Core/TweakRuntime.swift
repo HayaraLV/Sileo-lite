@@ -124,6 +124,20 @@ final class TweakRuntimeManager: ObservableObject {
         #if targetEnvironment(simulator)
         states[packageID] = .stopped
         #else
+        // Cleanup handlers call native bridges. After a background cycle the
+        // first foreground reconnect can fail; stopping then used to release
+        // the JS engine while leaving e.g. the Sileo Orbit window animating in
+        // SpringBoard. Reattach before running cleanup when possible.
+        if RemoteCallBridge.shared.state != .connected,
+           KernelRWBridge.shared.state == .ready {
+            for _ in 0..<3 {
+                if await RemoteCallBridge.shared.connect() {
+                    AppLog.shared.log(.info, .runtime, "RemoteCall reattached for tweak cleanup")
+                    break
+                }
+                try? await Task.sleep(for: .milliseconds(300))
+            }
+        }
         guard let engine = engines.removeValue(forKey: packageID) else {
             states[packageID] = .stopped
             return

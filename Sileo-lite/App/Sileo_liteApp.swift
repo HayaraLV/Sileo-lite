@@ -98,6 +98,52 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
                 self?.presentLocalDebReview(url)
             }
         }
+        if ProcessInfo.processInfo.environment["SILEO_DEBUG_APPLY_UPDATES"] == "1" {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(5))
+                AppLog.shared.log(.info, .app, "DEBUG Update All requested")
+                PackageListManager.shared.upgradeAll {
+                    AppLog.shared.log(.info, .app, "DEBUG Update All returned")
+                }
+            }
+        }
+        if let packageID = ProcessInfo.processInfo.environment["SILEO_DEBUG_INSTALL_FROM_REPO"],
+           !packageID.isEmpty {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(5))
+                guard let package = PackageListManager.shared.allPackagesArray.first(where: {
+                    $0.packageID == packageID
+                }) else {
+                    AppLog.shared.log(.error, .app, "DEBUG repository package not found", detail: packageID)
+                    return
+                }
+                AppLog.shared.log(.info, .app, "DEBUG repository install requested", detail: packageID)
+                DownloadManager.shared.add(package: package, queue: .installations)
+            }
+        }
+        if ProcessInfo.processInfo.environment["SILEO_DEBUG_REPO_COUNT"] == "1" {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(5))
+                let repo = RepoManager.shared.repoList.first { $0.compatSourceID != nil }
+                let count = PackageListManager.shared.packageList(
+                    identifier: "category:Tweaks", repoContext: repo).count
+                AppLog.shared.log(.info, .app, "DEBUG repository category count", detail: "Tweaks=\(count)")
+            }
+        }
+        if ProcessInfo.processInfo.environment["SILEO_DEBUG_ORBIT_OFFLINE_DISABLE"] == "1" {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(10))
+                guard let orbit = AppModel.shared.installedPackage(for: "com.hayaralv.demo.sileoorbit") else {
+                    AppLog.shared.log(.error, .app, "DEBUG offline Orbit test: package missing")
+                    return
+                }
+                await RemoteCallBridge.shared.suspendForBackground()
+                _ = await RemoteCallBridge.shared.resumeAfterBackgroundIfNeeded()
+                let ok = await AppModel.shared.setEnabled(false, for: orbit)
+                AppLog.shared.log(.info, .app, "DEBUG offline Orbit disable",
+                                  detail: "ok=\(ok) remote=\(RemoteCallBridge.shared.state)")
+            }
+        }
         #endif
         if let url = launchOptions?[.url] as? URL, url.pathExtension.lowercased() == "deb" {
             scheduleLocalDebReview(url)

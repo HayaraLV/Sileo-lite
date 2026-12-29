@@ -392,10 +392,19 @@ final class LiveTweakDemoTests: XCTestCase {
                        "Background suspension must not remove the visible Sileo Orbit effect")
         AppLog.shared.log(.info, .runtime, "[LiveBackgroundVisual] Gravity and Sileo Orbit survived RemoteCall suspension")
 
+        // Simulate the real bug: the switch is turned off while RemoteCall is
+        // still detached. Cleanup must be remembered and completed when the
+        // next real session is available (instead of silently losing it).
+        let offlineOrbitStop = SileoLiteVisualTweaks.sileoOrbitStop()
+        XCTAssertFalse(offlineOrbitStop.0, "Offline cleanup cannot reach SpringBoard yet")
+
         let shouldReconnect = await remote.resumeAfterBackgroundIfNeeded()
         XCTAssertTrue(shouldReconnect)
         let reconnected = await remote.connect()
         XCTAssertTrue(reconnected, "RemoteCall did not reattach: \(remote.lastError ?? "unknown error")")
+        let pendingCleanup = SileoLiteVisualTweaks.flushPendingOrbitCleanup()
+        XCTAssertTrue(pendingCleanup.0, "Deferred Orbit cleanup failed: \(pendingCleanup.1)")
+        XCTAssertTrue(pendingCleanup.1.contains("removed"), "Unexpected Orbit cleanup reply: \(pendingCleanup.1)")
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             engine.stop { continuation.resume() }
         }

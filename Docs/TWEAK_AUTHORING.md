@@ -285,7 +285,7 @@ python3 Tools/build_sileolite_deb.py MyTweak MyTweak-1.0.0.deb \
 
 ### 6.2 Установка
 
-- **Встроенный источник:** `Sileo-lite Library` уже добавлен в приложение и указывает на `https://hayaralv.github.io/Sileo-lite/repo/`. Он обновляется при старте. Пакеты устанавливаются обычным UI Sileo/lite после app install — `.deb` не входят в IPA. Вкладка **Packages** показывает каталог и установленные пакеты; один и тот же пакет не дублируется.
+- **Встроенный источник:** `Sileo-lite Library` уже добавлен в приложение и указывает на `https://hayaralv.github.io/Sileo-lite/repo/`. Он обновляется при старте. Пакеты устанавливаются обычным UI Sileo/lite после app install — `.deb` не входят в IPA. Вкладка **Packages** и категории репозитория показывают каталог и установленные пакеты; один и тот же пакет не дублируется. Кнопки **Install/Update** и **Update All** применяют действие сразу, без Downloads-popup; pending-действия других типов сохраняются.
 - **Локальный файл:** **Settings → Sileo-lite → Import Local .deb…** или AirDrop/Share. Файл проходит SHA-256, manifest, анализ и mock-песочницу.
 - **Локальный файл при активной очереди:** Install/Replace остаётся доступным, если пакет не `Blocked` и не идёт другая транзакция. После успешной установки AppModel убирает из очереди только действия для изменившихся пакетов; остальные пункты остаются. Поэтому локальный импорт больше не требует предварительно чистить очередь.
 - **Репозиторий — единственный путь поставки визуалов.** Старые one-shot Open Settings/Open Safari и test fixtures Lumen/Aurora удалены из публикации. Установленные ранее пакеты с этими известными ID автоматически удаляются при bootstrap, а queue-действия для исчезнувших пакетов отбрасываются.
@@ -351,13 +351,14 @@ TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1 xcodebuild -project Sileo-lite.xcodeproj \
 
 **Внимание:** `testLiveRespringTearsDownBeforeShowingPayload` — destructive: он реально показывает WebKit respring payload. `xcodebuild` при этом может завершиться с потерей runner; проверяйте логи и `panic-full` на устройстве. Для обычной проверки запускайте отдельные безопасные live-тесты.
 
-Для ручного background-теста в Debug можно запустить приложение с env `SILEO_DEBUG_AUTOSTART_RUNTIME=1` (автозапуск Kernel R/W + RemoteCall), затем вывести его в фон через Safari. `SILEO_DEBUG_SHOW_PACKAGES=1` выбирает вкладку Packages и пишет в лог `Package list loaded ... count=`, `SILEO_DEBUG_REFRESH_SOURCES=1` вызывает настоящий refresh Sources, `SILEO_DEBUG_OPEN_LOCAL_DEB=<filename>` открывает review файла из Documents. В Release эти env отсутствуют.
+Для ручного background-теста в Debug можно запустить приложение с env `SILEO_DEBUG_AUTOSTART_RUNTIME=1` (автозапуск Kernel R/W + RemoteCall), затем вывести его в фон через Safari. `SILEO_DEBUG_SHOW_PACKAGES=1` выбирает вкладку Packages и пишет в лог `Package list loaded ... count=`, `SILEO_DEBUG_REFRESH_SOURCES=1` вызывает настоящий refresh Sources, `SILEO_DEBUG_OPEN_LOCAL_DEB=<filename>` открывает review файла из Documents, `SILEO_DEBUG_APPLY_UPDATES=1` вызывает Update All, `SILEO_DEBUG_INSTALL_FROM_REPO=<id>` запускает установку из репозитория, `SILEO_DEBUG_REPO_COUNT=1` логирует число пакетов категории Tweaks, а `SILEO_DEBUG_ORBIT_OFFLINE_DISABLE=1` проверяет deferred cleanup после suspend/resume. В Release эти env отсутствуют.
 
 ## 9. Lifecycle визуального твика
 
 - `background: persist`: при уходе в Home Screen app становится background, RemoteCall и carrier безопасно освобождаются, но SpringBoard-эффект остаётся. Native CoreMotion/CAEmitter/CAAnimation/UIDynamics работают внутри SpringBoard и не требуют живого приложения.
 - При возврате в приложение carrier/RemoteCall пересоздаются; JS-engine persistent-твика остаётся и не запускается заново.
 - При выключении switch-ом или смене параметров выполняется `on_cleanup` → stop, затем (при необходимости) повторный apply.
+- Если RemoteCall был отсоединён после background, перед `on_cleanup` выполняется переподключение; при неудаче cleanup для Orbit запоминается и повторяется после следующего соединения. При connect с выключенным/удалённым Orbit старый overlay снимается принудительно.
 - При respring/terminate Sileo-lite останавливает persistent-твики до teardown; после respring SpringBoard возвращает стоковое состояние.
 - Если приложение убито из app switcher, `on_cleanup` не выполнится; native-эффект может сохраняться до respring. Для Gravity `shake`-режим позволяет вернуть иконки встряхиванием.
 

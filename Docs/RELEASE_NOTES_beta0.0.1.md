@@ -1,6 +1,15 @@
-# Sileo-lite beta0.0.1 (build 7) — экспериментальная сборка
+# Sileo-lite beta0.0.1 (build 8) — экспериментальная сборка
 
 > **НЕ ПРИГОДНА К ИСПОЛЬЗОВАНИЮ.** Это ранняя beta для разработки и тестирования. Приложенный IPA не подписан и не устанавливается обычным способом на заблокированный iPhone. Kernel R/W, RemoteCall и JS-твики могут перезапустить SpringBoard, вызвать kernel panic или потерю данных. Не устанавливайте на основное устройство.
+
+## Исправления в build 8
+
+- **Встроенные кнопки репозитория снова обновляют и ставят твики.** Install/Update/Replace и Update All теперь применяют действие сразу через `AppModel.applyBuiltInQueueActions`, не отправляя пользователя в белый Downloads-popup. Update All выполняет только update-действия; pending install-действия остаются.
+- **Репозиторий показывает установленные пакеты.** Категории источника больше не скрывают installed-пакеты: на устройстве `repository category count :: Tweaks=6`, включая установленный Orbit.
+- **Orbit отключается даже после потери RemoteCall.** Перед `on_cleanup` runtime переподключает RemoteCall; если это не удалось, cleanup запоминается и выполняется после следующего соединения. При connect с выключенным/удалённым Orbit старый overlay принудительно снимается.
+- **Realtime-применение параметров** при перетаскивании ползунков пока не реализовано; добавлено в roadmap как отложенное.
+
+Проверено на iPhone: `Update All` обновил Gravity 1.0.0 → 2.0.0 (`Package transaction completed`); репозиторные install-кнопки установили Icon Bounce, затем Cylinder, Icon Shapes и Snow; категория репозитория Tweaks показывает 6; при подключении с выключенным Orbit лог показал `Sileo Orbit cleanup checked :: disabled`. Обычный прогон: `TEST SUCCEEDED`, **49 выполнено, 7 live пропущено, 42 прошло**.
 
 ## Исправление в build 7
 
@@ -53,7 +62,7 @@ Build 7 включает все изменения build 6.
 - **Unsigned IPA** — обычная установка невозможна; нужна ваша подпись/переподпись. Релиз помечен prerelease и предупреждением «НЕ ПРИГОДНА К ИСПОЛЬЗОВАНИЮ».
 - **Визуальный осмотр глазами** недоступен на этом Hackintosh (iPhone Mirroring нет). Применение Sileo Orbit подтверждено native-логами и live-тестом, но не скриншотом/записью экрана.
 - **Force kill.** `on_cleanup` не выполняется, если приложение убито из app switcher; native-эффект может остаться до respring. При respring/terminate cleanup выполняется.
-- **Очередь установки (UI, отложено).** После нажатия «Очередь»/«Изменить» оригинальный downloads-popup на iOS 27 может показать белую плашку на весь экран с обрезанной синей кнопкой внизу. Это [`ROADMAP.md`](../Docs/ROADMAP.md), раздел 3a. Логика Confirm/Install/Replace исправлена и покрыта тестами, но визуальный popup не переделывался по просьбе пользователя.
+- **Очередь установки (UI, отложено).** Встроенные Install/Update/Replace и Update All больше не зависят от downloads-popup. Для ручных queue-действий (особенно remove) оригинальный popup на iOS 27 всё ещё может показать белую плашку на весь экран с обрезанной синей кнопкой внизу. Это [`ROADMAP.md`](../Docs/ROADMAP.md), раздел 3a.
 - **Trust.** Встроенная библиотека не подписана Ed25519; после HTTPS-pin она Trusted, но origin не подтверждён криптографически. Пользовательский источник при смене digest без подписи становится Unknown; локальный `.deb` всегда Unknown и требует подтверждения.
 - **Старый Gravity.** Установленный Gravity 1.0.0 не удаляется автоматически, потому что его ID и версия 2.0.0 всё ещё публикуются: в Packages он остаётся доступным обновлением. Retired-пакеты, которых больше нет в каталоге, удаляются.
 - In-app JS→deb builder пока отсутствует и вынесен в [`ROADMAP.md`](../Docs/ROADMAP.md). Native libraries/SpringBoard extensions, XZ/zstd и maintainer scripts не поддерживаются. CoreMotion-режимы `tilt`/`shake` зависят от состояния SpringBoard.
@@ -68,6 +77,6 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 ```
 
-Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 7).
+Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 8).
 
-SHA-256 IPA: `f9e2abf7b07fde1dba77b8a87fea970f110b3c5b4ab528ca1e39da63a39d3e10`
+SHA-256 IPA: `139e216ec91059acd8f879a7cf853a78f2828413e19e2415d5d649f30fbc6e78`

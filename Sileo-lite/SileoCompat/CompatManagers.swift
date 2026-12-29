@@ -141,8 +141,11 @@ final class PackageListManager {
         if id == "--installed" { list = Array(installedPackages.values) }
         else if id == "--contextInstalled" { list = list.filter { $0.status == .installed && (repoContext == nil || $0.recordSourceID == repoContext?.compatSourceID) } }
         else if id == "--wishlist" { list = list.filter { WishListManager.shared.isPackageInWishList($0.packageID) } }
-        else if id == "--allCategories" { list = list.filter { $0.status != .installed } }
-        else if id.hasPrefix("category:") { let cat = String(id.dropFirst("category:".count)); list = list.filter { ($0.section ?? "Other") == cat && $0.status != .installed } }
+        else if id == "--allCategories" { if repoContext == nil { list = list.filter { $0.status != .installed } } }
+        else if id.hasPrefix("category:") {
+            let cat = String(id.dropFirst("category:".count))
+            list = list.filter { ($0.section ?? "Other") == cat && (repoContext != nil || $0.status != .installed) }
+        }
         else if id.hasPrefix("idents:") { let wanted = Set(id.dropFirst("idents:".count).split(separator: " ").map(String.init)); list = list.filter { wanted.contains($0.packageID) } }
         else if id.hasPrefix("author:") { let wanted = String(id.dropFirst("author:".count)); list = list.filter { $0.author?.email == wanted } }
         if let repoContext { list = list.filter { $0.recordSourceID == repoContext.compatSourceID } }
@@ -181,6 +184,7 @@ final class PackageListManager {
             for new in manager.availableUpdates().map({ $0.0 }) {
                 if let record = AppModel.shared.bestRecord(for: new.packageID) { try? AppModel.shared.enqueue(kind: .update, package: record) }
             }
+            _ = await AppModel.shared.applyBuiltInQueueActions(kinds: [.update])
             DispatchQueue.main.async { completion?() }
         }
     }
@@ -236,6 +240,12 @@ final class DownloadManager {
     }
     func find(package: String) -> DownloadManagerQueue { .none }
     func add(package: Package, queue: DownloadManagerQueue, approved: Bool = false) {
+        let autoKinds: Set<PackageActionKind>
+        switch queue {
+        case .upgrades: autoKinds = [.update]
+        case .installations: autoKinds = [.install, .reinstall]
+        default: autoKinds = []
+        }
         compatMain {
             let model = AppModel.shared
             let existing = model.installedPackage(for: package.packageID)
@@ -255,6 +265,16 @@ final class DownloadManager {
             try? model.enqueue(kind: kind, package: record)
         }
         reloadData(recheckPackages: false)
+        if !autoKinds.isEmpty {
+            // Sileo-lite has no separate download phase; the original
+            // Downloads popup only adds a confirmation step. Apply the
+            // Install/Update action directly for built-in repository UI.
+            Task { @MainActor in
+                _ = await AppModel.shared.applyBuiltInQueueActions(
+                    kinds: autoKinds, packageIDs: [package.packageID])
+            }
+            return
+        }
         if operationCount() > 0 { DispatchQueue.main.async { TabBarController.singleton?.presentPopup() } }
     }
     func remove(package: String) {

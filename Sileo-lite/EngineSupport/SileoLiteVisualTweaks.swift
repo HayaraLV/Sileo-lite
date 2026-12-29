@@ -21,6 +21,7 @@ enum SileoLiteVisualTweaks {
     private static var activeBounce = false
     private static var activeCylinder = false
     private static var activeOrbit = false
+    private static var pendingOrbitStop = false
 
     private static func bindSessionLocked() -> Bool {
         if !didBootstrap {
@@ -171,6 +172,7 @@ enum SileoLiteVisualTweaks {
             let text = lara_sileo_orbit(proc, true, speed, size, range)
                 ?? "Sileo Orbit: no response."
             activeOrbit = text.hasPrefix("Sileo Orbit applied")
+            if activeOrbit { pendingOrbitStop = false }
             return (activeOrbit, text)
         }
         return result
@@ -180,8 +182,47 @@ enum SileoLiteVisualTweaks {
         let result = call { proc in
             let text = lara_sileo_orbit(proc, false, 6.0, 64.0, 0.9)
                 ?? "Sileo Orbit: no response."
-            activeOrbit = false
-            return (!text.lowercased().contains("failed"), text)
+            let ok = !text.lowercased().contains("failed")
+            if ok { activeOrbit = false }
+            pendingOrbitStop = !ok
+            return (ok, text)
+        }
+        // `call` returns here without running its closure when remote is
+        // unavailable, so remember that cleanup still has to happen.
+        if !result.0 { pendingOrbitStop = true }
+        return result
+    }
+
+    /// Re-run an Orbit cleanup that was requested while RemoteCall was
+    /// detached. Called after an explicit/recovered connection.
+    static func flushPendingOrbitCleanup() -> (Bool, String) {
+        guard pendingOrbitStop else { return (true, "No pending Orbit cleanup.") }
+        let result = call { proc in
+            let text = lara_sileo_orbit(proc, false, 6.0, 64.0, 0.9)
+                ?? "Sileo Orbit: no response."
+            let ok = !text.lowercased().contains("failed")
+            if ok {
+                activeOrbit = false
+                pendingOrbitStop = false
+            }
+            return (ok, text)
+        }
+        if result.0 { pendingOrbitStop = false }
+        return result
+    }
+
+    /// Reconcile the persistent SpringBoard overlay after app relaunch: a
+    /// disabled Orbit package must not leave its old window on screen.
+    static func forceOrbitStop() -> (Bool, String) {
+        let result = call { proc in
+            let text = lara_sileo_orbit(proc, false, 6.0, 64.0, 0.9)
+                ?? "Sileo Orbit: no response."
+            let ok = !text.lowercased().contains("failed")
+            if ok {
+                activeOrbit = false
+                pendingOrbitStop = false
+            }
+            return (ok, text)
         }
         return result
     }
@@ -199,6 +240,7 @@ enum SileoLiteVisualTweaks {
         if activeBounce { _ = lara_icon_bounce(false, 0) }
         if activeCylinder { _ = lara_cylinder(false, 0, false) }
         if activeOrbit { _ = lara_sileo_orbit(laramgr.shared.sbProc, false, 6.0, 64.0, 0.9) }
+        pendingOrbitStop = false
         activeGravity = false
         activeSnow = false
         activeShapes = false
