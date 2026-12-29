@@ -287,6 +287,7 @@ python3 Tools/build_sileolite_deb.py MyTweak MyTweak-1.0.0.deb \
 
 - **Встроенный источник:** `Sileo-lite Library` уже добавлен в приложение и указывает на `https://hayaralv.github.io/Sileo-lite/repo/`. Он обновляется при старте. Пакеты устанавливаются обычным UI Sileo/lite после app install — `.deb` не входят в IPA. Вкладка **Packages** показывает каталог и установленные пакеты; один и тот же пакет не дублируется.
 - **Локальный файл:** **Settings → Sileo-lite → Import Local .deb…** или AirDrop/Share. Файл проходит SHA-256, manifest, анализ и mock-песочницу.
+- **Локальный файл при активной очереди:** Install/Replace остаётся доступным, если пакет не `Blocked` и не идёт другая транзакция. После успешной установки AppModel убирает из очереди только действия для изменившихся пакетов; остальные пункты остаются. Поэтому локальный импорт больше не требует предварительно чистить очередь.
 - **Репозиторий — единственный путь поставки визуалов.** Старые one-shot Open Settings/Open Safari и test fixtures Lumen/Aurora удалены из публикации. Установленные ранее пакеты с этими известными ID автоматически удаляются при bootstrap, а queue-действия для исчезнувших пакетов отбрасываются.
 
 После установки:
@@ -346,11 +347,11 @@ TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1 xcodebuild -project Sileo-lite.xcodeproj \
   -derivedDataPath /tmp/SileoLiteDeviceDerived -allowProvisioningUpdates test
 ```
 
-Обычный прогон выполняет 41 unit-тест и пропускает 7 live-тестов. Live-набор покрывает: `ds_run`/libkrw, RemoteCall, `openURL` в Safari, background/foreground carrier, реальный respring, Gravity, Snow/Icon Shapes/Icon Bounce/Cylinder/Sileo Orbit и сохранение эффекта при RemoteCall suspension.
+Обычный прогон выполняет 42 unit-теста и пропускает 7 live-тестов. Live-набор покрывает: `ds_run`/libkrw, RemoteCall, `openURL` в Safari, background/foreground carrier, реальный respring, Gravity, Snow/Icon Shapes/Icon Bounce/Cylinder/Sileo Orbit и сохранение эффекта при RemoteCall suspension.
 
 **Внимание:** `testLiveRespringTearsDownBeforeShowingPayload` — destructive: он реально показывает WebKit respring payload. `xcodebuild` при этом может завершиться с потерей runner; проверяйте логи и `panic-full` на устройстве. Для обычной проверки запускайте отдельные безопасные live-тесты.
 
-Для ручного background-теста в Debug можно запустить приложение с env `SILEO_DEBUG_AUTOSTART_RUNTIME=1` (автозапуск Kernel R/W + RemoteCall), затем вывести его в фон через Safari. `SILEO_DEBUG_SHOW_PACKAGES=1` выбирает вкладку Packages и пишет в лог `Package list loaded ... count=`, `SILEO_DEBUG_REFRESH_SOURCES=1` вызывает настоящий refresh Sources. В Release эти env отсутствуют.
+Для ручного background-теста в Debug можно запустить приложение с env `SILEO_DEBUG_AUTOSTART_RUNTIME=1` (автозапуск Kernel R/W + RemoteCall), затем вывести его в фон через Safari. `SILEO_DEBUG_SHOW_PACKAGES=1` выбирает вкладку Packages и пишет в лог `Package list loaded ... count=`, `SILEO_DEBUG_REFRESH_SOURCES=1` вызывает настоящий refresh Sources, `SILEO_DEBUG_OPEN_LOCAL_DEB=<filename>` открывает review файла из Documents. В Release эти env отсутствуют.
 
 ## 9. Lifecycle визуального твика
 

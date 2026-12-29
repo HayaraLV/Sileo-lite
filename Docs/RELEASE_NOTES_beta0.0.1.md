@@ -1,6 +1,15 @@
-# Sileo-lite beta0.0.1 (build 6) — экспериментальная сборка
+# Sileo-lite beta0.0.1 (build 7) — экспериментальная сборка
 
 > **НЕ ПРИГОДНА К ИСПОЛЬЗОВАНИЮ.** Это ранняя beta для разработки и тестирования. Приложенный IPA не подписан и не устанавливается обычным способом на заблокированный iPhone. Kernel R/W, RemoteCall и JS-твики могут перезапустить SpringBoard, вызвать kernel panic или потерю данных. Не устанавливайте на основное устройство.
+
+## Исправление в build 7
+
+- **Install/Replace локального `.deb` больше не серая из-за активной очереди.** Раньше `SileoLocalPackageReviewController` отключал кнопку при любом непустом `AppModel.shared.queue`. Теперь локальный импорт блокируют только `Blocked`-пакет и реально идущая транзакция.
+- **Очередь при этом не теряется.** После успешной локальной установки AppModel удаляет только queue-действия для пакетов, которые изменились в этой транзакции (включая установленные зависимости). Несвязанные pending-действия остаются. Если в очереди был install/update/reinstall/remove того же пакета, локальная установка его заменяет и это явно написано в review и alert.
+- **Проверено на iPhone при непустой очереди.** build 7 открыл локальный review `DemoGravity-1.0.0.deb` при `queue=4`; лог: `Local review install button :: title=Replace enabled=true queue=4 applying=false trust=Unknown`.
+- **Тест регрессии:** policy-тест проверяет, что Unknown-пакет можно установить при очереди, Blocked/идущая транзакция по-прежнему блокируют, а фильтр queue-действий удаляет только совпавшие package ID.
+
+Build 7 включает все изменения build 6.
 
 ## Главное в build 6
 
@@ -28,11 +37,12 @@
 ## Что реально проверено
 
 - Debug-сборка подписана, установлена и запущена на iPhone 14 Pro, iOS 27.2.1 (24B156).
-- Финальный обычный прогон: `TEST SUCCEEDED`, **48 выполнено, 7 live пропущено, 41 прошло, 0 падений**. Live-тесты запускаются только с `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`.
+- Финальный обычный прогон: `TEST SUCCEEDED`, **49 выполнено, 7 live пропущено, 42 прошло, 0 падений**. Live-тесты запускаются только с `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`.
 - Live Sileo Orbit: `sileo_icon_orbit_apply -> ok: Sileo Orbit applied...` → `LIVE_ORBIT_APPLY=true`; после паузы `sileo_icon_orbit_stop -> ok: Sileo Orbit removed.` → `LIVE_ORBIT_STOP=true`.
 - Live visibility: Gravity 2.0.0, Snow, Icon Shapes, Icon Bounce, Cylinder и Sileo Orbit по очереди применились и снялись через JS bridge.
 - Live persistence: Gravity и Sileo Orbit пережили `RemoteCallBridge.suspendForBackground()` без cleanup; после foreground RemoteCall пересоздался, затем `engine.stop` вызвал оба cleanup.
 - Live на устройстве после build 6: автоматически удалены 4 retired test packages (`opensafari`, `openapp`, `fixtures.aurora`, `fixtures.library`), обновлены pin/каталог/welcome до 6, `Packages` загрузил 6, лог показал `Built-in library index re-pinned`, а `lastError` источника стал `None`.
+- Live на устройстве после build 7: локальный review открылся при активной очереди и лог показал `Local review install button ... enabled=true queue=4`; очередь не очищалась и осталась доступной.
 - Ранее подтверждены: `ds_run()`/libkrw (`selftest rc=0`), RemoteCall/SpringBoard, `UIApplication.openURL:options:completionHandler:` → MobileSafari, настоящий respring (SpringBoard PID 37→625, teardown до payload), OS background + SIGKILL без новых `panic-full-*`.
 - Публичная библиотека: `library.json` и `repo/Packages` содержат 6 пакетов, `DemoSileoOrbit-1.0.0.deb` доступен по HTTPS, удалённые Open Safari/Lumen отдают 404.
 - В Debug есть только хуки `SILEO_DEBUG_SHOW_PACKAGES=1`, `SILEO_DEBUG_REFRESH_SOURCES=1` и `SILEO_DEBUG_AUTOSTART_RUNTIME=1`. В Release они отсутствуют; IPA не содержит `.deb` (проверено `unzip -l`, 0 файлов).
@@ -57,6 +67,6 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 ```
 
-Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 6).
+Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 7).
 
-SHA-256 IPA: `c695ca8cbd5b49551f24b31646ea461e4e93f61e43c38bc26dc518483486f71a`
+SHA-256 IPA: `f9e2abf7b07fde1dba77b8a87fea970f110b3c5b4ab528ca1e39da63a39d3e10`

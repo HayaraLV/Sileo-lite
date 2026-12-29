@@ -83,6 +83,21 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
                 AppLog.shared.log(.info, .app, "DEBUG Packages tab selected", detail: "index=\(index)")
             }
         }
+        if let filename = ProcessInfo.processInfo.environment["SILEO_DEBUG_OPEN_LOCAL_DEB"],
+           !filename.isEmpty {
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(for: .seconds(4))
+                guard let directory = FileManager.default.urls(for: .documentDirectory,
+                                                               in: .userDomainMask).first else { return }
+                let url = directory.appendingPathComponent(filename)
+                guard FileManager.default.fileExists(atPath: url.path) else {
+                    AppLog.shared.log(.error, .app, "DEBUG local .deb not found", detail: filename)
+                    return
+                }
+                AppLog.shared.log(.info, .app, "DEBUG opening local .deb review", detail: filename)
+                self?.presentLocalDebReview(url)
+            }
+        }
         #endif
         if let url = launchOptions?[.url] as? URL, url.pathExtension.lowercased() == "deb" {
             scheduleLocalDebReview(url)

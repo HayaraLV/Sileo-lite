@@ -245,8 +245,11 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
             if let existing = AppModel.shared.installedPackage(for: inspection.package.packageID) {
                 notes.append("Version \(existing.version) is currently installed. Replacing preserves its saved configuration and is protected by the transaction rollback journal.")
             }
-            if !AppModel.shared.queue.isEmpty {
-                notes.append("A package queue is active. Finish or clear it before installing a local .deb.")
+            let queue = AppModel.shared.queue
+            if let queued = queue.first(where: { $0.package.packageID == inspection.package.packageID }) {
+                notes.append("This package has a queued \(queued.kind.rawValue) action. Installing this local file replaces that queued action; other queue items remain unchanged.")
+            } else if !queue.isEmpty {
+                notes.append("\(queue.count) other package(s) are queued. A local install can run now and leaves those queue items unchanged.")
             }
             return notes.joined(separator: "\n\n")
         }
@@ -345,19 +348,26 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
         let existing = AppModel.shared.installedPackage(for: inspection.package.packageID)
         let item = UIBarButtonItem(title: existing == nil ? "Install" : "Replace", style: .done,
                                    target: self, action: #selector(installTapped))
-        let queueBusy = !AppModel.shared.queue.isEmpty
-        item.isEnabled = inspection.trust != .blocked && !queueBusy && !AppModel.shared.isApplying
+        let enabled = Self.installButtonEnabled(trust: inspection.trust,
+                                                isApplying: AppModel.shared.isApplying)
+        item.isEnabled = enabled
         navigationItem.rightBarButtonItem = item
+        AppLog.shared.log(.debug, .package, "Local review install button",
+                          detail: "title=\(item.title ?? "Install") enabled=\(enabled) queue=\(AppModel.shared.queue.count) applying=\(AppModel.shared.isApplying) trust=\(inspection.trust.title)")
+    }
+
+    /// A pending unrelated queue must not disable installation of a local
+    /// file. Only a blocked package or an active transaction does that. If the
+    /// queue also contains this package, AppModel removes that superseded
+    /// queue item after the local transaction succeeds.
+    nonisolated static func installButtonEnabled(trust: TrustLevel, isApplying: Bool) -> Bool {
+        trust != .blocked && !isApplying
     }
 
     @objc private func installTapped() {
         guard let inspection, let data = packageData, !installing else { return }
         if inspection.trust == .blocked {
             presentInstallError("This package is blocked by static analysis. Sileo-lite will not install it.")
-            return
-        }
-        guard AppModel.shared.queue.isEmpty else {
-            presentInstallError("Finish or clear the current package queue before importing a local .deb.")
             return
         }
         let package = inspection.package
@@ -371,6 +381,9 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
         }
         lines.append("Sileo-lite will re-verify it, extract it only inside its managed app container, and keep a rollback backup. Maintainer scripts are never executed.")
         lines.append("This file has no signed repository origin. Only continue if you trust it.")
+        if let queued = AppModel.shared.queue.first(where: { $0.package.packageID == package.packageID }) {
+            lines.append("The queued \(queued.kind.rawValue) action for \(package.name) will be replaced by this local install. Other queue items remain unchanged.")
+        }
         if suspicious {
             lines.append("The security analysis found high-severity risk patterns. Review them above; Install Anyway is available only after this confirmation.")
         }

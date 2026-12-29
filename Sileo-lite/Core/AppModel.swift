@@ -460,10 +460,6 @@ final class AppModel: ObservableObject {
             errorMessage = "Another package transaction is already in progress."
             return false
         }
-        guard queue.isEmpty else {
-            errorMessage = "Finish or clear the current package queue before importing a local .deb."
-            return false
-        }
         guard !data.isEmpty, data.count <= PackageManager.maximumArtifactBytes else {
             errorMessage = PackageManagerError.responseTooLarge.localizedDescription
             return false
@@ -478,12 +474,37 @@ final class AppModel: ObservableObject {
         AppLog.shared.log(.info, .package,
                           "\(existing == nil ? "Importing" : "Replacing") local .deb: \(inspection.package.name) \(inspection.package.version)",
                           detail: "Local file only; SHA-256 \(inspection.package.sha256.prefix(16))…")
-        return await apply(actions: [action],
-                           localArtifacts: [inspection.package.packageID: data],
-                           confirmedLocalImport: true,
-                           allowLocalSuspiciousOverride: allowSuspiciousOverride,
-                           allowUnknownOverride: false, allowSuspiciousOverride: false,
-                           clearsQueue: false)
+        let before = Dictionary(uniqueKeysWithValues: installed.map { ($0.packageID, $0.updatedAt) })
+        let success = await apply(actions: [action],
+                                  localArtifacts: [inspection.package.packageID: data],
+                                  confirmedLocalImport: true,
+                                  allowLocalSuspiciousOverride: allowSuspiciousOverride,
+                                  allowUnknownOverride: false, allowSuspiciousOverride: false,
+                                  clearsQueue: false)
+        if success {
+            // Installing a local file (and any dependencies it pulled in)
+            // supersedes queued work for those exact packages. Unrelated
+            // queue items remain pending and are never cleared implicitly.
+            let changed = Set(installed.filter { before[$0.packageID] != $0.updatedAt }.map(\.packageID))
+            let superseded = Self.queuedActionsSuperseded(by: changed, in: queue)
+            if !superseded.isEmpty {
+                let ids = Set(superseded.map(\.id))
+                queue.removeAll { ids.contains($0.id) }
+                saveQueue()
+                AppLog.shared.log(.info, .package, "Local install superseded queued actions",
+                                  detail: superseded.map { "\($0.kind.rawValue) \($0.package.packageID) \($0.package.version)" }.joined(separator: ", "))
+            }
+        }
+        return success
+    }
+
+    /// Queue entries that a successful local install replaces. Kept as a
+    /// small pure helper so the behavior is covered without touching the
+    /// device's real pending queue in tests.
+    nonisolated static func queuedActionsSuperseded(by changedPackageIDs: Set<String>,
+                                                    in queue: [PackageAction]) -> [PackageAction] {
+        guard !changedPackageIDs.isEmpty else { return [] }
+        return queue.filter { changedPackageIDs.contains($0.package.packageID) }
     }
 
     private func transactionSources() -> [UUID: RepositorySource] {

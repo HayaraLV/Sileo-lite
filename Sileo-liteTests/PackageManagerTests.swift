@@ -338,6 +338,23 @@ final class PackageManagerTests: XCTestCase {
                       "Tweaks must be installed only from the repository: \(bundled.map(\.lastPathComponent))")
     }
 
+    func testLocalInstallAllowsUnrelatedQueueAndSupersedesOnlyMatchingActions() {
+        XCTAssertTrue(SileoLocalPackageReviewController.installButtonEnabled(trust: .unknown, isApplying: false))
+        XCTAssertTrue(SileoLocalPackageReviewController.installButtonEnabled(trust: .trusted, isApplying: false))
+        XCTAssertFalse(SileoLocalPackageReviewController.installButtonEnabled(trust: .blocked, isApplying: false))
+        XCTAssertFalse(SileoLocalPackageReviewController.installButtonEnabled(trust: .unknown, isApplying: true))
+
+        let local = fixtureRecord("com.sileolite.fixture.localone")
+        let other = fixtureRecord("com.sileolite.fixture.localtwo")
+        let queue = [
+            PackageAction(kind: .install, package: local),
+            PackageAction(kind: .remove, package: other)
+        ]
+        let superseded = AppModel.queuedActionsSuperseded(by: [local.packageID], in: queue)
+        XCTAssertEqual(superseded.map(\.package.packageID), [local.packageID])
+        XCTAssertEqual(queue.count, 2, "The pure filter must not mutate unrelated pending actions")
+    }
+
     func testInterruptedCommitIsRolledBackBeforeManagerIsAvailable() throws {
         let packageID = "com.sileolite.fixture.rollback"
         let transactionID = UUID()
