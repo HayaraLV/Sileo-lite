@@ -6,7 +6,7 @@
 
 - **Install/Replace локального `.deb` больше не серая из-за активной очереди.** Раньше `SileoLocalPackageReviewController` отключал кнопку при любом непустом `AppModel.shared.queue`. Теперь локальный импорт блокируют только `Blocked`-пакет и реально идущая транзакция.
 - **Очередь при этом не теряется.** После успешной локальной установки AppModel удаляет только queue-действия для пакетов, которые изменились в этой транзакции (включая установленные зависимости). Несвязанные pending-действия остаются. Если в очереди был install/update/reinstall/remove того же пакета, локальная установка его заменяет и это явно написано в review и alert.
-- **Проверено на iPhone при непустой очереди.** build 7 открыл локальный review `DemoGravity-1.0.0.deb` при `queue=4`; лог: `Local review install button :: title=Replace enabled=true queue=4 applying=false trust=Unknown`.
+- **Проверено на iPhone при непустой очереди.** build 7 открыл локальный review `DemoGravity-1.0.0.deb` при `queue=4`; лог: `Local review install button :: title=Replace enabled=true queue=4 applying=false trust=Unknown`. Затем реально установлены локальные `DemoGravity-1.0.0.deb` (Replace) и `DemoSileoOrbit-1.0.0.deb` при той же очереди: `Package transaction completed`, `Local install superseded queued actions`; очередь уменьшилась 4→3→2. Исчезли только `remove gravity` и `install sileoorbit`, а `install iconbounce` и `install iconshapes` остались. После установки Sileo Orbit включился и применился: `Tweak enabled: Sileo-lite Visual: Sileo Orbit`, `sileo_icon_orbit_apply -> ok: Sileo Orbit applied...`.
 - **Тест регрессии:** policy-тест проверяет, что Unknown-пакет можно установить при очереди, Blocked/идущая транзакция по-прежнему блокируют, а фильтр queue-действий удаляет только совпавшие package ID.
 
 Build 7 включает все изменения build 6.
@@ -43,9 +43,10 @@ Build 7 включает все изменения build 6.
 - Live persistence: Gravity и Sileo Orbit пережили `RemoteCallBridge.suspendForBackground()` без cleanup; после foreground RemoteCall пересоздался, затем `engine.stop` вызвал оба cleanup.
 - Live на устройстве после build 6: автоматически удалены 4 retired test packages (`opensafari`, `openapp`, `fixtures.aurora`, `fixtures.library`), обновлены pin/каталог/welcome до 6, `Packages` загрузил 6, лог показал `Built-in library index re-pinned`, а `lastError` источника стал `None`.
 - Live на устройстве после build 7: локальный review открылся при активной очереди и лог показал `Local review install button ... enabled=true queue=4`; очередь не очищалась и осталась доступной.
+- Live локальная установка: при очереди из 4 действий установлены локальные Gravity 1.0.0 и Sileo Orbit 1.0.0; AppModel снял только queue-действия для этих двух пакетов, а Icon Bounce и Icon Shapes остались в очереди. Приложение осталось живо, новые Sileo crash/panic-отчёты не появились.
 - Ранее подтверждены: `ds_run()`/libkrw (`selftest rc=0`), RemoteCall/SpringBoard, `UIApplication.openURL:options:completionHandler:` → MobileSafari, настоящий respring (SpringBoard PID 37→625, teardown до payload), OS background + SIGKILL без новых `panic-full-*`.
 - Публичная библиотека: `library.json` и `repo/Packages` содержат 6 пакетов, `DemoSileoOrbit-1.0.0.deb` доступен по HTTPS, удалённые Open Safari/Lumen отдают 404.
-- В Debug есть только хуки `SILEO_DEBUG_SHOW_PACKAGES=1`, `SILEO_DEBUG_REFRESH_SOURCES=1` и `SILEO_DEBUG_AUTOSTART_RUNTIME=1`. В Release они отсутствуют; IPA не содержит `.deb` (проверено `unzip -l`, 0 файлов).
+- В Debug есть только хуки `SILEO_DEBUG_SHOW_PACKAGES=1`, `SILEO_DEBUG_REFRESH_SOURCES=1`, `SILEO_DEBUG_AUTOSTART_RUNTIME=1` и `SILEO_DEBUG_OPEN_LOCAL_DEB=<filename>`. В Release они отсутствуют; IPA не содержит `.deb` (проверено `unzip -l`, 0 файлов).
 
 ## Известные ограничения
 
