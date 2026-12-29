@@ -14,6 +14,7 @@
 - **Убраны демо Icon Bounce и Cylinder.** Их исходники удалены из `DemoTweaks/Sources`, список сборки и сайта; пакеты, установленные старыми сборками, добавлены в авто-удаляемые retired. One-shot Open Settings/Open Safari и fixtures Lumen/Aurora также остаются удалёнными. В публичной библиотеке теперь **восемь** визуалов: Gravity 2.0.1, Snow 1.0.0, Icon Shapes 1.1.0, Sileo Orbit 1.1.0, AniTime 1.0.0, Status Clock 1.0.0, Status Bar Colors 1.0.0 и Island Glow 1.0.0.
 - **Поддержка и документация.** Заявлены все устройства на iOS 27.0–27.2.1 и проверка на iPhone 16 Pro / iPhone 14 Pro (оба iOS 27.2.1); обновлены README, руководство разработчика, архитектура, roadmap, testing, DemoTweaks README, welcome fallback, сайт и GitHub Pages. В приложении и на сайте показывается один и тот же список восьми эффектов.
 - **Проверка.** Обычный прогон: `TEST SUCCEEDED`, **57 выполнено, 13 live пропущено, 44 прошло, 0 падений**. Полный недеструктивный live-прогон (56 тестов, Safari-тест последним, destructive respring исключён): **0 падений**. Отдельно прошли live-тесты отложенного cleanup, гонки connect↔suspend, трёх новых твиков и квадратной/custom-маски. `panic-full` — **60**, новых нет. Debug build 13 (1.0.0) установлен и запущен на iPhone; каталог и welcome обновлены до 8 пакетов, Runtime не стартовал.
+- **IPA пересобран после сообщения о повреждённом файле.** Release build 13 заново собран с нуля, IPA упакован заново без extended attributes и проверен `unzip -t`, распаковкой macOS `ditto -x -k`, `plutil -lint`, подсчётом 28 alternate icons / 22 FlexClock GIF / 0 `.deb`; исполняемый файл — arm64. Код и версия не менялись (1.0.0, build 13). Новый SHA-256 — `389c7fedf905d727001ea389b6e2e735c201ec70d2b7123cf71ec7249673c7fb`.
 
 ## Что вошло в v1.0.0
 
@@ -126,4 +127,4 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
 
 Артефакт релиза: `Sileo-lite-v1.0.0-unsigned.ipa` (CFBundleShortVersionString 1.0.0, CFBundleVersion 13; bundle `HayaraLV.Sileo-lite`).
 
-SHA-256 IPA: `1d42c3a177e4c31f94083be208c225d56ff0a9a53181749ed8af74b65adb96e7`
+SHA-256 IPA: `389c7fedf905d727001ea389b6e2e735c201ec70d2b7123cf71ec7249673c7fb`
