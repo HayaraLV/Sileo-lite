@@ -30,6 +30,7 @@ enum TweakRuntimeError: LocalizedError {
     case entryPointMissing(String)
     case unreadableScript(String)
     case executionFailed(String)
+    case actionOnly
     case targetStopped
 
     var errorDescription: String? {
@@ -40,13 +41,16 @@ enum TweakRuntimeError: LocalizedError {
         case .entryPointMissing(let path): return "Installed entry point is missing: \(path)"
         case .unreadableScript(let reason): return "Cannot read the installed JavaScript: \(reason)"
         case .executionFailed(let reason): return "JavaScript runtime failed: \(reason)"
+        case .actionOnly: return "This is a one-shot action. Use Run instead of enabling it."
         case .targetStopped: return "The package manager stopped this tweak"
         }
     }
 }
 
 /// Runtime supervisor. One real `JSTweakEngine` (lara's JavaScriptCore bridge
-/// to SpringBoard RemoteCall) is kept per installed JavaScript package.
+/// to SpringBoard RemoteCall) is kept per enabled persistent JS package.
+/// One-shot actions use the same engine but release it immediately after the
+/// script finishes, and never mark the package as enabled.
 @MainActor
 final class TweakRuntimeManager: ObservableObject {
     static let shared = TweakRuntimeManager()
@@ -59,6 +63,7 @@ final class TweakRuntimeManager: ObservableObject {
     private init() {}
 
     func state(for packageID: String, manifest: TweakManifest) -> TweakRuntimeState {
+        if manifest.activation == .action { return states[packageID] ?? .stopped }
         if let state = states[packageID] { return state }
         switch manifest.runtime {
         case .javascript: return .stopped
@@ -67,6 +72,7 @@ final class TweakRuntimeManager: ObservableObject {
         }
     }
 
+    /// Starts (or restarts) a persistent JavaScript tweak.
     func start(_ package: InstalledPackage) async throws {
         guard package.manifest.runtime == .javascript else {
             if package.manifest.runtime.canInstall {
@@ -77,10 +83,61 @@ final class TweakRuntimeManager: ObservableObject {
             states[package.packageID] = .unsupported(message)
             throw TweakRuntimeError.unsupported(message)
         }
+        guard package.manifest.activation == .persistent else {
+            throw TweakRuntimeError.actionOnly
+        }
+        let engine = try await makeEngine(package)
+        #if !targetEnvironment(simulator)
+        engines[package.packageID] = engine
+        #endif
+        states[package.packageID] = .running
+        AppLog.shared.log(.success, .runtime, "Tweak enabled: \(package.name)",
+                          detail: "Package \(package.packageID) \(package.version)")
+    }
+
+    /// Runs a one-shot action exactly once. The engine, timers and JSContext
+    /// are destroyed before this method returns; the package's `enabled` flag
+    /// is intentionally untouched.
+    func runOnce(_ package: InstalledPackage) async throws {
+        guard package.manifest.runtime == .javascript else {
+            throw TweakRuntimeError.unsupported(package.manifest.runtime.installSupport)
+        }
+        guard package.manifest.activation == .action else {
+            throw TweakRuntimeError.unsupported("This tweak is persistent; use its toggle instead of Run.")
+        }
+        #if !targetEnvironment(simulator)
+        if let existing = engines.removeValue(forKey: package.packageID) {
+            await stopEngine(existing, packageID: package.packageID)
+        }
+        #endif
+        let engine = try await makeEngine(package)
+        states[package.packageID] = .running
+        AppLog.shared.log(.info, .runtime, "Running one-shot action: \(package.name)")
+        #if !targetEnvironment(simulator)
+        await stopEngine(engine, packageID: package.packageID)
+        #endif
+        states[package.packageID] = .stopped
+        AppLog.shared.log(.success, .runtime, "One-shot action finished: \(package.name)")
+    }
+
+    func stop(packageID: String, name: String? = nil) async {
         #if targetEnvironment(simulator)
-        states[package.packageID] = .unsupported(TweakRuntimeError.simulator.localizedDescription)
-        throw TweakRuntimeError.simulator
+        states[packageID] = .stopped
         #else
+        guard let engine = engines.removeValue(forKey: packageID) else {
+            states[packageID] = .stopped
+            return
+        }
+        await stopEngine(engine, packageID: packageID)
+        AppLog.shared.log(.info, .runtime, "Tweak stopped\(name.map { ": \($0)" } ?? "")")
+        #endif
+    }
+
+    #if !targetEnvironment(simulator)
+    /// Creates, validates and executes the real JavaScriptCore engine. The
+    /// caller decides whether the returned engine stays installed (persistent)
+    /// or is stopped immediately (one-shot action).
+    private func makeEngine(_ package: InstalledPackage) async throws -> JSTweakEngine {
         guard RemoteCallBridge.shared.state == .connected, KernelRWBridge.shared.state == .ready else {
             states[package.packageID] = .failed(TweakRuntimeError.remoteNotConnected.localizedDescription)
             throw TweakRuntimeError.remoteNotConnected
@@ -118,26 +175,9 @@ final class TweakRuntimeManager: ObservableObject {
             states[package.packageID] = .failed("JavaScriptCore reported an execution error")
             throw TweakRuntimeError.executionFailed("JavaScriptCore reported an execution error; inspect Logs for the exception")
         }
-        engines[package.packageID] = engine
-        states[package.packageID] = .running
-        AppLog.shared.log(.success, .runtime, "Tweak enabled: \(package.name)", detail: "Package \(package.packageID) \(package.version)")
-        #endif
+        return engine
     }
 
-    func stop(packageID: String, name: String? = nil) async {
-        #if targetEnvironment(simulator)
-        states[packageID] = .stopped
-        #else
-        guard let engine = engines.removeValue(forKey: packageID) else {
-            states[packageID] = .stopped
-            return
-        }
-        await stopEngine(engine, packageID: packageID)
-        AppLog.shared.log(.info, .runtime, "Tweak stopped\(name.map { ": \($0)" } ?? "")")
-        #endif
-    }
-
-    #if !targetEnvironment(simulator)
     private func stopEngine(_ engine: JSTweakEngine, packageID: String) async {
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             engine.stop {
@@ -146,16 +186,22 @@ final class TweakRuntimeManager: ObservableObject {
         }
         states[packageID] = .stopped
     }
+    #else
+    private func makeEngine(_ package: InstalledPackage) async throws -> JSTweakEngine {
+        states[package.packageID] = .unsupported(TweakRuntimeError.simulator.localizedDescription)
+        throw TweakRuntimeError.simulator
+    }
     #endif
 
     func stopAll(enabled: [InstalledPackage]) async {
-        for package in enabled where package.enabled {
+        for package in enabled where package.enabled && package.manifest.activation == .persistent {
             await stop(packageID: package.packageID, name: package.name)
         }
     }
 
-    /// Called after an explicit RemoteCall reconnection to restore tweaks the
-    /// user had previously enabled. Failures stay visible per package.
+    /// Called after an explicit RemoteCall reconnection to restore persistent
+    /// tweaks the user had previously enabled. One-shot actions are never
+    /// replayed automatically. Failures stay visible per package.
     func restoreEnabledTweaks(_ installed: [InstalledPackage]) async {
         #if targetEnvironment(simulator)
         for package in installed where package.manifest.runtime == .javascript {
@@ -163,7 +209,10 @@ final class TweakRuntimeManager: ObservableObject {
         }
         #else
         guard RemoteCallBridge.shared.state == .connected else { return }
-        for package in installed where package.enabled && package.manifest.runtime == .javascript {
+        for package in installed
+            where package.enabled
+                && package.manifest.runtime == .javascript
+                && package.manifest.activation == .persistent {
             if engines[package.packageID] != nil { continue }
             do { try await start(package) }
             catch {
@@ -182,7 +231,11 @@ final class TweakRuntimeManager: ObservableObject {
             case .nativeLibrary, .springBoardExtension, .unknown:
                 states[package.packageID] = .unsupported(package.manifest.runtime.installSupport)
             case .javascript:
-                if !package.enabled, states[package.packageID] == nil { states[package.packageID] = .stopped }
+                if package.manifest.activation == .action {
+                    if states[package.packageID] == nil { states[package.packageID] = .stopped }
+                } else if !package.enabled && states[package.packageID] == nil {
+                    states[package.packageID] = .stopped
+                }
             }
         }
     }

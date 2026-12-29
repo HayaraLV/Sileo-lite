@@ -36,6 +36,7 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
 
     private var navBarShareButtonItem: UIBarButtonItem?
     private var navBarDownloadButtonItem: UIBarButtonItem?
+    private var navBarChangeButtonItem: UIBarButtonItem?
 
     private var depictionView: DepictionBaseView?
     private var depictionFooterView: DepictionBaseView?
@@ -205,6 +206,33 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
     @objc func updateSileoColors() {
         packageName.textColor = .sileoLabel
     }
+
+    /// Shows the direct configuration entry point for any installed
+    /// Sileo-lite JavaScript tweak that declares configurable fields. This is
+    /// generic: Gravity, color tweaks and future packages all use it.
+    private func updateRightBarButtons() {
+        var items: [UIBarButtonItem] = []
+        let shareVisible = (shareButton?.alpha ?? 1) > 0
+        if shareVisible {
+            if let share = navBarShareButtonItem { items.append(share) }
+        } else if let download = navBarDownloadButtonItem {
+            items.append(download)
+        }
+        if let change = navBarChangeButtonItem { items.append(change) }
+        navigationItem.rightBarButtonItems = items
+    }
+
+    @objc private func openTweakConfiguration() {
+        guard let packageID = package?.package,
+              let installed = compatMain({ AppModel.shared.installedPackage(for: packageID) }),
+              !installed.manifest.config.isEmpty else { return }
+        let controller = SileoConfigViewController(packageID: packageID)
+        if let navigationController {
+            navigationController.pushViewController(controller, animated: true)
+        } else {
+            present(SileoNavigationController(rootViewController: controller), animated: true)
+        }
+    }
     
     @objc func reloadData() {
         guard Thread.current.isMainThread else {
@@ -230,6 +258,19 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
 
         let installedPackage = PackageListManager.shared.installedPackage(identifier: package.package)
         self.installedPackage = installedPackage
+        let sileoInstalled = compatMain { AppModel.shared.installedPackage(for: package.package) }
+        if let sileoInstalled, sileoInstalled.manifest.runtime == .javascript,
+           !sileoInstalled.manifest.config.isEmpty {
+            if navBarChangeButtonItem == nil {
+                let change = UIBarButtonItem(title: "Change", style: .plain,
+                                             target: self, action: #selector(openTweakConfiguration))
+                change.accessibilityIdentifier = "package-change-config"
+                navBarChangeButtonItem = change
+            }
+        } else {
+            navBarChangeButtonItem = nil
+        }
+        updateRightBarButtons()
 
         packageName.text = package.name
         packageAuthor.text = package.author?.name ?? ""
@@ -448,14 +489,7 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
             }
             self.navBarDownloadButton?.customAlpha = self.packageNavBarIconView?.alpha ?? 0
 
-            if let navBarDownloadButtonItem = self.navBarDownloadButtonItem,
-                let navBarShareButtonItem = self.navBarShareButtonItem {
-                if (self.shareButton?.alpha ?? 0) > 0 {
-                    self.navigationItem.rightBarButtonItems = [navBarShareButtonItem]
-                } else {
-                    self.navigationItem.rightBarButtonItems = [navBarDownloadButtonItem]
-                }
-            }
+            self.updateRightBarButtons()
         }
 
         scrollView.scrollIndicatorInsets.top = max(headerBounds.maxY - scrollView.contentOffset.y, self.view.safeAreaInsets.top)
@@ -641,7 +675,14 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
             }
             sharePopup.addAction(inspect)
         }
-        if let package = self.package, compatMain({ AppModel.shared.installedPackage(for: package.package) }) != nil {
+        if let package = self.package,
+           let sileoInstalled = compatMain({ AppModel.shared.installedPackage(for: package.package) }) {
+            if !sileoInstalled.manifest.config.isEmpty {
+                let change = UIAlertAction(title: "Change Configuration", style: .default) { _ in
+                    self.openTweakConfiguration()
+                }
+                sharePopup.addAction(change)
+            }
             let options = UIAlertAction(title: "Sileo-lite Options", style: .default) { _ in
                 let vc = SileoLitePackageOptionsController(packageID: package.package)
                 if let nav = self.navigationController { nav.pushViewController(vc, animated: true) }

@@ -184,6 +184,11 @@ enum TweakSandbox {
         function r_msg2_main(target, sel, a, b, c, d) { __record("r_msg2_main", String(sel)); return "0x0"; }
         function r_nsstr(value) { __record("r_nsstr", String(value)); return "0x3000"; }
         function dz_zero_system_file_page(path, offset) { __record("dz_zero_system_file_page", String(path)); throw new Error("SILEO_SANDBOX_DENIED: VFS page mutation is unavailable in the simulator"); }
+        function on_cleanup(fn) { __record("on_cleanup", "callback"); return typeof fn === "function"; }
+        function sileo_gravity_apply(options) { __record("sileo_gravity_apply", "mock"); return true; }
+        function sileo_gravity_update(angle, magnitude) { __record("sileo_gravity_update", "mock"); return true; }
+        function sileo_gravity_explode(force) { __record("sileo_gravity_explode", "mock"); return true; }
+        function sileo_gravity_stop() { __record("sileo_gravity_stop", "mock"); return true; }
         """
     }
 

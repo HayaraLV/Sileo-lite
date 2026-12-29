@@ -1,4 +1,5 @@
 import XCTest
+import UIKit
 @testable import Sileo_lite
 
 private final class LiveLogBox: @unchecked Sendable {
@@ -80,7 +81,7 @@ final class LiveTweakDemoTests: XCTestCase {
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             engine.stop { continuation.resume() }
         }
-        await remote.disconnect(keepEngine: true)
+        await remote.teardownForLifecycle(reason: "live test")
     }
 
     @MainActor
@@ -141,6 +142,142 @@ final class LiveTweakDemoTests: XCTestCase {
         await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
             engine.stop { continuation.resume() }
         }
-        await remote.disconnect(keepEngine: true)
+        await remote.teardownForLifecycle(reason: "live test")
+    }
+
+    /// Exercises the exact methods used by the app delegate when iOS
+    /// backgrounds/foregrounds Sileo-lite. The kernel carrier must survive a
+    /// background cycle while RemoteCall is destroyed and reattached.
+    @MainActor
+    func testLiveBackgroundCycleKeepsKernelAndRestoresRemoteCall() async throws {
+        guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
+            throw XCTSkip("Set SILEO_LIVE_TWEAK_DEMO=1 to run the live device demo")
+        }
+        let kernel = KernelRWBridge.shared
+        await kernel.initializeKernelRW()
+        guard kernel.state == .ready else {
+            XCTFail("Kernel R/W did not initialize: \(kernel.errorMessage ?? kernel.statusMessage)")
+            return
+        }
+        let remote = RemoteCallBridge.shared
+        let connected = await remote.connect()
+        XCTAssertTrue(connected, "RemoteCall did not attach: \(remote.lastError ?? "unknown error")")
+        guard connected else { return }
+
+        await AppModel.shared.handleAppDidEnterBackground()
+        XCTAssertEqual(kernel.state, .ready)
+        XCTAssertEqual(remote.state, .disconnected)
+        XCTAssertTrue(laramgr.shared.dsready)
+        AppLog.shared.log(.info, .runtime, "[LiveLifecycle] background teardown confirmed")
+
+        await AppModel.shared.handleAppDidBecomeActive()
+        XCTAssertEqual(kernel.state, .ready)
+        XCTAssertEqual(remote.state, .connected)
+        XCTAssertTrue(laramgr.shared.dsready)
+        AppLog.shared.log(.info, .runtime, "[LiveLifecycle] foreground RemoteCall confirmed")
+
+        await remote.teardownForLifecycle(reason: "live lifecycle test")
+    }
+
+    /// Runs the same bridge/cleanup sequence as the bundled Gravity tweak:
+    /// JavaScriptCore → native Gravity Lite → real SpringBoard physics.
+    @MainActor
+    func testLiveGravityAppliesAndRestoresThroughJSBridge() async throws {
+        guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
+            throw XCTSkip("Set SILEO_LIVE_TWEAK_DEMO=1 to run the live device demo")
+        }
+        let kernel = KernelRWBridge.shared
+        await kernel.initializeKernelRW()
+        guard kernel.state == .ready else {
+            XCTFail("Kernel R/W did not initialize: \(kernel.errorMessage ?? kernel.statusMessage)")
+            return
+        }
+        let remote = RemoteCallBridge.shared
+        let connected = await remote.connect()
+        XCTAssertTrue(connected, "RemoteCall did not attach: \(remote.lastError ?? "unknown error")")
+        guard connected else { return }
+
+        let script = """
+        (() => {
+          var applied = sileo_gravity_apply({
+            includeDock: false,
+            allowsRotation: true,
+            magnitude: 1.0,
+            bounce: 0.25,
+            friction: 0.1,
+            resistance: 0.0,
+            angularResistance: 0.0,
+            explosionForce: 0.5
+          });
+          log("LIVE_GRAVITY_APPLY=" + applied);
+          if (applied) {
+            on_cleanup(function() {
+              log("LIVE_GRAVITY_STOP=" + sileo_gravity_stop());
+            });
+          }
+        })();
+        """
+        let logs = LiveLogBox()
+        let engine = JSTweakEngine(label: "live-gravity-test")
+        engine.setLogHandler { message in
+            logs.append(message)
+            AppLog.shared.log(.info, .runtime, "[LiveGravity] \(message)")
+        }
+        let runOK: Bool = await withCheckedContinuation { continuation in
+            engine.run(script: script, name: "GravityDemo", values: [:]) { ok in
+                continuation.resume(returning: ok)
+            }
+        }
+        XCTAssertTrue(runOK, "JavaScriptCore rejected the Gravity test script")
+        XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("LIVE_GRAVITY_APPLY=true") }),
+                      "Gravity did not apply:\n\(logs.snapshot().joined(separator: "\n"))")
+        try await Task.sleep(nanoseconds: 3_000_000_000)
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            engine.stop { continuation.resume() }
+        }
+        XCTAssertTrue(logs.snapshot().contains(where: { $0.contains("LIVE_GRAVITY_STOP=true") }),
+                      "Gravity cleanup did not run:\n\(logs.snapshot().joined(separator: "\n"))")
+        await remote.teardownForLifecycle(reason: "live gravity test")
+    }
+
+    /// Destructive opt-in check of the original repeat path: prepare a live
+    /// kernel/RemoteCall session, tear it down through the confirmed respring
+    /// path, and show the real lara WebKit pressure payload. xcodebuild may
+    /// lose its runner connection if SpringBoard actually restarts; the device
+    /// log and systemCrashLogs are authoritative for that run.
+    @MainActor
+    func testLiveRespringTearsDownBeforeShowingPayload() async throws {
+        guard ProcessInfo.processInfo.environment["SILEO_LIVE_TWEAK_DEMO"] == "1" else {
+            throw XCTSkip("Set SILEO_LIVE_TWEAK_DEMO=1 to run the live device demo")
+        }
+        let kernel = KernelRWBridge.shared
+        await kernel.initializeKernelRW()
+        guard kernel.state == .ready else {
+            XCTFail("Kernel R/W did not initialize: \(kernel.errorMessage ?? kernel.statusMessage)")
+            return
+        }
+        let remote = RemoteCallBridge.shared
+        let connected = await remote.connect()
+        XCTAssertTrue(connected, "RemoteCall did not attach: \(remote.lastError ?? "unknown error")")
+        guard connected else { return }
+
+        let ok = await AppModel.shared.performConfirmedRespring()
+        XCTAssertTrue(ok)
+        XCTAssertNil(laramgr.shared.sbProc)
+        XCTAssertFalse(laramgr.shared.dsready)
+        AppLog.shared.log(.warning, .runtime, "[LiveRespring] teardown complete; showing WebKit payload")
+
+        guard let root = (UIApplication.shared.delegate as? SileoLiteAppDelegate)?.window?.rootViewController else {
+            XCTFail("Test host has no root view controller to present the respring payload")
+            return
+        }
+        let payload = SileoRespringViewController()
+        payload.modalPresentationStyle = .fullScreen
+        root.present(payload, animated: false)
+        try await Task.sleep(nanoseconds: 15_000_000_000)
+        AppLog.shared.log(.warning, .runtime, "[LiveRespring] payload observation window ended")
+        if payload.presentingViewController != nil {
+            root.dismiss(animated: false)
+        }
     }
 }

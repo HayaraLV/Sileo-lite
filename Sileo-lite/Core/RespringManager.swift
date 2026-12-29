@@ -44,7 +44,7 @@ final class RespringManager: ObservableObject {
         statusMessage = "Stopping tweaks and releasing RemoteCall before respring…"
         AppLog.shared.log(.info, .policy, "User confirmed respring; preparing orderly teardown")
         await TweakRuntimeManager.shared.stopAll(enabled: installed)
-        await RemoteCallBridge.shared.disconnect(keepEngine: true)
+        await RemoteCallBridge.shared.teardownForLifecycle(reason: "respring")
         isPreparing = false
         showRespring = true
         statusMessage = "Respring payload presented. Success depends on SpringBoard accepting the pressure mechanism from lara."

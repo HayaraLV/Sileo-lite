@@ -14,9 +14,12 @@ AppModel (@MainActor) ── AppLog (JSONL + in-memory)
       │        ├─ TweakSandbox: JSContext + mock API + лимит шагов
       │        └─ journal/staging/backup → атомарный commit, rollback
       ├─ TweakRuntimeManager ─ JSTweakEngine (lara) → RemoteCall → SpringBoard
+      │        ├─ activation persistent/action + on_cleanup
+      │        └─ SileoLiteGravity ─ CHGravityLite C → SpringBoard physics
       ├─ KernelRWBridge ─ ds_run / ds_* (libkrw lara-f2), RemoteProfileUpdater
       ├─ RemoteCallBridge ─ RemoteCall + сериализованная очередь
       ├─ RespringManager ─ WebKit payload из lara (только явное согласие)
+      ├─ SileoLiteLibrary ─ URLSession → GitHub Pages welcome.json/library.json
       └─ DiagnosticsCenter ─ реальные состояния подсистем
 ```
 
@@ -27,6 +30,14 @@ AppModel (@MainActor) ── AppLog (JSONL + in-memory)
 - `KernelRWBridge` не выставляет Ready до `ds_run() == 0 && ds_is_ready()`.
 - `RemoteCallBridge` не выставляет Connected без реального `RemoteCall(process:)` и последующего `getpid`.
 - Ошибки, отсутствие signed profile, неподходящий билд или сеть отражаются как ошибочные/недоступные состояния.
+
+В цель также входят `CHGravityLite.m`, `CHRemote.m` и `CHViewWalk.m` из upstream lara: это RemoteCall-only порт Gravity, который использует `CHRemote` вместо собственного exploit. `SileoLiteGravity.swift` привязывает C-слой к текущему `sbProc`, сериализует вызовы через `cyRemoteLock` и вызывается из JS bridge `sileo_gravity_*`. Перед destruction RemoteCall lifecycle вызывает `stopIfActive()` и освобождает C-указатель. Cleanup JS может вызвать `sileo_gravity_stop()` штатно.
+
+### Lifecycle
+
+`laramgr` хранит generation, cleanup queue и флаги teardown/background. `AppModel.handleAppDidEnterBackground()` сначала останавливает persistent-твики (это запускает их `on_cleanup`), затем уничтожает RemoteCall и вызывает `ds_suspend_carrier()`. При foreground `handleAppDidBecomeActive()` вызывает `ds_resume_carrier()`, пересоздаёт RemoteCall только если он был подключён, и восстанавливает enabled persistent-твики; `ds_run()` не повторяется. `teardownForLifecycle()` (respring/background во время init) делает `RemoteCall.destroy → ds_fini`. `applicationWillTerminate` вызывает синхронный `terminateForLifecycle()`. Это закрывает утечку synthetic SpringBoard worker/socket carrier, которая приводила к `sbflush` panic после закрытия приложения.
+
+`JSTweakEngine.stop` инвентаризует `on_cleanup` callbacks, разрешает bridge-вызовы только на время cleanup и затем освобождает JSContext. Для one-shot действия `TweakRuntimeManager.runOnce` создаёт engine, выполняет скрипт и сразу его останавливает, не меняя `enabled`.
 
 ## Пакетный формат Sileo-lite
 
@@ -54,10 +65,14 @@ Manifest задаёт id/version/name/runtime/entryPoint/config/permissions/minI
 
 ## Песочница и JS
 
-Парсер Esprima 4.0.1 (vendored, лицензия рядом) строит настоящее AST; анализ идёт по вызовам, селекторам, циклам, таймерам, try/throw и динамическим вызовам. Runtime Simulation выполняет инструментированный скрипт в отдельном JSContext с mock-реализациями `log`, `r_pref_*`, `r_class/sel/responds/nsstr`, `r_msg2`, таймерами и запрещённым `dz_zero_system_file_page`. Доступа к C-мосту, RemoteCall, libkrw, VFS или файлам в этом контексте нет. Лимит шагов ограничивает циклы/рекурсию; жёсткой ОС-изоляции памяти и отдельного процесса нет — это явно показывается в UI.
+Парсер Esprima 4.0.1 (vendored, лицензия рядом) строит настоящее AST; анализ идёт по вызовам, селекторам, циклам, таймерам, try/throw и динамическим вызовам. Runtime Simulation выполняет инструментированный скрипт в отдельном JSContext с mock-реализациями `log`, `r_pref_*`, `r_class/sel/responds/nsstr`, `r_msg2`, таймерами, `on_cleanup`/`sileo_gravity_*` и запрещённым `dz_zero_system_file_page`. Доступа к реальному RemoteCall, libkrw, VFS или файлам в этом контексте нет; Gravity mock только подтверждает контракт вызова. Лимит шагов ограничивает циклы/рекурсию; жёсткой ОС-изоляции памяти и отдельного процесса нет — это явно показывается в UI.
 
 ## Интерфейс
 
-Активное приложение стартует с `SileoLiteAppDelegate` и оригинального `Main.storyboard`: Featured, Sources, Installed/Packages, Search, Package Details, Downloads/попап, Settings. News заменён на вкладку **Runtime** (`SileoLiteHubViewController`) с установленными JS-твиками, live-статусами Kernel R/W/RemoteCall, единым запуском рантайма и встроенными демо-`.deb`. Все контроллеры и XIB взяты из `SileoUIKit/UI`; оригинальный backend не компилируется. `SileoCompat` подменяет модели и менеджеры Sileo на `AppModel`, `PackageManager`, `RepositoryManager`, `TweakRuntimeManager`, `KernelRWBridge` и `RemoteCallBridge`.
+Активное приложение стартует с `SileoLiteAppDelegate` и оригинального `Main.storyboard`: Featured, Sources, Installed/Packages, Search, Package Details, Downloads/попап, Settings. News заменён на вкладку **Runtime** (`SileoLiteHubViewController`) с установленными JS-твиками, live-статусами Kernel R/W/RemoteCall, единым запуском рантайма и встроенными демо-`.deb`. Runtime содержит только три секции; System Console, Logs и Security & Install Policy остаются в Settings. Все контроллеры и XIB взяты из `SileoUIKit/UI`; оригинальный backend не компилируется. `SileoCompat` подменяет модели и менеджеры Sileo на `AppModel`, `PackageManager`, `RepositoryManager`, `TweakRuntimeManager`, `KernelRWBridge` и `RemoteCallBridge`.
 
-В Settings добавлен раздел `Sileo-lite`: Import Local .deb…, System Console (реальные состояния Kernel R/W, RemoteCall, подписанного профиля, диагностика и respring), Logs, Security & Install Policy, Package Queue. В пакетном меню — Security & Sandbox и Options установленного пакета. `SileoTeamViewController` больше не обращается к `sileo-team.json`: он показывает встроенный `SileoCredits` и полный текст acknowledgements через оригинальный `LicenseViewController`. Видимые надписи Sileo заменены на Sileo-lite; внутренние имена классов оставлены для совместимости. Прежний SwiftUI-интерфейс лежит в `LegacyUI_SwiftUI` и в цель не входит.
+При холодном запуске (вне XCTest и если не открыт `.deb`) показывается `SileoLiteWelcomeViewController`: он асинхронно загружает `welcome.json` и `library.json` с зашитого в приложение HTTPS-хоста `hayaralv.github.io/Sileo-lite/`, показывает greeting и первые пять пакетов. Remote URL не может перенаправить приложение на другой хост; устанавливать пакеты с этого экрана нельзя. Без сети используется локальный fallback. Welcome не запускает kernel и не блокирует его.
+
+Пакетная карточка `PackageViewController` получает кнопку **Change**, если установленный пакет имеет непустой `config`; из неё открывается общий `SileoConfigViewController`. Цветовые поля используют системный `UIColorWell`, остальные типы — существующие toggles/sliders/text/pickers. Это работает для любых будущих твиков, а не только для демо.
+
+В Settings добавлен раздел `Sileo-lite`: Import Local .deb…, System Console (реальные состояния Kernel R/W, RemoteCall, подписанного профиля, диагностика и respring), Logs, Security & Install Policy, Package Queue. В пакетном меню — Security & Sandbox, Change Configuration для установленных пакетов с config и Options (runtime switch/Run, конфигурация, отчёт проверки). `SileoTeamViewController` больше не обращается к `sileo-team.json`: он показывает встроенный `SileoCredits` и полный текст acknowledgements через оригинальный `LicenseViewController`. Видимые надписи Sileo заменены на Sileo-lite; внутренние имена классов оставлены для совместимости. Прежний SwiftUI-интерфейс лежит в `LegacyUI_SwiftUI` и в цель не входит.

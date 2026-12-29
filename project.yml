@@ -24,7 +24,7 @@ settings:
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     GENERATE_INFOPLIST_FILE: NO
-    CURRENT_PROJECT_VERSION: 1
+    CURRENT_PROJECT_VERSION: 2
     MARKETING_VERSION: 0.0.1
     ENABLE_PREVIEWS: YES
     STRING_CATALOG_GENERATE_SYMBOLS: YES
@@ -82,6 +82,9 @@ targets:
         buildPhase: resources
       - path: Sileo-lite/Engine/lara/kexploit
       - path: Sileo-lite/Engine/lara/classes/RemoteProfileUpdater.swift
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHRemote.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHViewWalk.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHGravityLite.m
       - path: Sileo-lite/Engine/lara/views/tweaks/cyanide/tools/JSTweakEngine.swift
       - path: Sileo-lite/Engine/lara/views/tweaks/cyanide/tools/JSTweakParams.swift
       - path: Sileo-lite/Engine/lara/views/other/respring.swift
@@ -114,6 +117,7 @@ targets:
           - "$(SRCROOT)/Sileo-lite/Engine/lara/headers"
           - "$(SRCROOT)/Sileo-lite/Engine/lara/lib/choma"
           - "$(SRCROOT)/Sileo-lite/Engine/lara/kexploit"
+          - "$(SRCROOT)/Sileo-lite/Engine/lara/classes/cyanide_home"
           - "$(SRCROOT)/Sileo-lite/Engine/lara/kexploit/pe"
           - "$(SRCROOT)/Sileo-lite/Engine/lara/kexploit/TaskRop"
         LIBRARY_SEARCH_PATHS:

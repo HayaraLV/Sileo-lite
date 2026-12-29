@@ -288,6 +288,16 @@ enum ConfigFieldType: String, Codable, Sendable {
     case toggle, text, color, slider, number, picker
 }
 
+/// How Sileo-lite presents a JavaScript tweak in Runtime.
+///
+/// `persistent` keeps a running instance and exposes an on/off switch.
+/// `action` runs the script once on demand (for example, opening a URL) and
+/// never leaves an engine or an enabled flag behind.
+enum TweakActivationMode: String, Codable, Sendable {
+    case persistent
+    case action
+}
+
 struct ConfigField: Identifiable, Codable, Hashable, Sendable {
     let key: String
     let title: String
@@ -315,6 +325,7 @@ struct TweakManifest: Codable, Hashable, Sendable {
     let author: String
     let summary: String
     let runtime: TweakRuntimeKind
+    let activation: TweakActivationMode
     let entryPoint: String?
     let minIOS: String?
     let architectures: [String]
@@ -322,16 +333,18 @@ struct TweakManifest: Codable, Hashable, Sendable {
     let config: [ConfigField]
 
     enum CodingKeys: String, CodingKey {
-        case schemaVersion, id, name, version, author, summary, description, runtime
+        case schemaVersion, id, name, version, author, summary, description, runtime, activation
         case entryPoint, minIOS, architectures, permissions, config
     }
 
     init(schemaVersion: Int = 1, id: String, name: String, version: String, author: String,
-         summary: String, runtime: TweakRuntimeKind, entryPoint: String? = nil,
+         summary: String, runtime: TweakRuntimeKind, activation: TweakActivationMode = .persistent,
+         entryPoint: String? = nil,
          minIOS: String? = nil, architectures: [String] = ["iphoneos-arm64", "all"],
          permissions: [String] = [], config: [ConfigField] = []) {
         self.schemaVersion = schemaVersion; self.id = id; self.name = name; self.version = version
-        self.author = author; self.summary = summary; self.runtime = runtime; self.entryPoint = entryPoint
+        self.author = author; self.summary = summary; self.runtime = runtime
+        self.activation = activation; self.entryPoint = entryPoint
         self.minIOS = minIOS; self.architectures = architectures; self.permissions = permissions; self.config = config
     }
 
@@ -345,6 +358,8 @@ struct TweakManifest: Codable, Hashable, Sendable {
         summary = try c.decodeIfPresent(String.self, forKey: .summary)
             ?? (try c.decodeIfPresent(String.self, forKey: .description)) ?? ""
         runtime = TweakRuntimeKind(rawValue: try c.decodeIfPresent(String.self, forKey: .runtime) ?? "unknown") ?? .unknown
+        let activationRaw = try c.decodeIfPresent(String.self, forKey: .activation) ?? TweakActivationMode.persistent.rawValue
+        activation = TweakActivationMode(rawValue: activationRaw) ?? .persistent
         entryPoint = try c.decodeIfPresent(String.self, forKey: .entryPoint)
         minIOS = try c.decodeIfPresent(String.self, forKey: .minIOS)
         architectures = try c.decodeIfPresent([String].self, forKey: .architectures) ?? ["iphoneos-arm64", "all"]
@@ -358,6 +373,7 @@ struct TweakManifest: Codable, Hashable, Sendable {
         try c.encode(id, forKey: .id); try c.encode(name, forKey: .name)
         try c.encode(version, forKey: .version); try c.encode(author, forKey: .author)
         try c.encode(summary, forKey: .summary); try c.encode(runtime, forKey: .runtime)
+        try c.encode(activation, forKey: .activation)
         try c.encodeIfPresent(entryPoint, forKey: .entryPoint)
         try c.encodeIfPresent(minIOS, forKey: .minIOS)
         try c.encode(architectures, forKey: .architectures)

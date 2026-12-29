@@ -5,6 +5,10 @@ final class SileoLiteTweakSwitch: UISwitch {
     var packageID = ""
 }
 
+final class SileoLiteTweakRunButton: UIButton {
+    var packageID = ""
+}
+
 /// Replaces the unused remote News tab with Sileo-lite's local runtime bar.
 @MainActor
 enum SileoLiteRuntimeTab {
@@ -36,9 +40,34 @@ enum SileoLiteRuntimeTab {
 final class SileoLiteHubViewController: SileoTableViewController {
     private var cancellables = Set<AnyCancellable>()
     private var pendingToggles: [String: Bool] = [:]
-    private var pendingEnableAfterRuntime: String?
+    private var pendingActionRuns: Set<String> = []
+    private enum PendingRuntimeOperation {
+        case enable(String)
+        case run(String)
+    }
+    private var pendingRuntimeOperation: PendingRuntimeOperation?
     private var startingRuntime = false
     private var reloadScheduled = false
+
+    private struct DemoPackage {
+        let id: String
+        let title: String
+        let detail: String
+        let resource: String
+        let version: String
+    }
+
+    private static let demoPackages: [DemoPackage] = [
+        .init(id: "com.hayaralv.demo.openapp", title: "Demo: Open Settings",
+              detail: "One-shot: opens Settings through SpringBoard UIApplication.openURL:options:completionHandler:. The URL is configurable.",
+              resource: "DemoOpenApp-1.2.0", version: "1.2.0"),
+        .init(id: "com.hayaralv.demo.opensafari", title: "Demo: Open Safari",
+              detail: "One-shot: opens the project page in Safari through SpringBoard. The URL is configurable.",
+              resource: "DemoOpenSafari-1.2.0", version: "1.2.0"),
+        .init(id: "com.hayaralv.demo.gravity", title: "Demo: Gravity",
+              detail: "Persistent visual tweak: real SpringBoard physics for Home Screen icons. Magnitude, bounce, friction and dock inclusion are configurable.",
+              resource: "DemoGravity-1.0.0", version: "1.0.0")
+    ]
 
     private var installedJS: [InstalledPackage] {
         compatMain { AppModel.shared.installed.filter { $0.manifest.runtime == .javascript } }
@@ -100,19 +129,18 @@ final class SileoLiteHubViewController: SileoTableViewController {
         tableView.separatorColor = .sileoSeparatorColor
     }
 
-    override func numberOfSections(in tableView: UITableView) -> Int { 4 }
+    override func numberOfSections(in tableView: UITableView) -> Int { 3 }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch section {
         case 0: return max(installedJS.count, 1)
         case 1: return 3
-        case 2: return 2
-        default: return 4
+        default: return 3
         }
     }
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        ["Installed JS Tweaks", "Kernel R/W & RemoteCall", "Demo .deb Tweaks", "Local Packages & Tools"][section]
+        ["Installed JS Tweaks", "Kernel R/W & RemoteCall", "Bundled Demo Tweaks"][section]
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
@@ -122,9 +150,9 @@ final class SileoLiteHubViewController: SileoTableViewController {
                 return "No JavaScript tweaks installed yet. Import a local .deb or install one of the bundled demo .deb packages below. New packages start disabled."
             }
             if runtimeReady {
-                return "Toggles start the real JavaScriptCore → RemoteCall runtime inside SpringBoard. Tap a tweak name for configuration and verification."
+                return "Switches keep persistent tweaks running; Run buttons execute one-shot actions once. Tap a tweak name for configuration and verification."
             }
-            return "Toggling a tweak on while the runtime is stopped offers to start Kernel R/W and RemoteCall first. No exploit runs until you confirm."
+            return "Starting a tweak while the runtime is stopped offers to initialize Kernel R/W and RemoteCall first. No exploit runs until you confirm."
         case 1:
             if runtimeBusy {
                 return "Preparing runtime. Progress updates live above and continues if you leave this screen."
@@ -137,9 +165,9 @@ final class SileoLiteHubViewController: SileoTableViewController {
             }
             return "Start Runtime runs lara's real ds_run() and attaches to SpringBoard with RemoteCall after one confirmation. Nothing runs automatically at launch."
         case 2:
-            return "These .deb files are bundled with Sileo-lite. Each still goes through local review, SHA-256/manifest checks, static analysis and explicit installation, then appears in Installed JS Tweaks."
+            return "Bundled .deb packages still go through local review, SHA-256/manifest checks, static analysis and explicit installation. The growing library lives at hayaralv.github.io/Sileo-lite/."
         default:
-            return "Local .deb files are verified and installed only inside Sileo-lite's managed container. Maintainer scripts are never executed."
+            return nil
         }
     }
 
@@ -147,15 +175,22 @@ final class SileoLiteHubViewController: SileoTableViewController {
         switch indexPath.section {
         case 0: return tweakCell(indexPath)
         case 1: return runtimeCell(indexPath)
-        case 2: return demoCell(indexPath)
-        default: return toolsCell(indexPath)
+        default: return demoCell(indexPath)
         }
+    }
+
+    override func tableView(_ tableView: UITableView, willDisplayFooterView view: UIView, forSection section: Int) {
+        // The stock theme's header color is intentionally translucent and is
+        // unreadable for the live status footers in this compact screen.
+        (view as? UITableViewHeaderFooterView)?.textLabel?.textColor = .sileoLabel
     }
 
     private func baseCell() -> SileoTableViewCell {
         let cell = SileoTableViewCell(style: .subtitle, reuseIdentifier: nil)
         cell.textLabel?.textColor = .sileoLabel
-        cell.detailTextLabel?.textColor = .sileoHeaderColor
+        // Runtime shows live kernel/RemoteCall state. Full label color keeps
+        // it readable in every Sileo theme; headerColor is too translucent.
+        cell.detailTextLabel?.textColor = .sileoLabel
         cell.detailTextLabel?.numberOfLines = 0
         cell.backgroundColor = .clear
         return cell
@@ -188,21 +223,48 @@ final class SileoLiteHubViewController: SileoTableViewController {
         let runtimeState = TweakRuntimeManager.shared.state(for: package.packageID, manifest: package.manifest)
         cell.textLabel?.text = package.name
         cell.accessibilityIdentifier = "hub-tweak-\(package.packageID)"
-        if let pending = pendingToggles[package.packageID] {
+        if package.manifest.activation == .action, pendingActionRuns.contains(package.packageID) {
+            cell.detailTextLabel?.text = "Running one-shot action…\nThe engine is released immediately afterwards."
+            cell.accessoryView = spinner()
+            cell.selectionStyle = .none
+        } else if package.manifest.activation == .action,
+                  startingRuntime, case .run(let waitingID) = pendingRuntimeOperation,
+                  waitingID == package.packageID {
+            cell.detailTextLabel?.text = "Waiting for Kernel R/W and RemoteCall…"
+            cell.accessoryView = spinner()
+            cell.selectionStyle = .none
+        } else if let pending = pendingToggles[package.packageID] {
             cell.detailTextLabel?.text = pending
                 ? "Starting JavaScriptCore → RemoteCall…\nThis may take a moment."
                 : "Stopping tweak…"
             cell.accessoryView = spinner()
             cell.selectionStyle = .none
-        } else if startingRuntime && !package.enabled {
+        } else if startingRuntime && package.manifest.activation == .persistent && !package.enabled {
             cell.detailTextLabel?.text = "Waiting for the runtime to become ready…"
             cell.accessoryView = spinner()
             cell.selectionStyle = .none
+        } else if package.manifest.activation == .action {
+            cell.detailTextLabel?.text = "One-shot action · v\(package.version)\nTap Run (or the row) to execute once. No persistent switch is kept."
+            let run = SileoLiteTweakRunButton(type: .system)
+            var configuration = UIButton.Configuration.bordered()
+            configuration.title = "Run"
+            configuration.image = UIImage(systemName: "play.fill")
+            configuration.imagePadding = 4
+            configuration.cornerStyle = .capsule
+            configuration.baseForegroundColor = .sileoLabel
+            configuration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 10, bottom: 6, trailing: 10)
+            run.configuration = configuration
+            run.packageID = package.packageID
+            run.accessibilityIdentifier = "hub-run-\(package.packageID)"
+            run.addTarget(self, action: #selector(tweakRunTapped(_:)), for: .touchUpInside)
+            run.isEnabled = !runtimeBusy && !AppModel.shared.isApplying
+            cell.accessoryView = run
+            cell.selectionStyle = .default
         } else {
             let status = package.enabled
                 ? (runtimeReady ? runtimeState.title : "Enabled · waiting for runtime")
                 : runtimeState.title
-            cell.detailTextLabel?.text = "\(status) · v\(package.version)\nTap the name for options, configuration and security report."
+            cell.detailTextLabel?.text = "\(status) · v\(package.version) · \(package.manifest.config.count) parameter(s)\nTap the name for configuration, options and verification."
             let toggle = SileoLiteTweakSwitch()
             toggle.packageID = package.packageID
             toggle.isOn = package.enabled
@@ -288,27 +350,12 @@ final class SileoLiteHubViewController: SileoTableViewController {
 
     private func demoCell(_ indexPath: IndexPath) -> UITableViewCell {
         let cell = baseCell()
-        let isOpenApp = indexPath.row == 0
-        let id = isOpenApp ? "com.hayaralv.demo.openapp" : "com.hayaralv.demo.opensafari"
-        let installed = compatMain { AppModel.shared.installedPackage(for: id) }
+        let demo = Self.demoPackages[indexPath.row]
+        let installed = compatMain { AppModel.shared.installedPackage(for: demo.id) }
         let state = installed == nil ? "Bundled .deb"
-            : (installed?.version == "1.1.1" ? "Installed — tap to reinstall." : "1.1.1 update available — tap to install.")
-        cell.textLabel?.text = isOpenApp ? "Demo: Open Settings" : "Demo: Open Safari"
-        cell.detailTextLabel?.text = isOpenApp
-            ? "Opens Settings via SpringBoard UIApplication.openURL:; the URL is configurable. \(state)"
-            : "Opens Safari via SpringBoard UIApplication.openURL:; the URL is configurable. \(state)"
-        cell.accessoryType = .disclosureIndicator
-        cell.selectionStyle = .default
-        return cell
-    }
-
-    private func toolsCell(_ indexPath: IndexPath) -> UITableViewCell {
-        let cell = baseCell()
-        let titles = ["Import Local .deb…", "System Console", "Logs", "Security & Install Policy"]
-        cell.textLabel?.text = titles[indexPath.row]
-        if indexPath.row == 0 {
-            cell.detailTextLabel?.text = "Choose from Files, Documents or open via AirDrop / Share."
-        }
+            : (installed?.version == demo.version ? "Installed — tap to reinstall." : "\(demo.version) update available — tap to install.")
+        cell.textLabel?.text = demo.title
+        cell.detailTextLabel?.text = "\(demo.detail) \(state)"
         cell.accessoryType = .disclosureIndicator
         cell.selectionStyle = .default
         return cell
@@ -319,37 +366,28 @@ final class SileoLiteHubViewController: SileoTableViewController {
         switch indexPath.section {
         case 0:
             if installedJS.isEmpty {
-                open(.importLocal)
+                return
             } else {
                 let package = installedJS[indexPath.row]
-                navigationController?.pushViewController(SileoLitePackageOptionsController(packageID: package.packageID), animated: true)
+                if package.manifest.activation == .action {
+                    runActionOrOfferRuntime(package)
+                } else {
+                    navigationController?.pushViewController(SileoLitePackageOptionsController(packageID: package.packageID), animated: true)
+                }
             }
         case 1:
             if indexPath.row == 0 && !runtimeBusy && !runtimeReady {
                 confirmRuntimeStart()
             }
         case 2:
-            let resource = indexPath.row == 0 ? "DemoOpenApp-1.1.1" : "DemoOpenSafari-1.1.1"
+            let resource = Self.demoPackages[indexPath.row].resource
             guard let url = Bundle.main.url(forResource: resource, withExtension: "deb") else {
                 showAlert("Demo Package Missing", "The bundled \(resource).deb was not found in this build.")
                 return
             }
             navigationController?.pushViewController(SileoLocalPackageReviewController(fileURL: url), animated: true)
         default:
-            switch indexPath.row {
-            case 0: open(.importLocal)
-            case 1: navigationController?.pushViewController(SileoSystemViewController(style: .grouped), animated: true)
-            case 2: navigationController?.pushViewController(SileoLogsViewController(style: .plain), animated: true)
-            default: navigationController?.pushViewController(SileoSecurityPolicyViewController(style: .grouped), animated: true)
-            }
-        }
-    }
-
-    private enum Tool { case importLocal }
-    private func open(_ tool: Tool) {
-        switch tool {
-        case .importLocal:
-            navigationController?.pushViewController(SileoLocalImportViewController(style: .grouped), animated: true)
+            break
         }
     }
 
@@ -362,6 +400,50 @@ final class SileoLiteHubViewController: SileoTableViewController {
             return
         }
         performToggle(packageID: package.packageID, enabled: enabled)
+    }
+
+    @objc private func tweakRunTapped(_ sender: SileoLiteTweakRunButton) {
+        guard let package = installedJS.first(where: { $0.packageID == sender.packageID }) else { return }
+        runActionOrOfferRuntime(package)
+    }
+
+    /// One-shot actions are started by tapping the row or its Run button. If
+    /// no live session exists, offer the same confirmed runtime startup used
+    /// by persistent switches.
+    private func runActionOrOfferRuntime(_ package: InstalledPackage) {
+        guard package.manifest.activation == .action, !runtimeBusy else { return }
+        if !runtimeReady {
+            confirmRunAfterRuntime(package)
+        } else {
+            performAction(packageID: package.packageID)
+        }
+    }
+
+    private func confirmRunAfterRuntime(_ package: InstalledPackage) {
+        let alert = UIAlertController(
+            title: "Start Runtime to Run Action?",
+            message: "\(package.name) is a one-shot action. Sileo-lite will run lara's real kernel exploit and attach RemoteCall to SpringBoard before executing it once. The engine is released immediately afterwards.\n\nThis can fail or destabilize the device. Nothing runs without your confirmation.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Start & Run", style: .destructive) { [weak self] _ in
+            self?.startRuntime(then: .run(package.packageID))
+        })
+        present(alert, animated: true)
+    }
+
+    private func performAction(packageID: String) {
+        guard pendingActionRuns.insert(packageID).inserted else { return }
+        scheduleReload()
+        Task { @MainActor [weak self] in
+            guard let self, let package = self.installedJS.first(where: { $0.packageID == packageID }) else { return }
+            let ok = await AppModel.shared.runAction(for: package)
+            self.pendingActionRuns.remove(packageID)
+            self.scheduleReload()
+            if !ok, self.view.window != nil {
+                self.showAlert("Could Not Run Action", AppModel.shared.errorMessage ?? "The one-shot action failed.")
+            }
+        }
     }
 
     private func performToggle(packageID: String, enabled: Bool) {
@@ -390,7 +472,7 @@ final class SileoLiteHubViewController: SileoTableViewController {
         )
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Start Runtime", style: .destructive) { [weak self] _ in
-            self?.startRuntime(thenEnable: package.packageID)
+            self?.startRuntime(then: .enable(package.packageID))
         })
         present(alert, animated: true)
     }
@@ -403,15 +485,15 @@ final class SileoLiteHubViewController: SileoTableViewController {
         )
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Continue", style: .destructive) { [weak self] _ in
-            self?.startRuntime(thenEnable: nil)
+            self?.startRuntime(then: nil)
         })
         present(alert, animated: true)
     }
 
-    private func startRuntime(thenEnable packageID: String?) {
+    private func startRuntime(then operation: PendingRuntimeOperation?) {
         guard !runtimeBusy else { return }
         startingRuntime = true
-        pendingEnableAfterRuntime = packageID
+        pendingRuntimeOperation = operation
         scheduleReload()
         Task { @MainActor [weak self] in
             let kernel = KernelRWBridge.shared
@@ -425,16 +507,21 @@ final class SileoLiteHubViewController: SileoTableViewController {
             guard let self else { return }
             let ready = kernel.state == .ready && remote.state == .connected
             self.startingRuntime = false
-            let pending = self.pendingEnableAfterRuntime
-            self.pendingEnableAfterRuntime = nil
+            let pending = self.pendingRuntimeOperation
+            self.pendingRuntimeOperation = nil
             self.scheduleReload()
             if ready {
                 if let pending {
-                    self.performToggle(packageID: pending, enabled: true)
+                    switch pending {
+                    case .enable(let packageID):
+                        self.performToggle(packageID: packageID, enabled: true)
+                    case .run(let packageID):
+                        self.performAction(packageID: packageID)
+                    }
                 }
             } else if self.view.window != nil {
                 let detail = kernel.errorMessage ?? remote.lastError ?? kernel.statusMessage
-                self.showAlert("Runtime Not Ready", detail.isEmpty ? "Kernel R/W or RemoteCall did not become ready. Open Logs for details." : detail)
+                self.showAlert("Runtime Not Ready", detail.isEmpty ? "Kernel R/W or RemoteCall did not become ready. Logs are in Settings → Sileo-lite." : detail)
             }
         }
     }

@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "name": "Sileo-lite Library",
+  "updatedAt": "2026-12-29T13:16:17Z",
+  "siteURL": "https://hayaralv.github.io/Sileo-lite/",
+  "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
+  "packages": [
+    {
+      "id": "com.hayaralv.demo.gravity",
+      "name": "Sileo-lite Demo: Gravity",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Makes Home Screen icons fall and bounce with real SpringBoard physics. Sliders control magnitude, bounce and friction; turning it off restores icon positions.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "springboard",
+        "physics",
+        "sliders"
+      ],
+      "config": [
+        {
+          "key": "includeDock",
+          "title": "Include Dock",
+          "type": "toggle"
+        },
+        {
+          "key": "allowsRotation",
+          "title": "Allows Rotation",
+          "type": "toggle"
+        },
+        {
+          "key": "magnitude",
+          "title": "Gravity Magnitude",
+          "type": "slider"
+        },
+        {
+          "key": "bounce",
+          "title": "Bounce",
+          "type": "slider"
+        },
+        {
+          "key": "friction",
+          "title": "Friction",
+          "type": "slider"
+        },
+        {
+          "key": "resistance",
+          "title": "Resistance",
+          "type": "slider"
+        },
+        {
+          "key": "angularResistance",
+          "title": "Angular Resistance",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoGravity-1.0.0.deb",
+      "sha256": "14fb2b26bfdb0e92ea7f83cf5aea18482ac82651448c1d82a04eb84e1f934b3e",
+      "size": 20672,
+      "testFixture": false
+    },
+    {
+      "id": "com.hayaralv.demo.openapp",
+      "name": "Sileo-lite Demo: Open Settings",
+      "version": "1.2.0",
+      "author": "HayaraLV",
+      "summary": "Opens Settings through SpringBoard UIApplication.openURL:options:completionHandler:.",
+      "category": "Action",
+      "activation": "action",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "one-shot",
+        "springboard"
+      ],
+      "config": [
+        {
+          "key": "url",
+          "title": "URL to open",
+          "type": "text"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoOpenApp-1.2.0.deb",
+      "sha256": "9d1332e355ff5e2e612ad46bd237e23ce6b84329cb5a8b449734b17de7ef46cf",
+      "size": 20672,
+      "testFixture": false
+    },
+    {
+      "id": "com.hayaralv.demo.opensafari",
+      "name": "Sileo-lite Demo: Open Safari",
+      "version": "1.2.0",
+      "author": "HayaraLV",
+      "summary": "Opens Safari at a configurable URL through SpringBoard UIApplication.openURL:options:completionHandler:.",
+      "category": "Action",
+      "activation": "action",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "one-shot",
+        "springboard"
+      ],
+      "config": [
+        {
+          "key": "url",
+          "title": "URL to open",
+          "type": "text"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoOpenSafari-1.2.0.deb",
+      "sha256": "bc3ba33f89365fe74875b9c700606e97de9f171a85d23af0073407c65c0f551d",
+      "size": 20672,
+      "testFixture": false
+    },
+    {
+      "id": "com.sileolite.fixtures.library",
+      "name": "Lumen Core",
+      "version": "1.3.0",
+      "author": "Sileo-lite Labs",
+      "summary": "Shared safe JavaScript fixture with live configuration.",
+      "category": "Test fixture",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "configuration",
+        "test-only"
+      ],
+      "config": [
+        {
+          "key": "enabled",
+          "title": "Enable Lumen",
+          "type": "toggle"
+        },
+        {
+          "key": "label",
+          "title": "Scene label",
+          "type": "text"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/LumenCore-1.3.0.deb",
+      "sha256": "4e13449484062c619be783ca5f44d2c3bd0f9f6e560a0087f8ad57e6f81811f5",
+      "size": 20672,
+      "testFixture": true
+    },
+    {
+      "id": "com.sileolite.fixtures.aurora",
+      "name": "Aurora Accent",
+      "version": "2.1.0",
+      "author": "Sileo-lite Labs",
+      "summary": "Dependency-bearing fixture that demonstrates validated configuration and RemoteCall inspection.",
+      "category": "Test fixture",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "color-picker",
+        "slider",
+        "test-only"
+      ],
+      "config": [
+        {
+          "key": "accent",
+          "title": "Accent colour",
+          "type": "color"
+        },
+        {
+          "key": "intensity",
+          "title": "Intensity",
+          "type": "slider"
+        },
+        {
+          "key": "style",
+          "title": "Style",
+          "type": "picker"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/AuroraAccent-2.1.0.deb",
+      "sha256": "c22ed7cf883710dd3f90b0d9b135503a4f6b19065ed00260ede3e422f30c7063",
+      "size": 20672,
+      "testFixture": true
+    }
+  ]
+}

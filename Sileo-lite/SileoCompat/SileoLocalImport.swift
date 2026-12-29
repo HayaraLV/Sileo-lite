@@ -61,7 +61,7 @@ final class SileoLocalImportViewController: SileoTableViewController, UIDocument
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = SileoTableViewCell(style: .subtitle, reuseIdentifier: "\(cellIdentifier)-\(indexPath.row == 0 ? "empty" : "file")")
         cell.textLabel?.textColor = .sileoLabel
-        cell.detailTextLabel?.textColor = .sileoHeaderColor
+        cell.detailTextLabel?.textColor = .sileoLabel
         cell.detailTextLabel?.numberOfLines = 3
         cell.selectionStyle = .default
         if files.isEmpty {
@@ -259,7 +259,7 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = SileoTableViewCell(style: .subtitle, reuseIdentifier: nil)
         cell.textLabel?.textColor = .sileoLabel
-        cell.detailTextLabel?.textColor = .sileoHeaderColor
+        cell.detailTextLabel?.textColor = .sileoLabel
         cell.detailTextLabel?.numberOfLines = 0
         cell.selectionStyle = .none
         if loading {

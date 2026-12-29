@@ -20,8 +20,11 @@ final class JSTweakEngine {
     private let stateLock = NSRecursiveLock()
     private var generation: UInt64 = 1
     private var shuttingDown = false
+    private var cleanupInProgress = false
+    private var cleanupGeneration: UInt64?
     private var context: JSContext?
     private var timers: [Int: DispatchSourceTimer] = [:]
+    private var cleanupCallbacks: [JSValue] = []
     private var nextTimerID = 0
     private var values: [String: String] = [:]
     private var selCache: [String: UInt64] = [:]
@@ -63,7 +66,12 @@ final class JSTweakEngine {
     }
 
     private func isActive(_ gen: UInt64) -> Bool {
-        withState { !shuttingDown && generation == gen }
+        // Bridge calls stay usable while `on_cleanup` handlers run so a tweak
+        // can restore what it changed before the JSContext is released.
+        withState {
+            if !shuttingDown && generation == gen { return true }
+            return cleanupInProgress && cleanupGeneration == gen
+        }
     }
 
     private func cancelAllTimers() {
@@ -81,6 +89,8 @@ final class JSTweakEngine {
         generation &+= 1
         if generation == 0 { generation = 1 }
         shuttingDown = down
+        cleanupInProgress = false
+        cleanupGeneration = nil
         let gen = generation
         stateLock.unlock()
         return gen
@@ -92,6 +102,7 @@ final class JSTweakEngine {
             self.values = values
             self.selCache.removeAll()
             self.classCache.removeAll()
+            self.cleanupCallbacks.removeAll()
         }
         cancelAllTimers()
         queue.async { [weak self] in
@@ -122,6 +133,12 @@ final class JSTweakEngine {
     }
 
     func stop(completion: (() -> Void)? = nil) {
+        let previousGeneration = withState { generation }
+        let callbacks = withState { () -> [JSValue] in
+            let callbacks = cleanupCallbacks
+            cleanupCallbacks.removeAll()
+            return callbacks
+        }
         let gen = bumpGeneration(shuttingDown: true)
         cancelAllTimers()
         withState {
@@ -131,6 +148,20 @@ final class JSTweakEngine {
         queue.async { [weak self] in
             guard let self else { return }
             if self.withState({ self.generation == gen }) {
+                if !callbacks.isEmpty {
+                    self.log("running \(callbacks.count) cleanup handler(s)")
+                    self.withState {
+                        self.cleanupInProgress = true
+                        self.cleanupGeneration = previousGeneration
+                    }
+                    for callback in callbacks {
+                        _ = callback.call(withArguments: [])
+                    }
+                    self.withState {
+                        self.cleanupInProgress = false
+                        self.cleanupGeneration = nil
+                    }
+                }
                 self.withState {
                     self.context = nil
                 }
@@ -341,6 +372,65 @@ final class JSTweakEngine {
             return NSNumber(value: ok)
         }
         install("dz_zero_system_file_page", zeroPage, in: ctx)
+
+        // Persistent tweaks register a restore function here. It runs once on
+        // stop, before timers/context are released, so system changes can be
+        // rolled back when the user switches the tweak off.
+        let onCleanup: @convention(block) (JSValue) -> NSNumber = { [weak self] value in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            guard value.isObject else {
+                self.log("on_cleanup ignored: argument is not a function")
+                return NSNumber(value: false)
+            }
+            self.withState { self.cleanupCallbacks.append(value) }
+            self.log("cleanup handler registered")
+            return NSNumber(value: true)
+        }
+        install("on_cleanup", onCleanup, in: ctx)
+
+        // Native visual primitives. These are thin bridges to the checked-in
+        // lara Gravity port; the real SpringBoard physics runs via RemoteCall.
+        let gravityApply: @convention(block) (JSValue) -> NSNumber = { [weak self] options in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            func boolValue(_ key: String, default fallback: Bool) -> Bool {
+                guard let value = options.objectForKeyedSubscript(key), !value.isUndefined else { return fallback }
+                return value.toBool()
+            }
+            func doubleValue(_ key: String, default fallback: Double) -> Double {
+                guard let value = options.objectForKeyedSubscript(key), !value.isUndefined else { return fallback }
+                return value.toDouble()
+            }
+            let ok = SileoLiteGravity.apply(
+                includeDock: boolValue("includeDock", default: false),
+                allowsRotation: boolValue("allowsRotation", default: true),
+                magnitude: doubleValue("magnitude", default: 1.0),
+                bounce: doubleValue("bounce", default: 0.25),
+                friction: doubleValue("friction", default: 0.1),
+                resistance: doubleValue("resistance", default: 0.0),
+                angularResistance: doubleValue("angularResistance", default: 0.0),
+                explosionForce: doubleValue("explosionForce", default: 0.5))
+            self.log("sileo_gravity_apply -> \(ok ? "ok" : "failed")")
+            return NSNumber(value: ok)
+        }
+        install("sileo_gravity_apply", gravityApply, in: ctx)
+
+        let gravityUpdate: @convention(block) (JSValue, JSValue) -> NSNumber = { [weak self] angle, magnitude in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            return NSNumber(value: SileoLiteGravity.update(angle: angle.toDouble(), magnitude: magnitude.toDouble()))
+        }
+        install("sileo_gravity_update", gravityUpdate, in: ctx)
+
+        let gravityExplode: @convention(block) (JSValue) -> NSNumber = { [weak self] force in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            return NSNumber(value: SileoLiteGravity.explode(force: force.toDouble()))
+        }
+        install("sileo_gravity_explode", gravityExplode, in: ctx)
+
+        let gravityStop: @convention(block) () -> NSNumber = { [weak self] in
+            guard let self, self.isActive(gen) else { return NSNumber(value: false) }
+            return NSNumber(value: SileoLiteGravity.stop())
+        }
+        install("sileo_gravity_stop", gravityStop, in: ctx)
 
         let setIntervalBlock: @convention(block) (JSValue, JSValue) -> NSNumber = { [weak self] fn, delay in
             guard let self, self.isActive(gen) else { return NSNumber(value: 0) }

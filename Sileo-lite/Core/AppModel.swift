@@ -462,6 +462,10 @@ final class AppModel: ObservableObject {
     @discardableResult
     func setEnabled(_ enabled: Bool, for package: InstalledPackage) async -> Bool {
         guard package.manifest.runtime == .javascript else { return true }
+        guard package.manifest.activation == .persistent else {
+            errorMessage = "This is a one-shot action. Use Run instead of a persistent switch."
+            return false
+        }
         errorMessage = nil
         do {
             if enabled {
@@ -478,6 +482,28 @@ final class AppModel: ObservableObject {
         } catch {
             errorMessage = error.localizedDescription
             AppLog.shared.log(.error, .runtime, "Could not \(enabled ? "enable" : "disable") \(package.name)", detail: error.localizedDescription)
+            return false
+        }
+    }
+
+    /// Executes a one-shot JavaScript action once and releases its engine. It
+    /// does not change the installed package's persistent `enabled` flag.
+    @discardableResult
+    func runAction(for package: InstalledPackage) async -> Bool {
+        guard package.manifest.runtime == .javascript,
+              package.manifest.activation == .action else {
+            errorMessage = "This tweak is not a one-shot action."
+            return false
+        }
+        errorMessage = nil
+        do {
+            try await runtime.runOnce(package)
+            await refreshDiagnostics(verifyRemote: false)
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            AppLog.shared.log(.error, .runtime, "Could not run \(package.name)",
+                              detail: error.localizedDescription)
             return false
         }
     }
@@ -534,6 +560,38 @@ final class AppModel: ObservableObject {
         await runtime.stopAll(enabled: installed)
         await remote.disconnect(keepEngine: true)
         await refreshDiagnostics(verifyRemote: false)
+    }
+
+    // MARK: - Application lifecycle
+
+    /// Never leave a SpringBoard RemoteCall worker or the ds_run socket
+    /// carrier parked while iOS suspends the process. The upstream lara app
+    /// had to add this cleanup after app-switcher kills produced sbflush
+    /// panics. While ds_run is still in flight the only safe route is a full,
+    /// ordered teardown; once kernel R/W is idle only the carrier is suspended.
+    func handleAppDidEnterBackground() async {
+        if kernel.state == .initializing || laramgr.shared.dsrunning {
+            AppLog.shared.log(.info, .app, "Application entered background during kernel setup; tearing down")
+            await remote.teardownForLifecycle(reason: "background")
+        } else if kernel.state == .ready || laramgr.shared.dsready {
+            await runtime.stopAll(enabled: installed)
+            AppLog.shared.log(.info, .app, "Application entered background; suspending runtime carrier")
+            await remote.suspendForBackground()
+        }
+        await refreshDiagnostics(verifyRemote: false)
+    }
+
+    /// Foreground resumes only the existing kernel carrier. ds_run is never
+    /// re-executed on activation; RemoteCall is reattached only when it was
+    /// connected before the app went to background.
+    func handleAppDidBecomeActive() async {
+        let shouldReconnect = await remote.resumeAfterBackgroundIfNeeded()
+        if shouldReconnect {
+            AppLog.shared.log(.info, .app, "Foreground: restoring RemoteCall after background")
+            _ = await connectRemote()
+        } else {
+            await refreshDiagnostics(verifyRemote: false)
+        }
     }
 
     func recoverRemote() async {

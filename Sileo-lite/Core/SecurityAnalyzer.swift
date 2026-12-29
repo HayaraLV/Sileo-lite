@@ -53,6 +53,8 @@ enum SecurityAnalyzer {
     static let knownRuntimeAPIs: Set<String> = [
         "log", "r_pref_str", "r_pref_num", "r_pref_bool", "r_class", "r_sel", "r_responds",
         "r_msg2", "r_msg2_main", "r_nsstr", "dz_zero_system_file_page",
+        "on_cleanup", "sileo_gravity_apply", "sileo_gravity_update",
+        "sileo_gravity_explode", "sileo_gravity_stop",
         "setTimeout", "clearTimeout", "setInterval", "clearInterval"
     ]
 
@@ -287,6 +289,14 @@ enum SecurityAnalyzer {
                         } else if name == "r_nsstr" {
                             privilegedCallSeen = true
                             permissions.insert("remote-call")
+                            if highestKernelRisk == .none { highestKernelRisk = .low }
+                            possibleRespring = moreRestrictive(possibleRespring, .recommended)
+                        } else if name == "on_cleanup" {
+                            permissions.insert("lifecycle-cleanup")
+                        } else if name.hasPrefix("sileo_gravity_") {
+                            privilegedCallSeen = true
+                            permissions.insert("remote-call")
+                            permissions.insert("springboard-physics")
                             if highestKernelRisk == .none { highestKernelRisk = .low }
                             possibleRespring = moreRestrictive(possibleRespring, .recommended)
                         } else if name.hasPrefix("r_pref_") {

@@ -8,6 +8,8 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
     private var lastScheduledDebDate = Date.distantPast
     private var pendingDebReviewURL: URL?
     private var debReviewWorkItem: DispatchWorkItem?
+    private var backgroundCleanupTask: UIBackgroundTaskIdentifier = .invalid
+    private var welcomePresented = false
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         let window = UIWindow(frame: UIScreen.main.bounds)
@@ -32,6 +34,23 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
             SileoLiteRuntimeTab.install(in: tab)
         }
         CompatRuntime.shared.start()
+        #if DEBUG
+        // Manual lifecycle probe, never present in Release builds. Launch with
+        // SILEO_DEBUG_AUTOSTART_RUNTIME=1, background the app, then kill it to
+        // verify the real AppDelegate background cleanup without UI taps.
+        if ProcessInfo.processInfo.environment["SILEO_DEBUG_AUTOSTART_RUNTIME"] == "1" {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(3))
+                let model = AppModel.shared
+                await model.initializeKernel()
+                if model.kernel.state == .ready {
+                    _ = await model.connectRemote()
+                }
+                AppLog.shared.log(.info, .app, "DEBUG runtime autostart complete",
+                                  detail: "kernel=\(model.kernel.state) remote=\(model.remote.state)")
+            }
+        }
+        #endif
         if let url = launchOptions?[.url] as? URL, url.pathExtension.lowercased() == "deb" {
             scheduleLocalDebReview(url)
         }
@@ -47,8 +66,47 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        guard pendingDebReviewURL != nil else { return }
-        scheduleDebReviewPresentation(after: 0.35)
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        Task { @MainActor in
+            await AppModel.shared.handleAppDidBecomeActive()
+        }
+        if pendingDebReviewURL != nil {
+            scheduleDebReviewPresentation(after: 0.35)
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
+                self?.presentWelcomeIfNeeded()
+            }
+        }
+    }
+
+    func applicationDidEnterBackground(_ application: UIApplication) {
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        // Ask iOS for a short grace period so the ordered kernel/RemoteCall
+        // teardown can complete before the process is suspended or killed.
+        endBackgroundCleanup()
+        backgroundCleanupTask = application.beginBackgroundTask(withName: "Sileo-lite lifecycle teardown") { [weak self] in
+            Task { @MainActor in
+                AppLog.shared.log(.error, .app, "Background lifecycle teardown grant expired")
+                self?.endBackgroundCleanup()
+            }
+        }
+        Task { @MainActor [weak self] in
+            await AppModel.shared.handleAppDidEnterBackground()
+            self?.endBackgroundCleanup()
+        }
+    }
+
+    func applicationWillTerminate(_ application: UIApplication) {
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        AppLog.shared.log(.info, .app, "Application terminating; final kernel cleanup")
+        laramgr.shared.terminateForLifecycle()
+    }
+
+    private func endBackgroundCleanup() {
+        guard backgroundCleanupTask != .invalid else { return }
+        let task = backgroundCleanupTask
+        backgroundCleanupTask = .invalid
+        UIApplication.shared.endBackgroundTask(task)
     }
 
     /// Cold launching a document can deliver the URL both in launch options and
@@ -100,6 +158,25 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
         } else {
             presenter.present(navigation, animated: true)
         }
+    }
+
+    /// The library site greets the user once per cold launch. The modal is
+    /// read-only and does not delay or auto-start any kernel operation.
+    private func presentWelcomeIfNeeded() {
+        guard !welcomePresented,
+              pendingDebReviewURL == nil,
+              ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
+              UIApplication.shared.applicationState == .active,
+              let root = window?.rootViewController else { return }
+        var presenter = root
+        while let presented = presenter.presentedViewController, !(presented is UIAlertController) {
+            presenter = presented
+        }
+        guard !(presenter.presentedViewController is UIAlertController) else { return }
+        welcomePresented = true
+        AppLog.shared.log(.info, .app, "Presenting Sileo-lite library welcome")
+        let welcome = SileoLiteWelcomeViewController()
+        presenter.present(welcome, animated: true)
     }
 }
 

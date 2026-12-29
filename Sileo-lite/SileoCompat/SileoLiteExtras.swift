@@ -33,7 +33,7 @@ final class SileoSystemViewController: SileoTableViewController {
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = SileoTableViewCell(style: .subtitle, reuseIdentifier: nil)
         cell.textLabel?.textColor = .sileoLabel
-        cell.detailTextLabel?.textColor = .sileoHeaderColor
+        cell.detailTextLabel?.textColor = .sileoLabel
         cell.detailTextLabel?.numberOfLines = 3
         if indexPath.section == 0 {
             if indexPath.row == 0 {
@@ -178,7 +178,7 @@ final class SileoLogsViewController: SileoTableViewController, UISearchResultsUp
         cell.textLabel?.text = e.message
         cell.textLabel?.textColor = .sileoLabel
         cell.detailTextLabel?.text = "\(e.date.logTimestamp) · \(e.level.title) · \(e.category.title)"
-        cell.detailTextLabel?.textColor = .sileoHeaderColor
+        cell.detailTextLabel?.textColor = .sileoLabel
         return cell
     }
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
@@ -259,14 +259,21 @@ final class SileoLitePackageOptionsController: SileoTableViewController {
     }
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = SileoTableViewCell(style: .subtitle, reuseIdentifier: nil)
-        cell.textLabel?.textColor = .sileoLabel; cell.detailTextLabel?.textColor = .sileoHeaderColor
+        cell.textLabel?.textColor = .sileoLabel; cell.detailTextLabel?.textColor = .sileoLabel
         if indexPath.section == 0 {
             if let inst = installed {
                 if inst.manifest.runtime == .javascript {
-                    let state = TweakRuntimeManager.shared.state(for: packageID, manifest: inst.manifest)
-                    cell.textLabel?.text = "Enabled"
-                    cell.detailTextLabel?.text = state.title + " · runs only while Sileo-lite is active with live RemoteCall"
-                    let sw = UISwitch(); sw.isOn = inst.enabled; sw.addTarget(self, action: #selector(toggleRuntime(_:)), for: .valueChanged); cell.accessoryView = sw; cell.selectionStyle = .none
+                    if inst.manifest.activation == .action {
+                        cell.textLabel?.text = "Run One-Shot Action"
+                        cell.detailTextLabel?.text = "Execute once through JavaScriptCore → SpringBoard RemoteCall. The engine is released afterwards."
+                        cell.accessoryType = .disclosureIndicator
+                        cell.selectionStyle = .default
+                    } else {
+                        let state = TweakRuntimeManager.shared.state(for: packageID, manifest: inst.manifest)
+                        cell.textLabel?.text = "Enabled"
+                        cell.detailTextLabel?.text = state.title + " · runs only while Sileo-lite is active with live RemoteCall"
+                        let sw = UISwitch(); sw.isOn = inst.enabled; sw.addTarget(self, action: #selector(toggleRuntime(_:)), for: .valueChanged); cell.accessoryView = sw; cell.selectionStyle = .none
+                    }
                 } else {
                     cell.textLabel?.text = inst.manifest.runtime.title; cell.detailTextLabel?.text = inst.manifest.runtime.installSupport; cell.detailTextLabel?.numberOfLines = 0; cell.selectionStyle = .none
                 }
@@ -285,7 +292,28 @@ final class SileoLitePackageOptionsController: SileoTableViewController {
     }
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        if indexPath.section == 1 && installed?.manifest.runtime == .javascript {
+        if indexPath.section == 0, let inst = installed, inst.manifest.activation == .action {
+            guard KernelRWBridge.shared.state == .ready,
+                  RemoteCallBridge.shared.state == .connected else {
+                let alert = UIAlertController(title: "Runtime Not Ready",
+                                              message: "Start Kernel R/W + RemoteCall from the Runtime tab, then run this action again.",
+                                              preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+                present(alert, animated: true)
+                return
+            }
+            Task { @MainActor in
+                let ok = await AppModel.shared.runAction(for: inst)
+                if !ok {
+                    let alert = UIAlertController(title: "Could Not Run Action",
+                                                  message: AppModel.shared.errorMessage ?? "The action failed.",
+                                                  preferredStyle: .alert)
+                    alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+                    self.present(alert, animated: true)
+                }
+                self.tableView.reloadData()
+            }
+        } else if indexPath.section == 1 && installed?.manifest.runtime == .javascript {
             if indexPath.row == 0 { navigationController?.pushViewController(SileoConfigViewController(packageID: packageID), animated: true) }
             if indexPath.row == 1 { showConfigActions() }
         } else if indexPath.section == 2 {
@@ -353,7 +381,7 @@ final class SileoConfigViewController: SileoTableViewController, UITextFieldDele
         let value = draft[field.key] ?? field.defaultValue
         let cell = UITableViewCell(style: .subtitle, reuseIdentifier: nil)
         cell.backgroundColor = .clear; cell.textLabel?.textColor = .sileoLabel
-        cell.textLabel?.text = field.title; cell.detailTextLabel?.textColor = .sileoHeaderColor; cell.selectionStyle = .none
+        cell.textLabel?.text = field.title; cell.detailTextLabel?.textColor = .sileoLabel; cell.selectionStyle = .none
         switch field.type {
         case .toggle:
             let sw = UISwitch(); sw.isOn = value.lowercased() == "true" || value == "1"; sw.tag = indexPath.row
@@ -366,12 +394,32 @@ final class SileoConfigViewController: SileoTableViewController, UITextFieldDele
             let button = UIButton(type: .system); button.setTitle(value + " ▾", for: .normal); button.tag = indexPath.row; button.showsMenuAsPrimaryAction = true
             button.menu = UIMenu(children: (field.options ?? []).map { option in UIAction(title: option, state: option == value ? .on : .off) { [weak self] _ in self?.update(field.key, option); self?.tableView.reloadData() } })
             cell.accessoryView = button
-        case .text, .color, .number:
+        case .color:
+            let well = UIColorWell(frame: CGRect(x: 0, y: 0, width: 40, height: 40))
+            well.selectedColor = UIColor(css: value) ?? .systemBlue
+            well.supportsAlpha = false
+            well.tag = indexPath.row
+            well.accessibilityIdentifier = "config-color-\(field.key)"
+            well.addTarget(self, action: #selector(colorChanged(_:)), for: .valueChanged)
+            cell.accessoryView = well
+            cell.detailTextLabel?.text = value
+        case .text, .number:
             let tf = UITextField(frame: CGRect(x: 0, y: 0, width: 170, height: 34)); tf.text = value; tf.textAlignment = .right; tf.tag = indexPath.row; tf.delegate = self; tf.keyboardType = field.type == .number ? .decimalPad : .default; tf.autocorrectionType = .no; tf.autocapitalizationType = .none; tf.textColor = .sileoLabel; tf.addTarget(self, action: #selector(textChanged(_:)), for: .editingChanged); cell.accessoryView = tf
         }
         return cell
     }
     @objc private func toggleChanged(_ sw: UISwitch) { update(fields[sw.tag].key, sw.isOn ? "true" : "false") }
+    @objc private func colorChanged(_ well: UIColorWell) {
+        guard well.tag >= 0, well.tag < fields.count, let color = well.selectedColor else { return }
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        if color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) {
+            let hex = String(format: "#%02X%02X%02X", Int(round(red * 255)), Int(round(green * 255)), Int(round(blue * 255)))
+            update(fields[well.tag].key, hex)
+            if let cell = well.superview?.superview as? UITableViewCell {
+                cell.detailTextLabel?.text = hex
+            }
+        }
+    }
     @objc private func sliderChanged(_ s: UISlider) {
         let v = String(format: "%.2f", s.value); let field = fields[s.tag]; update(field.key, v)
         if let cell = s.superview?.superview as? UITableViewCell { cell.detailTextLabel?.text = v }
@@ -395,7 +443,7 @@ final class SileoSecurityReportViewController: SileoTableViewController {
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = SileoTableViewCell(style: .subtitle, reuseIdentifier: nil)
         guard let r = compatMain({ AppModel.shared.installedPackage(for: packageID) }) else { return cell }
-        cell.textLabel?.textColor = .sileoLabel; cell.detailTextLabel?.textColor = .sileoHeaderColor; cell.detailTextLabel?.numberOfLines = 0; cell.selectionStyle = .none
+        cell.textLabel?.textColor = .sileoLabel; cell.detailTextLabel?.textColor = .sileoLabel; cell.detailTextLabel?.numberOfLines = 0; cell.selectionStyle = .none
         if indexPath.section == 0 {
             if indexPath.row == 0 { cell.textLabel?.text = "Trust: \(r.security.trust.title)"; cell.detailTextLabel?.text = r.security.trustRationale }
             else if indexPath.row == 1 { cell.textLabel?.text = "Security \(r.security.securityScore)/100 · Compatibility \(r.security.compatibilityScore)/100"; cell.detailTextLabel?.text = r.security.summary }
@@ -451,7 +499,7 @@ final class SileoInspectionViewController: SileoTableViewController {
     }
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = SileoTableViewCell(style: .subtitle, reuseIdentifier: nil)
-        cell.textLabel?.textColor = .sileoLabel; cell.detailTextLabel?.textColor = .sileoHeaderColor; cell.detailTextLabel?.numberOfLines = 0; cell.selectionStyle = .none
+        cell.textLabel?.textColor = .sileoLabel; cell.detailTextLabel?.textColor = .sileoLabel; cell.detailTextLabel?.numberOfLines = 0; cell.selectionStyle = .none
         if loading { cell.textLabel?.text = "Verifying and analyzing…"; cell.detailTextLabel?.text = "SHA-256, archive structure, manifest, signature, Esprima AST and mocked runtime simulation."; return cell }
         if let errorText { cell.textLabel?.text = "Inspection Failed"; cell.detailTextLabel?.text = errorText; return cell }
         guard let i = inspection else { return cell }

@@ -61,6 +61,8 @@ final class RemoteCallBridge: ObservableObject {
 
     #if !targetEnvironment(simulator)
     private let engine = laramgr.shared
+    private var backgroundCyclePending = false
+    private var backgroundShouldReconnect = false
     #endif
 
     private init() {
@@ -149,6 +151,77 @@ final class RemoteCallBridge: ObservableObject {
             state = engine.dsready ? .disconnected : .failed("Kernel R/W session is no longer ready")
         }
         AppLog.shared.log(.info, .remoteCall, "RemoteCall session released")
+        #endif
+    }
+
+    /// Backgrounding tears down the SpringBoard worker/socket carrier while
+    /// preserving the ds_run context. This is the lifecycle fix for sbflush
+    /// panics after app-switcher kills.
+    func suspendForBackground() async {
+        #if targetEnvironment(simulator)
+        state = .unsupported
+        #else
+        await RemoteOperationScheduler.shared.drain()
+        let wasConnected = state == .connected
+        let hadRemote: Bool = await withCheckedContinuation { continuation in
+            engine.suspendForBackground { hadRemote in
+                continuation.resume(returning: hadRemote)
+            }
+        }
+        sessionPID = 0
+        pendingOperations = 0
+        state = .disconnected
+        backgroundShouldReconnect = wasConnected && hadRemote
+        backgroundCyclePending = true
+        AppLog.shared.log(.info, .remoteCall, "RemoteCall suspended for background",
+                          detail: "wasConnected=\(wasConnected) reconstructed=\(backgroundShouldReconnect)")
+        #endif
+    }
+
+    /// Resume the carrier (never ds_run) and report whether RemoteCall should
+    /// be reattached. The caller reconnects through the regular bridge.
+    func resumeAfterBackgroundIfNeeded() async -> Bool {
+        #if targetEnvironment(simulator)
+        return false
+        #else
+        guard backgroundCyclePending else { return false }
+        backgroundCyclePending = false
+        let shouldReconnect = backgroundShouldReconnect
+        backgroundShouldReconnect = false
+        let resumed: Bool = await withCheckedContinuation { continuation in
+            engine.resumeCarrierForForeground { resumed in
+                continuation.resume(returning: resumed)
+            }
+        }
+        guard resumed else {
+            AppLog.shared.log(.error, .remoteCall, "Could not resume the kernel carrier after background")
+            return false
+        }
+        return shouldReconnect && engine.dsready
+        #endif
+    }
+
+    /// Full lifecycle teardown used before a confirmed respring. It destroys
+    /// RemoteCall and calls ds_fini before the WebKit payload is shown.
+    func teardownForLifecycle(reason: String) async {
+        #if targetEnvironment(simulator)
+        state = .unsupported
+        sessionPID = 0
+        #else
+        await RemoteOperationScheduler.shared.drain()
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            engine.teardownForLifecycle(reason: reason) {
+                continuation.resume()
+            }
+        }
+        backgroundCyclePending = false
+        backgroundShouldReconnect = false
+        sessionPID = 0
+        pendingOperations = 0
+        state = .disconnected
+        lastError = nil
+        AppLog.shared.log(.info, .remoteCall, "RemoteCall and kernel context torn down",
+                          detail: reason)
         #endif
     }
 
