@@ -210,6 +210,8 @@
 "Copy_Path" = "Copy Path";
 
 "After_Install_Relaunch" = "Restart Sileo-lite";
+"After_Install_Continue" = "Continue";
+"After_Install_Continue_Later" = "Continue Later";
 "After_Install_Respring" = "Restart SpringBoard";
 "After_Install_Reboot" = "Reboot Device";
 "After_Install_Relaunch_Later" = "Restart Sileo-lite Later";

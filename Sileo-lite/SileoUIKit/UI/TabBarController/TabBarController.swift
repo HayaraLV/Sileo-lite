@@ -118,6 +118,48 @@ class TabBarController: UITabBarController, UITabBarControllerDelegate {
         
         self.updateSileoColors()
     }
+
+    /// iOS 26 nests the real tab bar inside `_UITabBarContainerWrapperView`,
+    /// which only covers the 83pt bar strip. LNPopupController inserts its
+    /// full-screen popup content next to the tab bar (inside that strip), so
+    /// touches above the strip fall through to the tab content underneath and
+    /// the popup bar is laid out in the wrong coordinate space (blank labels,
+    /// dead Confirm/Clear buttons). Give LNPopupController an invisible docking
+    /// view that lives directly in our full-screen root view so both the popup
+    /// bar and its content are siblings of our root view in root coordinates.
+    private lazy var popupDockView: UIView = {
+        let view = UIView(frame: .zero)
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        return view
+    }()
+
+    private func ensurePopupDockView() {
+        guard isViewLoaded else { return }
+        if popupDockView.superview !== self.view {
+            self.view.insertSubview(popupDockView, at: 0)
+        }
+    }
+
+    override var bottomDockingViewForPopupBar: UIView? {
+        ensurePopupDockView()
+        return popupDockView
+    }
+
+    override var defaultFrameForBottomDockingView: CGRect {
+        var tabBarFrame = CGRect(x: 0,
+                                 y: self.view.bounds.height - self.tabBar.frame.height,
+                                 width: self.view.bounds.width,
+                                 height: self.tabBar.frame.height)
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            tabBarFrame.origin.x = 0
+            tabBarFrame.size.width = self.view.bounds.width
+            if tabBarFrame.width >= 768 {
+                tabBarFrame.size.width -= 320
+            }
+        }
+        return tabBarFrame
+    }
     
     func dismissPopup() {
         dismissPopup(completion: nil)
@@ -225,23 +267,10 @@ class TabBarController: UITabBarController, UITabBarControllerDelegate {
         } else {
             hideRegardless()
         }
-    }
-    
-    override var bottomDockingViewForPopupBar: UIView? {
-        self.tabBar
-    }
-    
-    override var defaultFrameForBottomDockingView: CGRect {
-        var tabBarFrame = self.tabBar.frame
-        tabBarFrame.origin.y = self.view.bounds.height - tabBarFrame.height
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            tabBarFrame.origin.x = 0
-            tabBarFrame.size.width = self.view.bounds.width
-            if tabBarFrame.width >= 768 {
-                tabBarFrame.size.width -= 320
-            }
+        if ProcessInfo.processInfo.environment["SILEO_DEBUG_OPEN_QUEUE"] == "1" {
+            AppLog.shared.log(.info, .app, "DEBUG popup update",
+                              detail: "ops=\(manager.operationCount()) title=\(downloadsController?.popupItem.title ?? "nil") subtitle=\(downloadsController?.popupItem.subtitle ?? "nil") presented=\(popupIsPresented) state=\(popupPresentationState.rawValue)")
         }
-        return tabBarFrame
     }
     
     override var insetsForBottomDockingView: UIEdgeInsets {
@@ -277,6 +306,31 @@ class TabBarController: UITabBarController, UITabBarControllerDelegate {
         }
     }
     
+    #if DEBUG
+    func debugLogPopup(_ tag: String) {
+        let bar = self.popupBar
+        let barSuper = bar.superview.map { "\(String(describing: type(of: $0)))(\($0.frame))" } ?? "nil"
+        let contentSuper = self.popupContentView.superview.map { "\(String(describing: type(of: $0)))(\($0.frame))" } ?? "nil"
+        let barRect = bar.convert(bar.bounds, to: nil)
+        func dump(_ v: UIView, depth: Int = 0) -> [String] {
+            guard depth < 4 else { return [] }
+            var out: [String] = []
+            let label = v as? UILabel
+            let textPart = label.map { " text=\($0.text ?? "nil")" } ?? ""
+            out.append("\(String(repeating: " ", count: depth))\(String(describing: type(of: v))) frame=\(v.frame) hidden=\(v.isHidden) alpha=\(v.alpha)\(textPart)")
+            for sub in v.subviews { out += dump(sub, depth: depth + 1) }
+            return out
+        }
+        let hitPoint = bar.convert(CGPoint(x: bar.bounds.midX, y: bar.bounds.midY), to: nil)
+        let hitView = bar.window?.hitTest(hitPoint, with: nil)
+        let rootSubviews = self.view.subviews.map {
+            "\(String(describing: type(of: $0)))(\($0.frame),hidden=\($0.isHidden),ui=\($0.isUserInteractionEnabled))"
+        }
+        AppLog.shared.log(.info, .app, "DEBUG popup bar \(tag)",
+                          detail: "barFrame=\(bar.frame) barWindowRect=\(barRect) hidden=\(bar.isHidden) alpha=\(bar.alpha) barSuper=\(barSuper) contentSuper=\(contentSuper) barHit=\(hitView.map { String(describing: type(of: $0)) } ?? "nil") rootSubviews=\(rootSubviews) tree=\(dump(bar).joined(separator: " | "))")
+    }
+    #endif
+
     public func displayError(_ string: String) {
         if !Thread.isMainThread {
             DispatchQueue.main.async {

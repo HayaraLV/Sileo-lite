@@ -609,17 +609,25 @@ final class AppModel: ObservableObject {
     // MARK: - Runtime and configuration
 
     /// In original-style queue mode a freshly installed persistent tweak is
-    /// activated by the same transaction that installed it. If the runtime is
-    /// not live yet the enabled flag is persisted and the existing reconnect
-    /// path starts it as soon as Kernel R/W + RemoteCall become ready.
+    /// activated by the same transaction that installed it, but only while
+    /// Kernel R/W + RemoteCall are live. Without a live runtime the package
+    /// stays disabled instead of leaving an enabled-looking switch for a
+    /// tweak that is not actually running; the user can enable it later and
+    /// only that tweak starts.
     private func activateQueuedPersistentTweaks(_ actions: [PackageAction]) async {
         guard preferences.settings.effectiveTweakActivationPolicy == .queue else { return }
+        let runtimeLive = remote.state == .connected && kernel.state == .ready
         for action in actions
             where action.kind == .install && !action.automaticDependency {
             guard let package = installedPackage(for: action.package.packageID),
                   package.manifest.runtime == .javascript,
                   package.manifest.activation == .persistent,
                   !package.enabled else { continue }
+            guard runtimeLive else {
+                AppLog.shared.log(.info, .runtime,
+                                  "Queue activation deferred: runtime not connected, \(package.name) stays disabled")
+                continue
+            }
             do {
                 installed = try await packageManager.setEnabled(true, packageID: package.packageID)
                 AppLog.shared.log(.info, .runtime, "Queue activation: enabled \(package.name)")
@@ -646,9 +654,15 @@ final class AppModel: ObservableObject {
         errorMessage = nil
         do {
             if enabled {
-                try await runtime.start(package)
-                installed = try await packageManager.setEnabled(true, packageID: package.packageID)
-                AppLog.shared.log(.info, .package, "Enabled \(package.name)")
+                let alreadyRunning = package.enabled
+                    && remote.state == .connected
+                    && kernel.state == .ready
+                    && runtime.state(for: package.packageID, manifest: package.manifest).isRunning
+                if !alreadyRunning {
+                    try await runtime.start(package)
+                    installed = try await packageManager.setEnabled(true, packageID: package.packageID)
+                    AppLog.shared.log(.info, .package, "Enabled \(package.name)")
+                }
             } else {
                 await runtime.stop(packageID: package.packageID, name: package.name)
                 installed = try await packageManager.setEnabled(false, packageID: package.packageID)

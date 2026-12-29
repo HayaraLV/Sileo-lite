@@ -226,14 +226,20 @@ final class SileoLiteHubViewController: SileoTableViewController {
             cell.accessoryView = run
             cell.selectionStyle = .default
         } else {
-            let status = package.enabled
-                ? (runtimeReady ? runtimeState.title : "Enabled · waiting for runtime")
-                : runtimeState.title
+            let isRunning = package.enabled && runtimeState.isRunning
+            let status: String
+            if isRunning {
+                status = runtimeState.title
+            } else if package.enabled {
+                status = runtimeReady ? runtimeState.title : "Waiting for runtime"
+            } else {
+                status = runtimeState.title
+            }
             let backgroundNote = package.manifest.background == .persist ? " · visible on Home Screen" : ""
             cell.detailTextLabel?.text = "\(status) · v\(package.version) · \(package.manifest.config.count) parameter(s)\(backgroundNote)\nTap the name for configuration, options and verification."
             let toggle = SileoLiteTweakSwitch()
             toggle.packageID = package.packageID
-            toggle.isOn = package.enabled
+            toggle.isOn = isRunning
             toggle.accessibilityIdentifier = "hub-switch-\(package.packageID)"
             toggle.isEnabled = !runtimeBusy && !AppModel.shared.isApplying
             toggle.addTarget(self, action: #selector(tweakToggleChanged(_:)), for: .valueChanged)

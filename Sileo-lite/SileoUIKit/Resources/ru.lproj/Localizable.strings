@@ -210,6 +210,8 @@
 "Copy_Path" = "Скопировать путь";
 
 "After_Install_Relaunch" = "Перезапустить Sileo-lite";
+"After_Install_Continue" = "Продолжить";
+"After_Install_Continue_Later" = "Продолжить позже";
 "After_Install_Respring" = "Перезапустить SpringBoard";
 "After_Install_Reboot" = "Перезагрузить девайс";
 "After_Install_Relaunch_Later" = "Перезапустить Sileo-lite позже";

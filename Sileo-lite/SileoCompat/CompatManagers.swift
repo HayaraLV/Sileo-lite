@@ -289,7 +289,7 @@ final class DownloadManager {
             }
             return
         }
-        if operationCount() > 0 { DispatchQueue.main.async { TabBarController.singleton?.presentPopup() } }
+        DispatchQueue.main.async { TabBarController.singleton?.updatePopup() }
     }
     func remove(package: String) {
         compatMain {
@@ -297,6 +297,7 @@ final class DownloadManager {
             if let item = model.queue.first(where: { $0.package.packageID == package }) { model.removeQueueItem(item.id) }
         }
         reloadData(recheckPackages: false)
+        DispatchQueue.main.async { TabBarController.singleton?.updatePopup() }
     }
     func remove(package: Package, queue: DownloadManagerQueue) { remove(package: package.packageID) }
     func remove(downloadPackage: DownloadPackage, queue: DownloadManagerQueue) { remove(package: downloadPackage.package.packageID) }
@@ -304,6 +305,12 @@ final class DownloadManager {
     func reloadData() { reloadData(recheckPackages: false, completion: nil) }
     func reloadData(recheckPackages: Bool) { reloadData(recheckPackages: recheckPackages, completion: nil) }
     func reloadData(recheckPackages: Bool, completion: (() -> Void)?) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in
+                self?.reloadData(recheckPackages: recheckPackages, completion: completion)
+            }
+            return
+        }
         let actions = compatMain { AppModel.shared.queue }
         upgrades = SafeSet(); installations = SafeSet(); uninstallations = SafeSet(); installdeps = SafeSet(); uninstalldeps = SafeSet()
         for action in actions {
@@ -318,11 +325,18 @@ final class DownloadManager {
             }
         }
         NotificationCenter.default.post(name: PackageListManager.stateChange, object: nil)
-        DispatchQueue.main.async { completion?() }
+        viewController.reloadData()
+        completion?()
     }
     func removeAllItems() {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.sync { [weak self] in
+                self?.removeAllItems()
+            }
+            return
+        }
         upgrades = SafeSet(); installations = SafeSet(); uninstallations = SafeSet(); installdeps = SafeSet(); uninstalldeps = SafeSet(); errors = SafeSet()
-        Task { @MainActor in AppModel.shared.clearQueue() }
+        compatMain { AppModel.shared.clearQueue() }
     }
     func cancelDownloads() { removeAllItems() }
     func startMoreDownloads() {}

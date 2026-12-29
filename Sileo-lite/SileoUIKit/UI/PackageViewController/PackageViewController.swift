@@ -7,6 +7,7 @@
 //
 
 import Foundation
+import Combine
 import SafariServices
 import MessageUI
 import Evander
@@ -41,6 +42,7 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
     private var navBarRuntimeSwitchItem: UIBarButtonItem?
     private var navBarRuntimeRunItem: UIBarButtonItem?
     private var runtimeOperationInFlight = false
+    private var runtimeCancellables = Set<AnyCancellable>()
 
     private var depictionView: DepictionBaseView?
     private var depictionFooterView: DepictionBaseView?
@@ -165,6 +167,17 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
         
         downloadButton.viewControllerForPresentation = self
         downloadButton.dataProvider = self
+
+        AppModel.shared.$installed
+            .sink { [weak self] _ in
+                DispatchQueue.main.async { self?.refreshRuntimeState() }
+            }
+            .store(in: &runtimeCancellables)
+        TweakRuntimeManager.shared.objectWillChange
+            .sink { [weak self] _ in
+                DispatchQueue.main.async { self?.refreshRuntimeState() }
+            }
+            .store(in: &runtimeCancellables)
         
         let navBarDownloadButton = PackageQueueButton()
         navBarDownloadButton.viewControllerForPresentation = self
@@ -242,6 +255,19 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
 
     private var runtimeReady: Bool {
         KernelRWBridge.shared.state == .ready && RemoteCallBridge.shared.state == .connected
+    }
+
+    private func refreshRuntimeState() {
+        guard Thread.current.isMainThread else {
+            DispatchQueue.main.async { [weak self] in self?.refreshRuntimeState() }
+            return
+        }
+        guard let packageID = package?.package,
+              let installed = compatMain({ AppModel.shared.installedPackage(for: packageID) }),
+              let toggle = navBarRuntimeSwitch else { return }
+        let state = TweakRuntimeManager.shared.state(for: installed.packageID, manifest: installed.manifest)
+        toggle.isOn = installed.enabled && state.isRunning
+        toggle.isEnabled = !runtimeOperationInFlight && !compatMain { AppModel.shared.isApplying }
     }
 
     @objc private func runtimeSwitchChanged(_ sender: UISwitch) {
@@ -381,7 +407,8 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
             case .persistent:
                 let isNewToggle = navBarRuntimeSwitch == nil
                 let toggle = navBarRuntimeSwitch ?? UISwitch()
-                toggle.isOn = sileoInstalled.enabled
+                let state = TweakRuntimeManager.shared.state(for: sileoInstalled.packageID, manifest: sileoInstalled.manifest)
+                toggle.isOn = sileoInstalled.enabled && state.isRunning
                 toggle.isEnabled = !runtimeOperationInFlight && !compatMain { AppModel.shared.isApplying }
                 toggle.accessibilityIdentifier = "package-runtime-switch"
                 toggle.accessibilityLabel = "Enable \(sileoInstalled.name)"

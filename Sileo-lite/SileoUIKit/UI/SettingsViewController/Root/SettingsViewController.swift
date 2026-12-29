@@ -476,9 +476,15 @@ extension SettingsViewController { // UITableViewDataSource
         let package = tweaks[indexPath.row - 1]
         cell.textLabel?.text = package.name
         let state = TweakRuntimeManager.shared.state(for: package.packageID, manifest: package.manifest)
-        let status = package.enabled
-            ? (runtimeReady ? state.title : "Enabled · waiting for runtime")
-            : state.title
+        let isRunning = package.enabled && state.isRunning
+        let status: String
+        if isRunning {
+            status = state.title
+        } else if package.enabled {
+            status = runtimeReady ? state.title : "Waiting for runtime"
+        } else {
+            status = state.title
+        }
         cell.detailTextLabel?.text = "v\(package.version) · \(status)\n\(package.manifest.config.count) parameter(s) · tap for configuration"
         cell.accessibilityIdentifier = "settings-tweak-\(package.packageID)"
 
@@ -497,7 +503,7 @@ extension SettingsViewController { // UITableViewDataSource
         } else {
             let toggle = SileoLiteTweakSwitch()
             toggle.packageID = package.packageID
-            toggle.isOn = package.enabled
+            toggle.isOn = isRunning
             toggle.isEnabled = !runtimeBusy && !AppModel.shared.isApplying
             toggle.addTarget(self, action: #selector(settingsTweakToggleChanged(_:)), for: .valueChanged)
             cell.accessoryView = toggle

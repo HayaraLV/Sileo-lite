@@ -159,6 +159,80 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
                                   detail: "first=\(first) second=\(second) kernel=\(KernelRWBridge.shared.state) remote=\(RemoteCallBridge.shared.state)")
             }
         }
+        if ProcessInfo.processInfo.environment["SILEO_DEBUG_OPEN_QUEUE"] == "1" {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(6))
+                let before = self.window?.rootViewController?.presentedViewController
+                AppLog.shared.log(.info, .app, "DEBUG queue presented before dismiss",
+                                  detail: "\(before.map { String(describing: type(of: $0)) } ?? "nil")")
+                self.window?.rootViewController?.dismiss(animated: false)
+                try? await Task.sleep(for: .seconds(1))
+                let after = self.window?.rootViewController?.presentedViewController
+                AppLog.shared.log(.info, .app, "DEBUG queue presented after dismiss",
+                                  detail: "\(after.map { String(describing: type(of: $0)) } ?? "nil")")
+                DownloadManager.shared.reloadData(recheckPackages: false)
+                TabBarController.singleton?.updatePopup()
+                try? await Task.sleep(for: .seconds(1))
+                #if DEBUG
+                TabBarController.singleton?.debugLogPopup("closed")
+                #endif
+                TabBarController.singleton?.presentPopupController()
+                try? await Task.sleep(for: .seconds(1))
+                #if DEBUG
+                TabBarController.singleton?.debugLogPopup("open")
+                #endif
+                let vc = DownloadManager.shared.viewController
+                let rows = vc.tableView?.numberOfRows(inSection: 0) ?? -1
+                let frame = vc.view.frame
+                let footer = vc.footerView?.frame ?? .zero
+                AppLog.shared.log(.info, .app, "DEBUG queue popup opened",
+                                  detail: "rows0=\(rows) frame=\(frame) footer=\(footer) popup=\(TabBarController.singleton?.popupIsPresented ?? false)")
+                if let button = vc.confirmButton {
+                    let point = button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY), to: vc.view)
+                    let inWindow = vc.view.convert(point, to: nil)
+                    let hit = vc.view.window?.hitTest(inWindow, with: nil)
+                    var chain: [String] = []
+                    var cursor = hit
+                    while let current = cursor {
+                        chain.append(String(describing: type(of: current)))
+                        cursor = current.superview
+                    }
+                    var vcChain: [String] = []
+                    var vcCursor: UIView? = vc.view
+                    while let current = vcCursor {
+                        vcChain.append("\(String(describing: type(of: current)))(\(current.frame))")
+                        vcCursor = current.superview
+                    }
+                    let subviews = vc.view.subviews.map { "\(String(describing: type(of: $0)))(\($0.frame),hidden=\($0.isHidden),alpha=\($0.alpha),ui=\($0.isUserInteractionEnabled))" }
+                    AppLog.shared.log(.info, .app, "DEBUG queue confirm hit",
+                                      detail: "point=\(point) inWindow=\(inWindow) hit=\(hit.map { String(describing: type(of: $0)) } ?? "nil") inVC=\(hit?.isDescendant(of: vc.view) ?? false) chain=\(chain) vcChain=\(vcChain) subviews=\(subviews) table=\(vc.tableView?.frame ?? .zero)")
+                }
+                if ProcessInfo.processInfo.environment["SILEO_DEBUG_CONFIRM_QUEUE"] == "1" {
+                    try? await Task.sleep(for: .seconds(1))
+                    if let button = vc.confirmButton {
+                        let point = button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
+                        let hit = vc.view.window?.hitTest(point, with: nil)
+                        AppLog.shared.log(.info, .app, "DEBUG queue confirm hit target",
+                                          detail: "point=\(point) hit=\(hit.map { String(describing: type(of: $0)) } ?? "nil")")
+                        (hit as? UIControl)?.sendActions(for: .touchUpInside)
+                    }
+                    AppLog.shared.log(.info, .app, "DEBUG queue confirm sent")
+                }
+                if ProcessInfo.processInfo.environment["SILEO_DEBUG_CLEAR_QUEUE"] == "1" {
+                    try? await Task.sleep(for: .seconds(1))
+                    if let point = vc.cancelButton.map({ $0.convert(CGPoint(x: $0.bounds.midX, y: $0.bounds.midY), to: nil) }) {
+                        let hit = vc.view.window?.hitTest(point, with: nil)
+                        AppLog.shared.log(.info, .app, "DEBUG queue clear hit",
+                                          detail: "point=\(point) hit=\(hit.map { String(describing: type(of: $0)) } ?? "nil")")
+                        (hit as? UIControl)?.sendActions(for: .touchUpInside)
+                    }
+                    try? await Task.sleep(for: .seconds(2))
+                    let rowsAfter = vc.tableView?.numberOfRows(inSection: 0) ?? -1
+                    AppLog.shared.log(.info, .app, "DEBUG queue clear done",
+                                      detail: "rows0=\(rowsAfter) operations=\(DownloadManager.shared.operationCount()) popup=\(TabBarController.singleton?.popupIsPresented ?? false)")
+                }
+            }
+        }
         #endif
         if let url = launchOptions?[.url] as? URL, url.pathExtension.lowercased() == "deb" {
             scheduleLocalDebReview(url)

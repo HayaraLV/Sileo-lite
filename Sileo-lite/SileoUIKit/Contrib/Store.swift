@@ -10,7 +10,7 @@ import Foundation
 
 // swiftlint:disable all
 let StoreEndpoint = "https://featuredpage.getsileo.app/"
-let StoreVersion = "0.7.1"
+let StoreVersion: String = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
 
 func StoreURL(_ relativePath: String) -> URL? {
     URL(string: StoreEndpoint.appending(relativePath))

@@ -119,6 +119,31 @@ class DownloadsTableViewController: SileoViewController {
         
         tableView?.register(DownloadsTableViewCell.self, forCellReuseIdentifier: "DownloadsTableViewCell")
         DownloadManager.shared.reloadData(recheckPackages: false)
+        reloadData()
+    }
+
+    public override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        reloadData()
+    }
+
+    public override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        if ProcessInfo.processInfo.environment["SILEO_DEBUG_OPEN_QUEUE"] == "1" {
+            let rows = (0..<6).map { tableView?.numberOfRows(inSection: $0) ?? -1 }
+            let confirmHit = confirmButton.flatMap { button -> String in
+                let point = button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY), to: view)
+                let hit = view.hitTest(point, with: nil)
+                return "frame=\(button.frame) hidden=\(button.isHidden) enabled=\(button.isEnabled) alpha=\(button.alpha) point=\(point) hit=\(hit.map { String(describing: type(of: $0)) } ?? "nil")"
+            } ?? "nil"
+            let cancelHit = cancelButton.flatMap { button -> String in
+                let point = button.convert(CGPoint(x: button.bounds.midX, y: button.bounds.midY), to: view)
+                let hit = view.hitTest(point, with: nil)
+                return "frame=\(button.frame) hidden=\(button.isHidden) enabled=\(button.isEnabled) alpha=\(button.alpha) point=\(point) hit=\(hit.map { String(describing: type(of: $0)) } ?? "nil")"
+            } ?? "nil"
+            AppLog.shared.log(.info, .app, "DEBUG queue view appeared",
+                              detail: "rows=\(rows) frame=\(view.frame) table=\(tableView?.frame ?? .zero) footer=\(footerView?.frame ?? .zero) footerHeight=\(footerViewHeight?.constant ?? -1) confirm=[\(confirmHit)] cancel=[\(cancelHit)]")
+        }
     }
     
     public override func viewDidLayoutSubviews() {
@@ -323,10 +348,8 @@ class DownloadsTableViewController: SileoViewController {
         self.actions.removeAll()
         
         DownloadManager.shared.queueStarted = false
-        DownloadManager.aptQueue.async {
-            DownloadManager.shared.removeAllItems()
-            DownloadManager.shared.reloadData(recheckPackages: true)
-        }
+        DownloadManager.shared.removeAllItems()
+        DownloadManager.shared.reloadData(recheckPackages: true)
 
         TabBarController.singleton?.dismissPopupController(completion: { [self] in
             tableView?.setEditing(true, animated: true)
@@ -335,6 +358,8 @@ class DownloadsTableViewController: SileoViewController {
     }
     
     @IBAction func confirmQueued(_ sender: Any?) {
+        AppLog.shared.log(.debug, .package, "Queue confirm tapped",
+                          detail: "sender=\(sender != nil) operations=\(DownloadManager.shared.operationCount()) queueStarted=\(DownloadManager.shared.queueStarted)")
         if sender != nil {
             let actions = uninstallations + uninstalldeps
             let essentialPackages = actions.map { $0.package }.filter { DownloadManager.shared.isEssential($0) }
@@ -421,9 +446,14 @@ class DownloadsTableViewController: SileoViewController {
     }
     
     @IBAction func completeButtonTapped(_ sender: Any?) {
-        if (returnButtonAction == .back || returnButtonAction == .uicache) && !refreshSileo {
+        // Continue/Done stays inside Sileo-lite; only real SpringBoard actions
+        // below need the window teardown animation.
+        switch returnButtonAction {
+        case .back, .uicache, .reopen:
             completeLaterButtonTapped(sender)
             return
+        case .restart, .reload, .reboot, .usreboot:
+            break
         }
         
         guard let window = UIApplication.shared.windows.first else { return completeLaterButtonTapped(sender) }
@@ -473,10 +503,8 @@ class DownloadsTableViewController: SileoViewController {
         TabBarController.singleton?.popupContent?.popupInteractionStyle = .default
         DownloadManager.shared.lockedForInstallation = false
         DownloadManager.shared.queueStarted = false
-        DownloadManager.aptQueue.async {
-            DownloadManager.shared.removeAllItems()
-            DownloadManager.shared.reloadData(recheckPackages: true)
-        }
+        DownloadManager.shared.removeAllItems()
+        DownloadManager.shared.reloadData(recheckPackages: true)
         TabBarController.singleton?.dismissPopupController()
         TabBarController.singleton?.updatePopup(bypass: true)
     }
@@ -619,13 +647,13 @@ class DownloadsTableViewController: SileoViewController {
         switch returnButtonAction {
         case .back:
             if refreshSileo {
-                completeButton?.setTitle(String(localizationKey: "After_Install_Relaunch"), for: .normal)
-                completeLaterButton?.setTitle(String(localizationKey: "After_Install_Relaunch_Later"), for: .normal)
+                completeButton?.setTitle(String(localizationKey: "After_Install_Continue"), for: .normal)
+                completeLaterButton?.setTitle(String(localizationKey: "After_Install_Continue_Later"), for: .normal)
                 break }
             completeButton?.setTitle(String(localizationKey: "Done"), for: .normal)
         case .reopen:
-            completeButton?.setTitle(String(localizationKey: "After_Install_Relaunch"), for: .normal)
-            completeLaterButton?.setTitle(String(localizationKey: "After_Install_Relaunch_Later"), for: .normal)
+            completeButton?.setTitle(String(localizationKey: "After_Install_Continue"), for: .normal)
+            completeLaterButton?.setTitle(String(localizationKey: "After_Install_Continue_Later"), for: .normal)
         case .restart, .reload:
             completeButton?.setTitle(String(localizationKey: "After_Install_Respring"), for: .normal)
             completeLaterButton?.setTitle(String(localizationKey: "After_Install_Respring_Later"), for: .normal)
@@ -637,8 +665,8 @@ class DownloadsTableViewController: SileoViewController {
             completeLaterButton?.setTitle(String(localizationKey: "After_Install_Reboot_Later"), for: .normal)
         case .uicache:
             if refreshSileo {
-                completeButton?.setTitle(String(localizationKey: "After_Install_Relaunch"), for: .normal)
-                completeLaterButton?.setTitle(String(localizationKey: "After_Install_Relaunch_Later"), for: .normal)
+                completeButton?.setTitle(String(localizationKey: "After_Install_Continue"), for: .normal)
+                completeLaterButton?.setTitle(String(localizationKey: "After_Install_Continue_Later"), for: .normal)
             } else {
                 completeButton?.setTitle(String(localizationKey: "Done"), for: .normal)
             }
