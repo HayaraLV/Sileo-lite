@@ -1,0 +1,566 @@
+import Foundation
+import Combine
+
+enum AppModelError: LocalizedError {
+    case alreadyInstalled(String)
+    case notInstalled(String)
+    case alreadyUpToDate(String)
+    case alreadyQueued(String)
+    case noUpdate(String)
+    case invalidSource(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .alreadyInstalled(let name): return "\(name) is already installed"
+        case .notInstalled(let name): return "\(name) is not installed"
+        case .alreadyUpToDate(let name): return "\(name) is already up to date"
+        case .alreadyQueued(let name): return "\(name) is already in the queue"
+        case .noUpdate(let name): return "No update is available for \(name)"
+        case .invalidSource(let reason): return reason
+        }
+    }
+}
+
+@MainActor
+final class AppModel: ObservableObject {
+    static let shared = AppModel()
+
+    let repositoryManager = RepositoryManager()
+    let packageManager = PackageManager()
+    let kernel = KernelRWBridge.shared
+    let remote = RemoteCallBridge.shared
+    let runtime = TweakRuntimeManager.shared
+    let respring = RespringManager.shared
+    let diagnostics = DiagnosticsCenter.shared
+    let preferences = SettingsStore.shared
+
+    @Published var sources: [RepositorySource] = []
+    @Published var catalog: [PackageRecord] = []
+    @Published var installed: [InstalledPackage] = []
+    @Published var queue: [PackageAction] = []
+    @Published var history: [OperationHistoryRecord] = []
+    @Published private(set) var bootstrapped = false
+    @Published private(set) var isRefreshingSources = false
+    @Published private(set) var refreshingSourceIDs: Set<UUID> = []
+    @Published private(set) var isApplying = false
+    @Published var busyMessage: String?
+    @Published var errorMessage: String?
+    @Published private(set) var inspections: [String: PackageInspection] = [:]
+
+    private var acceptingQueue = true
+
+    private init() {
+        AppPaths.ensureDirectoriesIfNeeded()
+        loadSources()
+        loadQueue()
+    }
+
+    // MARK: - Bootstrap
+
+    func bootstrap() async {
+        guard !bootstrapped else { return }
+        bootstrapped = true
+        installed = await packageManager.installedSnapshot()
+        history = await packageManager.historySnapshot()
+        var cached: [PackageRecord] = []
+        for source in sources {
+            cached.append(contentsOf: await repositoryManager.loadCached(sourceID: source.id))
+        }
+        catalog = cached
+        runtime.applyInstalledState(installed)
+        AppLog.shared.log(.info, .app, "Sileo-lite started",
+                          detail: "\(sources.count) source(s), \(installed.count) installed package(s), \(cached.count) catalog record(s)")
+        await kernel.prepareProfile()
+        await refreshDiagnostics(verifyRemote: false)
+        if preferences.settings.refreshSourcesOnLaunch, !sources.isEmpty {
+            Task { @MainActor [weak self] in
+                await self?.refreshAllSources()
+                await self?.refreshDiagnostics(verifyRemote: false)
+            }
+        }
+    }
+
+    // MARK: - Sources
+
+    private func loadSources() {
+        guard let data = try? Data(contentsOf: AppPaths.sourcesFile),
+              let decoded = try? JSONDecoder().decode([RepositorySource].self, from: data) else { return }
+        sources = decoded
+    }
+
+    private func loadQueue() {
+        guard let data = try? Data(contentsOf: AppPaths.queueFile),
+              let decoded = try? JSONDecoder().decode([PackageAction].self, from: data) else { return }
+        queue = decoded
+    }
+
+    private func saveSources() {
+        if let data = try? JSONEncoder().encode(sources) { try? AppPaths.writeProtected(data, to: AppPaths.sourcesFile) }
+    }
+
+    private func saveQueue() {
+        if let data = try? JSONEncoder().encode(queue) { try? AppPaths.writeProtected(data, to: AppPaths.queueFile) }
+    }
+
+    @discardableResult
+    func addSource(url: String, publicKey: String = "") async -> Bool {
+        do {
+            let validated = try RepositoryManager.validate(urlString: url, publicKey: publicKey.nonEmpty)
+            guard !sources.contains(where: { $0.normalizedURL.caseInsensitiveCompare(validated.url) == .orderedSame }) else {
+                throw AppModelError.invalidSource("This repository is already configured")
+            }
+            let host = URL(string: validated.url)?.host ?? validated.url
+            let isJSON = URL(string: validated.url)?.pathExtension.lowercased() == "json"
+            let source = RepositorySource(url: validated.url,
+                                          name: host.replacingOccurrences(of: "www.", with: ""),
+                                          indexKind: isJSON ? .sileoLiteJSON : .debianFlat,
+                                          publicKeyBase64: validated.key)
+            sources.append(source)
+            saveSources()
+            AppLog.shared.log(.info, .repository, "Repository added: \(source.normalizedURL)")
+            await refreshSource(source.id)
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            AppLog.shared.log(.error, .repository, "Could not add repository", detail: error.localizedDescription)
+            return false
+        }
+    }
+
+    func removeSource(_ id: UUID) async {
+        guard let source = sources.first(where: { $0.id == id }) else { return }
+        sources.removeAll { $0.id == id }
+        catalog.removeAll { $0.sourceID == id }
+        saveSources()
+        await repositoryManager.removeCache(sourceID: id)
+        AppLog.shared.log(.info, .repository, "Repository removed: \(source.displayName)")
+        await refreshDiagnostics(verifyRemote: false)
+    }
+
+    func refreshSource(_ id: UUID) async {
+        guard let source = sources.first(where: { $0.id == id }), !refreshingSourceIDs.contains(id) else { return }
+        refreshingSourceIDs.insert(id)
+        defer { refreshingSourceIDs.remove(id) }
+        do {
+            let result = try await repositoryManager.refresh(source)
+            applyRefreshResults([result], failures: [:])
+        } catch {
+            markSourceError(id, error)
+        }
+        await refreshDiagnostics(verifyRemote: false)
+    }
+
+    func refreshAllSources() async {
+        guard !isRefreshingSources else { return }
+        isRefreshingSources = true
+        defer { isRefreshingSources = false }
+        let enabled = sources.filter(\.enabled)
+        guard !enabled.isEmpty else {
+            AppLog.shared.log(.info, .repository, "No enabled repositories to refresh")
+            return
+        }
+        refreshingSourceIDs = Set(enabled.map(\.id))
+        let (results, failures) = await repositoryManager.refreshAll(enabled)
+        refreshingSourceIDs.removeAll()
+        applyRefreshResults(results, failures: failures)
+        await refreshDiagnostics(verifyRemote: false)
+    }
+
+    private func applyRefreshResults(_ results: [RepositoryFetchResult], failures: [UUID: String]) {
+        for result in results {
+            if let index = sources.firstIndex(where: { $0.id == result.source.id }) {
+                sources[index] = result.source
+            }
+            catalog.removeAll { $0.sourceID == result.source.id }
+            catalog.append(contentsOf: result.packages)
+        }
+        for (id, message) in failures { markSourceError(id, message: message) }
+        saveSources()
+        if settingsAllowCatalogRefresh { catalog.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending } }
+    }
+
+    private var settingsAllowCatalogRefresh: Bool { true }
+
+    private func markSourceError(_ id: UUID, _ error: Error) {
+        markSourceError(id, message: error.localizedDescription)
+    }
+
+    private func markSourceError(_ id: UUID, message: String) {
+        guard let index = sources.firstIndex(where: { $0.id == id }) else { return }
+        sources[index].lastError = message
+        saveSources()
+        AppLog.shared.log(.error, .repository, "Index sync failed: \(sources[index].displayName)", detail: message)
+    }
+
+    // MARK: - Catalog helpers
+
+    func bestRecord(for packageID: String) -> PackageRecord? {
+        catalog.filter { $0.packageID == packageID }.max { lhs, rhs in
+            DebVersion.compare(lhs.version, rhs.version) < 0
+        }
+    }
+
+    func record(for installed: InstalledPackage) -> InstalledPackage? {
+        self.installed.first { $0.packageID == installed.packageID }
+    }
+
+    func availableUpdate(for package: InstalledPackage) -> PackageRecord? {
+        guard let candidate = bestRecord(for: package.packageID) else { return nil }
+        return DebVersion.compare(candidate.version, package.version) > 0 ? candidate : nil
+    }
+
+    var updateCount: Int { installed.filter { availableUpdate(for: $0) != nil }.count }
+
+    func categories() -> [String] {
+        Array(Set(catalog.map { $0.section.isEmpty ? "Other" : $0.section })).sorted()
+    }
+
+    func package(for id: String) -> PackageRecord? {
+        catalog.first { $0.id == id }
+    }
+
+    func installedPackage(for packageID: String) -> InstalledPackage? {
+        installed.first { $0.packageID == packageID }
+    }
+
+    // MARK: - Inspection
+
+    @discardableResult
+    func inspect(_ package: PackageRecord) async -> Result<PackageInspection, Error> {
+        do {
+            let map = Dictionary(uniqueKeysWithValues: sources.map { ($0.id, $0) })
+            let result = try await packageManager.inspect(package, sources: map, snapshot: DeviceSnapshot.current(), policy: preferences.installPolicy)
+            inspections[package.id] = result
+            return .success(result)
+        } catch {
+            AppLog.shared.log(.error, .verification, "Inspection failed for \(package.name)", detail: error.localizedDescription)
+            return .failure(error)
+        }
+    }
+
+    /// Inspects a user-selected `.deb` entirely from local bytes. The package
+    /// remains Unknown by design, so installation always needs a confirmation.
+    @discardableResult
+    func inspectLocalDeb(_ data: Data) async -> Result<PackageInspection, Error> {
+        do {
+            let result = try await packageManager.inspectLocalDeb(
+                data: data, snapshot: DeviceSnapshot.current(), policy: preferences.installPolicy
+            )
+            inspections[result.package.id] = result
+            AppLog.shared.log(.info, .verification,
+                              "Inspected local .deb: \(result.package.name) \(result.package.version)",
+                              detail: "trust \(result.trust.title); SHA-256 \(result.package.sha256.prefix(16))…")
+            return .success(result)
+        } catch {
+            AppLog.shared.log(.error, .verification, "Local .deb inspection failed", detail: error.localizedDescription)
+            return .failure(error)
+        }
+    }
+
+    // MARK: - Queue
+
+    func enqueue(kind: PackageActionKind, package: PackageRecord) throws {
+        guard !queue.contains(where: { $0.package.packageID == package.packageID }) else {
+            throw AppModelError.alreadyQueued(package.name)
+        }
+        let existing = installedPackage(for: package.packageID)
+        switch kind {
+        case .install:
+            if existing != nil { throw AppModelError.alreadyInstalled(package.name) }
+        case .update:
+            guard let existing else { throw AppModelError.notInstalled(package.name) }
+            guard DebVersion.compare(package.version, existing.version) > 0 else { throw AppModelError.alreadyUpToDate(package.name) }
+        case .reinstall:
+            if existing == nil { throw AppModelError.notInstalled(package.name) }
+        case .remove:
+            if existing == nil { throw AppModelError.notInstalled(package.name) }
+        }
+        if kind == .remove {
+            queue.append(PackageAction(kind: .remove, package: package, fromVersion: existing?.version))
+            saveQueue()
+            return
+        }
+        // Compatibility pre-check before network. Full checks still happen on
+        // the downloaded manifest in PackageVerifier.
+        let os = PackageRuntimeSupport.osCompatible(minimum: package.minIOS, maximum: package.maxIOS, snapshot: DeviceSnapshot.current())
+        guard os.0 else { throw AppModelError.invalidSource(os.1) }
+        let architecture = PackageRuntimeSupport.architectureCompatible(packageArchitecture: package.architecture, manifest: nil, snapshot: DeviceSnapshot.current())
+        guard architecture.0 else { throw AppModelError.invalidSource(architecture.1) }
+        // If the action is for a newer version of an already installed package,
+        // resolve against the installed version still present in `installed`.
+        let dictionary = Dictionary(uniqueKeysWithValues: installed.map { ($0.packageID, $0) })
+        let planned: [PackageRecord]
+        do {
+            planned = try DependencyResolver.resolveInstall(package: package, installed: dictionary, catalog: catalog,
+                                                             snapshot: DeviceSnapshot.current(),
+                                                             forceIncludeRoot: kind != .install)
+        } catch { throw AppModelError.invalidSource(error.localizedDescription) }
+        for item in planned {
+            if queue.contains(where: { $0.package.packageID == item.packageID }) { continue }
+            let isRoot = item.packageID == package.packageID
+            let plannedKind: PackageActionKind = isRoot ? kind : (installedPackage(for: item.packageID) == nil ? .install : .update)
+            if plannedKind == .install || plannedKind == .update || plannedKind == .reinstall {
+                // A dependency cannot satisfy itself only via an already queued removal.
+                if queue.contains(where: { $0.package.packageID == item.packageID && $0.kind == .remove }) { continue }
+            }
+            queue.append(PackageAction(kind: plannedKind, package: item,
+                                       automaticDependency: !isRoot,
+                                       fromVersion: installedPackage(for: item.packageID)?.version))
+        }
+        saveQueue()
+        AppLog.shared.log(.info, .package, "Queued \(kind.title.lowercased()): \(package.name) \(package.version)",
+                          detail: planned.count > 1 ? "\(planned.count - 1) dependency action(s) added automatically" : nil)
+    }
+
+    func enqueueAllUpdates() {
+        for package in installed {
+            guard let candidate = availableUpdate(for: package) else { continue }
+            if queue.contains(where: { $0.package.packageID == package.packageID }) { continue }
+            try? enqueue(kind: .update, package: candidate)
+        }
+        if updateCount == 0 { AppLog.shared.log(.info, .package, "No package updates are available") }
+    }
+
+    func removeQueueItem(_ id: UUID) {
+        queue.removeAll { $0.id == id }
+        saveQueue()
+    }
+
+    func clearQueue() {
+        queue.removeAll()
+        saveQueue()
+    }
+
+    @discardableResult
+    func applyQueue(allowUnknownOverride: Bool = false, allowSuspiciousOverride: Bool = false) async -> Bool {
+        guard !isApplying, !queue.isEmpty else { return false }
+        let actions = queue
+        return await apply(actions: actions, localArtifacts: [:], confirmedLocalImport: false,
+                           allowLocalSuspiciousOverride: false,
+                           allowUnknownOverride: allowUnknownOverride,
+                           allowSuspiciousOverride: allowSuspiciousOverride,
+                           clearsQueue: true)
+    }
+
+    /// Installs or replaces a package from a local `.deb` using the regular
+    /// verified transaction pipeline. The root payload is supplied locally;
+    /// any missing dependencies still come from configured repositories.
+    @discardableResult
+    func installLocalDeb(_ data: Data, inspection: PackageInspection, confirmed: Bool,
+                         allowSuspiciousOverride: Bool = false) async -> Bool {
+        guard inspection.package.sourceID == LocalDebPackage.sourceID else {
+            errorMessage = "This inspection does not belong to a local .deb import."
+            return false
+        }
+        guard confirmed else {
+            errorMessage = "Local .deb installation requires explicit confirmation."
+            return false
+        }
+        guard !isApplying else {
+            errorMessage = "Another package transaction is already in progress."
+            return false
+        }
+        guard queue.isEmpty else {
+            errorMessage = "Finish or clear the current package queue before importing a local .deb."
+            return false
+        }
+        guard !data.isEmpty, data.count <= PackageManager.maximumArtifactBytes else {
+            errorMessage = PackageManagerError.responseTooLarge.localizedDescription
+            return false
+        }
+        guard await RepositoryManager.sha256(data) == inspection.package.sha256 else {
+            errorMessage = "The selected .deb changed after inspection. Import the file again."
+            return false
+        }
+        let existing = installedPackage(for: inspection.package.packageID)
+        let action = PackageAction(kind: existing == nil ? .install : .reinstall,
+                                   package: inspection.package, fromVersion: existing?.version)
+        AppLog.shared.log(.info, .package,
+                          "\(existing == nil ? "Importing" : "Replacing") local .deb: \(inspection.package.name) \(inspection.package.version)",
+                          detail: "Local file only; SHA-256 \(inspection.package.sha256.prefix(16))…")
+        return await apply(actions: [action],
+                           localArtifacts: [inspection.package.packageID: data],
+                           confirmedLocalImport: true,
+                           allowLocalSuspiciousOverride: allowSuspiciousOverride,
+                           allowUnknownOverride: false, allowSuspiciousOverride: false,
+                           clearsQueue: false)
+    }
+
+    private func transactionSources() -> [UUID: RepositorySource] {
+        var map = Dictionary(uniqueKeysWithValues: sources.map { ($0.id, $0) })
+        map[LocalDebPackage.sourceID] = LocalDebPackage.source
+        return map
+    }
+
+    @discardableResult
+    private func apply(actions: [PackageAction], localArtifacts: [String: Data],
+                       confirmedLocalImport: Bool, allowLocalSuspiciousOverride: Bool,
+                       allowUnknownOverride: Bool, allowSuspiciousOverride: Bool,
+                       clearsQueue: Bool) async -> Bool {
+        guard !isApplying, !actions.isEmpty else { return false }
+        isApplying = true
+        busyMessage = "Verifying, simulating and staging packages…"
+        errorMessage = nil
+        await runtime.stopAll(enabled: installed)
+        let policy = InstallPolicy(allowUnknownSources: preferences.settings.allowUnknownSources || allowUnknownOverride,
+                                   allowSuspiciousPackages: preferences.settings.allowSuspiciousPackages || allowSuspiciousOverride,
+                                   runRuntimeSimulation: preferences.settings.runRuntimeSimulation)
+        do {
+            let map = transactionSources()
+            let outcome = try await packageManager.execute(
+                actions: actions, sources: map, catalog: catalog,
+                snapshot: DeviceSnapshot.current(), policy: policy,
+                localArtifacts: localArtifacts, confirmedLocalImport: confirmedLocalImport,
+                allowLocalSuspiciousOverride: allowLocalSuspiciousOverride
+            )
+            installed = await packageManager.installedSnapshot()
+            history = outcome.history
+            if clearsQueue {
+                queue.removeAll()
+                saveQueue()
+            }
+            runtime.applyInstalledState(installed)
+            await restoreRuntimeIfConnected()
+            AppLog.shared.log(.success, .package, "Package transaction completed",
+                              detail: "\(outcome.changedPackageIDs.count) package(s) changed; transaction \(outcome.transactionID.uuidString.prefix(8))")
+            isApplying = false
+            busyMessage = nil
+            await refreshDiagnostics(verifyRemote: false)
+            return true
+        } catch {
+            installed = await packageManager.installedSnapshot()
+            history = await packageManager.historySnapshot()
+            errorMessage = error.localizedDescription
+            AppLog.shared.log(.error, .package, "Package transaction rejected", detail: error.localizedDescription)
+            await restoreRuntimeIfConnected()
+            isApplying = false
+            busyMessage = nil
+            await refreshDiagnostics(verifyRemote: false)
+            return false
+        }
+    }
+
+    @discardableResult
+    func perform(kind: PackageActionKind, package: PackageRecord, allowUnknownOverride: Bool = false, allowSuspiciousOverride: Bool = false) async -> Bool {
+        do {
+            try enqueue(kind: kind, package: package)
+        } catch {
+            errorMessage = error.localizedDescription
+            AppLog.shared.log(.error, .package, "Cannot queue \(kind.title.lowercased()) for \(package.name)", detail: error.localizedDescription)
+            return false
+        }
+        return await applyQueue(allowUnknownOverride: allowUnknownOverride, allowSuspiciousOverride: allowSuspiciousOverride)
+    }
+
+    // MARK: - Runtime and configuration
+
+    func restoreRuntimeIfConnected() async {
+        guard remote.state == .connected else { return }
+        await runtime.restoreEnabledTweaks(installed)
+    }
+
+    @discardableResult
+    func setEnabled(_ enabled: Bool, for package: InstalledPackage) async -> Bool {
+        guard package.manifest.runtime == .javascript else { return true }
+        errorMessage = nil
+        do {
+            if enabled {
+                try await runtime.start(package)
+                installed = try await packageManager.setEnabled(true, packageID: package.packageID)
+                AppLog.shared.log(.info, .package, "Enabled \(package.name)")
+            } else {
+                await runtime.stop(packageID: package.packageID, name: package.name)
+                installed = try await packageManager.setEnabled(false, packageID: package.packageID)
+                AppLog.shared.log(.info, .package, "Disabled \(package.name)")
+            }
+            await refreshDiagnostics(verifyRemote: false)
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            AppLog.shared.log(.error, .runtime, "Could not \(enabled ? "enable" : "disable") \(package.name)", detail: error.localizedDescription)
+            return false
+        }
+    }
+
+    @discardableResult
+    func saveConfiguration(_ values: [String: String], for package: InstalledPackage) async -> Bool {
+        errorMessage = nil
+        do {
+            let wasRunning = runtime.state(for: package.packageID, manifest: package.manifest).isRunning
+            if wasRunning { await runtime.stop(packageID: package.packageID, name: package.name) }
+            installed = try await packageManager.setConfiguration(values, packageID: package.packageID)
+            if wasRunning, let updated = installedPackage(for: package.packageID) {
+                do { try await runtime.start(updated) }
+                catch {
+                    errorMessage = "Configuration saved, but the tweak could not restart: \(error.localizedDescription)"
+                }
+            }
+            AppLog.shared.log(.success, .package, "Configuration saved for \(package.name)")
+            await refreshDiagnostics(verifyRemote: false)
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    @discardableResult
+    func resetConfiguration(for package: InstalledPackage) async -> Bool {
+        let defaults = Dictionary(uniqueKeysWithValues: package.manifest.config.map { ($0.key, $0.defaultValue) })
+        return await saveConfiguration(defaults, for: package)
+    }
+
+    // MARK: - Engine actions
+
+    func refreshSignedProfile() async {
+        await kernel.refreshSignedProfile()
+        await refreshDiagnostics(verifyRemote: false)
+    }
+
+    func initializeKernel() async {
+        await kernel.initializeKernelRW()
+        await refreshDiagnostics(verifyRemote: false)
+    }
+
+    @discardableResult
+    func connectRemote() async -> Bool {
+        let ok = await remote.connect()
+        if ok { await restoreRuntimeIfConnected() }
+        await refreshDiagnostics(verifyRemote: false)
+        return ok
+    }
+
+    func disconnectRemote() async {
+        await runtime.stopAll(enabled: installed)
+        await remote.disconnect(keepEngine: true)
+        await refreshDiagnostics(verifyRemote: false)
+    }
+
+    func recoverRemote() async {
+        await runtime.stopAll(enabled: installed)
+        let ok = await remote.recoverConnection()
+        if ok { await restoreRuntimeIfConnected() }
+        await refreshDiagnostics(verifyRemote: false)
+    }
+
+    @discardableResult
+    func performConfirmedRespring() async -> Bool {
+        let ok = await respring.performUserConfirmedRespring(installed: installed)
+        await refreshDiagnostics(verifyRemote: false)
+        return ok
+    }
+
+    func refreshDiagnostics(verifyRemote: Bool = false) async {
+        let snapshot = await diagnostics.makeSnapshot(
+            kernel: kernel, remote: remote, sources: sources, catalog: catalog, installed: installed,
+            runtime: runtime, history: history, snapshot: DeviceSnapshot.current(),
+            settings: preferences.settings, verifyRemote: verifyRemote)
+        diagnostics.update(snapshot)
+    }
+}
+
+extension AppPaths {
+    static func ensureDirectoriesIfNeeded() {
+        try? ensureDirectories()
+    }
+}
