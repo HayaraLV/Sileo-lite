@@ -34,8 +34,8 @@ MyTweak/
 
 1. Соберите `.deb` (раздел 6).
 2. Установите его из встроенного источника **Sileo-lite Library** или через **Settings → Sileo-lite → Import Local .deb…**.
-3. Откройте меню по аватару на Featured → **Tweaks & Runtime** → **Verify / Start Runtime**, подтвердите запуск.
-4. Постоянный твик включите switch-ом, one-shot — кнопкой **Run**.
+3. Откройте меню по аватару на Featured → **Runtime** → **Verify / Start Runtime**, подтвердите запуск. Секция Runtime в меню профиля больше не содержит список твиков.
+4. Откройте установленный твик во вкладке **Packages** и включите switch в карточке пакета; one-shot запускается кнопкой **Run** там же.
 5. Параметры меняйте кнопкой **Change** в карточке пакета.
 
 Исходники всех шести визуалов: `DemoTweaks/Sources/<Name>/SileoLite/`. Собранные `.deb` не хранятся в проекте как встроенные ресурсы; генератор сайта кладёт их только в публикуемый репозиторий.
@@ -292,10 +292,10 @@ python3 Tools/build_sileolite_deb.py MyTweak MyTweak-1.0.0.deb \
 
 После установки:
 
-- persistent-твик сначала `Stopped`; включите его switch в Runtime;
+- persistent-твик сначала `Stopped`; включите его switch в карточке пакета во вкладке **Packages**;
 - action-твик не имеет `enabled`, запускайте **Run**;
 - **Change** в карточке пакета открывает `config`; при сохранении работающий persistent-твик перезапускается;
-- все установленные JS-твики видны в нижней секции **Tweaks & Runtime** меню аватара.
+- все установленные JS-твики открываются во вкладке **Packages**; switch/Run и **Change** — в карточке пакета.
 
 ## 7. Публикация в библиотеку
 
@@ -337,7 +337,7 @@ git push --force https://github.com/HayaraLV/Sileo-lite.git gh-pages
 
 1. **Security & Verification** в карточке пакета: SHA-256, manifest, runtime, анализ, mock-песочница.
 2. **Logs** (Settings → Sileo-lite → Logs): смотрите `sileo_* -> ok/failed: reason` и JS-логи. Native visual bridge печатает подробную причину.
-3. **Runtime**: состояние Kernel R/W, RemoteCall, switch/Run, парсинг конфигурации.
+3. **Runtime** (меню аватара): состояние Kernel R/W и RemoteCall. **Packages**: switch/Run твика в карточке пакета, **Change** — парсинг и сохранение конфигурации.
 4. Live-тесты (iPhone, opt-in):
 
 ```sh

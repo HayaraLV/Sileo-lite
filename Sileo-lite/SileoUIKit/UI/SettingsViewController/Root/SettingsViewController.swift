@@ -103,7 +103,7 @@ extension SettingsViewController { // UITableViewDataSource
         case 4:
             return 5
         case 5:
-            return 1 + max(installedJSTweaks.count, 1)
+            return 1
         default:
             return 0
         }
@@ -338,16 +338,6 @@ extension SettingsViewController { // UITableViewDataSource
         case 5:
             if indexPath.row == 0 {
                 runtimeSettingsRowTapped()
-            } else {
-                let tweaks = installedJSTweaks
-                guard !tweaks.isEmpty else { return }
-                let package = tweaks[indexPath.row - 1]
-                if package.manifest.activation == .action {
-                    runSettingsTweak(package)
-                } else {
-                    navigationController?.pushViewController(
-                        SileoLitePackageOptionsController(packageID: package.packageID), animated: true)
-                }
             }
         default:
             break
@@ -368,7 +358,7 @@ extension SettingsViewController { // UITableViewDataSource
         case 3: // About section
             return String(localizationKey: "About")
         case 5:
-            return "Tweaks & Runtime"
+            return "Runtime"
         default:
             return nil
         }
@@ -377,7 +367,7 @@ extension SettingsViewController { // UITableViewDataSource
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         if section == 4 { return "Developed by HayaraLV." }
         if section == 5 {
-            return "Start Kernel R/W + RemoteCall once, then toggle or run tweaks here. Tap a tweak for its configuration. An already running runtime is not started again."
+            return "Start or verify Kernel R/W + RemoteCall here. Tweaks are enabled, run and configured from the Packages tab. An already running runtime is not started again."
         }
         return nil
     }

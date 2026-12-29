@@ -311,7 +311,7 @@ final class SileoLitePackageOptionsController: SileoTableViewController {
             guard KernelRWBridge.shared.state == .ready,
                   RemoteCallBridge.shared.state == .connected else {
                 let alert = UIAlertController(title: "Runtime Not Ready",
-                                              message: "Start Kernel R/W + RemoteCall from the Tweaks & Runtime section of the profile menu, then run this action again.",
+                                              message: "Start Kernel R/W + RemoteCall from the Runtime section of the profile menu, then run this action again.",
                                               preferredStyle: .alert)
                 alert.addAction(UIAlertAction(title: "OK", style: .cancel))
                 present(alert, animated: true)

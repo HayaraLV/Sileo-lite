@@ -108,7 +108,7 @@ final class SileoLiteHubViewController: SileoTableViewController {
     }
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        ["Installed JS Tweaks", "Kernel R/W & RemoteCall"][section]
+        ["Runtime", "Kernel R/W & RemoteCall"][section]
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {

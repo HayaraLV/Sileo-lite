@@ -38,7 +38,7 @@
 - [x] Generic native visual bridges: Gravity (`tilt/fall/shake`, strength, bounce), Snow (density/size/speed/fillScreen), Icon Shapes, Icon Bounce, Cylinder; `on_cleanup` для каждого.
 - [x] Собственный Sileo Orbit: PNG настоящей иконки из app bundle → SpringBoard overlay → две `CABasicAnimation`; параметры speed/size/range, `background: persist`, cleanup.
 - [x] `background: persist` в manifest: native-эффект остаётся в SpringBoard после ухода приложения в фон; RemoteCall/carrier всё равно отключаются.
-- [x] Runtime управление перенесено из нижней вкладки в секцию **Tweaks & Runtime** внизу меню по аватару на Featured; News-вкладка удалена, вкладок четыре. Строки твиков крупнее и читабельнее, есть switch/Run и конфигурация.
+- [x] Runtime-управление перенесено из нижней вкладки в секцию **Runtime** внизу меню по аватару на Featured; News-вкладка удалена, вкладок четыре. Секция меню содержит только preflight/запуск Runtime — список твиков из неё убран, чтобы не ломать вёрстку меню. Твики остались в **Packages**: в карточке пакета switch включения/выключения, **Run** для action-твиков и **Change** для конфигурации; включение при незапущенном Runtime предлагает его запустить.
 - [x] Удаление свайпом применяет `.remove` напрямую; шесть pending removals применились одной транзакцией.
 - [x] Альтернативные иконки: 28 вариантов (26 официальных Sileo + Larp/Terminus из 1024px ассетов); выбор и возврат на stock проверены на устройстве.
 - [x] Карточка установленного пакета: кнопка **Change** для любого непустого `config`.
@@ -98,6 +98,7 @@
 - [x] Подтверждённый respring → завершение приложения → проверка отсутствия panic: выполнено destructive live-тестом; сам WebKit respring payload остаётся best-effort и требует ручного повтора через UI.
 - [ ] Прогон нескольких background/foreground циклов подряд с Gravity и Sileo Orbit.
 - [ ] **sbflush при forceful kill:** в логах появились два `panic-full` с классической причиной `sbflush` (22:18 и 22:52, оба при принудительном завершении с активным RemoteCall; счётчик 59). Добавлен suspend на `willResignActive`, но нужен отдельный безопасный стресс-сценарий: активный RemoteCall → штатный app switcher → kill, затем проверка очистки сокета. Прямой SIGKILL без callback гарантировать нельзя.
+- [x] Повторный аудит lifecycle-путей respring/terminate/background (build 10) не выявил нового небезопасного пути; исправления build 9 (идемпотентный suspend, ранний `willResignActive`, preflight без повторного `ds_run`, retry connect, stack-overflow fix) сохранены. Force-kill без callback остаётся известным ограничением.
 - [ ] Автоматическая проверка `systemCrashLogs` после тестового прогона.
 - [ ] Явная диагностика незавершённого teardown в UI при следующем запуске.
 

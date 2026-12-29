@@ -37,6 +37,10 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
     private var navBarShareButtonItem: UIBarButtonItem?
     private var navBarDownloadButtonItem: UIBarButtonItem?
     private var navBarChangeButtonItem: UIBarButtonItem?
+    private var navBarRuntimeSwitch: UISwitch?
+    private var navBarRuntimeSwitchItem: UIBarButtonItem?
+    private var navBarRuntimeRunItem: UIBarButtonItem?
+    private var runtimeOperationInFlight = false
 
     private var depictionView: DepictionBaseView?
     private var depictionFooterView: DepictionBaseView?
@@ -218,6 +222,8 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
         } else if let download = navBarDownloadButtonItem {
             items.append(download)
         }
+        if let run = navBarRuntimeRunItem { items.append(run) }
+        if let runtimeSwitch = navBarRuntimeSwitchItem { items.append(runtimeSwitch) }
         if let change = navBarChangeButtonItem { items.append(change) }
         navigationItem.rightBarButtonItems = items
     }
@@ -231,6 +237,117 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
             navigationController.pushViewController(controller, animated: true)
         } else {
             present(SileoNavigationController(rootViewController: controller), animated: true)
+        }
+    }
+
+    private var runtimeReady: Bool {
+        KernelRWBridge.shared.state == .ready && RemoteCallBridge.shared.state == .connected
+    }
+
+    @objc private func runtimeSwitchChanged(_ sender: UISwitch) {
+        guard let packageID = package?.package,
+              let installed = compatMain({ AppModel.shared.installedPackage(for: packageID) }),
+              installed.manifest.activation == .persistent else { return }
+        let enabled = sender.isOn
+        if enabled && !runtimeReady {
+            sender.setOn(false, animated: true)
+            presentStartRuntimePrompt(title: "Start Runtime to Enable?",
+                                      message: "\(installed.name) needs Kernel R/W and RemoteCall. Already-ready parts are reused.") { [weak self] in
+                self?.setRuntimeEnabled(true, packageID: packageID, sender: sender)
+            }
+        } else {
+            setRuntimeEnabled(enabled, packageID: packageID, sender: sender)
+        }
+    }
+
+    private func setRuntimeEnabled(_ enabled: Bool, packageID: String, sender: UISwitch?) {
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.runtimeOperationInFlight = true
+            sender?.isEnabled = false
+            guard let installed = compatMain({ AppModel.shared.installedPackage(for: packageID) }) else {
+                self.runtimeOperationInFlight = false
+                sender?.isEnabled = true
+                return
+            }
+            let ok = await AppModel.shared.setEnabled(enabled, for: installed)
+            self.runtimeOperationInFlight = false
+            if !ok {
+                sender?.setOn(!enabled, animated: true)
+                self.presentRuntimeError("Could Not \(enabled ? "Enable" : "Disable") Tweak",
+                                         AppModel.shared.errorMessage)
+            } else if enabled, let sender {
+                self.presentTransientRuntimeMessage("\(installed.name) enabled")
+            }
+            self.reloadData()
+        }
+    }
+
+    @objc private func runTweakFromPackage() {
+        guard let packageID = package?.package,
+              let installed = compatMain({ AppModel.shared.installedPackage(for: packageID) }),
+              installed.manifest.activation == .action else { return }
+        if runtimeReady {
+            runAction(packageID: packageID)
+        } else {
+            presentStartRuntimePrompt(title: "Start Runtime to Run Action?",
+                                      message: "The action needs Kernel R/W and RemoteCall. Already-ready parts are reused.") { [weak self] in
+                self?.runAction(packageID: packageID)
+            }
+        }
+    }
+
+    private func runAction(packageID: String) {
+        Task { @MainActor [weak self] in
+            guard let self, let installed = compatMain({ AppModel.shared.installedPackage(for: packageID) }) else { return }
+            self.runtimeOperationInFlight = true
+            self.navBarRuntimeRunItem?.isEnabled = false
+            let ok = await AppModel.shared.runAction(for: installed)
+            self.runtimeOperationInFlight = false
+            if !ok {
+                self.presentRuntimeError("Action Failed", AppModel.shared.errorMessage)
+            } else {
+                self.presentTransientRuntimeMessage("\(installed.name) ran")
+            }
+            self.reloadData()
+        }
+    }
+
+    private func presentStartRuntimePrompt(title: String, message: String, completion: @escaping () -> Void) {
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Start Runtime", style: .destructive) { [weak self] _ in
+            guard let self else { return }
+            Task { @MainActor in
+                let ready = await AppModel.shared.ensureRuntimeReady()
+                if ready {
+                    completion()
+                } else {
+                    self.presentRuntimeError("Runtime Not Ready",
+                                             KernelRWBridge.shared.errorMessage
+                                                ?? RemoteCallBridge.shared.lastError
+                                                ?? KernelRWBridge.shared.statusMessage)
+                }
+                self.reloadData()
+            }
+        })
+        present(alert, animated: true)
+    }
+
+    private func presentRuntimeError(_ title: String, _ message: String?) {
+        let alert = UIAlertController(title: title,
+                                      message: (message?.isEmpty ?? true) ? "The operation did not complete." : message,
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func presentTransientRuntimeMessage(_ message: String) {
+        guard view.window != nil else { return }
+        let alert = UIAlertController(title: message, message: nil, preferredStyle: .alert)
+        present(alert, animated: true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak alert] in
+            alert?.dismiss(animated: true)
         }
     }
     
@@ -259,6 +376,37 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
         let installedPackage = PackageListManager.shared.installedPackage(identifier: package.package)
         self.installedPackage = installedPackage
         let sileoInstalled = compatMain { AppModel.shared.installedPackage(for: package.package) }
+        if let sileoInstalled, sileoInstalled.manifest.runtime == .javascript {
+            switch sileoInstalled.manifest.activation {
+            case .persistent:
+                let isNewToggle = navBarRuntimeSwitch == nil
+                let toggle = navBarRuntimeSwitch ?? UISwitch()
+                toggle.isOn = sileoInstalled.enabled
+                toggle.isEnabled = !runtimeOperationInFlight && !compatMain { AppModel.shared.isApplying }
+                toggle.accessibilityIdentifier = "package-runtime-switch"
+                toggle.accessibilityLabel = "Enable \(sileoInstalled.name)"
+                if isNewToggle {
+                    toggle.addTarget(self, action: #selector(runtimeSwitchChanged(_:)), for: .valueChanged)
+                }
+                navBarRuntimeSwitch = toggle
+                navBarRuntimeSwitchItem = UIBarButtonItem(customView: toggle)
+                navBarRuntimeRunItem = nil
+            case .action:
+                if navBarRuntimeRunItem == nil {
+                    let run = UIBarButtonItem(title: "Run", style: .plain,
+                                              target: self, action: #selector(runTweakFromPackage))
+                    run.accessibilityIdentifier = "package-run-tweak"
+                    navBarRuntimeRunItem = run
+                }
+                navBarRuntimeRunItem?.isEnabled = !runtimeOperationInFlight
+                navBarRuntimeSwitch = nil
+                navBarRuntimeSwitchItem = nil
+            }
+        } else {
+            navBarRuntimeSwitch = nil
+            navBarRuntimeSwitchItem = nil
+            navBarRuntimeRunItem = nil
+        }
         if let sileoInstalled, sileoInstalled.manifest.runtime == .javascript,
            !sileoInstalled.manifest.config.isEmpty {
             if navBarChangeButtonItem == nil {

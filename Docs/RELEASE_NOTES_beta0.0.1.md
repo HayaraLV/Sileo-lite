@@ -1,6 +1,13 @@
-# Sileo-lite beta0.0.1 (build 9) — экспериментальная сборка
+# Sileo-lite beta0.0.1 (build 10) — экспериментальная сборка
 
 > **НЕ ПРИГОДНА К ИСПОЛЬЗОВАНИЮ.** Это ранняя beta для разработки и тестирования. Приложенный IPA не подписан и не устанавливается обычным способом на заблокированный iPhone. Kernel R/W, RemoteCall и JS-твики могут перезапустить SpringBoard, вызвать kernel panic или потерю данных. Не устанавливайте на основное устройство.
+
+## Изменения в build 10
+
+- **Твиками управляют из Packages.** В карточке установленного JS-твика во вкладке **Packages** появился switch включения/выключения для persistent-твика. Если Kernel R/W или RemoteCall ещё не готовы, switch предлагает запустить Runtime через идемпотентный preflight и только затем включает твик. Для action-твиков в карточке есть **Run**, для параметров — **Change**. Во время транзакции и операции Runtime контролы блокируются; ошибки показываются alert-ом.
+- **Меню «человечка» исправлено.** Секция профиля теперь называется **Runtime** и содержит только одну строку — проверку/запуск Kernel R/W + RemoteCall. Список твиков из меню убран (он ломал вёрстку), поэтому меню осталось компактным; твики по-прежнему доступны в карточках пакетов в **Packages**. Footer секции прямо указывает, где включать и настраивать твики.
+- **README явно указывает инструкцию по созданию твиков.** Ссылка на [`TWEAK_AUTHORING.md`](TWEAK_AUTHORING.md) вынесена отдельной строкой в начало README и продублирована в разделе «Разработчикам твиков»; README, руководство, архитектура, roadmap, testing и сайт обновлены под новый путь управления твиками.
+- **Дополнительный аудит стабильности.** Повторно проверены lifecycle-пути respring/terminate/background, запуск Runtime и обработка RemoteCall. Новых небезопасных путей не найдено; исправления build 9 (идемпотентный suspend, ранний suspend на `willResignActive`, preflight без повторного `ds_run`, retry connect, устранение stack overflow) сохранены. Build 10 установлен на iPhone и запущен с вкладкой Packages: 6 пакетов каталога, Sileo Orbit установлен и выключен, очередь пуста, Runtime не запускался. Новых `panic-full` нет; общий счётчик остаётся 59.
 
 ## Изменения в build 9
 
@@ -65,14 +72,14 @@ Build 7 включает все изменения build 6.
 - Live локальная установка: при очереди из 4 действий установлены локальные Gravity 1.0.0 и Sileo Orbit 1.0.0; AppModel снял только queue-действия для этих двух пакетов, а Icon Bounce и Icon Shapes остались в очереди. Приложение осталось живо, новые Sileo crash/panic-отчёты не появились.
 - Ранее подтверждены: `ds_run()`/libkrw (`selftest rc=0`), RemoteCall/SpringBoard, `UIApplication.openURL:options:completionHandler:` → MobileSafari, настоящий respring (SpringBoard PID 37→625, teardown до payload), OS background + SIGKILL без новых `panic-full-*`.
 - Публичная библиотека: `library.json` и `repo/Packages` содержат 6 пакетов, `DemoSileoOrbit-1.0.0.deb` доступен по HTTPS, удалённые Open Safari/Lumen отдают 404.
-- В Debug есть только хуки `SILEO_DEBUG_SHOW_PACKAGES=1`, `SILEO_DEBUG_REFRESH_SOURCES=1`, `SILEO_DEBUG_AUTOSTART_RUNTIME=1` и `SILEO_DEBUG_OPEN_LOCAL_DEB=<filename>`. В Release они отсутствуют; IPA не содержит `.deb` (проверено `unzip -l`, 0 файлов).
+- **Debug-хуки.** Актуальные Debug-env: `SILEO_DEBUG_SHOW_PACKAGES`, `SILEO_DEBUG_REFRESH_SOURCES`, `SILEO_DEBUG_AUTOSTART_RUNTIME`, `SILEO_DEBUG_OPEN_LOCAL_DEB`, `SILEO_DEBUG_APPLY_UPDATES`, `SILEO_DEBUG_INSTALL_FROM_REPO`, `SILEO_DEBUG_REPO_COUNT`, `SILEO_DEBUG_APPLY_REMOVALS`, `SILEO_DEBUG_RUNTIME_PREFLIGHT`, `SILEO_DEBUG_ALT_ICON`. Небезопасные хуки `SILEO_DEBUG_ORBIT_OFFLINE_DISABLE`, `SILEO_DEBUG_DOUBLE_SUSPEND` и `SILEO_DEBUG_UI_AUDIT` удалены. В Release env-хуков нет; IPA не содержит `.deb` (проверено `unzip -l`, 0 файлов).
 
 ## Известные ограничения
 
 - **Unsigned IPA** — обычная установка невозможна; нужна ваша подпись/переподпись. Релиз помечен prerelease и предупреждением «НЕ ПРИГОДНА К ИСПОЛЬЗОВАНИЮ».
 - **Визуальный осмотр глазами** недоступен на этом Hackintosh (iPhone Mirroring нет). Применение Sileo Orbit подтверждено native-логами и live-тестом, но не скриншотом/записью экрана.
 - **Force kill.** `on_cleanup` не выполняется, если приложение убито из app switcher; native-эффект может остаться до respring. При respring/terminate cleanup выполняется.
-- **Наблюдение по стабильности (до build 8).** 29.12 в 22:18 (локальное время устройства) появился один новый `panic-full` с причиной `sbflush`. Он произошёл на build 7, до установки build 8; после установки build 8 новых Sileo crash/panic-отчётов не появилось. `sbflush` — известный риск forceful kill при активном RemoteCall; отдельный стресс-тест этого сценария остаётся в roadmap.
+- **Наблюдение по стабильности (до build 8).** 29.12 в 22:18 (локальное время устройства) появился `panic-full` с причиной `sbflush`. Он произошёл на build 7, до установки build 8. `sbflush` — известный риск forceful kill при активном RemoteCall; отдельный стресс-тест этого сценария остаётся в roadmap.
 - **Наблюдение по стабильности (во время проверки build 9).** При попытке тестового запуска с уже активным RemoteCall предыдущий процесс был принудительно убит (`SIGKILL`) до нового запуска; это дало ещё один `panic-full` `sbflush` (22:52, счётчик 59). Это не дефект UI-изменений, а сохраняющийся риск forceful kill; добавлен ранний suspend на `willResignActive`, но гарантировать очистку при SIGKILL без callback невозможно. Дальнейшие проверки выполнялись без убийства процесса с активным RemoteCall.
 - **Очередь установки (UI, отложено).** Встроенные Install/Update/Replace и Update All больше не зависят от downloads-popup. Для ручных queue-действий (особенно remove) оригинальный popup на iOS 27 всё ещё может показать белую плашку на весь экран с обрезанной синей кнопкой внизу. Это [`ROADMAP.md`](../Docs/ROADMAP.md), раздел 3a.
 - **Trust.** Встроенная библиотека не подписана Ed25519; после HTTPS-pin она Trusted, но origin не подтверждён криптографически. Пользовательский источник при смене digest без подписи становится Unknown; локальный `.deb` всегда Unknown и требует подтверждения.
@@ -89,6 +96,6 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 ```
 
-Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 9).
+Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 10).
 
-SHA-256 IPA: `f4231592b0442e03cc2cf8b4b5e1b8d2196ccbe1bfc386133d9a1ef1e3dcf733`
+SHA-256 IPA: `49be1a9bc45f7e15fa6825753e722e9780929ffca99d634c9924f8bd3559b914`
