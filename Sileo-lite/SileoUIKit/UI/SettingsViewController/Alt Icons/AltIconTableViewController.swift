@@ -31,6 +31,8 @@ class AltIconTableViewController: UITableViewController {
     
     var icons = [
         AltIcon(displayName: "Stock", author: "Dennis Bednarz", key: nil, image: altImage("AppIcon60x60")),
+        AltIcon(displayName: "Larp", author: "Larp contributors · 1024px source", key: "Larp", image: altImage("Larp")),
+        AltIcon(displayName: "Terminus", author: "Terminus / Revealer Team · 1024px source", key: "Terminus", image: altImage("Terminus")),
         AltIcon(displayName: "OG", author: "Dennis Bednarz", key: "OG", image: altImage("OG")),
         AltIcon(displayName: "Pride", author: "emiyl0", key: "Pride", image: altImage("Pride")),
         AltIcon(displayName: "Flower Sileo", author: "eugolonom", key: "FlowerSileo", image: altImage("FlowerSileo")),

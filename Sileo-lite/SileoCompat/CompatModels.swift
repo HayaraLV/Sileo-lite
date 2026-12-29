@@ -190,7 +190,15 @@ final class Repo: Equatable {
         for record in packages { if let p = PackageListManager.makePackage(record: record, installed: nil, repo: self) { packageDict[p.packageID] = p } }
         reloadInstalled()
     }
-    func reloadInstalled() { installed = packageArray.filter { PackageListManager.shared.installedPackages[$0.packageID] != nil } }
+    func reloadInstalled() {
+        // Do not go through PackageListManager.installedPackages here: that
+        // getter calls RepoManager.repoList, which is still constructing this
+        // Repo on a cache miss. That produced unbounded recursion and the
+        // "Thread stack size exceeded" crash. Read the installed set directly.
+        installed = packageArray.filter { pkg in
+            compatMain { AppModel.shared.installedPackage(for: pkg.packageID) != nil }
+        }
+    }
     static func == (lhs: Repo, rhs: Repo) -> Bool { lhs.rawURL == rhs.rawURL }
 }
 

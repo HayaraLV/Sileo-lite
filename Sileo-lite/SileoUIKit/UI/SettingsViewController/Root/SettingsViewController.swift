@@ -9,6 +9,7 @@
 import Alderis
 import UIKit
 import Evander
+import Combine
 
 class SettingsViewController: BaseSettingsViewController, ThemeSelected {
     private var authenticatedProviders: [PaymentProvider] = Array()
@@ -16,6 +17,8 @@ class SettingsViewController: BaseSettingsViewController, ThemeSelected {
     private var hasLoadedOnce: Bool = false
     private var observer: Any?
     public var themeExpanded = false
+    private var tweakCancellables = Set<AnyCancellable>()
+    private var settingsStartingRuntime = false
     
     required init?(coder: NSCoder) {
         super.init(coder: coder)
@@ -52,6 +55,7 @@ class SettingsViewController: BaseSettingsViewController, ThemeSelected {
                                                selector: #selector(updateSileoColors),
                                                name: SileoThemeManager.sileoChangedThemeNotification,
                                                object: nil)
+        observeTweakRuntime()
     }
     
     override func updateSileoColors() {
@@ -83,7 +87,7 @@ class SettingsViewController: BaseSettingsViewController, ThemeSelected {
 
 extension SettingsViewController { // UITableViewDataSource
     override func numberOfSections(in tableView: UITableView) -> Int {
-        5
+        6
     }
     
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -98,6 +102,8 @@ extension SettingsViewController { // UITableViewDataSource
             return 5
         case 4:
             return 5
+        case 5:
+            return 1 + max(installedJSTweaks.count, 1)
         default:
             return 0
         }
@@ -219,6 +225,8 @@ extension SettingsViewController { // UITableViewDataSource
             cell.textLabel?.text = titles[indexPath.row]
             cell.accessoryType = .disclosureIndicator
             return cell
+        case 5:
+            return settingsTweakCell(indexPath)
         case 3: // About section
             switch indexPath.row {
             case 0:
@@ -327,6 +335,20 @@ extension SettingsViewController { // UITableViewDataSource
                 self.present(vc, animated: true)
             default: break
             }
+        case 5:
+            if indexPath.row == 0 {
+                runtimeSettingsRowTapped()
+            } else {
+                let tweaks = installedJSTweaks
+                guard !tweaks.isEmpty else { return }
+                let package = tweaks[indexPath.row - 1]
+                if package.manifest.activation == .action {
+                    runSettingsTweak(package)
+                } else {
+                    navigationController?.pushViewController(
+                        SileoLitePackageOptionsController(packageID: package.packageID), animated: true)
+                }
+            }
         default:
             break
         }
@@ -345,6 +367,8 @@ extension SettingsViewController { // UITableViewDataSource
             return "Sileo-lite"
         case 3: // About section
             return String(localizationKey: "About")
+        case 5:
+            return "Tweaks & Runtime"
         default:
             return nil
         }
@@ -352,7 +376,236 @@ extension SettingsViewController { // UITableViewDataSource
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         if section == 4 { return "Developed by HayaraLV." }
+        if section == 5 {
+            return "Start Kernel R/W + RemoteCall once, then toggle or run tweaks here. Tap a tweak for its configuration. An already running runtime is not started again."
+        }
         return nil
+    }
+
+    private var installedJSTweaks: [InstalledPackage] {
+        compatMain {
+            AppModel.shared.installed
+                .filter { $0.manifest.runtime == .javascript }
+                .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+        }
+    }
+
+    private var runtimeReady: Bool {
+        KernelRWBridge.shared.state == .ready && RemoteCallBridge.shared.state == .connected
+    }
+
+    private var runtimeBusy: Bool {
+        settingsStartingRuntime
+            || KernelRWBridge.shared.state == .initializing
+            || RemoteCallBridge.shared.state == .initializing
+    }
+
+    private func observeTweakRuntime() {
+        let reload: () -> Void = { [weak self] in
+            DispatchQueue.main.async {
+                guard let self, self.isViewLoaded else { return }
+                self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
+            }
+        }
+        AppModel.shared.$installed.receive(on: DispatchQueue.main)
+            .sink { _ in reload() }.store(in: &tweakCancellables)
+        TweakRuntimeManager.shared.objectWillChange.receive(on: DispatchQueue.main)
+            .sink { _ in reload() }.store(in: &tweakCancellables)
+        KernelRWBridge.shared.objectWillChange.receive(on: DispatchQueue.main)
+            .sink { _ in reload() }.store(in: &tweakCancellables)
+        RemoteCallBridge.shared.objectWillChange.receive(on: DispatchQueue.main)
+            .sink { _ in reload() }.store(in: &tweakCancellables)
+    }
+
+    private func settingsTweakCell(_ indexPath: IndexPath) -> UITableViewCell {
+        let cell = SileoTableViewCell(style: .subtitle, reuseIdentifier: nil)
+        cell.backgroundColor = .clear
+        cell.textLabel?.textColor = .sileoLabel
+        cell.detailTextLabel?.textColor = .sileoLabel
+        cell.detailTextLabel?.numberOfLines = 0
+
+        if indexPath.row == 0 {
+            let kernel = KernelRWBridge.shared
+            let remote = RemoteCallBridge.shared
+            cell.accessibilityIdentifier = "settings-runtime"
+            if settingsStartingRuntime {
+                cell.textLabel?.text = "Starting Runtime…"
+                cell.detailTextLabel?.text = "Kernel R/W: \(kernel.state.title) · RemoteCall: \(remote.state.title)\nAlready-running parts are reused, never started twice."
+                let spinner = UIActivityIndicatorView(style: .medium)
+                spinner.startAnimating()
+                cell.accessoryView = spinner
+                cell.selectionStyle = .none
+            } else if runtimeReady {
+                cell.textLabel?.text = "Runtime · Ready"
+                cell.detailTextLabel?.text = "Kernel R/W and RemoteCall are already running.\nNothing is reinitialized when you open tweaks."
+                cell.selectionStyle = .none
+            } else {
+                cell.textLabel?.text = "Verify / Start Runtime"
+                cell.detailTextLabel?.text = "Kernel R/W: \(kernel.state.title) · RemoteCall: \(remote.state.title)\nTap to check runtime and start only the missing part."
+                cell.accessoryType = .disclosureIndicator
+            }
+            return cell
+        }
+
+        let tweaks = installedJSTweaks
+        guard !tweaks.isEmpty else {
+            cell.textLabel?.text = "No JavaScript tweaks installed"
+            cell.detailTextLabel?.text = "Install a visual from Sileo-lite Library. New tweaks start disabled."
+            cell.selectionStyle = .none
+            return cell
+        }
+        let package = tweaks[indexPath.row - 1]
+        cell.textLabel?.text = package.name
+        let state = TweakRuntimeManager.shared.state(for: package.packageID, manifest: package.manifest)
+        let status = package.enabled
+            ? (runtimeReady ? state.title : "Enabled · waiting for runtime")
+            : state.title
+        cell.detailTextLabel?.text = "v\(package.version) · \(status)\n\(package.manifest.config.count) parameter(s) · tap for configuration"
+        cell.accessibilityIdentifier = "settings-tweak-\(package.packageID)"
+
+        if package.manifest.activation == .action {
+            let run = SileoLiteTweakRunButton(type: .system)
+            var configuration = UIButton.Configuration.bordered()
+            configuration.title = "Run"
+            configuration.image = UIImage(systemName: "play.fill")
+            configuration.imagePadding = 4
+            configuration.cornerStyle = .capsule
+            configuration.baseForegroundColor = .sileoLabel
+            run.configuration = configuration
+            run.packageID = package.packageID
+            run.addTarget(self, action: #selector(settingsTweakRunTapped(_:)), for: .touchUpInside)
+            cell.accessoryView = run
+        } else {
+            let toggle = SileoLiteTweakSwitch()
+            toggle.packageID = package.packageID
+            toggle.isOn = package.enabled
+            toggle.isEnabled = !runtimeBusy && !AppModel.shared.isApplying
+            toggle.addTarget(self, action: #selector(settingsTweakToggleChanged(_:)), for: .valueChanged)
+            cell.accessoryView = toggle
+        }
+        return cell
+    }
+
+    private func runtimeSettingsRowTapped() {
+        if runtimeReady {
+            let alert = UIAlertController(title: "Runtime Is Already Running",
+                                          message: "Kernel R/W and RemoteCall are connected. Nothing was restarted.",
+                                          preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+            present(alert, animated: true)
+        } else if runtimeBusy {
+            let alert = UIAlertController(title: "Runtime Is Starting",
+                                          message: "Initialization is already in progress; no second attempt was started.",
+                                          preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+            present(alert, animated: true)
+        } else {
+            confirmRuntimeStart(then: nil)
+        }
+    }
+
+    private func confirmRuntimeStart(then completion: (() -> Void)?) {
+        guard !runtimeBusy else { return }
+        let alert = UIAlertController(
+            title: "Start Runtime?",
+            message: "Sileo-lite will run real ds_run() only if Kernel R/W is not already ready, then attach RemoteCall if needed. Nothing is started twice.",
+            preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Continue", style: .destructive) { [weak self] _ in
+            self?.startRuntime(then: completion)
+        })
+        present(alert, animated: true)
+    }
+
+    private func startRuntime(then completion: (() -> Void)?) {
+        guard !settingsStartingRuntime else { return }
+        if runtimeReady {
+            completion?()
+            return
+        }
+        settingsStartingRuntime = true
+        tableView.reloadSections(IndexSet(integer: 5), with: .none)
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            let ready = await AppModel.shared.ensureRuntimeReady()
+            self.settingsStartingRuntime = false
+            self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
+            if ready {
+                completion?()
+            } else if self.view.window != nil {
+                let detail = KernelRWBridge.shared.errorMessage
+                    ?? RemoteCallBridge.shared.lastError
+                    ?? KernelRWBridge.shared.statusMessage
+                self.showSettingsError("Runtime Not Ready", detail)
+            }
+        }
+    }
+
+    private func showSettingsError(_ title: String, _ message: String?) {
+        let alert = UIAlertController(title: title,
+                                      message: (message?.isEmpty ?? true) ? "The operation did not complete." : message,
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+        present(alert, animated: true)
+    }
+
+    @objc private func settingsTweakToggleChanged(_ sender: SileoLiteTweakSwitch) {
+        guard let package = installedJSTweaks.first(where: { $0.packageID == sender.packageID }) else { return }
+        let enabled = sender.isOn
+        if enabled && !runtimeReady {
+            sender.isOn = false
+            let alert = UIAlertController(title: "Start Runtime to Enable?",
+                                          message: "\(package.name) needs Kernel R/W and RemoteCall. The already-ready parts will be reused.",
+                                          preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+            alert.addAction(UIAlertAction(title: "Start Runtime", style: .destructive) { [weak self] _ in
+                self?.startRuntime {
+                    self?.setTweakEnabled(package, true)
+                }
+            })
+            present(alert, animated: true)
+            return
+        }
+        setTweakEnabled(package, enabled)
+    }
+
+    private func setTweakEnabled(_ package: InstalledPackage, _ enabled: Bool) {
+        Task { @MainActor [weak self] in
+            let ok = await AppModel.shared.setEnabled(enabled, for: package)
+            guard let self else { return }
+            if !ok {
+                self.showSettingsError(enabled ? "Could Not Enable Tweak" : "Could Not Disable Tweak",
+                                       AppModel.shared.errorMessage)
+            }
+            self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
+        }
+    }
+
+    @objc private func settingsTweakRunTapped(_ sender: SileoLiteTweakRunButton) {
+        guard let package = installedJSTweaks.first(where: { $0.packageID == sender.packageID }) else { return }
+        runSettingsTweak(package)
+    }
+
+    private func runSettingsTweak(_ package: InstalledPackage) {
+        if runtimeReady {
+            Task { @MainActor [weak self] in
+                let ok = await AppModel.shared.runAction(for: package)
+                guard let self else { return }
+                if !ok { self.showSettingsError("Action Failed", AppModel.shared.errorMessage) }
+                self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
+            }
+            return
+        }
+        let alert = UIAlertController(title: "Start Runtime to Run Action?",
+                                      message: "The action needs Kernel R/W and RemoteCall. Already-ready parts are reused.",
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Start Runtime", style: .destructive) { [weak self] _ in
+            self?.startRuntime { [weak self] in
+                self?.runSettingsTweak(package)
+            }
+        })
+        present(alert, animated: true)
     }
     
     private func cacheClear() {
@@ -398,6 +651,9 @@ extension SettingsViewController { // UITableViewDataSource
         let unauth = unauthenticatedProviders.count
         if indexPath.section == 0 && (indexPath.row < auth || indexPath.row - auth < unauth) {
             return 54
+        }
+        if indexPath.section == 5 {
+            return indexPath.row == 0 ? 78 : 92
         }
         return super.tableView(tableView, heightForRowAt: indexPath)
     }

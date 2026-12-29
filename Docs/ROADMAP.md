@@ -27,6 +27,9 @@
 - [x] Категории внутри репозитория показывают установленные пакеты; `repository category count :: Tweaks=6`.
 - [x] Orbit cleanup: перед выключением RemoteCall переподключается; при неудаче cleanup запоминается и выполняется на следующем соединении; при connect с выключенным Orbit вызывается force-stop. На устройстве после потери RemoteCall лог показал `Sileo Orbit cleanup checked :: disabled`.
 - [x] Stacked remote teardown защищён generation guards и serial cleanup queue; pending teardown при активном `ds_run`.
+- [x] Preflight `ensureRuntimeReady`: готовые Kernel R/W/RemoteCall переиспользуются, выполняющаяся инициализация ожидается, второй `ds_run` не запускается. На устройстве `first=true second=true` и `Runtime already ready; skipping startup`.
+- [x] Повторный background/inactive больше не вызывает повторный `ds_suspend_carrier`: suspend идемпотентен. Добавлены retry connect и ранний suspend на `willResignActive` для app-switcher force-quit.
+- [x] Исправлен stack overflow `RepoManager.repoList → Repo.init → installedPackages → repoList`: `Repo.reloadInstalled` читает installed напрямую.
 
 ### Твики и UI
 
@@ -35,7 +38,9 @@
 - [x] Generic native visual bridges: Gravity (`tilt/fall/shake`, strength, bounce), Snow (density/size/speed/fillScreen), Icon Shapes, Icon Bounce, Cylinder; `on_cleanup` для каждого.
 - [x] Собственный Sileo Orbit: PNG настоящей иконки из app bundle → SpringBoard overlay → две `CABasicAnimation`; параметры speed/size/range, `background: persist`, cleanup.
 - [x] `background: persist` в manifest: native-эффект остаётся в SpringBoard после ухода приложения в фон; RemoteCall/carrier всё равно отключаются.
-- [x] Runtime: three sections only; dev tools перенесены в Settings; контраст detail-текста исправлен на полный `.sileoLabel`.
+- [x] Runtime управление перенесено из нижней вкладки в секцию **Tweaks & Runtime** внизу меню по аватару на Featured; News-вкладка удалена, вкладок четыре. Строки твиков крупнее и читабельнее, есть switch/Run и конфигурация.
+- [x] Удаление свайпом применяет `.remove` напрямую; шесть pending removals применились одной транзакцией.
+- [x] Альтернативные иконки: 28 вариантов (26 официальных Sileo + Larp/Terminus из 1024px ассетов); выбор и возврат на stock проверены на устройстве.
 - [x] Карточка установленного пакета: кнопка **Change** для любого непустого `config`.
 - [x] `color` редактируется системным `UIColorWell`; sliders, toggles, pickers уже были и остаются.
 - [x] Gravity 2.0.0, Snow, Icon Shapes, Icon Bounce, Cylinder и Sileo Orbit — шесть визуалов в репозитории. One-shot Open Settings/Open Safari и test fixtures Lumen/Aurora выведены из поставки и публикации.
@@ -78,6 +83,8 @@
 Уже есть: Gravity 2.0.0 (tilt/fall/shake), Snow, Icon Shapes, Icon Bounce, Cylinder, Sileo Orbit. Кандидаты дальше:
 
 - [ ] **Realtime-применение параметров** при перетаскивании ползунков (отложено пользователем). Сейчас изменения конфигурации применяются после сохранения с перезапуском твика; нужно добавить лёгкий preview-callback из конфиг-UI в runtime без полного teardown.
+- [ ] **Анимационный «всплеск» при включении твика** (отложено пользователем). В первые миллисекунды виден эффект/загрузка всех элементов, затем остаётся только выбранный; нужно убрать промежуточное состояние/повторный запуск.
+- [ ] **Картинки твиков из repo** (отложено пользователем). Добавить парсинг screenshot/icon URL из `Packages`/`library.json` и показ в карточке пакета.
 
 - accent/color tweaks для SpringBoard (подсветка иконок/dock) с `on_cleanup`;
 - скрытие/изменение подписей, размеров иконок, blur/alpha/depth;
@@ -90,7 +97,7 @@
 
 - [x] Подтверждённый respring → завершение приложения → проверка отсутствия panic: выполнено destructive live-тестом; сам WebKit respring payload остаётся best-effort и требует ручного повтора через UI.
 - [ ] Прогон нескольких background/foreground циклов подряд с Gravity и Sileo Orbit.
-- [ ] **sbflush при forceful kill:** в логах появился один `panic-full` (22:18, до build 8) с классической причиной `sbflush`. Нужен отдельный стресс-сценарий: активный RemoteCall → app switcher → kill, затем проверка очистки сокета до исчезновения приложения.
+- [ ] **sbflush при forceful kill:** в логах появились два `panic-full` с классической причиной `sbflush` (22:18 и 22:52, оба при принудительном завершении с активным RemoteCall; счётчик 59). Добавлен suspend на `willResignActive`, но нужен отдельный безопасный стресс-сценарий: активный RemoteCall → штатный app switcher → kill, затем проверка очистки сокета. Прямой SIGKILL без callback гарантировать нельзя.
 - [ ] Автоматическая проверка `systemCrashLogs` после тестового прогона.
 - [ ] Явная диагностика незавершённого teardown в UI при следующем запуске.
 

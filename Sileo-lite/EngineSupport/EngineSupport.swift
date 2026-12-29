@@ -356,7 +356,11 @@ final class laramgr: ObservableObject {
     /// the kernel socket carrier; leaving it while suspended caused sbflush
     /// panics when iOS killed the app from the switcher.
     func suspendForBackground(completion: @escaping (Bool) -> Void) {
-        guard !backgroundSuspendInFlight, !lifecycleTeardownInFlight else {
+        // The app lifecycle can deliver background/inactive notifications more
+        // than once. Re-suspending an already suspended carrier corrupts the
+        // socket queue and makes the next RemoteCall init fail with
+        // "Session initialization failed". Make this transition idempotent.
+        guard !backgroundSuspendInFlight, !lifecycleTeardownInFlight, !backgroundActive else {
             completion(false)
             return
         }

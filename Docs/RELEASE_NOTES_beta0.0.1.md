@@ -1,6 +1,16 @@
-# Sileo-lite beta0.0.1 (build 8) — экспериментальная сборка
+# Sileo-lite beta0.0.1 (build 9) — экспериментальная сборка
 
 > **НЕ ПРИГОДНА К ИСПОЛЬЗОВАНИЮ.** Это ранняя beta для разработки и тестирования. Приложенный IPA не подписан и не устанавливается обычным способом на заблокированный iPhone. Kernel R/W, RemoteCall и JS-твики могут перезапустить SpringBoard, вызвать kernel panic или потерю данных. Не устанавливайте на основное устройство.
+
+## Изменения в build 9
+
+- **Runtime перенесён в скрытое меню «человечка» на Featured.** Нижняя вкладка Runtime и неиспользуемая News удалены; вкладок теперь четыре. Внизу меню профиля появилась читаемая секция **Tweaks & Runtime** с preflight Runtime, списком JS-твиков, switch/Run и переходом к настройке.
+- **Preflight Runtime без повторного запуска.** `ensureRuntimeReady` переиспользует уже готовые Kernel R/W и RemoteCall, ждёт выполняющуюся инициализацию и не запускает второй `ds_run`. Второй вызов на устройстве подтвердил: `first=true second=true`, в логе `Runtime already ready; skipping startup`.
+- **Стабильность RemoteCall.** Устранена повторная приостановка carrier при дублирующихся background/inactive событиях (она приводила к `Session initialization failed`), добавлены идемпотентные guards, повторные попытки connect и очистка Orbit после reconnect. Дополнительно suspend выполняется уже на `willResignActive`, чтобы app-switcher force-quit успевал отцепить RemoteCall до SIGKILL.
+- **Удаление свайпом работает.** `DownloadManager.add(.uninstallations)` теперь сразу применяет `.remove` через тот же встроенный путь без popup. На устройстве все 6 накопившихся remove-действий применились одной транзакцией; installed и queue стали пустыми.
+- **Исправлен stack-overflow краш.** `Repo.reloadInstalled` больше не вызывает `PackageListManager.installedPackages` во время построения `Repo` (это давало бесконечную рекурсию `RepoManager.repoList → Repo.init → installedPackages → repoList`).
+- **Альтернативные иконки работают.** Добавлены 26 официальных вариантов Sileo из исходников и 2 варианта из 1024×1024 ассетов Larp и Terminus (всего 28). На устройстве выбор `OG` и возврат на `stock` прошли с `error=none`.
+- **Realtime-изменение параметров ползунков** и **картинки, парсящиеся из repo**, не реализованы; записаны в roadmap. Анимационный «всплеск» при включении твика также оставлен в roadmap.
 
 ## Исправления в build 8
 
@@ -63,6 +73,7 @@ Build 7 включает все изменения build 6.
 - **Визуальный осмотр глазами** недоступен на этом Hackintosh (iPhone Mirroring нет). Применение Sileo Orbit подтверждено native-логами и live-тестом, но не скриншотом/записью экрана.
 - **Force kill.** `on_cleanup` не выполняется, если приложение убито из app switcher; native-эффект может остаться до respring. При respring/terminate cleanup выполняется.
 - **Наблюдение по стабильности (до build 8).** 29.12 в 22:18 (локальное время устройства) появился один новый `panic-full` с причиной `sbflush`. Он произошёл на build 7, до установки build 8; после установки build 8 новых Sileo crash/panic-отчётов не появилось. `sbflush` — известный риск forceful kill при активном RemoteCall; отдельный стресс-тест этого сценария остаётся в roadmap.
+- **Наблюдение по стабильности (во время проверки build 9).** При попытке тестового запуска с уже активным RemoteCall предыдущий процесс был принудительно убит (`SIGKILL`) до нового запуска; это дало ещё один `panic-full` `sbflush` (22:52, счётчик 59). Это не дефект UI-изменений, а сохраняющийся риск forceful kill; добавлен ранний suspend на `willResignActive`, но гарантировать очистку при SIGKILL без callback невозможно. Дальнейшие проверки выполнялись без убийства процесса с активным RemoteCall.
 - **Очередь установки (UI, отложено).** Встроенные Install/Update/Replace и Update All больше не зависят от downloads-popup. Для ручных queue-действий (особенно remove) оригинальный popup на iOS 27 всё ещё может показать белую плашку на весь экран с обрезанной синей кнопкой внизу. Это [`ROADMAP.md`](../Docs/ROADMAP.md), раздел 3a.
 - **Trust.** Встроенная библиотека не подписана Ed25519; после HTTPS-pin она Trusted, но origin не подтверждён криптографически. Пользовательский источник при смене digest без подписи становится Unknown; локальный `.deb` всегда Unknown и требует подтверждения.
 - **Старый Gravity.** Установленный Gravity 1.0.0 не удаляется автоматически, потому что его ID и версия 2.0.0 всё ещё публикуются: в Packages он остаётся доступным обновлением. Retired-пакеты, которых больше нет в каталоге, удаляются.
@@ -78,6 +89,6 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
 ```
 
-Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 8).
+Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa` (CFBundleShortVersionString 0.0.1, CFBundleVersion 9).
 
-SHA-256 IPA: `139e216ec91059acd8f879a7cf853a78f2828413e19e2415d5d649f30fbc6e78`
+SHA-256 IPA: `f4231592b0442e03cc2cf8b4b5e1b8d2196ccbe1bfc386133d9a1ef1e3dcf733`

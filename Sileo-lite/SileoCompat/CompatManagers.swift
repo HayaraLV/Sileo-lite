@@ -244,6 +244,7 @@ final class DownloadManager {
         switch queue {
         case .upgrades: autoKinds = [.update]
         case .installations: autoKinds = [.install, .reinstall]
+        case .uninstallations: autoKinds = [.remove]
         default: autoKinds = []
         }
         compatMain {

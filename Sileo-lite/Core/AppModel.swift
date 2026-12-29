@@ -701,9 +701,51 @@ final class AppModel: ObservableObject {
         await refreshDiagnostics(verifyRemote: false)
     }
 
+    /// Single preflight for every UI entry point. If ds_run/RemoteCall are
+    /// already ready, do not run them again; if one is initializing, wait for
+    /// it instead of starting a competing attempt.
+    @discardableResult
+    func ensureRuntimeReady() async -> Bool {
+        if kernel.state == .ready && remote.state == .connected {
+            AppLog.shared.log(.debug, .runtime, "Runtime already ready; skipping startup")
+            return true
+        }
+        if kernel.state != .ready {
+            if kernel.state == .initializing || laramgr.shared.dsrunning {
+                AppLog.shared.log(.info, .runtime, "Kernel initialization already in progress; waiting")
+                for _ in 0..<80 where kernel.state == .initializing || laramgr.shared.dsrunning {
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+            } else {
+                await initializeKernel()
+            }
+        }
+        guard kernel.state == .ready else { return false }
+        if remote.state == .initializing {
+            AppLog.shared.log(.info, .runtime, "RemoteCall initialization already in progress; waiting")
+            for _ in 0..<40 where remote.state == .initializing {
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+        }
+        if remote.state != .connected {
+            _ = await connectRemote()
+        }
+        return kernel.state == .ready && remote.state == .connected
+    }
+
     @discardableResult
     func connectRemote() async -> Bool {
-        let ok = await remote.connect()
+        var ok = false
+        for attempt in 1...4 {
+            if await remote.connect() {
+                ok = true
+                break
+            }
+            guard kernel.state == .ready, attempt < 4 else { break }
+            AppLog.shared.log(.info, .runtime, "RemoteCall connect retry",
+                              detail: "attempt \(attempt + 1)/4")
+            try? await Task.sleep(for: .milliseconds(400))
+        }
         if ok {
             let orbitEnabled = installed.contains {
                 $0.packageID == "com.hayaralv.demo.sileoorbit" && $0.enabled

@@ -16,7 +16,7 @@ enum SileoLiteLibrary {
     static let fallbackWelcome = SileoLiteWelcome(
         eyebrow: "HAYARALV / SILEO-LITE",
         title: "Welcome to Sileo-lite.",
-        message: "One place for real JavaScript tweaks that run through SpringBoard RemoteCall. Read the library, install a .deb, then control it from the Runtime tab.",
+        message: "One place for real JavaScript tweaks that run through SpringBoard RemoteCall. Read the library, install a .deb, then control it from the profile menu on Featured.",
         notice: "beta0.0.1 · experimental and unsigned. Kernel R/W, RemoteCall and visual tweaks can restart your device or cause a kernel panic. Use a test device.",
         libraryTitle: "Sileo-lite Library",
         librarySummary: "The live library could not be loaded. Open the site to browse the current packages."

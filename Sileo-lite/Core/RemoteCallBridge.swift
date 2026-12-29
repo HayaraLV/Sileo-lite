@@ -161,6 +161,10 @@ final class RemoteCallBridge: ObservableObject {
         #if targetEnvironment(simulator)
         state = .unsupported
         #else
+        guard !backgroundCyclePending else {
+            AppLog.shared.log(.debug, .remoteCall, "Background suspension already pending; ignoring duplicate")
+            return
+        }
         await RemoteOperationScheduler.shared.drain()
         let wasConnected = state == .connected
         let hadRemote: Bool = await withCheckedContinuation { continuation in

@@ -9,29 +9,18 @@ final class SileoLiteTweakRunButton: UIButton {
     var packageID = ""
 }
 
-/// Replaces the unused remote News tab with Sileo-lite's local runtime bar.
+/// Removes the original unused News tab. Runtime and tweak controls now live
+/// in the featured tab's profile/settings menu.
 @MainActor
 enum SileoLiteRuntimeTab {
-    static func install(in tabBar: UITabBarController) {
-        guard var controllers = tabBar.viewControllers else { return }
-        let hub = SileoLiteHubViewController(style: .grouped)
-        let image = (UIImage(systemName: "wrench.and.screwdriver.fill") ?? UIImage(named: "News"))?
-            .withRenderingMode(.alwaysTemplate)
-        let item = UITabBarItem(title: "Runtime", image: image, selectedImage: image)
-        if let index = controllers.firstIndex(where: {
-            ($0 as? UINavigationController)?.viewControllers.first is NewsViewController
-        }), let navigation = controllers[index] as? UINavigationController {
-            navigation.setViewControllers([hub], animated: false)
-            navigation.tabBarItem = item
-        } else if controllers.count >= 5, let navigation = controllers[4] as? UINavigationController {
-            navigation.setViewControllers([hub], animated: false)
-            navigation.tabBarItem = item
-        } else {
-            let navigation = SileoNavigationController(rootViewController: hub)
-            navigation.tabBarItem = item
-            controllers.append(navigation)
-            tabBar.setViewControllers(controllers, animated: false)
+    static func removeNewsTab(from tabBar: UITabBarController) {
+        guard let original = tabBar.viewControllers else { return }
+        let controllers = original.filter {
+            guard let navigation = $0 as? UINavigationController else { return true }
+            return !(navigation.viewControllers.first is NewsViewController)
         }
+        guard controllers.count != original.count else { return }
+        tabBar.setViewControllers(controllers, animated: false)
     }
 }
 
@@ -453,16 +442,10 @@ final class SileoLiteHubViewController: SileoTableViewController {
         pendingRuntimeOperation = operation
         scheduleReload()
         Task { @MainActor [weak self] in
+            let ready = await AppModel.shared.ensureRuntimeReady()
             let kernel = KernelRWBridge.shared
             let remote = RemoteCallBridge.shared
-            if kernel.state != .ready {
-                await AppModel.shared.initializeKernel()
-            }
-            if kernel.state == .ready, remote.state != .connected {
-                _ = await AppModel.shared.connectRemote()
-            }
             guard let self else { return }
-            let ready = kernel.state == .ready && remote.state == .connected
             self.startingRuntime = false
             let pending = self.pendingRuntimeOperation
             self.pendingRuntimeOperation = nil

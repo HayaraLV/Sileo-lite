@@ -55,23 +55,20 @@ class TabBarController: UITabBarController, UITabBarControllerDelegate {
                 }
             }
         }
-        if tabBarController.selectedIndex == 4 && shouldSelectIndex == 4 {
-            if let navController = tabBarController.viewControllers?[4] as? SileoNavigationController,
-               let packageList = navController.viewControllers[0] as? PackageListViewController {
+        let reselected = shouldSelectIndex == tabBarController.selectedIndex
+        if reselected,
+           let navController = viewController as? UINavigationController,
+           let packageList = navController.viewControllers.first as? PackageListViewController {
+            if packageList.localizableTitle == "Search_Page" {
                 packageList.searchController?.searchBar.becomeFirstResponder()
-            }
-        }
-        if tabBarController.selectedIndex == 3 && shouldSelectIndex == 3 {
-            if let navController = tabBarController.viewControllers?[3] as? SileoNavigationController,
-               let packageList = navController.viewControllers[0] as? PackageListViewController,
-               let collectionView = packageList.collectionView {
+            } else if packageList.localizableTitle == "Packages_Page",
+                      let collectionView = packageList.collectionView {
                 let yVal = -1 * collectionView.adjustedContentInset.top
                 collectionView.setContentOffset(CGPoint(x: 0, y: yVal), animated: true)
             }
         }
-        if tabBarController.selectedIndex ==  2 && !fuckedUpSources {
-            if let sourcesSVC = tabBarController.viewControllers?[2] as? UISplitViewController,
-               let sourcesNaVC = sourcesSVC.viewControllers[0] as? SileoNavigationController {
+        if let sourcesSVC = viewController as? UISplitViewController, !fuckedUpSources {
+            if let sourcesNaVC = sourcesSVC.viewControllers[0] as? SileoNavigationController {
                 if sourcesNaVC.presentedViewController == nil {
                     sourcesNaVC.popToRootViewController(animated: false)
                 }

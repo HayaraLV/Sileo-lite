@@ -78,7 +78,16 @@ final class SileoSystemViewController: SileoTableViewController {
         if indexPath.section == 1 {
             switch indexPath.row {
             case 0: Task { @MainActor in await AppModel.shared.refreshSignedProfile(); self.tableView.reloadData() }
-            case 1: confirm("Initialize Kernel R/W?", "Runs lara's real ds_run() kernel backend. This is not a simulation and can fail or destabilize an unsupported device. The exploit runs only after your confirmation.") { Task { @MainActor in await AppModel.shared.initializeKernel(); self.tableView.reloadData() } }
+            case 1:
+                if KernelRWBridge.shared.state == .ready {
+                    let alert = UIAlertController(title: "Kernel R/W Already Running",
+                                                  message: "ds_run() is already initialized. It was not restarted.",
+                                                  preferredStyle: .alert)
+                    alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+                    present(alert, animated: true)
+                } else {
+                    confirm("Initialize Kernel R/W?", "Runs lara's real ds_run() kernel backend. This is not a simulation and can fail or destabilize an unsupported device. The exploit runs only after your confirmation.") { Task { @MainActor in await AppModel.shared.initializeKernel(); self.tableView.reloadData() } }
+                }
             case 2:
                 let state = RemoteCallBridge.shared.state
                 if state == .connected {
@@ -88,6 +97,12 @@ final class SileoSystemViewController: SileoTableViewController {
                     sheet.addAction(UIAlertAction(title: "Disconnect", style: .destructive) { _ in Task { @MainActor in await AppModel.shared.disconnectRemote(); self.tableView.reloadData() } })
                     sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
                     present(sheet, animated: true)
+                } else if state == .initializing {
+                    let alert = UIAlertController(title: "RemoteCall Is Starting",
+                                                  message: "Initialization is already in progress; a second attempt was not started.",
+                                                  preferredStyle: .alert)
+                    alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+                    present(alert, animated: true)
                 } else {
                     Task { @MainActor in _ = await AppModel.shared.connectRemote(); self.tableView.reloadData() }
                 }
@@ -296,7 +311,7 @@ final class SileoLitePackageOptionsController: SileoTableViewController {
             guard KernelRWBridge.shared.state == .ready,
                   RemoteCallBridge.shared.state == .connected else {
                 let alert = UIAlertController(title: "Runtime Not Ready",
-                                              message: "Start Kernel R/W + RemoteCall from the Runtime tab, then run this action again.",
+                                              message: "Start Kernel R/W + RemoteCall from the Tweaks & Runtime section of the profile menu, then run this action again.",
                                               preferredStyle: .alert)
                 alert.addAction(UIAlertAction(title: "OK", style: .cancel))
                 present(alert, animated: true)

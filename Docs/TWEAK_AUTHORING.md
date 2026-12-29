@@ -34,7 +34,7 @@ MyTweak/
 
 1. Соберите `.deb` (раздел 6).
 2. Установите его из встроенного источника **Sileo-lite Library** или через **Settings → Sileo-lite → Import Local .deb…**.
-3. Откройте **Runtime → Start Kernel R/W + RemoteCall**, подтвердите запуск.
+3. Откройте меню по аватару на Featured → **Tweaks & Runtime** → **Verify / Start Runtime**, подтвердите запуск.
 4. Постоянный твик включите switch-ом, one-shot — кнопкой **Run**.
 5. Параметры меняйте кнопкой **Change** в карточке пакета.
 
@@ -295,7 +295,7 @@ python3 Tools/build_sileolite_deb.py MyTweak MyTweak-1.0.0.deb \
 - persistent-твик сначала `Stopped`; включите его switch в Runtime;
 - action-твик не имеет `enabled`, запускайте **Run**;
 - **Change** в карточке пакета открывает `config`; при сохранении работающий persistent-твик перезапускается;
-- все установленные JS-твики видны в Runtime → Installed JS Tweaks.
+- все установленные JS-твики видны в нижней секции **Tweaks & Runtime** меню аватара.
 
 ## 7. Публикация в библиотеку
 
@@ -351,7 +351,7 @@ TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1 xcodebuild -project Sileo-lite.xcodeproj \
 
 **Внимание:** `testLiveRespringTearsDownBeforeShowingPayload` — destructive: он реально показывает WebKit respring payload. `xcodebuild` при этом может завершиться с потерей runner; проверяйте логи и `panic-full` на устройстве. Для обычной проверки запускайте отдельные безопасные live-тесты.
 
-Для ручного background-теста в Debug можно запустить приложение с env `SILEO_DEBUG_AUTOSTART_RUNTIME=1` (автозапуск Kernel R/W + RemoteCall), затем вывести его в фон через Safari. `SILEO_DEBUG_SHOW_PACKAGES=1` выбирает вкладку Packages и пишет в лог `Package list loaded ... count=`, `SILEO_DEBUG_REFRESH_SOURCES=1` вызывает настоящий refresh Sources, `SILEO_DEBUG_OPEN_LOCAL_DEB=<filename>` открывает review файла из Documents, `SILEO_DEBUG_APPLY_UPDATES=1` вызывает Update All, `SILEO_DEBUG_INSTALL_FROM_REPO=<id>` запускает установку из репозитория, `SILEO_DEBUG_REPO_COUNT=1` логирует число пакетов категории Tweaks, а `SILEO_DEBUG_ORBIT_OFFLINE_DISABLE=1` проверяет deferred cleanup после suspend/resume. В Release эти env отсутствуют.
+Для ручного background-теста в Debug можно запустить приложение с env `SILEO_DEBUG_AUTOSTART_RUNTIME=1` (автозапуск Kernel R/W + RemoteCall), затем вывести его в фон через Safari. `SILEO_DEBUG_SHOW_PACKAGES=1` выбирает вкладку Packages, `SILEO_DEBUG_REFRESH_SOURCES=1` вызывает настоящий refresh Sources, `SILEO_DEBUG_OPEN_LOCAL_DEB=<filename>` открывает review файла из Documents, `SILEO_DEBUG_APPLY_UPDATES=1` вызывает Update All, `SILEO_DEBUG_INSTALL_FROM_REPO=<id>` устанавливает из репозитория, `SILEO_DEBUG_REPO_COUNT=1` логирует число пакетов категории Tweaks, `SILEO_DEBUG_APPLY_REMOVALS=1` применяет pending removals, `SILEO_DEBUG_RUNTIME_PREFLIGHT=1` дважды проверяет идемпотентный preflight, `SILEO_DEBUG_ALT_ICON=<key|stock>` меняет иконку. В Release эти env отсутствуют. Не убивайте процесс с активным RemoteCall: SIGKILL может дать `sbflush` panic.
 
 ## 9. Lifecycle визуального твика
 

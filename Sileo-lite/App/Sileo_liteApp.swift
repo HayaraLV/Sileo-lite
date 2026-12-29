@@ -9,6 +9,7 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
     private var pendingDebReviewURL: URL?
     private var debReviewWorkItem: DispatchWorkItem?
     private var backgroundCleanupTask: UIBackgroundTaskIdentifier = .invalid
+    private var backgroundCleanupInFlight = false
     private var welcomePresented = false
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
@@ -31,7 +32,7 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
             tab.delegate = tab as? UITabBarControllerDelegate
             tab.tabBar._blurEnabled = true
             tab.tabBar.tag = WHITE_BLUR_TAG
-            SileoLiteRuntimeTab.install(in: tab)
+            SileoLiteRuntimeTab.removeNewsTab(from: tab)
         }
         CompatRuntime.shared.start()
         #if DEBUG
@@ -130,18 +131,32 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
                 AppLog.shared.log(.info, .app, "DEBUG repository category count", detail: "Tweaks=\(count)")
             }
         }
-        if ProcessInfo.processInfo.environment["SILEO_DEBUG_ORBIT_OFFLINE_DISABLE"] == "1" {
+        if let iconName = ProcessInfo.processInfo.environment["SILEO_DEBUG_ALT_ICON"],
+           !iconName.isEmpty {
             Task { @MainActor in
-                try? await Task.sleep(for: .seconds(10))
-                guard let orbit = AppModel.shared.installedPackage(for: "com.hayaralv.demo.sileoorbit") else {
-                    AppLog.shared.log(.error, .app, "DEBUG offline Orbit test: package missing")
-                    return
+                try? await Task.sleep(for: .seconds(4))
+                let requested: String? = iconName.lowercased() == "stock" ? nil : iconName
+                UIApplication.shared.setAlternateIconName(requested) { error in
+                    AppLog.shared.log(error == nil ? .info : .error, .app,
+                                      "DEBUG alternate icon result",
+                                      detail: "requested=\(iconName) error=\(error?.localizedDescription ?? "none")")
                 }
-                await RemoteCallBridge.shared.suspendForBackground()
-                _ = await RemoteCallBridge.shared.resumeAfterBackgroundIfNeeded()
-                let ok = await AppModel.shared.setEnabled(false, for: orbit)
-                AppLog.shared.log(.info, .app, "DEBUG offline Orbit disable",
-                                  detail: "ok=\(ok) remote=\(RemoteCallBridge.shared.state)")
+            }
+        }
+        if ProcessInfo.processInfo.environment["SILEO_DEBUG_APPLY_REMOVALS"] == "1" {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(5))
+                let ok = await AppModel.shared.applyBuiltInQueueActions(kinds: [.remove])
+                AppLog.shared.log(.info, .app, "DEBUG apply removals", detail: "ok=\(ok)")
+            }
+        }
+        if ProcessInfo.processInfo.environment["SILEO_DEBUG_RUNTIME_PREFLIGHT"] == "1" {
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(5))
+                let first = await AppModel.shared.ensureRuntimeReady()
+                let second = await AppModel.shared.ensureRuntimeReady()
+                AppLog.shared.log(.info, .app, "DEBUG runtime preflight",
+                                  detail: "first=\(first) second=\(second) kernel=\(KernelRWBridge.shared.state) remote=\(RemoteCallBridge.shared.state)")
             }
         }
         #endif
@@ -175,17 +190,37 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
 
     func applicationDidEnterBackground(_ application: UIApplication) {
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        suspendRuntimeForLifecycle()
+    }
+
+    /// App-switcher force-quit can deliver only `.inactive` and then SIGKILL,
+    /// skipping applicationDidEnterBackground. Detach RemoteCall/carrier while
+    /// we still get this callback so the kernel socket cannot be torn down
+    /// under a live target (sbflush).
+    func applicationWillResignActive(_ application: UIApplication) {
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
+        let kernel = KernelRWBridge.shared.state
+        guard kernel == .ready || kernel == .initializing
+                || laramgr.shared.dsrunning || laramgr.shared.dsready else { return }
+        suspendRuntimeForLifecycle()
+    }
+
+    private func suspendRuntimeForLifecycle() {
+        guard !backgroundCleanupInFlight else { return }
+        backgroundCleanupInFlight = true
         // Ask iOS for a short grace period so the ordered kernel/RemoteCall
         // teardown can complete before the process is suspended or killed.
         endBackgroundCleanup()
-        backgroundCleanupTask = application.beginBackgroundTask(withName: "Sileo-lite lifecycle teardown") { [weak self] in
+        backgroundCleanupTask = UIApplication.shared.beginBackgroundTask(withName: "Sileo-lite lifecycle teardown") { [weak self] in
             Task { @MainActor in
                 AppLog.shared.log(.error, .app, "Background lifecycle teardown grant expired")
+                self?.backgroundCleanupInFlight = false
                 self?.endBackgroundCleanup()
             }
         }
         Task { @MainActor [weak self] in
             await AppModel.shared.handleAppDidEnterBackground()
+            self?.backgroundCleanupInFlight = false
             self?.endBackgroundCleanup()
         }
     }
