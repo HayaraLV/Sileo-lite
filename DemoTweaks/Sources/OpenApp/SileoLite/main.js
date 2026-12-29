@@ -2,14 +2,24 @@
 // JavaScriptCore + lara RemoteCall. It does not use a native injection loader.
 (() => {
   var bundleID = r_pref_str("bundleID") || "com.apple.Preferences";
-  var workspaceClass = r_class("LSApplicationWorkspace");
-  if (workspaceClass === "0x0") {
-    log("Demo Open App: LSApplicationWorkspace is unavailable");
+  var controllerClass = r_class("SBApplicationController");
+  var uiClass = r_class("SBUIController");
+  if (controllerClass === "0x0" || uiClass === "0x0") {
+    log("Demo Open App: SpringBoard application classes are unavailable");
     return;
   }
-  var workspace = r_msg2_main(workspaceClass, "defaultWorkspace", "0x0", "0x0", "0x0", "0x0");
-  if (workspace === "0x0") {
-    log("Demo Open App: LSApplicationWorkspace.defaultWorkspace returned null");
+  var controller = r_msg2_main(controllerClass, "sharedInstance", "0x0", "0x0", "0x0", "0x0");
+  var ui = r_msg2_main(uiClass, "sharedInstance", "0x0", "0x0", "0x0", "0x0");
+  if (controller === "0x0" || ui === "0x0") {
+    log("Demo Open App: SpringBoard application services returned null");
+    return;
+  }
+  if (!r_responds(controller, "applicationWithBundleIdentifier:")) {
+    log("Demo Open App: applicationWithBundleIdentifier: is unavailable");
+    return;
+  }
+  if (!r_responds(ui, "activateApplication:") && !r_responds(ui, "activateApplicationFromSwitcher:")) {
+    log("Demo Open App: no supported SpringBoard application activation selector");
     return;
   }
   var nsBundle = r_nsstr(bundleID);
@@ -18,12 +28,18 @@
     return;
   }
   try {
-    if (!r_responds(workspace, "openApplicationWithBundleID:")) {
-      log("Demo Open App: openApplicationWithBundleID: is not available");
+    var application = r_msg2_main(controller, "applicationWithBundleIdentifier:", nsBundle, "0x0", "0x0", "0x0");
+    if (application === "0x0") {
+      log("Demo Open App: application not found for " + bundleID);
       return;
     }
-    var result = r_msg2_main(workspace, "openApplicationWithBundleID:", nsBundle, "0x0", "0x0", "0x0");
-    log("Demo Open App: requested " + bundleID + " through SpringBoard RemoteCall (" + result + ")");
+    var result = "0x0";
+    if (r_responds(ui, "activateApplication:")) {
+      result = r_msg2_main(ui, "activateApplication:", application, "0x0", "0x0", "0x0");
+    } else if (r_responds(ui, "activateApplicationFromSwitcher:")) {
+      result = r_msg2_main(ui, "activateApplicationFromSwitcher:", application, "0x0", "0x0", "0x0");
+    }
+    log("Demo Open App: activated " + bundleID + " through SpringBoard RemoteCall (" + result + ")");
   } catch (error) {
     log("Demo Open App failed: " + error);
   } finally {

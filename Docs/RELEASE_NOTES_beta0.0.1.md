@@ -16,6 +16,7 @@
 - **36 обычных тестов** прошли на устройстве; **1 opt-in live-тест** пропускается без `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`.
 - Локальные импорты LumenCore и AuroraAccent завершились `Transaction committed`.
 - Live-проверка подтвердила реальные `ds_run()`/libkrw (`selftest rc=0`) и RemoteCall-сессию SpringBoard; JavaScript-скрипт действительно исполнялся в SpringBoard.
+- Первая версия демо использовала `LSApplicationWorkspace`; live-лог показал, что этот класс недоступен в SpringBoard. Демо переведены на `SBApplicationController` + `SBUIController.activateApplication:`. Повторный live-прогон после замены не завершён из-за нестабильности устройства, поэтому демо открытия приложений считаются экспериментальными.
 - Визуальный просмотр экрана через iPhone Mirroring невозможен на этом Hackintosh; интерактивная вёрстка проверялась по логам, сборкой и тестами.
 
 ## Известные ограничения
@@ -37,4 +38,4 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Relea
 
 Артефакт релиза: `Sileo-lite-beta0.0.1-unsigned.ipa`.
 
-SHA-256 IPA: `48307584112c55bca93d47ff0665be7e2b66c1a0c927aa52ae96ee37ebfdcd4f`
+SHA-256 IPA: `cc79cd5c3896cc8c32964930aeb779c8c8804e363a2c288cbb83e91b367a097f`

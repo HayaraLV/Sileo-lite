@@ -38,7 +38,8 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 ## Live-проверка и ограничения
 
 - На этом iPhone вручную/opt-in live-тестом подтверждены реальные `ds_run()`/libkrw (`selftest rc=0`), RemoteCall-сессия SpringBoard и исполнение JavaScript в SpringBoard. Kernel R/W и RemoteCall не стартуют автоматически; итог зависит от signed profile, билда и состояния устройства.
-- Live-тест с созданием `UIAlertController` из SpringBoard через текущий JS-мост был нестабильным (SpringBoard перезапустился), поэтому alert-демо удалено. В приложении остались демо, открывающие Settings/Safari через `LSApplicationWorkspace`.
+- Live-тест с созданием `UIAlertController` из SpringBoard через текущий JS-мост был нестабильным (SpringBoard перезапустился), поэтому alert-демо удалено. В приложении остались демо, открывающие Settings/Safari через `SBApplicationController` + `SBUIController.activateApplication:`.
+- Первый live-лог включения демо показал `LSApplicationWorkspace is unavailable` в SpringBoard. После перехода на `SBApplicationController`/`SBUIController` повторный live-прогон не выполнялся из-за нестабильности устройства; демо считаются экспериментальными.
 - Фактический respring: payload показывается только после явного подтверждения и зависит от SpringBoard.
 - Реальные сторонние репозитории с PGP, xz/zstd, maintainer scripts или native payload — такие форматы должны быть отклонены/помечены, а не объявлены совместимыми.
 - Интерактивное визуальное прохождение экранов импорта, Runtime и благодарностей не проверялось: на Hackintosh iPhone Mirroring недоступен. Проверены сборка, 36 обычных unit-тестов на устройстве, установка/запуск, наличие Info.plist-ключей, открытие настоящего `.deb` через URL, лог приложения (`Loaded local .deb review`, один `Inspected local .deb`) и успешный `Transaction committed` для локальных LumenCore и AuroraAccent.

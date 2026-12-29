@@ -36,10 +36,13 @@ final class LiveTweakDemoTests: XCTestCase {
 
         let script = """
         (() => {
-          var cls = r_class("LSApplicationWorkspace");
-          var workspace = cls === "0x0" ? "0x0" : r_msg2_main(cls, "defaultWorkspace", "0x0", "0x0", "0x0", "0x0");
-          var canOpen = workspace === "0x0" ? false : r_responds(workspace, "openApplicationWithBundleID:");
-          log("DEMO_OPENAPP_PROBE class=" + cls + " workspace=" + workspace + " canOpen=" + canOpen);
+          var controllerClass = r_class("SBApplicationController");
+          var uiClass = r_class("SBUIController");
+          var controller = controllerClass === "0x0" ? "0x0" : r_msg2_main(controllerClass, "sharedInstance", "0x0", "0x0", "0x0", "0x0");
+          var ui = uiClass === "0x0" ? "0x0" : r_msg2_main(uiClass, "sharedInstance", "0x0", "0x0", "0x0", "0x0");
+          var canOpen = controller !== "0x0" && r_responds(controller, "applicationWithBundleIdentifier:")
+            && ui !== "0x0" && (r_responds(ui, "activateApplication:") || r_responds(ui, "activateApplicationFromSwitcher:"));
+          log("DEMO_OPENAPP_PROBE controller=" + controller + " ui=" + ui + " canOpen=" + canOpen);
         })();
         """
 
