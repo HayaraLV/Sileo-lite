@@ -16,20 +16,22 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
     var featuredView: FeaturedBaseView?
     var cachedData: [String: Any]?
     private static let featuredURL = SileoLiteLibrary.featuredContentURL
-    private static let featuredCacheKey = "SileoLite.featured.cache.v1"
+    private static let featuredCacheKey = "SileoLite.featured.cache.v2"
     private static let fallbackFeatured: [String: Any] = {
         let json = """
         {
           "minVersion": "1.0.0",
           "class": "FeaturedStackView",
           "views": [
-            {"class": "FeaturedHeaderView", "title": "Sileo-lite"},
+            {"class": "FeaturedHeaderView", "title": "Sileo-lite", "subtitle": "Твики и визуальные эффекты для iOS 27"},
+            {"class": "FeaturedHeaderView", "title": "Обзор"},
             {"class": "FeaturedAnnouncementsView", "items": [
               {
-                "title": "Sileo-lite Library",
-                "body": "Install native tweaks for SpringBoard, then enable, run and configure them from their package cards. The live featured feed could not be loaded right now; open the library to see the current packages.",
-                "buttonTitle": "Open library",
-                "action": "https://hayaralv.github.io/Sileo-lite/"
+                "icon": "shippingbox",
+                "title": "Восемь встроенных твиков",
+                "body": "Лента не загрузилась по сети. Откройте каталог, чтобы увидеть установленные и доступные пакеты.",
+                "buttonTitle": "Открыть пакеты",
+                "action": "openPackages"
               }
             ]}
           ]

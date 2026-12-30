@@ -4,12 +4,13 @@
   "views": [
     {
       "class": "FeaturedHeaderView",
-      "title": "Sileo-lite"
+      "title": "Sileo-lite",
+      "subtitle": "Твики и визуальные эффекты для iOS 27"
     },
     {
       "class": "FeaturedBannersView",
       "itemSize": "{263, 148}",
-      "itemCornerRadius": 14,
+      "itemCornerRadius": 16,
       "banners": [
         {
           "url": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-gravity.png",
@@ -25,7 +26,7 @@
         },
         {
           "url": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-tools.png",
-          "title": "Status Bar & Island",
+          "title": "Статус-бар и Island",
           "package": "com.hayaralv.demo.statusbarcolors",
           "hideShadow": false
         }
@@ -33,63 +34,44 @@
     },
     {
       "class": "FeaturedHeaderView",
-      "title": "Announcements"
+      "title": "Обзор"
     },
     {
       "class": "FeaturedAnnouncementsView",
       "items": [
         {
-          "title": "Build 15: Featured is now live",
-          "body": "This tab now loads announcements, repositories and featured tweaks from the Sileo-lite site, so it can change without an app update. Repository installs go through the original Sileo queue by default; you can switch activation back to package-card switches in Settings → Sileo-lite → Tweak Activation.",
-          "buttonTitle": "Release notes",
-          "action": "https://github.com/HayaraLV/Sileo-lite/releases/tag/v1.0.0"
-        },
-        {
-          "title": "New visuals in the library",
-          "body": "Status Clock, Status Bar Colors and Island Glow are available now. The built-in library has eight native tweaks, including Gravity, Snow, Icon Shapes, Sileo Orbit and AniTime.",
-          "buttonTitle": "Open Packages",
+          "icon": "sparkles",
+          "title": "Что нового в 1.0.3",
+          "body": "Обновлённая лента, свайпы для установленных пакетов и поиск, который остаётся сверху при прокрутке.",
+          "buttonTitle": "Открыть пакеты",
           "action": "openPackages"
-        }
-      ]
-    },
-    {
-      "class": "FeaturedHeaderView",
-      "title": "Tweak repositories"
-    },
-    {
-      "class": "FeaturedAnnouncementsView",
-      "items": [
-        {
-          "title": "Sileo-lite Library",
-          "body": "The built-in source with eight native SpringBoard tweaks. Open Sources to refresh it, inspect packages, or add another HTTPS repository.",
-          "buttonTitle": "Open Sources",
-          "action": "openSources"
         },
         {
-          "title": "Add a repository",
-          "body": "In Sources tap + and enter an HTTPS Packages index. For a signed Sileo JSON index, provide the Ed25519 public key as well. Sileo-lite shows the trust level before installation.",
-          "buttonTitle": "Open Sources",
+          "icon": "shippingbox",
+          "title": "Восемь встроенных твиков",
+          "body": "Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors и Island Glow.",
+          "buttonTitle": "Открыть источники",
           "action": "openSources"
         }
       ]
     },
     {
       "class": "FeaturedHeaderView",
-      "title": "More from the library"
+      "title": "Популярное"
     },
     {
       "class": "FeaturedPackageView",
-      "package": "com.hayaralv.demo.statusclock",
-      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-statusclock.png",
-      "packageName": "Status Clock",
+      "package": "com.hayaralv.demo.gravity",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-gravity.png",
+      "packageName": "Gravity",
       "packageAuthor": "HayaraLV",
       "repoName": "Sileo-lite Library"
     },
     {
       "class": "FeaturedPackageView",
-      "package": "com.hayaralv.demo.statusbarcolors",
-      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-statusbarcolors.png",
-      "packageName": "Status Bar Colors",
+      "package": "com.hayaralv.demo.iconshapes",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-shapes.png",
+      "packageName": "Icon Shapes",
       "packageAuthor": "HayaraLV",
       "repoName": "Sileo-lite Library"
     },
@@ -102,11 +84,20 @@
       "repoName": "Sileo-lite Library"
     },
     {
-      "class": "FeaturedButtonView",
-      "text": "Open Sileo-lite Library",
-      "action": "https://hayaralv.github.io/Sileo-lite/repo/",
-      "isLink": true,
-      "openExternal": false
+      "class": "FeaturedHeaderView",
+      "title": "Источники"
+    },
+    {
+      "class": "FeaturedAnnouncementsView",
+      "items": [
+        {
+          "icon": "tray.and.arrow.down",
+          "title": "Sileo-lite Library",
+          "body": "Встроенный источник с восемью твиками. Добавляйте свои HTTPS-репозитории и проверяйте доверие перед установкой.",
+          "buttonTitle": "Открыть источники",
+          "action": "openSources"
+        }
+      ]
     }
   ]
 }

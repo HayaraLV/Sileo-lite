@@ -188,21 +188,24 @@ extension PackageCollectionViewCell: SwipeCollectionViewCellDelegate {
         }
         // Check if the package is actually installed
         if let installedPackage = PackageListManager.shared.installedPackage(identifier: package.package) {
-            let repo = RepoManager.shared.repoList.first(where: { $0.rawEntry == package.sourceFile })
-            // Check we have a repo for the package
-            if queueFound != .uninstallations {
-                actions.append(uninstallAction(package))
+            // Installed-list rows can be built from InstalledPackage alone and
+            // have no download URL. Resolve the catalog copy so uninstall and
+            // reinstall keep working from every package list.
+            let catalogPackage = PackageListManager.shared.newestPackage(identifier: package.package, repoContext: nil) ?? package
+            let installedQueue = DownloadManager.shared.find(package: catalogPackage)
+            if installedQueue != .uninstallations {
+                actions.append(uninstallAction(catalogPackage))
             }
-            if package.filename != nil && repo != nil {
+            if catalogPackage.filename != nil || catalogPackage.packageFileURL != nil {
                 // Check if can be updated
-                if DpkgWrapper.isVersion(package.version, greaterThan: installedPackage.version) {
-                    if queueFound != .upgrades {
-                        actions.append(upgradeAction(package))
+                if DpkgWrapper.isVersion(catalogPackage.version, greaterThan: installedPackage.version) {
+                    if installedQueue != .upgrades {
+                        actions.append(upgradeAction(catalogPackage))
                     }
                 } else {
                     // Only add re-install if it can't be updated
-                    if queueFound != .installations {
-                        actions.append(reinstallAction(package))
+                    if installedQueue != .installations {
+                        actions.append(reinstallAction(catalogPackage))
                     }
                 }
             }

@@ -17,6 +17,7 @@ class FeaturedPackageView: FeaturedBaseView, PackageQueueButtonDataProvider {
     
     let repoName: String
     
+    let cardView = UIView()
     let packageButton: PackageQueueButton
     
     let package: String
@@ -61,7 +62,9 @@ class FeaturedPackageView: FeaturedBaseView, PackageQueueButtonDataProvider {
         
         super.init(dictionary: dictionary, viewController: viewController, tintColor: tintColor, isActionable: isActionable)
         
-        imageView.widthAnchor.constraint(equalTo: imageView.heightAnchor).isActive = true
+        imageView.translatesAutoresizingMaskIntoConstraints = false
+        imageView.widthAnchor.constraint(equalToConstant: 52).isActive = true
+        imageView.heightAnchor.constraint(equalToConstant: 52).isActive = true
         if !packageIcon.isEmpty {
             EvanderNetworking.image(url: packageIcon, size: CGSize(width: 128, height: 128), condition: { [weak self] in self?.icon == packageIcon }, imageView: imageView, fallback: UIImage(named: "Category_tweak"))
         } else {
@@ -91,35 +94,48 @@ class FeaturedPackageView: FeaturedBaseView, PackageQueueButtonDataProvider {
         packageButton.viewControllerForPresentation = viewController
         packageButton.setContentHuggingPriority(.required, for: .horizontal)
         
+        cardView.translatesAutoresizingMaskIntoConstraints = false
+        cardView.backgroundColor = .sileoContentBackgroundColor
+        cardView.layer.cornerRadius = 16
+        cardView.layer.cornerCurve = .continuous
+        cardView.clipsToBounds = true
+        self.addSubview(cardView)
+
         let stackView = UIStackView(arrangedSubviews: [imageView, titleStackView, packageButton])
         stackView.translatesAutoresizingMaskIntoConstraints = false
-        stackView.spacing = 16
+        stackView.spacing = 14
         stackView.alignment = .center
-        self.addSubview(stackView)
-        
-        stackView.topAnchor.constraint(greaterThanOrEqualTo: self.topAnchor, constant: 8).isActive = true
-        stackView.bottomAnchor.constraint(lessThanOrEqualTo: self.bottomAnchor, constant: -8).isActive = true
-        stackView.leftAnchor.constraint(equalTo: self.leftAnchor, constant: 16).isActive = true
-        stackView.rightAnchor.constraint(equalTo: self.rightAnchor, constant: -16).isActive = true
-        
-        let useSeparator = (dictionary["useSeparator"] as? Bool) ?? true
+        cardView.addSubview(stackView)
+
+        cardView.topAnchor.constraint(equalTo: self.topAnchor, constant: 5).isActive = true
+        cardView.bottomAnchor.constraint(equalTo: self.bottomAnchor, constant: -5).isActive = true
+        cardView.leftAnchor.constraint(equalTo: self.leftAnchor, constant: 16).isActive = true
+        cardView.rightAnchor.constraint(equalTo: self.rightAnchor, constant: -16).isActive = true
+
+        stackView.centerYAnchor.constraint(equalTo: cardView.centerYAnchor).isActive = true
+        stackView.topAnchor.constraint(greaterThanOrEqualTo: cardView.topAnchor, constant: 8).isActive = true
+        stackView.bottomAnchor.constraint(lessThanOrEqualTo: cardView.bottomAnchor, constant: -8).isActive = true
+        stackView.leftAnchor.constraint(equalTo: cardView.leftAnchor, constant: 14).isActive = true
+        stackView.rightAnchor.constraint(equalTo: cardView.rightAnchor, constant: -14).isActive = true
+
+        weak var weakSelf = self
+        NotificationCenter.default.addObserver(weakSelf as Any,
+                                               selector: #selector(updateSileoColors),
+                                               name: SileoThemeManager.sileoChangedThemeNotification,
+                                               object: nil)
+
+        let useSeparator = (dictionary["useSeparator"] as? Bool) ?? false
         if useSeparator {
             let separatorView = UIView(frame: .zero)
             separatorView.translatesAutoresizingMaskIntoConstraints = false
             separatorView.backgroundColor = .sileoSeparatorColor
-            self.addSubview(separatorView)
-            
-            weak var weakSelf = self
-            NotificationCenter.default.addObserver(weakSelf as Any,
-                                                   selector: #selector(updateSileoColors),
-                                                   name: SileoThemeManager.sileoChangedThemeNotification,
-                                                   object: nil)
+            cardView.addSubview(separatorView)
             
             self.separatorView = separatorView
             
-            separatorView.bottomAnchor.constraint(equalTo: self.bottomAnchor).isActive = true
-            separatorView.leftAnchor.constraint(equalTo: self.leftAnchor).isActive = true
-            separatorView.rightAnchor.constraint(equalTo: self.rightAnchor).isActive = true
+            separatorView.bottomAnchor.constraint(equalTo: cardView.bottomAnchor).isActive = true
+            separatorView.leftAnchor.constraint(equalTo: cardView.leftAnchor, constant: 14).isActive = true
+            separatorView.rightAnchor.constraint(equalTo: cardView.rightAnchor).isActive = true
             let separatorHeightConstraint = separatorView.heightAnchor.constraint(equalToConstant: 1)
             
             separatorHeightConstraint.isActive = true
@@ -160,6 +176,7 @@ class FeaturedPackageView: FeaturedBaseView, PackageQueueButtonDataProvider {
     }
     
     @objc func updateSileoColors() {
+        cardView.backgroundColor = highlighted ? .sileoHighlightColor : .sileoContentBackgroundColor
         self.separatorView?.backgroundColor = .sileoSeparatorColor
     }
     
@@ -177,12 +194,10 @@ class FeaturedPackageView: FeaturedBaseView, PackageQueueButtonDataProvider {
     
     override func layoutSubviews() {
         super.layoutSubviews()
-        // If our container has a bigger width, give us a pleasant corner radius
-        self.layer.cornerRadius = (self.superview?.bounds.width ?? 0) > self.bounds.width ? 4 : 0
     }
     
     override func depictionHeight(width: CGFloat) -> CGFloat {
-        81
+        84
     }
     
     override func accessibilityActivate() -> Bool {
@@ -221,7 +236,7 @@ class FeaturedPackageView: FeaturedBaseView, PackageQueueButtonDataProvider {
     
     public var highlighted: Bool = false {
         didSet {
-            self.backgroundColor = highlighted ? .sileoHighlightColor : nil
+            cardView.backgroundColor = highlighted ? .sileoHighlightColor : .sileoContentBackgroundColor
         }
     }
     

@@ -120,6 +120,21 @@ final class RepoManager {
     func writeListToFile() {}
 }
 
+// MARK: - Settings migrations
+
+enum SileoSettingsMigration {
+    static let swipeActionsMigrationKey = "SileoLite.swipeActionsDefault.v103"
+
+    /// Older builds could persist `SwipeActions = false` even though swipe
+    /// uninstall/reinstall should be available by default. Apply the default
+    /// once, then keep respecting the user's switch.
+    static func migrateIfNeeded(defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: swipeActionsMigrationKey) else { return }
+        defaults.set(true, forKey: "SwipeActions")
+        defaults.set(true, forKey: swipeActionsMigrationKey)
+    }
+}
+
 // MARK: - Packages
 
 final class PackageListManager {

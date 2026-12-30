@@ -20,6 +20,7 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
             self.window = window
             return true
         }
+        SileoSettingsMigration.migrateIfNeeded()
         let storyboard = UIStoryboard(name: "Main", bundle: .main)
         let root = storyboard.instantiateInitialViewController()
         window.rootViewController = root

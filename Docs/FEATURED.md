@@ -26,7 +26,7 @@
 
 | `class` | Назначение | Основные поля |
 |---|---|---|
-| `FeaturedHeaderView` | Заголовок секции | `title` |
+| `FeaturedHeaderView` | Заголовок секции | `title`, опционально `subtitle` |
 | `FeaturedBannersView` | Горизонтальные баннеры | `itemSize`, `itemCornerRadius`, `banners` |
 | `FeaturedAnnouncementsView` | Карточки объявлений/репозиториев | `items` |
 | `FeaturedPackageView` | Строка пакета с кнопкой Install/Open | `package`, `packageIcon`, `packageName`, `packageAuthor`, `repoName` |
@@ -39,14 +39,15 @@
 
 ```json
 {
-  "title": "Build 15: Featured is now live",
+  "icon": "sparkles",
+  "title": "Что нового",
   "body": "Текст объявления.",
-  "buttonTitle": "Open Sources",
+  "buttonTitle": "Открыть источники",
   "action": "openSources"
 }
 ```
 
-`buttonTitle` и `action` опциональны. Поддерживаемые действия:
+`icon` (имя SF Symbol), `buttonTitle` и `action` опциональны. Поддерживаемые действия:
 
 - `openSources` — переключиться на вкладку Sources;
 - `openPackages` — переключиться на вкладку Packages;
@@ -63,11 +64,12 @@
   "minVersion": "1.0.0",
   "class": "FeaturedStackView",
   "views": [
-    {"class": "FeaturedHeaderView", "title": "Sileo-lite"},
+    {"class": "FeaturedHeaderView", "title": "Sileo-lite", "subtitle": "Твики для iOS 27"},
     {
       "class": "FeaturedAnnouncementsView",
       "items": [
         {
+          "icon": "sparkles",
           "title": "Новое объявление",
           "body": "Текст, который появится в приложении без его обновления.",
           "buttonTitle": "Открыть пакеты",

@@ -8,6 +8,7 @@
 
 class FeaturedHeaderView: FeaturedBaseView {
     var headerLabel: UILabel?
+    var subtitleLabel: UILabel?
     let useMargins: Bool
     let useBottomMargin: Bool
     
@@ -37,6 +38,17 @@ class FeaturedHeaderView: FeaturedBaseView {
         }
         headerLabel?.text = title
         
+        if let subtitle = dictionary["subtitle"] as? String, !subtitle.isEmpty {
+            let label = UILabel(frame: .zero)
+            label.text = subtitle
+            label.font = UIFont.systemFont(ofSize: 13, weight: .medium)
+            label.textColor = .sileoLabel
+            label.alpha = 0.6
+            label.numberOfLines = 0
+            addSubview(label)
+            subtitleLabel = label
+        }
+        
         let alignment = (dictionary["alignment"] as? Int) ?? 0
         switch alignment {
         case 1: do {
@@ -62,24 +74,28 @@ class FeaturedHeaderView: FeaturedBaseView {
     
     @objc func updateSileoColors() {
         headerLabel?.textColor = .sileoLabel
+        subtitleLabel?.textColor = .sileoLabel
     }
     
     override func depictionHeight(width: CGFloat) -> CGFloat {
+        let extra: CGFloat = subtitleLabel == nil ? 0 : 20
         guard useMargins else {
-            return 26
+            return 26 + extra
         }
         guard useBottomMargin else {
-            return 34
+            return 34 + extra
         }
-        return 42
+        return 42 + extra
     }
     
     override func layoutSubviews() {
         super.layoutSubviews()
         if useMargins {
             headerLabel?.frame = CGRect(x: 16, y: 8, width: self.bounds.width - 32, height: 26)
+            subtitleLabel?.frame = CGRect(x: 16, y: 34, width: self.bounds.width - 32, height: 18)
         } else {
             headerLabel?.frame = CGRect(origin: .zero, size: CGSize(width: self.bounds.width, height: 26))
+            subtitleLabel?.frame = CGRect(x: 0, y: 26, width: self.bounds.width, height: 18)
         }
     }
 }

@@ -200,7 +200,10 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
                                     forCellWithReuseIdentifier: "PackageListViewCellIdentifier")
         
             let flowLayout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout
-            flowLayout?.sectionHeadersPinToVisibleBounds = configuredShowUpdates
+            // Keep the navigation search bar as the only thing that stays
+            // visible while scrolling. Section headers (Installed / sort)
+            // scroll away with the content.
+            flowLayout?.sectionHeadersPinToVisibleBounds = false
         
             collectionView.register(UINib(nibName: "PackageListHeader", bundle: nil),
                                     forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,

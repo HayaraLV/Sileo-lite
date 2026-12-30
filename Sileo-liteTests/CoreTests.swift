@@ -424,6 +424,48 @@ final class FeaturedFeedTests: XCTestCase {
         XCTAssertNotNil(view)
         XCTAssertGreaterThan(view?.depictionHeight(width: 390) ?? 0, 40)
     }
+
+    @MainActor
+    func testFeaturedHeaderSubtitleAndIconCardIncreaseHeight() {
+        let controller = UIViewController()
+        let plainHeader = FeaturedBaseView.view(dictionary: ["class": "FeaturedHeaderView", "title": "Title"],
+                                                viewController: controller, tintColor: .systemBlue, isActionable: false)
+        let withSubtitle = FeaturedBaseView.view(dictionary: [
+            "class": "FeaturedHeaderView", "title": "Title", "subtitle": "Subtitle"
+        ], viewController: controller, tintColor: .systemBlue, isActionable: false)
+        XCTAssertGreaterThan(withSubtitle?.depictionHeight(width: 390) ?? 0,
+                             plainHeader?.depictionHeight(width: 390) ?? .greatestFiniteMagnitude)
+
+        let plainCard = FeaturedBaseView.view(dictionary: [
+            "class": "FeaturedAnnouncementsView",
+            "items": [["title": "Card", "body": "Body", "buttonTitle": "Open", "action": "openPackages"]]
+        ], viewController: controller, tintColor: .systemBlue, isActionable: false)
+        let iconCard = FeaturedBaseView.view(dictionary: [
+            "class": "FeaturedAnnouncementsView",
+            "items": [["icon": "sparkles", "title": "Card", "body": "Body",
+                       "buttonTitle": "Open", "action": "openPackages"]]
+        ], viewController: controller, tintColor: .systemBlue, isActionable: false)
+        XCTAssertNotNil(iconCard)
+        XCTAssertGreaterThanOrEqual(iconCard?.depictionHeight(width: 390) ?? 0,
+                                    plainCard?.depictionHeight(width: 390) ?? .greatestFiniteMagnitude)
+    }
+}
+
+final class SettingsMigrationTests: XCTestCase {
+    func testSwipeActionsMigrationAppliesDefaultOnceAndRespectsLaterChoice() {
+        let suite = "Sileo-liteTests.swipe.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(false, forKey: "SwipeActions")
+
+        SileoSettingsMigration.migrateIfNeeded(defaults: defaults)
+        XCTAssertTrue(defaults.bool(forKey: "SwipeActions"))
+        XCTAssertTrue(defaults.bool(forKey: SileoSettingsMigration.swipeActionsMigrationKey))
+
+        defaults.set(false, forKey: "SwipeActions")
+        SileoSettingsMigration.migrateIfNeeded(defaults: defaults)
+        XCTAssertFalse(defaults.bool(forKey: "SwipeActions"))
+    }
 }
 
 final class PackageListHeaderTests: XCTestCase {
@@ -473,23 +515,23 @@ final class PackageListHeaderTests: XCTestCase {
     }
 
     @MainActor
-    func testPackagesTabKeepsHeaderAndPinningOnlyForEmptyQuery() throws {
+    func testPackagesTabKeepsHeaderInContentButOnlySearchBarStaysPinned() throws {
         let controller = makeController(showUpdates: true, identifier: "")
         controller.loadViewIfNeeded()
 
         XCTAssertTrue(controller.showUpdates)
-        XCTAssertEqual(flowLayout(controller)?.sectionHeadersPinToVisibleBounds, true)
+        XCTAssertEqual(flowLayout(controller)?.sectionHeadersPinToVisibleBounds, false)
 
         runQuery(controller, text: "")
         XCTAssertTrue(controller.showUpdates)
-        XCTAssertEqual(flowLayout(controller)?.sectionHeadersPinToVisibleBounds, true)
+        XCTAssertEqual(flowLayout(controller)?.sectionHeadersPinToVisibleBounds, false)
 
         runQuery(controller, text: "gravity")
         XCTAssertFalse(controller.showUpdates)
 
         runQuery(controller, text: "")
         XCTAssertTrue(controller.showUpdates)
-        XCTAssertEqual(flowLayout(controller)?.sectionHeadersPinToVisibleBounds, true)
+        XCTAssertEqual(flowLayout(controller)?.sectionHeadersPinToVisibleBounds, false)
     }
 }
 

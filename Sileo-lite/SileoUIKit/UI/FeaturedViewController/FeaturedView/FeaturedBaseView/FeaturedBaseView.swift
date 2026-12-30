@@ -45,31 +45,37 @@ open class FeaturedBaseView: DepictionBaseView {
 }
 
 /// Generic announcement/repository cards for the Sileo-lite featured feed.
-/// Feed JSON can contain any number of `items`; each item is title + body and
-/// an optional action (`openSources`, `openPackages`, or an HTTP(S) URL).
+/// Feed JSON can contain any number of `items`; each item is a title, body,
+/// optional SF Symbol `icon` and an optional action (`openSources`,
+/// `openPackages`, or an HTTP(S) URL).
 final class FeaturedAnnouncementsView: FeaturedBaseView {
     private struct Card {
         let title: String
         let body: String
         let action: String
         let cardView: UIView
+        let iconBackground: UIView?
+        let iconView: UIImageView?
         let titleLabel: UILabel
         let bodyLabel: UILabel
         let button: UIButton?
     }
 
     private var cards: [Card] = []
+    private var accentTint: UIColor = .tintColor
     private let horizontalInset: CGFloat = 16
     private let cardSpacing: CGFloat = 12
     private let verticalInset: CGFloat = 8
-    private let cardPadding: CGFloat = 14
-    private let buttonHeight: CGFloat = 34
+    private let cardPadding: CGFloat = 16
+    private let iconSize: CGFloat = 38
+    private let buttonHeight: CGFloat = 36
     private let titleFont = UIFont.systemFont(ofSize: 17, weight: .semibold)
     private let bodyFont = UIFont.systemFont(ofSize: 14, weight: .regular)
 
     required init?(dictionary: [String: Any], viewController: UIViewController, tintColor: UIColor, isActionable: Bool) {
         guard let items = dictionary["items"] as? [[String: Any]], !items.isEmpty else { return nil }
         super.init(dictionary: dictionary, viewController: viewController, tintColor: tintColor, isActionable: isActionable)
+        accentTint = tintColor
 
         for (index, item) in items.enumerated() {
             guard let title = item["title"] as? String,
@@ -80,9 +86,29 @@ final class FeaturedAnnouncementsView: FeaturedBaseView {
 
             let cardView = UIView()
             cardView.backgroundColor = .sileoContentBackgroundColor
-            cardView.layer.cornerRadius = 14
+            cardView.layer.cornerRadius = 16
             cardView.layer.cornerCurve = .continuous
+            cardView.layer.borderWidth = 0.5
+            cardView.layer.borderColor = UIColor.sileoSeparatorColor.cgColor
             cardView.clipsToBounds = true
+
+            var iconBackground: UIView?
+            var iconView: UIImageView?
+            if let iconName = item["icon"] as? String,
+               !iconName.isEmpty,
+               let image = UIImage(systemName: iconName) {
+                let background = UIView()
+                background.backgroundColor = tintColor.withAlphaComponent(0.14)
+                background.layer.cornerRadius = 10
+                background.layer.cornerCurve = .continuous
+                let imageView = UIImageView(image: image)
+                imageView.tintColor = tintColor
+                imageView.contentMode = .scaleAspectFit
+                background.addSubview(imageView)
+                cardView.addSubview(background)
+                iconBackground = background
+                iconView = imageView
+            }
 
             let titleLabel = UILabel()
             titleLabel.font = titleFont
@@ -92,21 +118,18 @@ final class FeaturedAnnouncementsView: FeaturedBaseView {
             cardView.addSubview(titleLabel)
 
             let bodyLabel = UILabel()
-            bodyLabel.font = bodyFont
-            bodyLabel.textColor = .sileoLabel.withAlphaComponent(0.72)
             bodyLabel.numberOfLines = 0
-            bodyLabel.text = body
+            bodyLabel.attributedText = Self.bodyText(body, font: bodyFont)
             if !body.isEmpty { cardView.addSubview(bodyLabel) }
 
             var button: UIButton?
             if !action.isEmpty {
                 let actionButton = UIButton(type: .system)
-                var config = UIButton.Configuration.filled()
+                var config = UIButton.Configuration.tinted()
                 config.title = buttonTitle
                 config.cornerStyle = .capsule
-                config.baseBackgroundColor = .tintColor
-                config.baseForegroundColor = .white
-                config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 14, bottom: 6, trailing: 14)
+                config.baseForegroundColor = tintColor
+                config.contentInsets = NSDirectionalEdgeInsets(top: 7, leading: 16, bottom: 7, trailing: 16)
                 config.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
                     var outgoing = incoming
                     outgoing.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
@@ -120,14 +143,30 @@ final class FeaturedAnnouncementsView: FeaturedBaseView {
                 button = actionButton
             }
             cards.append(Card(title: title, body: body, action: action, cardView: cardView,
+                              iconBackground: iconBackground, iconView: iconView,
                               titleLabel: titleLabel, bodyLabel: bodyLabel, button: button))
         }
         guard !cards.isEmpty else { return nil }
         cards.forEach { addSubview($0.cardView) }
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(updateSileoColors),
+                                               name: SileoThemeManager.sileoChangedThemeNotification,
+                                               object: nil)
     }
 
     required public init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    private static func bodyText(_ text: String, font: UIFont) -> NSAttributedString? {
+        guard !text.isEmpty else { return nil }
+        let style = NSMutableParagraphStyle()
+        style.lineSpacing = 3
+        return NSAttributedString(string: text, attributes: [
+            .font: font,
+            .foregroundColor: UIColor.sileoLabel.withAlphaComponent(0.72),
+            .paragraphStyle: style
+        ])
     }
 
     private func textHeight(_ text: String, font: UIFont, width: CGFloat) -> CGFloat {
@@ -138,13 +177,24 @@ final class FeaturedAnnouncementsView: FeaturedBaseView {
         return ceil(rect.height)
     }
 
+    private func textHeight(_ text: NSAttributedString?, width: CGFloat) -> CGFloat {
+        guard let text = text, text.length > 0 else { return 0 }
+        let rect = text.boundingRect(with: CGSize(width: max(1, width), height: .greatestFiniteMagnitude),
+                                     options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
+        return ceil(rect.height)
+    }
+
     private func cardHeight(_ card: Card, cardWidth: CGFloat) -> CGFloat {
         let contentWidth = max(1, cardWidth - (2 * cardPadding))
-        var height = cardPadding + textHeight(card.title, font: titleFont, width: contentWidth)
+        let hasIcon = card.iconBackground != nil
+        let titleWidth = max(1, contentWidth - (hasIcon ? iconSize + 12 : 0))
+        let titleHeight = textHeight(card.title, font: titleFont, width: titleWidth)
+        let headerHeight = max(hasIcon ? iconSize : 0, titleHeight)
+        var height = cardPadding + headerHeight
         if !card.body.isEmpty {
-            height += 6 + textHeight(card.body, font: bodyFont, width: contentWidth)
+            height += 10 + textHeight(Self.bodyText(card.body, font: bodyFont), width: contentWidth)
         }
-        if card.button != nil { height += 12 + buttonHeight }
+        if card.button != nil { height += 14 + buttonHeight }
         return height + cardPadding
     }
 
@@ -162,24 +212,47 @@ final class FeaturedAnnouncementsView: FeaturedBaseView {
         for card in cards {
             let height = cardHeight(card, cardWidth: cardWidth)
             card.cardView.frame = CGRect(x: horizontalInset, y: y, width: cardWidth, height: height)
-            var textY = cardPadding
-            let titleHeight = textHeight(card.title, font: titleFont, width: contentWidth)
-            card.titleLabel.frame = CGRect(x: cardPadding, y: textY, width: contentWidth, height: titleHeight)
-            textY += titleHeight
+
+            let hasIcon = card.iconBackground != nil
+            let titleX = cardPadding + (hasIcon ? iconSize + 12 : 0)
+            let titleWidth = max(1, contentWidth - (hasIcon ? iconSize + 12 : 0))
+            let titleHeight = textHeight(card.title, font: titleFont, width: titleWidth)
+            let headerHeight = max(hasIcon ? iconSize : 0, titleHeight)
+
+            if let iconBackground = card.iconBackground, let iconView = card.iconView {
+                iconBackground.frame = CGRect(x: cardPadding, y: cardPadding + ((headerHeight - iconSize) / 2),
+                                              width: iconSize, height: iconSize)
+                let iconInset: CGFloat = 9
+                iconView.frame = iconBackground.bounds.insetBy(dx: iconInset, dy: iconInset)
+            }
+            card.titleLabel.frame = CGRect(x: titleX, y: cardPadding + ((headerHeight - titleHeight) / 2),
+                                           width: titleWidth, height: titleHeight)
+
+            var cursor = cardPadding + headerHeight
             if !card.body.isEmpty {
-                textY += 6
-                let bodyHeight = textHeight(card.body, font: bodyFont, width: contentWidth)
-                card.bodyLabel.frame = CGRect(x: cardPadding, y: textY, width: contentWidth, height: bodyHeight)
-                textY += bodyHeight
+                cursor += 10
+                let bodyHeight = textHeight(Self.bodyText(card.body, font: bodyFont), width: contentWidth)
+                card.bodyLabel.frame = CGRect(x: cardPadding, y: cursor, width: contentWidth, height: bodyHeight)
+                cursor += bodyHeight
             }
             if let button = card.button {
-                textY += 12
-                button.sizeToFit()
-                button.frame = CGRect(x: cardPadding, y: textY,
-                                      width: min(contentWidth, max(80, button.bounds.width)),
-                                      height: buttonHeight)
+                cursor += 14
+                let fitted = button.sizeThatFits(CGSize(width: contentWidth, height: buttonHeight))
+                let width = min(contentWidth, max(96, fitted.width))
+                button.frame = CGRect(x: cardPadding, y: cursor, width: width, height: buttonHeight)
             }
             y += height + cardSpacing
+        }
+    }
+
+    @objc private func updateSileoColors() {
+        for card in cards {
+            card.cardView.backgroundColor = .sileoContentBackgroundColor
+            card.cardView.layer.borderColor = UIColor.sileoSeparatorColor.cgColor
+            card.titleLabel.textColor = .sileoLabel
+            card.bodyLabel.attributedText = Self.bodyText(card.body, font: bodyFont)
+            card.iconBackground?.backgroundColor = accentTint.withAlphaComponent(0.14)
+            card.iconView?.tintColor = accentTint
         }
     }
 
