@@ -27,6 +27,7 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
     
     @IBInspectable final var showSearchField: Bool = false
     @IBInspectable final var showUpdates: Bool = false
+    private var configuredShowUpdates: Bool = false
     @IBInspectable final var showWishlist: Bool = false
     @IBInspectable final public var loadProvisional: Bool = false
      
@@ -109,6 +110,7 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        configuredShowUpdates = showUpdates
         
         if loadProvisional {
             showProvisional = UserDefaults.standard.bool(forKey: "ShowProvisional", fallback: true)
@@ -198,7 +200,7 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
                                     forCellWithReuseIdentifier: "PackageListViewCellIdentifier")
         
             let flowLayout = collectionView.collectionViewLayout as? UICollectionViewFlowLayout
-            flowLayout?.sectionHeadersPinToVisibleBounds = true
+            flowLayout?.sectionHeadersPinToVisibleBounds = configuredShowUpdates
         
             collectionView.register(UINib(nibName: "PackageListHeader", bundle: nil),
                                     forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader,
@@ -363,13 +365,15 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
         return bodyFromArray
     }
     
-    enum SortMode {
-        case name
-        case installdate
-        case size
+    enum SortMode: String {
+        case name = "name"
+        case nameDescending = "nameDescending"
+        case installdate = "installdate"
+        case size = "size"
         
         init(from string: String?) {
             switch string {
+            case "nameDescending": self = .nameDescending
             case "installdate": self = .installdate
             case "size": self = .size
             default: self = .name
@@ -378,6 +382,59 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
         
         init() {
             self = .init(from: UserDefaults.standard.string(forKey: "InstallSortType"))
+        }
+
+        var titleKey: String {
+            switch self {
+            case .name: return "Sort_Name"
+            case .nameDescending: return "Sort_Name_Reverse"
+            case .installdate: return "Sort_Date"
+            case .size: return "Sort_Install_Size"
+            }
+        }
+
+        func sorted(_ packages: [Package]) -> [Package] {
+            func nameOrder(_ lhs: Package, _ rhs: Package) -> Bool {
+                let lhsName = lhs.name ?? lhs.packageID
+                let rhsName = rhs.name ?? rhs.packageID
+                let comparison = lhsName.localizedCaseInsensitiveCompare(rhsName)
+                if comparison == .orderedSame {
+                    return lhs.packageID.localizedCaseInsensitiveCompare(rhs.packageID) == .orderedAscending
+                }
+                return comparison == .orderedAscending
+            }
+
+            switch self {
+            case .name:
+                return packages.sorted(by: nameOrder)
+            case .nameDescending:
+                return packages.sorted { nameOrder($1, $0) }
+            case .installdate:
+                return packages.sorted { lhs, rhs in
+                    switch (lhs.installDate, rhs.installDate) {
+                    case let (lhsDate?, rhsDate?):
+                        if lhsDate != rhsDate {
+                            return lhsDate > rhsDate
+                        }
+                        return nameOrder(lhs, rhs)
+                    case (_?, nil):
+                        return true
+                    case (nil, _?):
+                        return false
+                    case (nil, nil):
+                        return nameOrder(lhs, rhs)
+                    }
+                }
+            case .size:
+                return packages.sorted { lhs, rhs in
+                    let lhsSize = lhs.installedSize ?? 0
+                    let rhsSize = rhs.installedSize ?? 0
+                    if lhsSize != rhsSize {
+                        return lhsSize > rhsSize
+                    }
+                    return nameOrder(lhs, rhs)
+                }
+            }
         }
     }
     
@@ -414,33 +471,21 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
         let alert = UIAlertController(title: String(localizationKey: "Sort_By"), message: nil, preferredStyle: .actionSheet)
         alert.modalPresentationStyle = .popover
         alert.popoverPresentationController?.sourceView = sender
-        
-        let nameAction = UIAlertAction(title: String(localizationKey: "Sort_Name"), style: .default, handler: { _ in
-            UserDefaults.standard.set("name", forKey: "InstallSortType")
-            if let searchController = self.searchController {
-                self.updateSearchResults(for: searchController)
-            }
-            self.dismiss(animated: true, completion: nil)
-        })
-        alert.addAction(nameAction)
-        
-        let dateAction = UIAlertAction(title: String(localizationKey: "Sort_Date"), style: .default, handler: { _ in
-            UserDefaults.standard.set("installdate", forKey: "InstallSortType")
-            if let searchController = self.searchController {
-                self.updateSearchResults(for: searchController)
-            }
-            self.dismiss(animated: true, completion: nil)
-        })
-        alert.addAction(dateAction)
-        
-        let sizeAction = UIAlertAction(title: String(localizationKey: "Sort_Install_Size"), style: .default, handler: { _ in
-            UserDefaults.standard.set("size", forKey: "InstallSortType")
-            if let searchController = self.searchController {
-                self.updateSearchResults(for: searchController)
-            }
-            self.dismiss(animated: true, completion: nil)
-        })
-        alert.addAction(sizeAction)
+        if let popover = alert.popoverPresentationController {
+            popover.sourceRect = sender?.bounds ?? .zero
+            popover.permittedArrowDirections = .up
+        }
+
+        let current = SortMode()
+        let modes: [SortMode] = [.name, .nameDescending, .installdate, .size]
+        for mode in modes {
+            let title = (mode == current ? "✓ " : "") + String(localizationKey: mode.titleKey)
+            let action = UIAlertAction(title: title, style: .default, handler: { [weak self] _ in
+                self?.selectSort(mode)
+                self?.dismiss(animated: true, completion: nil)
+            })
+            alert.addAction(action)
+        }
         
         let cancelAction = UIAlertAction(title: String(localizationKey: "Cancel"), style: .cancel, handler: { _ in
             self.dismiss(animated: true, completion: nil)
@@ -448,6 +493,21 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
         alert.addAction(cancelAction)
         
         self.present(alert, animated: true, completion: nil)
+    }
+
+    func selectSort(_ mode: SortMode) {
+        UserDefaults.standard.set(mode.rawValue, forKey: "InstallSortType")
+        applySelectedSort()
+    }
+
+    private func applySelectedSort() {
+        searchCache = [:]
+        cachedInstalled = nil
+        if let searchController = self.searchController {
+            updateSearchResults(for: searchController)
+        } else {
+            collectionView?.reloadData()
+        }
     }
     
     @objc
@@ -580,11 +640,8 @@ extension PackageListViewController: UICollectionViewDataSource {
                 headerView.label?.text = String(localizationKey: "Installed_Heading")
                 headerView.actionText = nil
                 headerView.sortContainer?.isHidden = false
-                switch SortMode() {
-                case .name: headerView.sortHeader?.text = String(localizationKey: "Sort_Name")
-                case .installdate: headerView.sortHeader?.text = String(localizationKey: "Sort_Date")
-                case .size: headerView.sortHeader?.text = String(localizationKey: "Sort_Install_Size")
-                }
+                let sortMode = SortMode()
+                headerView.sortHeader?.text = String(localizationKey: sortMode.titleKey)
                 headerView.sortContainer?.addTarget(self, action: #selector(self.sortPopup(sender:)), for: .touchUpInside)
                 headerView.separatorView?.isHidden = false
                 return headerView
@@ -814,7 +871,16 @@ extension PackageListViewController: UISearchResultsUpdating {
         }
         
         let query = searchBar.text ?? ""
-        if query.isEmpty && packagesLoadIdentifier.isEmpty && repoContext == nil {
+        // Only the Packages (installed/updates) tab is configured to show the
+        // "Installed" header and sort control. Repository category, All
+        // Categories, wishlist and author lists must stay plain lists: they
+        // previously inherited showUpdates = true for every empty query and
+        // showed a pinned "Installed / Name" header that overlapped content.
+        self.showUpdates = query.isEmpty && configuredShowUpdates
+        // The search tab keeps its lightweight empty-query reload. The
+        // Packages tab has the same empty identifier and no repo context, but
+        // must go through the sorting path so its sort control takes effect.
+        if query.isEmpty && packagesLoadIdentifier.isEmpty && repoContext == nil && !configuredShowUpdates {
             collectionView?.reloadData()
             return
         }
@@ -824,8 +890,6 @@ extension PackageListViewController: UISearchResultsUpdating {
             let packageManager = PackageListManager.shared
             var packages: [Package] = []
 
-            self.showUpdates = query.isEmpty
-            
             if let cachedPackages = self.searchCache[query.lowercased()] {
                 packages = cachedPackages
             } else if self.packagesLoadIdentifier == "--contextInstalled" {
@@ -848,19 +912,11 @@ extension PackageListViewController: UISearchResultsUpdating {
                 self.searchCache[query.lowercased()] = packages
             }
             
-            if self.packagesLoadIdentifier == "--installed" {
-                switch SortMode() {
-                case .installdate:
-                    packages = packages.sorted(by: { package1, package2 -> Bool in
-                        guard let date1 = package1.installDate,
-                              let date2 = package2.installDate else { return true }
-                        return date2.compare(date1) == .orderedAscending
-                    })
-                case .size:
-                    packages = packages.sorted { $0.installedSize ?? 0 > $1.installedSize ?? 0 }
-                case .name:
-                    packages = packageManager.sortPackages(packages: packages, search: query)
-                }
+            let isPackagesTab = self.packagesLoadIdentifier.isEmpty
+                && self.repoContext == nil
+                && self.configuredShowUpdates
+            if self.packagesLoadIdentifier == "--installed" || isPackagesTab {
+                packages = SortMode().sorted(packages)
             }
             
             self.updatingCount -= 1

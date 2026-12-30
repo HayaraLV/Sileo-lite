@@ -425,3 +425,276 @@ final class FeaturedFeedTests: XCTestCase {
         XCTAssertGreaterThan(view?.depictionHeight(width: 390) ?? 0, 40)
     }
 }
+
+final class PackageListHeaderTests: XCTestCase {
+    private func makeController(showUpdates: Bool, identifier: String) -> PackageListViewController {
+        let controller = PackageListViewController(nibName: "PackageListViewController", bundle: .main)
+        // Avoid the synchronous initial package load in viewDidLoad; the tests
+        // drive updateSearchResults directly.
+        controller.showSearchField = true
+        controller.showUpdates = showUpdates
+        controller.packagesLoadIdentifier = identifier
+        return controller
+    }
+
+    private func flowLayout(_ controller: PackageListViewController) -> UICollectionViewFlowLayout? {
+        controller.collectionView?.collectionViewLayout as? UICollectionViewFlowLayout
+    }
+
+    private func headerSize(_ controller: PackageListViewController) -> CGSize? {
+        guard let collectionView = controller.collectionView else { return nil }
+        return controller.collectionView(collectionView,
+                                         layout: collectionView.collectionViewLayout,
+                                         referenceSizeForHeaderInSection: 0)
+    }
+
+    private func runQuery(_ controller: PackageListViewController, text: String) {
+        let searchController = UISearchController(searchResultsController: nil)
+        searchController.searchBar.text = text
+        controller.updateSearchResults(for: searchController)
+    }
+
+    @MainActor
+    func testRepositoryCategoryAndAllCategoriesListsNeverShowInstalledHeader() throws {
+        for identifier in ["category:Tweaks", "--allCategories", "--contextInstalled"] {
+            let controller = makeController(showUpdates: false, identifier: identifier)
+            controller.loadViewIfNeeded()
+
+            XCTAssertFalse(controller.showUpdates, identifier)
+            XCTAssertEqual(flowLayout(controller)?.sectionHeadersPinToVisibleBounds, false, identifier)
+            XCTAssertEqual(headerSize(controller), .zero, identifier)
+
+            runQuery(controller, text: "")
+
+            XCTAssertFalse(controller.showUpdates, identifier)
+            XCTAssertEqual(flowLayout(controller)?.sectionHeadersPinToVisibleBounds, false, identifier)
+            XCTAssertEqual(headerSize(controller), .zero, identifier)
+        }
+    }
+
+    @MainActor
+    func testPackagesTabKeepsHeaderAndPinningOnlyForEmptyQuery() throws {
+        let controller = makeController(showUpdates: true, identifier: "")
+        controller.loadViewIfNeeded()
+
+        XCTAssertTrue(controller.showUpdates)
+        XCTAssertEqual(flowLayout(controller)?.sectionHeadersPinToVisibleBounds, true)
+
+        runQuery(controller, text: "")
+        XCTAssertTrue(controller.showUpdates)
+        XCTAssertEqual(flowLayout(controller)?.sectionHeadersPinToVisibleBounds, true)
+
+        runQuery(controller, text: "gravity")
+        XCTAssertFalse(controller.showUpdates)
+
+        runQuery(controller, text: "")
+        XCTAssertTrue(controller.showUpdates)
+        XCTAssertEqual(flowLayout(controller)?.sectionHeadersPinToVisibleBounds, true)
+    }
+}
+
+final class ThemeSelectionTests: XCTestCase {
+    private func makeDefaults() -> (UserDefaults, String) {
+        let suite = "SileoThemeSelectionTests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        return (defaults, suite)
+    }
+
+    @MainActor
+    func testThemeDefaultsToSystemAndSelectedThemePersistsAcrossLaunches() throws {
+        let (defaults, suite) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let manager = SileoThemeManager(defaults: defaults)
+        XCTAssertEqual(manager.currentTheme.identifier, SileoThemeIdentifier.system)
+        XCTAssertEqual(manager.currentTheme.preferredUserInterfaceStyle, .system)
+        XCTAssertNil(defaults.string(forKey: SileoThemeManager.currentThemeKey))
+        XCTAssertEqual(manager.themeList.compactMap(\.identifier),
+                       [SileoThemeIdentifier.light, SileoThemeIdentifier.dark,
+                        SileoThemeIdentifier.adaptive, SileoThemeIdentifier.system])
+
+        let dark = try XCTUnwrap(manager.themeList.first { $0.identifier == SileoThemeIdentifier.dark })
+        manager.activate(theme: dark)
+        XCTAssertEqual(manager.currentTheme.identifier, SileoThemeIdentifier.dark)
+        XCTAssertEqual(defaults.string(forKey: SileoThemeManager.currentThemeKey), SileoThemeIdentifier.dark)
+
+        let relaunched = SileoThemeManager(defaults: defaults)
+        XCTAssertEqual(relaunched.currentTheme.identifier, SileoThemeIdentifier.dark)
+        XCTAssertEqual(relaunched.currentTheme.preferredUserInterfaceStyle, .dark)
+    }
+
+    @MainActor
+    func testLegacyLocalizedThemeNameMigratesToStableIdentifier() {
+        let (defaults, suite) = makeDefaults()
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let legacySelections: [(String, String)] = [
+            ("Светлый Sileo-lite", SileoThemeIdentifier.light),
+            ("Темный Sileo-lite", SileoThemeIdentifier.dark),
+            ("Адаптивный Sileo-lite", SileoThemeIdentifier.adaptive),
+            ("Система", SileoThemeIdentifier.system),
+            ("Sileo Adaptive", SileoThemeIdentifier.adaptive),
+            ("Sileo-lite Dark", SileoThemeIdentifier.dark),
+            ("System", SileoThemeIdentifier.system)
+        ]
+
+        for (legacyName, expectedIdentifier) in legacySelections {
+            defaults.set(legacyName, forKey: SileoThemeManager.currentThemeKey)
+            let manager = SileoThemeManager(defaults: defaults)
+            XCTAssertEqual(manager.currentTheme.identifier, expectedIdentifier, legacyName)
+            XCTAssertEqual(defaults.string(forKey: SileoThemeManager.currentThemeKey),
+                           expectedIdentifier, legacyName)
+        }
+    }
+}
+
+final class PackageSortingTests: XCTestCase {
+    private func makePackage(_ id: String, name: String, size: Int? = nil, date: Date? = nil) -> Package {
+        let package = Package(package: id, version: "1.0")
+        package.name = name
+        package.installedSize = size
+        package.installDate = date
+        return package
+    }
+
+    func testSortModeOrdersByNameDateAndSize() {
+        let old = makePackage("com.example.old", name: "Old", size: 10, date: Date(timeIntervalSince1970: 100))
+        let mid = makePackage("com.example.mid", name: "Mid", size: 200, date: Date(timeIntervalSince1970: 200))
+        let new = makePackage("com.example.new", name: "New", size: 300, date: Date(timeIntervalSince1970: 300))
+        let catalogA = makePackage("com.example.catalog.a", name: "Catalog A")
+        let catalogB = makePackage("com.example.catalog.b", name: "Catalog B", size: 50)
+        let inputs = [catalogB, old, catalogA, new, mid]
+
+        let byName = PackageListViewController.SortMode.name.sorted(inputs)
+        XCTAssertEqual(byName.map(\.packageID), [
+            "com.example.catalog.a", "com.example.catalog.b", "com.example.mid",
+            "com.example.new", "com.example.old"
+        ])
+
+        let byDate = PackageListViewController.SortMode.installdate.sorted(inputs)
+        XCTAssertEqual(byDate.map(\.packageID), [
+            "com.example.new", "com.example.mid", "com.example.old",
+            "com.example.catalog.a", "com.example.catalog.b"
+        ])
+
+        let bySize = PackageListViewController.SortMode.size.sorted(inputs)
+        XCTAssertEqual(bySize.map(\.packageID), [
+            "com.example.new", "com.example.mid", "com.example.catalog.b",
+            "com.example.old", "com.example.catalog.a"
+        ])
+
+        XCTAssertEqual(PackageListViewController.SortMode(from: "size").sorted(inputs).map(\.packageID),
+                       bySize.map(\.packageID))
+        XCTAssertEqual(PackageListViewController.SortMode(from: "installdate").sorted(inputs).map(\.packageID),
+                       byDate.map(\.packageID))
+        XCTAssertEqual(PackageListViewController.SortMode(from: "unknown").sorted(inputs).map(\.packageID),
+                       byName.map(\.packageID))
+
+        let byReverseName = PackageListViewController.SortMode.nameDescending.sorted(inputs)
+        XCTAssertEqual(byReverseName.map(\.packageID), Array(byName.map(\.packageID).reversed()))
+        XCTAssertEqual(PackageListViewController.SortMode(from: "nameDescending").sorted(inputs).map(\.packageID),
+                       byReverseName.map(\.packageID))
+        XCTAssertEqual(PackageListViewController.SortMode.name.titleKey, "Sort_Name")
+        XCTAssertEqual(PackageListViewController.SortMode.nameDescending.titleKey, "Sort_Name_Reverse")
+    }
+}
+
+final class SettingsRuntimeCellLayoutTests: XCTestCase {
+    @MainActor
+    func testRuntimeCellWithLongProgressDetailDoesNotOverlapOrClip() {
+        let cell = SileoLiteRuntimeRowCell(reuseIdentifier: "runtime-test")
+        let longDetail = "Initializing lara libkrw backend, waiting for the signed offsets profile and verifying the kernel base and slide before continuing with the installation."
+        cell.configure(title: "Kernel R/W",
+                       detail: longDetail,
+                       progress: 0.42,
+                       isSpinning: true,
+                       isReady: false,
+                       buttonTitle: nil,
+                       buttonEnabled: false,
+                       onTapButton: nil)
+
+        let width: CGFloat = 393
+        let fitted = cell.contentView.systemLayoutSizeFitting(
+            CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        ).height
+        XCTAssertGreaterThan(fitted, 50)
+
+        cell.frame = CGRect(x: 0, y: 0, width: width, height: fitted)
+        cell.contentView.frame = cell.bounds
+        cell.setNeedsLayout()
+        cell.layoutIfNeeded()
+
+        let labels = cell.contentView.subviewsRecursive.compactMap { $0 as? UILabel }
+            .filter { !$0.isHidden && ($0.text ?? "").count > 0 }
+        XCTAssertEqual(labels.count, 2)
+        let frames = labels.map { $0.convert($0.bounds, to: cell.contentView) }
+        for frame in frames {
+            XCTAssertGreaterThanOrEqual(frame.minX, -0.5)
+            XCTAssertLessThanOrEqual(frame.maxX, width + 0.5)
+            XCTAssertLessThanOrEqual(frame.maxY, cell.contentView.bounds.height + 0.5)
+        }
+        XCTAssertFalse(frames[0].intersects(frames[1]), "Title and detail must not overlap: \(frames)")
+
+        let progress = cell.contentView.subviewsRecursive.compactMap { $0 as? UIProgressView }.first
+        XCTAssertNotNil(progress)
+        if let progress {
+            let frame = progress.convert(progress.bounds, to: cell.contentView)
+            XCTAssertGreaterThan(frame.width, 100, "Progress bar should span the text column")
+            XCTAssertLessThanOrEqual(frame.maxY, cell.contentView.bounds.height + 0.5)
+            for labelFrame in frames {
+                XCTAssertFalse(labelFrame.intersects(frame), "Label must not overlap progress bar")
+            }
+        }
+    }
+}
+
+private extension UIView {
+    var subviewsRecursive: [UIView] {
+        subviews + subviews.flatMap(\.subviewsRecursive)
+    }
+}
+
+final class SourceImportAndQueuePolicyTests: XCTestCase {
+    func testSourceImportExtractsUniqueHTTPURLs() {
+        let text = """
+        Types: deb
+        URIs: https://repo.example.com/root/
+        Suites: ./
+        Components:
+
+        deb https://repo.example.com/root/ ./
+        deb [trusted=yes] http://localhost:8080/repo ./
+        https://repo.example.com/root/
+        """
+        let urls = RepoManager.repositoryURLs(in: text).map(\.absoluteString)
+        XCTAssertEqual(urls, [
+            "https://repo.example.com/root/",
+            "http://localhost:8080/repo"
+        ])
+    }
+
+    func testAutoCompleteQueuePolicy() {
+        XCTAssertFalse(DownloadManager.shouldAutoApply(queueMode: true, autoComplete: false, hasKinds: true, newActionCount: 1))
+        XCTAssertTrue(DownloadManager.shouldAutoApply(queueMode: true, autoComplete: true, hasKinds: true, newActionCount: 1))
+        XCTAssertTrue(DownloadManager.shouldAutoApply(queueMode: false, autoComplete: false, hasKinds: true, newActionCount: 1))
+        XCTAssertFalse(DownloadManager.shouldAutoApply(queueMode: true, autoComplete: true, hasKinds: false, newActionCount: 0))
+        XCTAssertFalse(DownloadManager.shouldAutoApply(queueMode: false, autoComplete: true, hasKinds: true, newActionCount: 0))
+    }
+}
+
+final class AltIconSelectionTests: XCTestCase {
+    private func icon(_ key: String?) -> AltIcon {
+        AltIcon(displayName: "Test", author: "Test", key: key, image: UIImage())
+    }
+
+    func testCheckmarkFollowsActiveIconIncludingStock() {
+        XCTAssertEqual(AltIconTableViewController.accessoryType(for: icon(nil), activeIconName: nil), .checkmark)
+        XCTAssertEqual(AltIconTableViewController.accessoryType(for: icon("Larp"), activeIconName: "Larp"), .checkmark)
+        XCTAssertEqual(AltIconTableViewController.accessoryType(for: icon(nil), activeIconName: "Larp"), .none)
+        XCTAssertEqual(AltIconTableViewController.accessoryType(for: icon("Larp"), activeIconName: nil), .none)
+        XCTAssertEqual(AltIconTableViewController.accessoryType(for: icon("Larp"), activeIconName: "OG"), .none)
+    }
+}

@@ -19,6 +19,7 @@ class SettingsViewController: BaseSettingsViewController, ThemeSelected {
     public var themeExpanded = false
     private var tweakCancellables = Set<AnyCancellable>()
     private var settingsStartingRuntime = false
+    private var runtimeRefreshScheduled = false
     
     required init?(coder: NSCoder) {
         super.init(coder: coder)
@@ -97,7 +98,7 @@ extension SettingsViewController { // UITableViewDataSource
         case 1: // Themes
             return 5
         case 2:
-            return 11
+            return 10
         case 3: // About section
             return 5
         case 4:
@@ -178,39 +179,35 @@ extension SettingsViewController { // UITableViewDataSource
                 cell.fallback = true
                 cell.defaultKey = "SwipeActions"
             case 1:
-                cell.amyPogLabel.text = String(localizationKey: "Show_Provisional")
-                cell.fallback = true
-                cell.defaultKey = "ShowProvisional"
-            case 2:
                 cell.amyPogLabel.text = String(localizationKey: "iCloud_Profile")
                 cell.fallback = true
                 cell.defaultKey = "iCloudProfile"
-            case 3:
+            case 2:
                 cell.amyPogLabel.text = String(localizationKey: "Show_Ignored_Updates")
                 cell.fallback = true
                 cell.defaultKey = "ShowIgnoredUpdates"
-            case 4:
+            case 3:
                 cell.amyPogLabel.text = String(localizationKey: "Auto_Refresh_Sources")
                 cell.fallback = true
                 cell.defaultKey = "AutoRefreshSources"
-            case 5:
+            case 4:
                 cell.amyPogLabel.text = String(localizationKey: "Auto_Complete_Queue")
                 cell.defaultKey = "AutoComplete"
-            case 6:
+            case 5:
                 cell.amyPogLabel.text = String(localizationKey: "Show_Search_History")
                 cell.defaultKey = "ShowSearchHistory"
                 cell.fallback = true
-            case 7:
+            case 6:
                 cell.amyPogLabel.text = String(localizationKey: "Auto_Show_Queue")
                 cell.fallback = true
                 cell.defaultKey = "UpgradeAllAutoQueue"
-            case 8:
+            case 7:
                 cell.amyPogLabel.text = String(localizationKey: "Always_Show_Install_Log")
                 cell.defaultKey = "AlwaysShowLog"
-            case 9:
+            case 8:
                 cell.amyPogLabel.text = String(localizationKey: "Auto_Confirm_Upgrade_All_Shortcut")
                 cell.defaultKey = "AutoConfirmUpgradeAllShortcut"
-            case 10:
+            case 9:
                 cell.amyPogLabel.text = String(localizationKey: "Developer_Mode")
                 cell.fallback = false
                 cell.defaultKey = "DeveloperMode"
@@ -410,22 +407,59 @@ extension SettingsViewController { // UITableViewDataSource
     }
 
     private func observeTweakRuntime() {
-        let reload: () -> Void = { [weak self] in
-            DispatchQueue.main.async {
-                guard let self, self.isViewLoaded else { return }
-                UIView.performWithoutAnimation {
-                    self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
-                }
-            }
+        let schedule: () -> Void = { [weak self] in
+            self?.scheduleRuntimeRowsRefresh()
         }
         AppModel.shared.$installed.receive(on: DispatchQueue.main)
-            .sink { _ in reload() }.store(in: &tweakCancellables)
+            .sink { _ in schedule() }.store(in: &tweakCancellables)
         TweakRuntimeManager.shared.objectWillChange.receive(on: DispatchQueue.main)
-            .sink { _ in reload() }.store(in: &tweakCancellables)
+            .sink { _ in schedule() }.store(in: &tweakCancellables)
         KernelRWBridge.shared.objectWillChange.receive(on: DispatchQueue.main)
-            .sink { _ in reload() }.store(in: &tweakCancellables)
+            .sink { _ in schedule() }.store(in: &tweakCancellables)
         RemoteCallBridge.shared.objectWillChange.receive(on: DispatchQueue.main)
-            .sink { _ in reload() }.store(in: &tweakCancellables)
+            .sink { _ in schedule() }.store(in: &tweakCancellables)
+    }
+
+    /// Runtime bridges publish many times per second while initializing.
+    /// Reloading the whole section on each tick made cells overlap while
+    /// UITableView was still laying out the previous reload. Coalesce updates
+    /// and reconfigure visible cells in place instead.
+    private func scheduleRuntimeRowsRefresh() {
+        guard !runtimeRefreshScheduled else { return }
+        runtimeRefreshScheduled = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+            guard let self else { return }
+            self.runtimeRefreshScheduled = false
+            self.refreshRuntimeRowsInPlace()
+        }
+    }
+
+    private func refreshRuntimeRowsInPlace() {
+        guard isViewLoaded, let tableView else { return }
+        let rows = tableView.numberOfRows(inSection: 5)
+        guard rows > 0 else { return }
+        var needsHeightUpdate = false
+        for row in 0..<rows {
+            let indexPath = IndexPath(row: row, section: 5)
+            guard let cell = tableView.cellForRow(at: indexPath) as? SileoLiteRuntimeRowCell else { continue }
+            let oldHeight = cell.bounds.height
+            configureRuntimeCell(cell, row: row)
+            let width = cell.contentView.bounds.width > 0 ? cell.contentView.bounds.width : tableView.bounds.width
+            let fitting = cell.contentView.systemLayoutSizeFitting(
+                CGSize(width: width, height: UIView.layoutFittingCompressedSize.height),
+                withHorizontalFittingPriority: .required,
+                verticalFittingPriority: .fittingSizeLevel
+            ).height
+            if abs(fitting - oldHeight) > 0.5 {
+                needsHeightUpdate = true
+            }
+        }
+        if needsHeightUpdate {
+            UIView.performWithoutAnimation {
+                tableView.beginUpdates()
+                tableView.endUpdates()
+            }
+        }
     }
 
     private func presentTweakActivationModePicker() {
@@ -448,13 +482,21 @@ extension SettingsViewController { // UITableViewDataSource
     }
 
     private func settingsTweakCell(_ indexPath: IndexPath) -> UITableViewCell {
+        let identifiers = ["SileoLiteRuntimeKernelCell", "SileoLiteRuntimeRemoteCell", "SileoLiteRuntimeAllCell"]
+        let accessibilityIdentifiers = ["settings-runtime-kernel", "settings-runtime-remote", "settings-runtime"]
+        let row = min(max(indexPath.row, 0), identifiers.count - 1)
+        let cell = SileoLiteRuntimeRowCell(reuseIdentifier: identifiers[row])
+        cell.accessibilityIdentifier = accessibilityIdentifiers[row]
+        configureRuntimeCell(cell, row: row)
+        return cell
+    }
+
+    private func configureRuntimeCell(_ cell: SileoLiteRuntimeRowCell, row: Int) {
         let kernel = KernelRWBridge.shared
         let remote = RemoteCallBridge.shared
 
-        switch indexPath.row {
+        switch row {
         case 0:
-            let cell = SileoLiteRuntimeRowCell(reuseIdentifier: "SileoLiteRuntimeKernelCell")
-            cell.accessibilityIdentifier = "settings-runtime-kernel"
             let detail: String
             switch kernel.state {
             case .initializing:
@@ -472,14 +514,12 @@ extension SettingsViewController { // UITableViewDataSource
             case .idle:
                 detail = kernel.state.title
             }
-            let buttonTitle: String? = (kernel.state == .ready || kernel.state == .initializing) ? nil : (kernel.state == .failed("") ? "Retry" : "Start")
             let resolvedButtonTitle: String?
             switch kernel.state {
             case .idle, .profileMissing: resolvedButtonTitle = "Start"
             case .failed: resolvedButtonTitle = "Retry"
             case .ready, .initializing, .unsupported: resolvedButtonTitle = nil
             }
-            _ = buttonTitle
             cell.configure(
                 title: "Kernel R/W",
                 detail: detail,
@@ -491,11 +531,8 @@ extension SettingsViewController { // UITableViewDataSource
             ) { [weak self] in
                 self?.startKernelOnly()
             }
-            return cell
 
         case 1:
-            let cell = SileoLiteRuntimeRowCell(reuseIdentifier: "SileoLiteRuntimeRemoteCell")
-            cell.accessibilityIdentifier = "settings-runtime-remote"
             let detail: String
             let buttonTitle: String?
             switch remote.state {
@@ -526,11 +563,8 @@ extension SettingsViewController { // UITableViewDataSource
             ) { [weak self] in
                 self?.startRemoteOnly()
             }
-            return cell
 
         default:
-            let cell = SileoLiteRuntimeRowCell(reuseIdentifier: "SileoLiteRuntimeAllCell")
-            cell.accessibilityIdentifier = "settings-runtime"
             if runtimeReady {
                 cell.configure(
                     title: "Runtime Active",
@@ -569,7 +603,6 @@ extension SettingsViewController { // UITableViewDataSource
                     self?.startRuntime(then: nil)
                 }
             }
-            return cell
         }
     }
 
@@ -578,7 +611,7 @@ extension SettingsViewController { // UITableViewDataSource
         Task { @MainActor [weak self] in
             await AppModel.shared.initializeKernel()
             guard let self else { return }
-            self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
+            self.refreshRuntimeRowsInPlace()
             if KernelRWBridge.shared.state != .ready,
                let message = KernelRWBridge.shared.errorMessage,
                self.view.window != nil {
@@ -596,7 +629,7 @@ extension SettingsViewController { // UITableViewDataSource
         Task { @MainActor [weak self] in
             let ok = await AppModel.shared.connectRemote()
             guard let self else { return }
-            self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
+            self.refreshRuntimeRowsInPlace()
             if !ok, self.view.window != nil {
                 self.showSettingsError("RemoteCall Failed", RemoteCallBridge.shared.lastError)
             }
@@ -641,12 +674,12 @@ extension SettingsViewController { // UITableViewDataSource
             return
         }
         settingsStartingRuntime = true
-        tableView.reloadSections(IndexSet(integer: 5), with: .none)
+        refreshRuntimeRowsInPlace()
         Task { @MainActor [weak self] in
             guard let self else { return }
             let ready = await AppModel.shared.ensureRuntimeReady()
             self.settingsStartingRuntime = false
-            self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
+            self.refreshRuntimeRowsInPlace()
             if ready {
                 completion?()
             } else if self.view.window != nil {
@@ -694,7 +727,7 @@ extension SettingsViewController { // UITableViewDataSource
                 self.showSettingsError(enabled ? "Could Not Enable Tweak" : "Could Not Disable Tweak",
                                        AppModel.shared.errorMessage)
             }
-            self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
+            self.refreshRuntimeRowsInPlace()
         }
     }
 
@@ -709,7 +742,7 @@ extension SettingsViewController { // UITableViewDataSource
                 let ok = await AppModel.shared.runAction(for: package)
                 guard let self else { return }
                 if !ok { self.showSettingsError("Action Failed", AppModel.shared.errorMessage) }
-                self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
+                self.refreshRuntimeRowsInPlace()
             }
             return
         }
@@ -799,7 +832,7 @@ extension SettingsViewController: UIColorPickerViewControllerDelegate {
     
 }
 
-private final class SileoLiteRuntimeRowCell: UITableViewCell {
+final class SileoLiteRuntimeRowCell: UITableViewCell {
     private let titleLabel = UILabel()
     private let detailLabel = UILabel()
     private let progressView = UIProgressView(progressViewStyle: .default)
@@ -824,13 +857,19 @@ private final class SileoLiteRuntimeRowCell: UITableViewCell {
 
         titleLabel.font = .systemFont(ofSize: 16, weight: .semibold)
         titleLabel.textColor = .sileoLabel
+        titleLabel.numberOfLines = 0
+        titleLabel.setContentCompressionResistancePriority(.required, for: .vertical)
 
         detailLabel.font = .systemFont(ofSize: 13)
         detailLabel.textColor = .secondaryLabel
         detailLabel.numberOfLines = 0
+        detailLabel.setContentCompressionResistancePriority(.required, for: .vertical)
+        detailLabel.setContentHuggingPriority(.required, for: .vertical)
 
         progressView.isHidden = true
         progressView.tintColor = .tintColor
+        progressView.setContentCompressionResistancePriority(.required, for: .vertical)
+        progressView.setContentHuggingPriority(.required, for: .vertical)
 
         statusIcon.image = UIImage(systemName: "checkmark.circle.fill")
         statusIcon.tintColor = .systemGreen
@@ -845,7 +884,10 @@ private final class SileoLiteRuntimeRowCell: UITableViewCell {
 
         let textStack = UIStackView(arrangedSubviews: [titleLabel, detailLabel, progressView])
         textStack.axis = .vertical
+        textStack.alignment = .fill
         textStack.spacing = 4
+        textStack.setContentCompressionResistancePriority(.required, for: .vertical)
+        textStack.setContentHuggingPriority(.required, for: .vertical)
 
         let trailingStack = UIStackView(arrangedSubviews: [spinner, statusIcon, actionButton])
         trailingStack.axis = .horizontal

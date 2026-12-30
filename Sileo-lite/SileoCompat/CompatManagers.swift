@@ -14,12 +14,15 @@ final class RepoManager {
     private func records() -> [PackageRecord] { compatMain { AppModel.shared.catalog } }
     var repoList: [Repo] {
         let src = sources(); let rec = records()
+        let activeKeys = Set(src.map { $0.id.uuidString })
+        cache = cache.filter { activeKeys.contains($0.key) }
         var result: [Repo] = []
         for s in src {
             let key = s.id.uuidString
             let record = rec.filter { $0.sourceID == s.id }
             if let existing = cache[key], existing.rawURL == s.normalizedURL {
                 existing.repoName = s.displayName; existing.isLoaded = s.lastRefresh != nil
+                existing.isProtected = s.isSystem
                 existing.packageDict = Dictionary(
                     record.map { r in
                         (r.packageID, Package(record: r, installed: compatMain { AppModel.shared.installedPackage(for: r.packageID) }, repo: existing))
@@ -30,7 +33,6 @@ final class RepoManager {
             let repo = Repo(source: s, packages: record)
             cache[key] = repo; result.append(repo)
         }
-        result.append(contentsOf: cache.values.filter { $0.compatSourceID == nil })
         return result
     }
     func repo(with url: URL) -> Repo? { repoList.first { $0.url?.absoluteString == url.absoluteString || $0.rawURL == url.absoluteString } }
@@ -40,15 +42,46 @@ final class RepoManager {
     func cacheFile(named name: String, for repo: Repo) -> URL { AppPaths.indexCache.appendingPathComponent("\(repo.compatSourceID?.uuidString.lowercased() ?? "unknown")-\(name)") }
     func update(_ repo: Repo) { if let id = repo.compatSourceID { Task { await AppModel.shared.refreshSource(id) } } }
     func update(_ repos: [Repo]) { for repo in repos { update(repo) } }
-    func remove(repo: Repo) { if let id = repo.compatSourceID { Task { await AppModel.shared.removeSource(id) } } }
-    func remove(repos: [Repo]) { for repo in repos { remove(repo: repo) } }
-    func addDistRepo(url: URL, suites: String, components: String) -> Repo? {
-        let repo = Repo(source: RepositorySource(url: url.absoluteString), packages: [])
-        repo.repoName = url.host ?? url.absoluteString
-        Task { _ = await AppModel.shared.addSource(url: url.absoluteString) }
-        return repo
+
+    /// Removes a source through AppModel and only reports success after the
+    /// persisted source list actually changed. The previous fire-and-forget
+    /// variant let the table delete a row while the model still contained it.
+    @discardableResult
+    func remove(repo: Repo) async -> Bool {
+        guard let id = repo.compatSourceID else { return false }
+        let existed = compatMain { AppModel.shared.sources.contains { $0.id == id } }
+        guard existed else {
+            cache.removeValue(forKey: id.uuidString)
+            return true
+        }
+        await AppModel.shared.removeSource(id)
+        let stillThere = compatMain { AppModel.shared.sources.contains { $0.id == id } }
+        if !stillThere { cache.removeValue(forKey: id.uuidString) }
+        return !stillThere
     }
-    func addRepos(with urls: [URL]) -> [Repo] { urls.compactMap { addDistRepo(url: $0, suites: "./", components: "") } }
+
+    /// Adds a source through AppModel and returns the persisted Repo. The old
+    /// implementation returned a temporary Repo with a random source ID while
+    /// AppModel.addSource ran in the background, so the new row could not
+    /// appear until the next launch.
+    @discardableResult
+    func addRepo(url: URL) async -> Repo? {
+        let before = compatMain { Set(AppModel.shared.sources.map(\.id)) }
+        let ok = await AppModel.shared.addSource(url: url.absoluteString)
+        guard ok else { return nil }
+        guard let sourceID = compatMain({ AppModel.shared.sources.first { !before.contains($0.id) }?.id }) else {
+            return nil
+        }
+        return repoList.first { $0.compatSourceID == sourceID }
+    }
+    @discardableResult
+    func addRepos(with urls: [URL]) async -> [Repo] {
+        var added: [Repo] = []
+        for url in urls {
+            if let repo = await addRepo(url: url) { added.append(repo) }
+        }
+        return added
+    }
     func checkUpdatesInBackground() { Task { await AppModel.shared.refreshAllSources() } }
     func update(force: Bool, forceReload: Bool, isBackground: Bool, repos: [Repo] = RepoManager.shared.repoList, completion: @escaping (Bool, NSAttributedString) -> Void) {
         Task { @MainActor in
@@ -57,26 +90,32 @@ final class RepoManager {
             NotificationCenter.default.post(name: PackageListManager.reloadNotification, object: nil)
         }
     }
-    func parseListFile(at url: URL, isImporting: Bool = false) { parsePlainTextFile(at: url) }
-    func parsePlainTextFile(at url: URL) {
-        let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        addParsedURLs(text)
-    }
-    func parseSourcesFile(at url: URL) {
-        let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
-        addParsedURLs(text)
-    }
-    private func addParsedURLs(_ text: String) {
+
+    static func repositoryURLs(in text: String) -> [URL] {
+        var seen = Set<String>()
+        var result: [URL] = []
         for token in text.components(separatedBy: .whitespacesAndNewlines) {
-            if let range = token.range(of: "https://") ?? token.range(of: "http://") {
-                let value = String(token[range.lowerBound...])
-                if let url = URL(string: value), !hasRepo(with: url), cache[value] == nil {
-                    let repo = Repo(source: RepositorySource(url: value), packages: [])
-                    repo.repoName = url.host ?? value
-                    cache[value] = repo
-                }
-            }
+            guard let range = token.range(of: "https://") ?? token.range(of: "http://") else { continue }
+            let value = String(token[range.lowerBound...])
+                .trimmingCharacters(in: CharacterSet(charactersIn: "\"'<>),;"))
+            guard !value.isEmpty, let url = URL(string: value) else { continue }
+            let key = value.lowercased()
+            if seen.insert(key).inserted { result.append(url) }
         }
+        return result
+    }
+
+    /// Parses a sources/.list/plain-text file and adds every URL through the
+    /// same validated AppModel path as manual additions.
+    @discardableResult
+    func importURLs(from url: URL) async -> [Repo] {
+        let text = (try? String(contentsOf: url, encoding: .utf8)) ?? ""
+        var added: [Repo] = []
+        for candidate in Self.repositoryURLs(in: text) {
+            if hasRepo(with: candidate) { continue }
+            if let repo = await addRepo(url: candidate) { added.append(repo) }
+        }
+        return added
     }
     func writeListToFile() {}
 }
@@ -181,21 +220,37 @@ final class PackageListManager {
     func upgradeAll(completion: (() -> Void)?) {
         Task { @MainActor in
             let manager = PackageListManager.shared
+            let before = Set(AppModel.shared.queue.map(\.id))
             for new in manager.availableUpdates().map({ $0.0 }) {
                 if let record = AppModel.shared.bestRecord(for: new.packageID) { try? AppModel.shared.enqueue(kind: .update, package: record) }
             }
-            if AppModel.shared.preferences.settings.effectiveTweakActivationPolicy == .queue {
-                DownloadManager.shared.reloadData()
-                DispatchQueue.main.async {
-                    if DownloadManager.shared.operationCount() > 0 {
-                        TabBarController.singleton?.presentPopup()
-                    }
-                    completion?()
+            let added = AppModel.shared.queue.filter { !before.contains($0.id) }
+            let queueMode = AppModel.shared.preferences.settings.effectiveTweakActivationPolicy == .queue
+            let autoComplete = UserDefaults.standard.bool(forKey: "AutoComplete")
+            if DownloadManager.shouldAutoApply(queueMode: queueMode,
+                                               autoComplete: autoComplete,
+                                               hasKinds: true,
+                                               newActionCount: added.count) {
+                if queueMode {
+                    _ = await AppModel.shared.applyQueue()
+                } else {
+                    _ = await AppModel.shared.applyBuiltInQueueActions(kinds: [.update])
                 }
+                DownloadManager.shared.reloadData(recheckPackages: false)
+                TabBarController.singleton?.updatePopup()
+                completion?()
+                return
+            }
+            if queueMode {
+                DownloadManager.shared.reloadData()
+                if DownloadManager.shared.operationCount() > 0 {
+                    TabBarController.singleton?.presentPopup()
+                }
+                completion?()
                 return
             }
             _ = await AppModel.shared.applyBuiltInQueueActions(kinds: [.update])
-            DispatchQueue.main.async { completion?() }
+            completion?()
         }
     }
 }
@@ -257,6 +312,7 @@ final class DownloadManager {
         case .uninstallations: autoKinds = [.remove]
         default: autoKinds = []
         }
+        var newActions: [PackageAction] = []
         compatMain {
             let model = AppModel.shared
             let existing = model.installedPackage(for: package.packageID)
@@ -273,24 +329,52 @@ final class DownloadManager {
             case .uninstalldeps: kind = .remove
             case .none: return
             }
+            let before = Set(model.queue.map(\.id))
             try? model.enqueue(kind: kind, package: record)
+            // Capture every action added by this request, including
+            // automatically resolved dependencies, so auto-completion never
+            // leaves half a transaction sitting in the queue.
+            newActions = model.queue.filter { !before.contains($0.id) }
         }
         reloadData(recheckPackages: false)
         let originalQueueMode = compatMain {
             AppModel.shared.preferences.settings.effectiveTweakActivationPolicy == .queue
         }
-        if !autoKinds.isEmpty && !originalQueueMode {
-            // Sileo-lite has no separate download phase; the original
-            // Downloads popup only adds a confirmation step. Apply the
-            // Install/Update action directly for built-in repository UI.
+        let autoComplete = UserDefaults.standard.bool(forKey: "AutoComplete")
+        if Self.shouldAutoApply(queueMode: originalQueueMode,
+                                autoComplete: autoComplete,
+                                hasKinds: !autoKinds.isEmpty,
+                                newActionCount: newActions.count) {
+            // Sileo-lite has no separate download phase. In switch-control
+            // mode, or when the user explicitly enabled "Auto Complete
+            // Queue", apply the new actions immediately instead of showing a
+            // queue popup that needs manual confirmation.
+            let kinds = Set(newActions.map(\.kind))
+            let packageIDs = Set(newActions.map(\.package.packageID))
+            AppLog.shared.log(.info, .package, "Queue auto-complete",
+                              detail: "mode=\(originalQueueMode ? "queue" : "direct") autoComplete=\(autoComplete) actions=\(newActions.count)")
             Task { @MainActor in
-                _ = await AppModel.shared.applyBuiltInQueueActions(
-                    kinds: autoKinds, packageIDs: [package.packageID])
+                if originalQueueMode {
+                    // "Auto Complete Queue": the confirmation popup is
+                    // skipped, so complete the whole pending queue.
+                    _ = await AppModel.shared.applyQueue()
+                } else {
+                    _ = await AppModel.shared.applyBuiltInQueueActions(kinds: kinds, packageIDs: packageIDs)
+                }
+                DownloadManager.shared.reloadData(recheckPackages: false)
+                TabBarController.singleton?.updatePopup()
             }
             return
         }
         DispatchQueue.main.async { TabBarController.singleton?.updatePopup() }
     }
+    /// Pure policy helper for the "Auto Complete Queue" switch: built-in
+    /// actions apply immediately in switch-control mode, and in queue mode
+    /// only when the user enabled auto-completion.
+    static func shouldAutoApply(queueMode: Bool, autoComplete: Bool, hasKinds: Bool, newActionCount: Int) -> Bool {
+        newActionCount > 0 && hasKinds && (!queueMode || autoComplete)
+    }
+
     func remove(package: String) {
         compatMain {
             let model = AppModel.shared

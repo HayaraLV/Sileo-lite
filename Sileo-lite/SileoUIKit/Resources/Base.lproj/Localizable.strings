@@ -81,8 +81,9 @@
 "Updates_Heading" = "Updates";
 "Upgrade_All_Button" = "Upgrade All";
 "Package_Search.Placeholder" = "Search for Packages";
-"Sort_Name" = "Name";
-"Sort_Date" = "Date";
+"Sort_Name" = "Alphabetical (A–Z)";
+"Sort_Name_Reverse" = "Alphabetical (Z–A)";
+"Sort_Date" = "Install Date";
 "Sort_Install_Size" = "Installed Size";
 "Sort_By" = "Sort by:";
 

@@ -7,11 +7,13 @@
 //
 
 import Foundation
+import Combine
 import UniformTypeIdentifiers
 import Evander
 
 final class SourcesViewController: SileoViewController {
     private var sortedRepoList: [Repo] = []
+    private var cancellables = Set<AnyCancellable>()
     var updatingRepoList: [Repo] = []
     
     private var tableView: SileoTableView?
@@ -34,7 +36,9 @@ final class SourcesViewController: SileoViewController {
             return false
         }
         
+        guard indexPath.row < sortedRepoList.count else { return false }
         let repo = sortedRepoList[indexPath.row]
+        if repo.isProtected { return false }
         if Jailbreak.bootstrap == .procursus {
             return repo.entryFile.hasSuffix("/sileo.sources")
         }
@@ -94,6 +98,18 @@ final class SourcesViewController: SileoViewController {
         #endif
     
         NotificationCenter.default.addObserver(weakSelf as Any, selector: #selector(handleImageUpdate(_:)), name: SourcesTableViewCell.repoImageUpdate, object: nil)
+
+        // Sources are persisted by AppModel. Reload whenever the model list
+        // or catalog changes so newly added sources appear immediately and
+        // removed sources disappear without restarting the app.
+        AppModel.shared.$sources
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.reloadData() }
+            .store(in: &cancellables)
+        AppModel.shared.$catalog
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.reloadData() }
+            .store(in: &cancellables)
     }
     
     override var keyCommands: [UIKeyCommand]? {
@@ -169,19 +185,14 @@ final class SourcesViewController: SileoViewController {
     #endif
     
     func importRepos(fromURL url: URL) {
-        let _tmpManager = RepoManager()
-        
-        if url.pathExtension == "list" {
-            _tmpManager.parseListFile(at: url, isImporting: true)
-        } else if url.pathExtension == "sources" {
-            _tmpManager.parseSourcesFile(at: url)
-        } else {
-            _tmpManager.parsePlainTextFile(at: url)
+        Task { @MainActor [weak self] in
+            let repos = await RepoManager.shared.importURLs(from: url)
+            guard let self else { return }
+            self.reloadData()
+            if repos.isEmpty, let message = AppModel.shared.errorMessage, !message.isEmpty {
+                self.presentSourceError(message)
+            }
         }
-        
-        let URLs = _tmpManager.repoList.compactMap(\.url)
-        self.handleSourceAdd(urls: URLs, bypassFlagCheck: false)
-        self.refreshSources(forceUpdate: true, forceReload: true)
     }
     
     @available(iOS 14.0, *)
@@ -251,6 +262,7 @@ final class SourcesViewController: SileoViewController {
     }
     
     func refreshSources(forceUpdate: Bool, forceReload: Bool, isBackground: Bool, useRefreshControl: Bool, useErrorScreen: Bool, completion: ((Bool, NSAttributedString) -> Void)?) {
+        reSortList()
         if updatingRepoList.isEmpty {
             // The stock private tab-bar `_badge` view was removed on iOS 27.
             // Use only the public tab-bar badge and UIRefreshControl APIs.
@@ -335,13 +347,31 @@ final class SourcesViewController: SileoViewController {
     }
     
     private func deleteRepo(at indexPath: IndexPath) {
+        guard indexPath.section == 1, indexPath.row < sortedRepoList.count else { return }
         let repo = self.sortedRepoList[indexPath.row]
-        RepoManager.shared.remove(repo: repo)
-        tableView?.deleteRows(at: [indexPath], with: .fade)
-        self.reSortList()
-        updatingRepoList.removeAll { $0 == repo }
-        self.updateFooterCount()
-        NotificationCenter.default.post(name: PackageListManager.reloadNotification, object: nil)
+        Task { @MainActor [weak self] in
+            let removed = await RepoManager.shared.remove(repo: repo)
+            guard let self else { return }
+            self.updatingRepoList.removeAll { $0 == repo || $0.rawURL == repo.rawURL }
+            if removed {
+                self.reloadData()
+                NotificationCenter.default.post(name: PackageListManager.reloadNotification, object: nil)
+            } else {
+                // The model refused the removal (for example, the built-in
+                // Sileo-lite Library source). Reload to restore the row and
+                // explain why nothing was deleted.
+                self.reloadData()
+                let message = AppModel.shared.errorMessage ?? "The source could not be removed."
+                self.presentSourceError(message)
+            }
+        }
+    }
+
+    private func presentSourceError(_ message: String) {
+        guard self.view.window != nil, self.presentedViewController == nil else { return }
+        let alert = UIAlertController(title: "Source Error", message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: String(localizationKey: "OK"), style: .cancel))
+        self.present(alert, animated: true)
     }
     
     @objc func reloadRepo(_ notification: NSNotification) {
@@ -378,6 +408,7 @@ final class SourcesViewController: SileoViewController {
     func reloadData() {
         self.reSortList()
         self.tableView?.reloadData()
+        self.updateFooterCount()
     }
     
     @objc func exportSources(_ sender: Any?) {
@@ -507,14 +538,8 @@ final class SourcesViewController: SileoViewController {
         let addAction = UIAlertAction(title: String(localizationKey: "Add_Source.Button.Add"), style: .default, handler: { [weak self] _ in
             self?.dismiss(animated: true, completion: nil)
             guard let urlField = alert.textFields?[0],
-                  let suiteField = alert.textFields?[1],
-                  let componentField = alert.textFields?[2],
                   let url = URL(string: urlField.text ?? "") else { return }
-            guard let repo = RepoManager.shared.addDistRepo(url: url, suites: suiteField.text ?? "", components: componentField.text ?? "") else {
-                return
-            }
-            self?.reloadData()
-            self?.updateSingleRepo(repo)
+            self?.addSourceURLs([url])
         })
         alert.addAction(addAction)
         
@@ -568,16 +593,28 @@ final class SourcesViewController: SileoViewController {
         present(flaggedSourceController, animated: true)
     }
     
+    private func addSourceURLs(_ urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        Task { @MainActor [weak self] in
+            let repos = await RepoManager.shared.addRepos(with: urls)
+            guard let self else { return }
+            self.reloadData()
+            if repos.isEmpty {
+                if let message = AppModel.shared.errorMessage, !message.isEmpty {
+                    self.presentSourceError(message)
+                }
+            } else {
+                AppLog.shared.log(.info, .repository, "Added \(repos.count) source(s) from UI")
+            }
+        }
+    }
+
     func handleSourceAdd(urls: [URL], bypassFlagCheck: Bool) {
         func handleAdd() {
             CanisterResolver.piracy(urls) { safe, piracy in
                 DispatchQueue.main.async {
                     if !safe.isEmpty {
-                        let repos = RepoManager.shared.addRepos(with: safe)
-                        if !repos.isEmpty {
-                            self.reloadData()
-                            self.updateSpecific(repos)
-                        }
+                        self.addSourceURLs(safe)
                     }
                     if !piracy.isEmpty {
                         self.showFlaggedSourceWarningController(urls: piracy)
@@ -617,11 +654,7 @@ final class SourcesViewController: SileoViewController {
                 handleAdd()
             }
         } else {
-            let repos = RepoManager.shared.addRepos(with: urls)
-            if !repos.isEmpty {
-                self.reloadData()
-                self.updateSpecific(repos)
-            }
+            addSourceURLs(urls)
         }
     }
     
@@ -719,6 +752,11 @@ extension SourcesViewController: UITableViewDataSource { // UITableViewDataSourc
     
     func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
         55
+    }
+
+    func tableView(_ tableView: UITableView, commit editingStyle: UITableViewCell.EditingStyle, forRowAt indexPath: IndexPath) {
+        guard editingStyle == .delete else { return }
+        deleteRepo(at: indexPath)
     }
     
     private func updateFooterCount() {

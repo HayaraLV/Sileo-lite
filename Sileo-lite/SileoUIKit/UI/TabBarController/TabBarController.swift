@@ -28,6 +28,7 @@ class TabBarController: UITabBarController, UITabBarControllerDelegate {
         
         delegate = self
         TabBarController.singleton = self
+        localizeTabBarTitles()
         
         downloadsController = UINavigationController(rootViewController: DownloadManager.shared.viewController)
         downloadsController?.isNavigationBarHidden = true
@@ -40,6 +41,31 @@ class TabBarController: UITabBarController, UITabBarControllerDelegate {
                                                name: SileoThemeManager.sileoChangedThemeNotification,
                                                object: nil)
         updateSileoColors()
+    }
+
+    private func localizeTabBarTitles() {
+        for controller in viewControllers ?? [] {
+            let localizationKey: String?
+            if controller is SourcesSplitViewController {
+                localizationKey = "Sources_Page"
+            } else if let navigation = controller as? UINavigationController,
+                      let root = navigation.viewControllers.first {
+                if root is FeaturedViewController {
+                    localizationKey = "Featured_Page"
+                } else if let packageList = root as? PackageListViewController,
+                          !packageList.localizableTitle.isEmpty {
+                    localizationKey = packageList.localizableTitle
+                } else {
+                    localizationKey = nil
+                }
+            } else {
+                localizationKey = nil
+            }
+            guard let localizationKey else { continue }
+            let title = String(localizationKey: localizationKey)
+            controller.tabBarItem.title = title
+            controller.tabBarItem._setInternalTitle(title)
+        }
     }
     
     override func viewDidAppear(_ animated: Bool) {

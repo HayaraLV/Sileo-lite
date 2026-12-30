@@ -25,14 +25,22 @@ func dynamicColor(default defaultColor: UIColor, dark: UIColor) -> UIColor {
 class SileoThemeManager: NSObject {
     @objc static var shared = SileoThemeManager()
     static let sileoChangedThemeNotification = Notification.Name("sileoChangedThemeNotification")
-    
+    static let currentThemeKey = "currentTheme"
+
+    private let defaults: UserDefaults
     var tintColor: UIColor
-    
+
     @objc var currentTheme: SileoTheme
     var themeList = [SileoTheme]()
-    
-    override init() {
-        let lightTheme = SileoTheme(name: String(localizationKey: "Sileo_Light"), interfaceStyle: .light)
+
+    override convenience init() {
+        self.init(defaults: .standard)
+    }
+
+    init(defaults: UserDefaults) {
+        self.defaults = defaults
+
+        let lightTheme = SileoTheme(name: String(localizationKey: "Sileo_Light"), interfaceStyle: .light, identifier: SileoThemeIdentifier.light)
         lightTheme.backgroundColor = .white
         lightTheme.secondaryBackgroundColor = UIColor(white: 245/255, alpha: 1)
         lightTheme.labelColor = .black
@@ -42,7 +50,7 @@ class SileoThemeManager: NSObject {
         lightTheme.bannerColor = UIColor(red: 0.941, green: 0.996, blue: 1, alpha: 1)
         themeList.append(lightTheme)
 
-        let darkTheme = SileoTheme(name: String(localizationKey: "Sileo_Dark"), interfaceStyle: .dark)
+        let darkTheme = SileoTheme(name: String(localizationKey: "Sileo_Dark"), interfaceStyle: .dark, identifier: SileoThemeIdentifier.dark)
         darkTheme.backgroundColor = UIColor(red: 28/255, green: 28/255, blue: 30/255, alpha: 1)
         darkTheme.secondaryBackgroundColor = UIColor(white: 60/255, alpha: 1)
         darkTheme.labelColor = .white
@@ -53,7 +61,7 @@ class SileoThemeManager: NSObject {
         themeList.append(darkTheme)
         
         if #available(iOS 13.0, *) {
-            let adaptiveTheme = SileoTheme(name: String(localizationKey: "Sileo_Adaptive"), interfaceStyle: .system)
+            let adaptiveTheme = SileoTheme(name: String(localizationKey: "Sileo_Adaptive"), interfaceStyle: .system, identifier: SileoThemeIdentifier.adaptive)
             adaptiveTheme.backgroundColor = dynamicColor(default: .white,
                                                          dark: UIColor(red: 28/255, green: 28/255, blue: 30/255, alpha: 1))
             adaptiveTheme.secondaryBackgroundColor = dynamicColor(default: UIColor(white: 245/255, alpha: 1),
@@ -68,44 +76,70 @@ class SileoThemeManager: NSObject {
                                                      dark: UIColor(red: 0.059, green: 0.004, blue: 0, alpha: 1))
             themeList.append(adaptiveTheme)
             
-            let systemTheme = SileoTheme(name: String(localizationKey: "System"), interfaceStyle: .system)
+            let systemTheme = SileoTheme(name: String(localizationKey: "System"), interfaceStyle: .system, identifier: SileoThemeIdentifier.system)
             systemTheme.backgroundColor = .systemBackground
             systemTheme.secondaryBackgroundColor = .secondarySystemBackground
             systemTheme.labelColor = .label
             systemTheme.highlightColor = .tertiarySystemBackground
             systemTheme.seperatorColor = .separator
             systemTheme.headerColor = .tertiarySystemBackground
+            systemTheme.bannerColor = .secondarySystemBackground
             themeList.append(systemTheme)
         }
         
-        var defaultTheme = "Sileo Light"
-        if #available(iOS 13.0, *) {
-            defaultTheme = "Sileo Adaptive"
+        var defaultTheme = lightTheme
+        if #available(iOS 13.0, *), let systemTheme = themeList.first(where: { $0.identifier == SileoThemeIdentifier.system }) {
+            defaultTheme = systemTheme
         }
-        
+
         let fallbackColor = UIColor(red: 44/255, green: 177/255, blue: 190/255, alpha: 1)
-        if let archivedData = UserDefaults.standard.value(forKey: "tintColor") as? Data {
+        if let archivedData = defaults.value(forKey: "tintColor") as? Data {
             let unarchivedData = try? NSKeyedUnarchiver.unarchiveTopLevelObjectWithData(archivedData) as? UIColor
             self.tintColor = unarchivedData ?? fallbackColor
         } else {
             self.tintColor = fallbackColor
         }
-        
-        if let userSavedThemesData = UserDefaults.standard.data(forKey: "userSavedThemes"), let userSavedThemes = try? ZippyJSONDecoder().decode([SileoCodableTheme].self, from: userSavedThemesData) {
-            themeList.append(contentsOf: Array(Set(userSavedThemes.map { $0.sileoTheme })))
+
+        if let userSavedThemesData = defaults.data(forKey: "userSavedThemes"),
+           let userSavedThemes = try? ZippyJSONDecoder().decode([SileoCodableTheme].self, from: userSavedThemesData) {
+            for theme in userSavedThemes.map({ $0.sileoTheme }) where !themeList.contains(where: { $0.name == theme.name }) {
+                themeList.append(theme)
+            }
         }
-        
-        themeList = Array(Set(themeList)) // duplicate removal
-        
-        let strings = themeList.map({ $0.name })
-        currentTheme = themeList[strings.firstIndex(of: UserDefaults.standard.value(forKey: "currentTheme") as? String ?? defaultTheme) ?? 0]
-        
+
+        currentTheme = defaultTheme
         super.init()
+
+        let storedTheme = defaults.string(forKey: Self.currentThemeKey)
+        currentTheme = resolveTheme(storedValue: storedTheme, defaultTheme: defaultTheme)
+        // Migrate legacy localized display names to stable built-in identifiers.
+        if let storedTheme, storedTheme != persistenceValue(for: currentTheme) {
+            defaults.set(persistenceValue(for: currentTheme), forKey: Self.currentThemeKey)
+        }
     }
-    
+
+    private func resolveTheme(storedValue: String?, defaultTheme: SileoTheme) -> SileoTheme {
+        guard let storedValue, !storedValue.isEmpty else { return defaultTheme }
+        if let builtIn = themeList.first(where: { $0.identifier == storedValue }) {
+            return builtIn
+        }
+        if let named = themeList.first(where: { $0.name == storedValue }) {
+            return named
+        }
+        if let identifier = SileoThemeIdentifier.legacyNames[storedValue],
+           let legacy = themeList.first(where: { $0.identifier == identifier }) {
+            return legacy
+        }
+        return defaultTheme
+    }
+
+    private func persistenceValue(for theme: SileoTheme) -> String {
+        theme.identifier ?? theme.name
+    }
+
     func activate(theme: SileoTheme) {
         currentTheme = theme
-        UserDefaults.standard.set(theme.name, forKey: "currentTheme")
+        defaults.set(persistenceValue(for: theme), forKey: Self.currentThemeKey)
         FRUIView.animate(withDuration: 0.25) {
             NotificationCenter.default.post(name: SileoThemeManager.sileoChangedThemeNotification, object: nil)
         }
@@ -120,7 +154,7 @@ class SileoThemeManager: NSObject {
         tintColor = color
         
         if let archivedData = try? NSKeyedArchiver.archivedData(withRootObject: color, requiringSecureCoding: false) {
-            UserDefaults.standard.set(archivedData, forKey: "tintColor")
+            defaults.set(archivedData, forKey: "tintColor")
         }
         
         FRUIView.animate(withDuration: 0.25) {

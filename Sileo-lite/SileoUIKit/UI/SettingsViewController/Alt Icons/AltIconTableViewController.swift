@@ -102,23 +102,36 @@ class AltIconTableViewController: UITableViewController {
         icons.count
     }
 
+    static func accessoryType(for icon: AltIcon, activeIconName: String?) -> UITableViewCell.AccessoryType {
+        icon.key == activeIconName ? .checkmark : .none
+    }
+
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = AltIconTableViewCell()
-        cell.altIcon = icons[indexPath.row]
-        if UIApplication.shared.alternateIconName == cell.altIcon?.key {
-            cell.accessoryType = .checkmark
-        }
+        let altIcon = icons[indexPath.row]
+        cell.altIcon = altIcon
+        // Always derive the checkmark from the actual active icon. The stock
+        // icon has a nil key, so this also selects it when alternateIconName is nil.
+        cell.accessoryType = Self.accessoryType(for: altIcon, activeIconName: UIApplication.shared.alternateIconName)
         return cell
     }
 
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         let altIcon = icons[indexPath.row]
-        UIApplication.shared.setAlternateIconName(altIcon.key) { error in
-            print("Failed to set icon with error \(error?.localizedDescription ?? "Unknown Error")")
+        UIApplication.shared.setAlternateIconName(altIcon.key) { [weak self] error in
+            DispatchQueue.main.async {
+                if let error = error {
+                    print("Failed to set icon with error \(error.localizedDescription)")
+                }
+                NotificationCenter.default.post(name: AltIconTableViewController.IconUpdate, object: nil)
+                guard let self = self else { return }
+                // alternateIconName is only updated after the system finishes
+                // the change, so refresh the visible rows from the completion.
+                let visibleRows = self.tableView.indexPathsForVisibleRows ?? []
+                self.tableView.reloadRows(at: visibleRows, with: .none)
+            }
         }
-        NotificationCenter.default.post(name: AltIconTableViewController.IconUpdate, object: nil)
-        self.tableView.reloadRows(at: self.tableView.indexPathsForVisibleRows ?? [IndexPath](), with: .none)
     }
 
 }

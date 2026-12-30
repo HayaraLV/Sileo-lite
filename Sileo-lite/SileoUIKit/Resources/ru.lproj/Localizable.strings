@@ -81,8 +81,9 @@
 "Updates_Heading" = "Обновления";
 "Upgrade_All_Button" = "Обновить все";
 "Package_Search.Placeholder" = "Поиск в пакетах";
-"Sort_Name" = "Имя";
-"Sort_Date" = "Дата";
+"Sort_Name" = "По алфавиту (А–Я)";
+"Sort_Name_Reverse" = "По алфавиту (Я–А)";
+"Sort_Date" = "Дата установки";
 "Sort_Install_Size" = "Установленный размер";
 "Sort_By" = "Сортировка по:";
 

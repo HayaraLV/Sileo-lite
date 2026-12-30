@@ -10,7 +10,6 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
     private var debReviewWorkItem: DispatchWorkItem?
     private var backgroundCleanupTask: UIBackgroundTaskIdentifier = .invalid
     private var backgroundCleanupInFlight = false
-    private var welcomePresented = false
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         let window = UIWindow(frame: UIScreen.main.bounds)
@@ -255,10 +254,6 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
         }
         if pendingDebReviewURL != nil {
             scheduleDebReviewPresentation(after: 0.35)
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { [weak self] in
-                self?.presentWelcomeIfNeeded()
-            }
         }
     }
 
@@ -389,24 +384,6 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
         }
     }
 
-    /// The library site greets the user once per cold launch. The modal is
-    /// read-only and does not delay or auto-start any kernel operation.
-    private func presentWelcomeIfNeeded() {
-        guard !welcomePresented,
-              pendingDebReviewURL == nil,
-              ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil,
-              UIApplication.shared.applicationState == .active,
-              let root = window?.rootViewController else { return }
-        var presenter = root
-        while let presented = presenter.presentedViewController, !(presented is UIAlertController) {
-            presenter = presented
-        }
-        guard !(presenter.presentedViewController is UIAlertController) else { return }
-        welcomePresented = true
-        AppLog.shared.log(.info, .app, "Presenting Sileo-lite library welcome")
-        let welcome = SileoLiteWelcomeViewController()
-        presenter.present(welcome, animated: true)
-    }
 }
 
 /// Connects the imported original UI to Sileo-lite's own observable data layer.

@@ -15,9 +15,33 @@ import Evander
     case system
 }
 
+enum SileoThemeIdentifier {
+    static let light = "sileo.light"
+    static let dark = "sileo.dark"
+    static let adaptive = "sileo.adaptive"
+    static let system = "sileo.system"
+
+    /// Display names used by earlier builds, including both bundled localizations.
+    /// They are still accepted so an existing theme selection survives an update.
+    static let legacyNames: [String: String] = [
+        "Sileo Light": light,
+        "Sileo-lite Light": light,
+        "Светлый Sileo-lite": light,
+        "Sileo Dark": dark,
+        "Sileo-lite Dark": dark,
+        "Темный Sileo-lite": dark,
+        "Sileo Adaptive": adaptive,
+        "Sileo-lite Adaptive": adaptive,
+        "Адаптивный Sileo-lite": adaptive,
+        "System": system,
+        "Система": system
+    ]
+}
+
 class SileoTheme: NSObject {
     var name: String
-    @objc var preferredUserInterfaceStyle = SileoThemeInterfaceStyle.dark
+    var identifier: String?
+    @objc var preferredUserInterfaceStyle = SileoThemeInterfaceStyle.system
     
     var backgroundColor: UIColor?
     var secondaryBackgroundColor: UIColor?
@@ -31,8 +55,9 @@ class SileoTheme: NSObject {
         SileoCodableTheme(name: name, preferredUserInterfaceStyle: preferredUserInterfaceStyle, backgroundColor: .init(backgroundColor), secondaryBackgroundColor: .init(secondaryBackgroundColor), labelColor: .init(labelColor), highlightColor: .init(highlightColor), seperatorColor: .init(seperatorColor), headerColor: .init(headerColor), bannerColor: .init(bannerColor))
     }
     
-    init(name: String, interfaceStyle: SileoThemeInterfaceStyle) {
+    init(name: String, interfaceStyle: SileoThemeInterfaceStyle, identifier: String? = nil) {
         self.name = name
+        self.identifier = identifier
         preferredUserInterfaceStyle = interfaceStyle
     }
 }
@@ -69,7 +94,7 @@ struct CodableColor: Codable {
 
 struct SileoCodableTheme: Codable {
     let name: String
-    var preferredUserInterfaceStyle: SileoThemeInterfaceStyle = .dark
+    var preferredUserInterfaceStyle: SileoThemeInterfaceStyle = .system
     
     var backgroundColor: CodableColor?
     var secondaryBackgroundColor: CodableColor?

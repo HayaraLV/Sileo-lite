@@ -118,7 +118,13 @@ final class Package: Hashable, Comparable {
         isProvisional = false
         rawControl = [:]
         nativeDepiction = nil
-        installedSize = Int(record?.installedSize ?? installed?.archiveSize ?? 0)
+        if let installed {
+            installedSize = Int(installed.archiveSize)
+        } else if let record, record.installedSize > 0 {
+            installedSize = Int(record.installedSize)
+        } else {
+            installedSize = Int(record?.size ?? 0)
+        }
         commercial = false
         status = installed == nil ? .notinstalled : .installed
         wantInfo = .unknown
@@ -168,6 +174,7 @@ final class Repo: Equatable {
     var packagesProvides = [Package]()
     var installed: [Package]?
     var compatSourceID: UUID?
+    var isProtected = false
     var displayName: String { repoName.isEmpty ? rawURL : repoName }
     var url: URL? { URL(string: rawURL) }
     var repoURL: String { url?.absoluteString ?? rawURL }
@@ -179,6 +186,7 @@ final class Repo: Equatable {
     var packagesExist: Bool { !packageDict.isEmpty }
     init(source: RepositorySource, packages: [PackageRecord]) {
         compatSourceID = source.id
+        isProtected = source.isSystem
         repoName = source.displayName
         rawURL = source.normalizedURL
         rawEntry = source.normalizedURL
