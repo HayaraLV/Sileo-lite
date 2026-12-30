@@ -103,7 +103,7 @@ extension SettingsViewController { // UITableViewDataSource
         case 4:
             return 6
         case 5:
-            return 1
+            return 3
         default:
             return 0
         }
@@ -346,8 +346,17 @@ extension SettingsViewController { // UITableViewDataSource
             default: break
             }
         case 5:
-            if indexPath.row == 0 {
-                runtimeSettingsRowTapped()
+            switch indexPath.row {
+            case 0:
+                startKernelOnly()
+            case 1:
+                startRemoteOnly()
+            case 2:
+                if !runtimeReady && !runtimeBusy {
+                    startRuntime(then: nil)
+                }
+            default:
+                break
             }
         default:
             break
@@ -404,7 +413,9 @@ extension SettingsViewController { // UITableViewDataSource
         let reload: () -> Void = { [weak self] in
             DispatchQueue.main.async {
                 guard let self, self.isViewLoaded else { return }
-                self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
+                UIView.performWithoutAnimation {
+                    self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
+                }
             }
         }
         AppModel.shared.$installed.receive(on: DispatchQueue.main)
@@ -437,78 +448,159 @@ extension SettingsViewController { // UITableViewDataSource
     }
 
     private func settingsTweakCell(_ indexPath: IndexPath) -> UITableViewCell {
-        let cell = SileoTableViewCell(style: .subtitle, reuseIdentifier: nil)
-        cell.backgroundColor = .clear
-        cell.textLabel?.textColor = .sileoLabel
-        cell.detailTextLabel?.textColor = .sileoLabel
-        cell.detailTextLabel?.numberOfLines = 0
+        let kernel = KernelRWBridge.shared
+        let remote = RemoteCallBridge.shared
 
-        if indexPath.row == 0 {
-            let kernel = KernelRWBridge.shared
-            let remote = RemoteCallBridge.shared
+        switch indexPath.row {
+        case 0:
+            let cell = SileoLiteRuntimeRowCell(reuseIdentifier: "SileoLiteRuntimeKernelCell")
+            cell.accessibilityIdentifier = "settings-runtime-kernel"
+            let detail: String
+            switch kernel.state {
+            case .initializing:
+                let pct = Int((kernel.progress * 100).rounded())
+                let msg = kernel.statusMessage.isEmpty ? "Running ds_run()…" : kernel.statusMessage
+                detail = "\(msg) (\(pct)%)"
+            case .ready:
+                detail = String(format: "Ready · Base 0x%llx · Slide 0x%llx", kernel.kernelBase, kernel.kernelSlide)
+            case .failed(let message):
+                detail = message.isEmpty ? "Failed" : message
+            case .unsupported(let message):
+                detail = message
+            case .profileMissing:
+                detail = kernel.state.title
+            case .idle:
+                detail = kernel.state.title
+            }
+            let buttonTitle: String? = (kernel.state == .ready || kernel.state == .initializing) ? nil : (kernel.state == .failed("") ? "Retry" : "Start")
+            let resolvedButtonTitle: String?
+            switch kernel.state {
+            case .idle, .profileMissing: resolvedButtonTitle = "Start"
+            case .failed: resolvedButtonTitle = "Retry"
+            case .ready, .initializing, .unsupported: resolvedButtonTitle = nil
+            }
+            _ = buttonTitle
+            cell.configure(
+                title: "Kernel R/W",
+                detail: detail,
+                progress: kernel.state == .initializing ? Float(kernel.progress) : nil,
+                isSpinning: kernel.state == .initializing,
+                isReady: kernel.state == .ready,
+                buttonTitle: resolvedButtonTitle,
+                buttonEnabled: !runtimeBusy
+            ) { [weak self] in
+                self?.startKernelOnly()
+            }
+            return cell
+
+        case 1:
+            let cell = SileoLiteRuntimeRowCell(reuseIdentifier: "SileoLiteRuntimeRemoteCell")
+            cell.accessibilityIdentifier = "settings-runtime-remote"
+            let detail: String
+            let buttonTitle: String?
+            switch remote.state {
+            case .connected:
+                detail = remote.sessionPID > 0 ? "Connected · SpringBoard PID \(remote.sessionPID)" : "Connected"
+                buttonTitle = nil
+            case .initializing:
+                detail = "Attaching to SpringBoard…"
+                buttonTitle = nil
+            case .failed(let message):
+                detail = message.isEmpty ? "Connection failed" : message
+                buttonTitle = "Retry"
+            case .disconnected:
+                detail = kernel.state == .ready ? "Ready to attach to SpringBoard" : "Initialize Kernel R/W first"
+                buttonTitle = "Connect"
+            case .unsupported:
+                detail = remote.state.title
+                buttonTitle = nil
+            }
+            cell.configure(
+                title: "RemoteCall",
+                detail: detail,
+                progress: nil,
+                isSpinning: remote.state == .initializing,
+                isReady: remote.state == .connected,
+                buttonTitle: buttonTitle,
+                buttonEnabled: kernel.state == .ready && !runtimeBusy
+            ) { [weak self] in
+                self?.startRemoteOnly()
+            }
+            return cell
+
+        default:
+            let cell = SileoLiteRuntimeRowCell(reuseIdentifier: "SileoLiteRuntimeAllCell")
             cell.accessibilityIdentifier = "settings-runtime"
-            if settingsStartingRuntime {
-                cell.textLabel?.text = "Starting Runtime…"
-                cell.detailTextLabel?.text = "Kernel R/W: \(kernel.state.title) · RemoteCall: \(remote.state.title)\nAlready-running parts are reused, never started twice."
-                let spinner = UIActivityIndicatorView(style: .medium)
-                spinner.startAnimating()
-                cell.accessoryView = spinner
-                cell.selectionStyle = .none
-            } else if runtimeReady {
-                cell.textLabel?.text = "Runtime · Ready"
-                cell.detailTextLabel?.text = "Kernel R/W and RemoteCall are already running.\nNothing is reinitialized when you open tweaks."
-                cell.selectionStyle = .none
+            if runtimeReady {
+                cell.configure(
+                    title: "Runtime Active",
+                    detail: "Kernel R/W and RemoteCall are connected.",
+                    progress: nil,
+                    isSpinning: false,
+                    isReady: true,
+                    buttonTitle: nil,
+                    buttonEnabled: false,
+                    onTapButton: nil
+                )
+            } else if runtimeBusy {
+                let stage = kernel.state == .initializing
+                    ? "Step 1/2: Initializing Kernel R/W (\(Int((kernel.progress * 100).rounded()))%)…"
+                    : "Step 2/2: Connecting RemoteCall…"
+                cell.configure(
+                    title: "Starting Runtime…",
+                    detail: stage,
+                    progress: kernel.state == .initializing ? Float(kernel.progress) : nil,
+                    isSpinning: true,
+                    isReady: false,
+                    buttonTitle: nil,
+                    buttonEnabled: false,
+                    onTapButton: nil
+                )
             } else {
-                cell.textLabel?.text = "Verify / Start Runtime"
-                cell.detailTextLabel?.text = "Kernel R/W: \(kernel.state.title) · RemoteCall: \(remote.state.title)\nTap to check runtime and start only the missing part."
-                cell.accessoryType = .disclosureIndicator
+                cell.configure(
+                    title: "Start Runtime",
+                    detail: "Run Kernel R/W and connect RemoteCall in one step.",
+                    progress: nil,
+                    isSpinning: false,
+                    isReady: false,
+                    buttonTitle: "Start All",
+                    buttonEnabled: true
+                ) { [weak self] in
+                    self?.startRuntime(then: nil)
+                }
             }
             return cell
         }
+    }
 
-        let tweaks = installedJSTweaks
-        guard !tweaks.isEmpty else {
-            cell.textLabel?.text = "No JavaScript tweaks installed"
-            cell.detailTextLabel?.text = "Install a visual from Sileo-lite Library. New tweaks start disabled."
-            cell.selectionStyle = .none
-            return cell
+    private func startKernelOnly() {
+        guard !runtimeBusy, KernelRWBridge.shared.state != .ready else { return }
+        Task { @MainActor [weak self] in
+            await AppModel.shared.initializeKernel()
+            guard let self else { return }
+            self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
+            if KernelRWBridge.shared.state != .ready,
+               let message = KernelRWBridge.shared.errorMessage,
+               self.view.window != nil {
+                self.showSettingsError("Kernel R/W Failed", message)
+            }
         }
-        let package = tweaks[indexPath.row - 1]
-        cell.textLabel?.text = package.name
-        let state = TweakRuntimeManager.shared.state(for: package.packageID, manifest: package.manifest)
-        let isRunning = package.enabled && state.isRunning
-        let status: String
-        if isRunning {
-            status = state.title
-        } else if package.enabled {
-            status = runtimeReady ? state.title : "Waiting for runtime"
-        } else {
-            status = state.title
-        }
-        cell.detailTextLabel?.text = "v\(package.version) · \(status)\n\(package.manifest.config.count) parameter(s) · tap for configuration"
-        cell.accessibilityIdentifier = "settings-tweak-\(package.packageID)"
+    }
 
-        if package.manifest.activation == .action {
-            let run = SileoLiteTweakRunButton(type: .system)
-            var configuration = UIButton.Configuration.bordered()
-            configuration.title = "Run"
-            configuration.image = UIImage(systemName: "play.fill")
-            configuration.imagePadding = 4
-            configuration.cornerStyle = .capsule
-            configuration.baseForegroundColor = .sileoLabel
-            run.configuration = configuration
-            run.packageID = package.packageID
-            run.addTarget(self, action: #selector(settingsTweakRunTapped(_:)), for: .touchUpInside)
-            cell.accessoryView = run
-        } else {
-            let toggle = SileoLiteTweakSwitch()
-            toggle.packageID = package.packageID
-            toggle.isOn = isRunning
-            toggle.isEnabled = !runtimeBusy && !AppModel.shared.isApplying
-            toggle.addTarget(self, action: #selector(settingsTweakToggleChanged(_:)), for: .valueChanged)
-            cell.accessoryView = toggle
+    private func startRemoteOnly() {
+        guard !runtimeBusy, RemoteCallBridge.shared.state != .connected else { return }
+        guard KernelRWBridge.shared.state == .ready else {
+            showSettingsError("Kernel R/W Not Ready", "Start Kernel R/W before connecting RemoteCall.")
+            return
         }
-        return cell
+        Task { @MainActor [weak self] in
+            let ok = await AppModel.shared.connectRemote()
+            guard let self else { return }
+            self.tableView.reloadSections(IndexSet(integer: 5), with: .none)
+            if !ok, self.view.window != nil {
+                self.showSettingsError("RemoteCall Failed", RemoteCallBridge.shared.lastError)
+            }
+        }
     }
 
     private func runtimeSettingsRowTapped() {
@@ -678,7 +770,7 @@ extension SettingsViewController { // UITableViewDataSource
             return 54
         }
         if indexPath.section == 5 {
-            return indexPath.row == 0 ? 78 : 92
+            return UITableView.automaticDimension
         }
         if indexPath.section == 4 && indexPath.row == 5 {
             return 62
@@ -705,4 +797,119 @@ extension SettingsViewController: UIColorPickerViewControllerDelegate {
         SileoThemeManager.shared.setTintColor(viewController.selectedColor)
     }
     
+}
+
+private final class SileoLiteRuntimeRowCell: UITableViewCell {
+    private let titleLabel = UILabel()
+    private let detailLabel = UILabel()
+    private let progressView = UIProgressView(progressViewStyle: .default)
+    private let actionButton = UIButton(type: .system)
+    private let spinner = UIActivityIndicatorView(style: .medium)
+    private let statusIcon = UIImageView()
+    private var buttonAction: (() -> Void)?
+
+    init(reuseIdentifier: String?) {
+        super.init(style: .default, reuseIdentifier: reuseIdentifier)
+        setupUI()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    private func setupUI() {
+        backgroundColor = .clear
+        selectionStyle = .none
+
+        titleLabel.font = .systemFont(ofSize: 16, weight: .semibold)
+        titleLabel.textColor = .sileoLabel
+
+        detailLabel.font = .systemFont(ofSize: 13)
+        detailLabel.textColor = .secondaryLabel
+        detailLabel.numberOfLines = 0
+
+        progressView.isHidden = true
+        progressView.tintColor = .tintColor
+
+        statusIcon.image = UIImage(systemName: "checkmark.circle.fill")
+        statusIcon.tintColor = .systemGreen
+        statusIcon.contentMode = .scaleAspectFit
+        statusIcon.isHidden = true
+
+        spinner.hidesWhenStopped = true
+
+        actionButton.addTarget(self, action: #selector(handleButtonTap), for: .touchUpInside)
+        actionButton.setContentHuggingPriority(.required, for: .horizontal)
+        actionButton.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        let textStack = UIStackView(arrangedSubviews: [titleLabel, detailLabel, progressView])
+        textStack.axis = .vertical
+        textStack.spacing = 4
+
+        let trailingStack = UIStackView(arrangedSubviews: [spinner, statusIcon, actionButton])
+        trailingStack.axis = .horizontal
+        trailingStack.alignment = .center
+        trailingStack.spacing = 8
+
+        let rootStack = UIStackView(arrangedSubviews: [textStack, trailingStack])
+        rootStack.axis = .horizontal
+        rootStack.alignment = .center
+        rootStack.spacing = 12
+        rootStack.translatesAutoresizingMaskIntoConstraints = false
+
+        contentView.addSubview(rootStack)
+        NSLayoutConstraint.activate([
+            rootStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
+            rootStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12),
+            rootStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            rootStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            statusIcon.widthAnchor.constraint(equalToConstant: 22),
+            statusIcon.heightAnchor.constraint(equalToConstant: 22)
+        ])
+    }
+
+    func configure(title: String,
+                   detail: String,
+                   progress: Float?,
+                   isSpinning: Bool,
+                   isReady: Bool,
+                   buttonTitle: String?,
+                   buttonEnabled: Bool,
+                   onTapButton: (() -> Void)?) {
+        titleLabel.text = title
+        detailLabel.text = detail
+        buttonAction = onTapButton
+
+        if let progress {
+            progressView.isHidden = false
+            progressView.setProgress(max(0, min(1, progress)), animated: false)
+        } else {
+            progressView.isHidden = true
+        }
+
+        if isSpinning {
+            spinner.startAnimating()
+        } else {
+            spinner.stopAnimating()
+        }
+
+        statusIcon.isHidden = !isReady
+
+        if let buttonTitle {
+            var config = UIButton.Configuration.tinted()
+            config.title = buttonTitle
+            config.cornerStyle = .capsule
+            config.buttonSize = .small
+            actionButton.configuration = config
+            actionButton.isEnabled = buttonEnabled
+            actionButton.isHidden = false
+        } else {
+            actionButton.isHidden = true
+        }
+    }
+
+    @objc private func handleButtonTap() {
+        buttonAction?()
+    }
 }
