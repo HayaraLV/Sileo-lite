@@ -81,6 +81,13 @@ final class AppModel: ObservableObject {
                 await self?.refreshDiagnostics(verifyRemote: false)
             }
         }
+        if preferences.settings.effectiveAutoStartRemoteCall {
+            Task { @MainActor [weak self] in
+                guard let self, self.preferences.settings.effectiveAutoStartRemoteCall else { return }
+                AppLog.shared.log(.info, .runtime, "Auto-starting Runtime on launch")
+                _ = await self.ensureRuntimeReady()
+            }
+        }
     }
 
     // MARK: - Sources
@@ -338,6 +345,28 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Inspects a user-selected `.js` file entirely from local bytes using the
+    /// direct-JavaScript verification, static analysis and mocked sandbox
+    /// pipeline. The local source remains Unknown, so installation always
+    /// requires explicit confirmation.
+    @discardableResult
+    func inspectLocalJS(_ data: Data, filename: String) async -> Result<PackageInspection, Error> {
+        do {
+            let result = try await packageManager.inspectLocalJS(
+                data: data, filename: filename, snapshot: DeviceSnapshot.current(),
+                policy: preferences.installPolicy
+            )
+            inspections[result.package.id] = result
+            AppLog.shared.log(.info, .verification,
+                              "Inspected local .js: \(result.package.name) \(result.package.version)",
+                              detail: "trust \(result.trust.title); SHA-256 \(result.package.sha256.prefix(16))…")
+            return .success(result)
+        } catch {
+            AppLog.shared.log(.error, .verification, "Local .js inspection failed", detail: error.localizedDescription)
+            return .failure(error)
+        }
+    }
+
     /// Inspects a user-selected `.deb` entirely from local bytes. The package
     /// remains Unknown by design, so installation always needs a confirmation.
     @discardableResult
@@ -480,31 +509,52 @@ final class AppModel: ObservableObject {
     @discardableResult
     func installLocalDeb(_ data: Data, inspection: PackageInspection, confirmed: Bool,
                          allowSuspiciousOverride: Bool = false) async -> Bool {
-        guard inspection.package.sourceID == LocalDebPackage.sourceID else {
-            errorMessage = "This inspection does not belong to a local .deb import."
+        await installLocalImport(
+            data, inspection: inspection, expectedSourceID: LocalDebPackage.sourceID,
+            kind: "deb", confirmed: confirmed, allowSuspiciousOverride: allowSuspiciousOverride
+        )
+    }
+
+    /// Installs or replaces a direct JavaScript tweak from a local `.js` file
+    /// through the same verified transaction pipeline as repository tweaks.
+    @discardableResult
+    func installLocalJS(_ data: Data, inspection: PackageInspection, confirmed: Bool,
+                        allowSuspiciousOverride: Bool = false) async -> Bool {
+        await installLocalImport(
+            data, inspection: inspection, expectedSourceID: LocalJSPackage.sourceID,
+            kind: "js", confirmed: confirmed, allowSuspiciousOverride: allowSuspiciousOverride
+        )
+    }
+
+    private func installLocalImport(_ data: Data, inspection: PackageInspection,
+                                    expectedSourceID: UUID, kind: String,
+                                    confirmed: Bool, allowSuspiciousOverride: Bool) async -> Bool {
+        guard inspection.package.sourceID == expectedSourceID else {
+            errorMessage = "This inspection does not belong to a local .\(kind) import."
             return false
         }
         guard confirmed else {
-            errorMessage = "Local .deb installation requires explicit confirmation."
+            errorMessage = "Local .\(kind) installation requires explicit confirmation."
             return false
         }
         guard !isApplying else {
             errorMessage = "Another package transaction is already in progress."
             return false
         }
-        guard !data.isEmpty, data.count <= PackageManager.maximumArtifactBytes else {
+        let maximumBytes = kind == "js" ? PackageVerifier.maximumCyanideScriptBytes : PackageManager.maximumArtifactBytes
+        guard !data.isEmpty, data.count <= maximumBytes else {
             errorMessage = PackageManagerError.responseTooLarge.localizedDescription
             return false
         }
         guard await RepositoryManager.sha256(data) == inspection.package.sha256 else {
-            errorMessage = "The selected .deb changed after inspection. Import the file again."
+            errorMessage = "The selected .\(kind) changed after inspection. Import the file again."
             return false
         }
         let existing = installedPackage(for: inspection.package.packageID)
         let action = PackageAction(kind: existing == nil ? .install : .reinstall,
                                    package: inspection.package, fromVersion: existing?.version)
         AppLog.shared.log(.info, .package,
-                          "\(existing == nil ? "Importing" : "Replacing") local .deb: \(inspection.package.name) \(inspection.package.version)",
+                          "\(existing == nil ? "Importing" : "Replacing") local .\(kind): \(inspection.package.name) \(inspection.package.version)",
                           detail: "Local file only; SHA-256 \(inspection.package.sha256.prefix(16))…")
         let before = Dictionary(uniqueKeysWithValues: installed.map { ($0.packageID, $0.updatedAt) })
         let success = await apply(actions: [action],
@@ -542,6 +592,7 @@ final class AppModel: ObservableObject {
     private func transactionSources() -> [UUID: RepositorySource] {
         var map = Dictionary(uniqueKeysWithValues: sources.map { ($0.id, $0) })
         map[LocalDebPackage.sourceID] = LocalDebPackage.source
+        map[LocalJSPackage.sourceID] = LocalJSPackage.source
         return map
     }
 

@@ -140,7 +140,36 @@ actor PackageManager {
         return PackageInspection(package: inspection.package, verification: inspection.verification, security: security)
     }
 
+    /// Inspects a user-selected `.js` file entirely from local bytes using the
+    /// same direct-JavaScript verification and sandbox pipeline as repository
+    /// tweaks. The local source always reports Unknown trust.
+    func inspectLocalJS(data: Data, filename: String, snapshot: DeviceSnapshot, policy: InstallPolicy = InstallPolicy()) async throws -> PackageInspection {
+        guard !data.isEmpty else { throw ArchiveError.corrupt("empty .js file") }
+        guard data.count <= PackageVerifier.maximumCyanideScriptBytes else { throw PackageManagerError.responseTooLarge }
+        let package = try LocalJSPackage.makeRecord(from: data, filename: filename)
+        let inspection = try await inspectDownloaded(
+            package, data: data, sources: [LocalJSPackage.sourceID: LocalJSPackage.source],
+            snapshot: snapshot, policy: policy
+        )
+        var security = inspection.security
+        if inspection.trust == .unknown {
+            security.trustRationale = "Imported from a local .js file. SHA-256, UTF-8, static analysis and mocked sandbox checks passed, but there is no repository signature, so the developer's identity is not verified."
+        }
+        return PackageInspection(package: inspection.package, verification: inspection.verification, security: security)
+    }
+
     private func download(_ package: PackageRecord, expectedSize: Int64) async throws -> Data {
+        if let inline = package.inlineScript {
+            guard !inline.isEmpty else { throw PackageManagerError.invalidDownloadURL(package.downloadURL) }
+            let data = Data(inline.utf8)
+            guard data.count <= PackageVerifier.maximumCyanideScriptBytes else { throw PackageManagerError.responseTooLarge }
+            if expectedSize > 0, Int64(data.count) != expectedSize {
+                throw PackageManagerError.sizeMismatch(expected: expectedSize, actual: data.count)
+            }
+            AppLog.shared.log(.debug, .package, "Using inline JavaScript from the JSON index for \(package.name)",
+                              detail: "\(data.count) bytes")
+            return data
+        }
         guard let url = URL(string: package.downloadURL), let scheme = url.scheme?.lowercased(), let host = url.host else {
             throw PackageManagerError.invalidDownloadURL(package.downloadURL)
         }
@@ -148,10 +177,13 @@ actor PackageManager {
         guard scheme == "https" || (scheme == "http" && local) else {
             throw PackageManagerError.insecureDownload(package.downloadURL)
         }
-        if expectedSize > Int64(Self.maximumArtifactBytes) { throw PackageManagerError.responseTooLarge }
+        let isDirectJavaScript = package.isDirectJavaScript
+        let maximumBytes = isDirectJavaScript ? PackageVerifier.maximumCyanideScriptBytes : Self.maximumArtifactBytes
+        if expectedSize > Int64(maximumBytes) { throw PackageManagerError.responseTooLarge }
         try AppPaths.ensureDirectories()
-        let cached = AppPaths.downloadCache.appendingPathComponent("\(package.sha256).deb")
-        if let data = try? Data(contentsOf: cached), await RepositoryManager.sha256(data) == package.sha256 {
+        let cached = AppPaths.downloadCache.appendingPathComponent(isDirectJavaScript ? "\(RepositoryManager.sha256Hex(package.downloadURL)).js" : "\(package.sha256).deb")
+        if !isDirectJavaScript, !package.sha256.isEmpty,
+           let data = try? Data(contentsOf: cached), await RepositoryManager.sha256(data) == package.sha256 {
             AppLog.shared.log(.debug, .package, "Using verified download cache for \(package.name)")
             return data
         }
@@ -164,12 +196,18 @@ actor PackageManager {
         if let finalScheme = response.url?.scheme?.lowercased(), finalScheme != "https" {
             guard finalScheme == "http", local else { throw PackageManagerError.insecureDownload(response.url?.absoluteString ?? "") }
         }
-        guard data.count <= Self.maximumArtifactBytes else { throw PackageManagerError.responseTooLarge }
+        if let expected = http.expectedContentLength as Int64?, expected > Int64(maximumBytes) {
+            throw PackageManagerError.responseTooLarge
+        }
+        guard data.count <= maximumBytes else { throw PackageManagerError.responseTooLarge }
         if expectedSize > 0, Int64(data.count) != expectedSize {
             throw PackageManagerError.sizeMismatch(expected: expectedSize, actual: data.count)
         }
-        try AppPaths.writeProtected(data, to: cached)
-        AppLog.shared.log(.debug, .package, "Downloaded \(package.name) \(package.version)", detail: "\(data.count) bytes")
+        if !isDirectJavaScript && !package.sha256.isEmpty {
+            try AppPaths.writeProtected(data, to: cached)
+        }
+        AppLog.shared.log(.debug, .package, "Downloaded \(package.name) \(package.version)",
+                          detail: "\(data.count) bytes\(isDirectJavaScript ? " (direct JavaScript)" : "")")
         return data
     }
 
@@ -335,11 +373,11 @@ actor PackageManager {
         AppLog.shared.log(.info, .transaction, "Preparing transaction", detail: "\(plan.removals.count) removal(s), \(plan.installs.count) install/update(s)")
         do {
             for action in plan.installs {
-                let isLocalImport = action.package.sourceID == LocalDebPackage.sourceID
+                let isLocalImport = LocalImportSource.isLocal(action.package.sourceID)
                 let data: Data
                 if isLocalImport {
                     guard let supplied = localArtifacts[action.package.packageID] else {
-                        throw PackageManagerError.verificationFailed("Local .deb bytes are missing for \(action.package.name)")
+                        throw PackageManagerError.verificationFailed("Local file bytes are missing for \(action.package.name)")
                     }
                     guard !supplied.isEmpty, supplied.count <= Self.maximumArtifactBytes else {
                         throw PackageManagerError.responseTooLarge
@@ -476,7 +514,7 @@ actor PackageManager {
             if isLocalImport {
                 guard confirmedLocalImport else {
                     throw PackageManagerError.policyBlocked(package: inspection.package.name, trust: .unknown,
-                                                             reason: "local .deb imports require explicit confirmation")
+                                                             reason: "local imports require explicit confirmation")
                 }
                 return
             }

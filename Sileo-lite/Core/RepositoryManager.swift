@@ -38,6 +38,8 @@ actor RepositoryManager {
     static let maximumCompressedIndexBytes = 32 * 1024 * 1024
     static let maximumExpandedIndexBytes = 128 * 1024 * 1024
     static let maximumPackagesPerSource = 30_000
+    static let maximumCyanideRepoBytes = 512 * 1024
+    static let maximumCyanideTweaksPerSource = 256
     private let session: URLSession
     private let decoder = JSONDecoder()
     private let encoder = JSONEncoder()
@@ -124,13 +126,18 @@ actor RepositoryManager {
                 source.lastSignatureVerified = false
             }
             let parsed = try DebianIndexParser.parseJSONIndex(raw, source: source)
+            if parsed.isTweakFeed {
+                guard raw.count <= Self.maximumCyanideRepoBytes else { throw RepositoryError.responseTooLarge }
+                guard parsed.records.count <= Self.maximumCyanideTweaksPerSource else { throw RepositoryError.responseTooLarge }
+            }
             guard parsed.records.count <= Self.maximumPackagesPerSource else { throw RepositoryError.responseTooLarge }
             if let name = parsed.name?.trimmed.nonEmpty, !name.isEmpty { source.name = name }
             source = applyPin(source, digest: Self.sha256(raw), verified: verified)
             source.lastRefresh = Date(); if !source.indexChangedSincePin { source.lastError = nil }; source.packageCount = parsed.records.count
             try saveCache(sourceID: source.id, packages: parsed.records)
+            let format = parsed.isTweakFeed ? "Cyanide tweaks" : "packages"
             AppLog.shared.log(.success, .repository, "Index refreshed: \(source.displayName)",
-                              detail: "\(parsed.records.count) packages, \(verified ? "Ed25519 signature verified" : "unsigned/pinned")")
+                              detail: "\(parsed.records.count) \(format), \(verified ? "Ed25519 signature verified" : "unsigned/pinned")")
             return RepositoryFetchResult(source: source, packages: parsed.records)
         }
 

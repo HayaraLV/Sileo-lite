@@ -35,7 +35,7 @@ MyTweak/
 Пример установки и запуска:
 
 1. Соберите `.deb` (раздел 6).
-2. Установите его из встроенного источника **Sileo-lite Library** или через **Settings → Sileo-lite → Import Local .deb…**.
+2. Установите его из встроенного источника **Sileo-lite Library** или через **Import Local .deb** (кнопка есть и в **Packages**, и в **Settings → Sileo-lite**).
 3. Откройте меню по аватару на Featured → **Runtime** → **Verify / Start Runtime**, подтвердите запуск. Секция Runtime в меню профиля больше не содержит список твиков.
 4. Откройте установленный твик во вкладке **Packages** и включите switch в карточке пакета; one-shot запускается кнопкой **Run** там же.
 5. Параметры меняйте кнопкой **Change** в карточке пакета.
@@ -120,6 +120,76 @@ python3 Tools/build_sileolite_deb.py DemoTweaks/Sources/Snow \
 `image` добавлен в v1.0.0. Пользователь нажимает на строку поля и выбирает PNG в Files; приложение проверяет сигнатуру PNG, уменьшает изображение и вписывает его с сохранением пропорций в прозрачный квадрат 512×512 в `Application Support/SileoLite/images/`, а в config сохраняет относительный путь. Поле `defaultValue` может быть пустым. Если значение уже задано, нажатие на строку открывает меню замены PNG или сброса на встроенный вариант. Это позволяет твику получить собственное изображение без изменения app bundle; отображаемый размер должен задаваться собственным `slider`-параметром твика, а не пикселями файла. Для `Icon Shapes` в режиме `custom` альфа-канал PNG используется как маска: прозрачный фон обязателен.
 
 Цвета, intensities, sizes и т.п. должны быть обычными `config`-полями, а не захардкоженными значениями. `Change` работает для всех будущих твиков одинаково.
+
+### Cyanide-совместимые `.deb` и JS-твики
+
+Sileo-lite также принимает обычные `.deb` без `SileoLite/manifest.json` и Cyanide-совместимые JSON-источники с прямыми `.js`-скриптами. Формат `.deb` пока остаётся основным; переход собственного формата Sileo-lite на `.ldeb` запланирован отдельно в [`ROADMAP.md`](ROADMAP.md).
+
+**Обычный `.deb`:**
+
+- `control` должен содержать `Package` и `Version`; `Name`, `Author`, `Description` берутся из `control`, если есть.
+- Если `SileoLite/manifest.json` отсутствует, runtime выводится из payload: первый UTF-8 `.js`-файл до 2 MiB считается JavaScript-твиком, иначе пакет устанавливается как app-local resources.
+- `SileoLite/manifest.json` (если присутствует) по-прежнему имеет приоритет и проверяется строго.
+- Локальный импорт через **Import Local .deb** поддерживает и manifest-пакеты, и обычные `.deb`.
+
+**Cyanide JSON-источник** (URL заканчивается на `.json`):
+
+```json
+{
+  "repoName": "Example Repo",
+  "author": "Developer",
+  "tweaks": [
+    {
+      "id": "com.example.myjs",
+      "name": "My JS Tweak",
+      "description": "Direct JavaScript tweak",
+      "version": "1.0.0",
+      "scriptURL": "https://example.com/tweaks/myjs.js"
+    }
+  ]
+}
+```
+
+- Обязательные поля tweak: `id`, `name`, HTTPS `scriptURL`; `version` по умолчанию `0.0.0`, `author` наследуется от репозитория.
+- Ограничения как в Cyanide: JSON до 512 KiB, до 256 tweak-записей на источник, `.js` до 512 KiB. Некорректные записи пропускаются.
+- `scriptURL` скачивается как исходник твика (`SileoLite/main.js` внутри контейнера приложения); SHA-256 вычисляется при загрузке, потому что Cyanide-фид не содержит контрольной суммы скрипта. Это отмечается предупреждением в отчёте проверки.
+- `@param`-комментарии в JS разбираются в поля конфигурации:
+
+```js
+// @param: switch | enabled | Enabled | true
+// @param: text | label | Label | Hello
+// @param: color | tint | Tint | #FFAA00
+// @param: slider | amount | Amount | 2 | 0-5
+// @param: number | count | Count | 3
+```
+
+Формат строки: `@param: <switch|text|color|slider|number> | <jsVariable> | <Label> | <default> [| <min>-<max>]`. Значения компилируются в `var <jsVariable> = ...;` перед скриптом. Поскольку это эвристика по комментариям, а не manifest-схема, такие поля **явно помечаются WARNING** в экране **Configure** (и в отчёте проверки). Перед изменением параметров просмотрите скрипт. До 64 полей, невалидные имена/дубли игнорируются.
+
+**JSON с встроенным скриптом (`packages[].script` + `prefs[]`)** (например, источник Lober26):
+
+```json
+{
+  "name": "Example Community Source",
+  "packages": [
+    {
+      "id": "com.example.inline",
+      "name": "Inline Tweak",
+      "version": "1.0.0",
+      "author": "Developer",
+      "description": "Inline JavaScript with declarative prefs",
+      "script": "const on = pref('enabled') ?? false; log(on);",
+      "prefs": [
+        { "kind": "switch", "key": "enabled", "title": "Enabled", "default": 1 },
+        { "kind": "slider", "key": "size", "title": "Size", "default": 100, "min": 70, "max": 130, "step": 5 }
+      ]
+    }
+  ]
+}
+```
+
+- `script` хранится прямо в JSON (не скачивается по сети) и проходит те же лимиты 512 KiB, анализ и sandbox, что и прямой `.js`.
+- `prefs[]` преобразуется в поля **Configure**: поддерживаются `switch`, `slider`, `number`, `text`, `color`; `note`/`label`/`header`/`section` пропускаются. `min`, `max`, `step`, `default` учитываются. Такие поля тоже явно помечаются **WARNING** (метаданные из JSON, а не из `SileoLite/manifest.json`).
+- В скрипте доступна функция `pref(key)`: она возвращает значение с типом поля (`switch` → boolean, `slider`/`number` → number, `text`/`color` → string). Поддерживаются современные `??` и `?.` (анализатор нормализует их для встроенного Esprima 4, не изменяя исполняемый скрипт).
 
 ## 4. JavaScript-рантайм
 
@@ -339,7 +409,7 @@ python3 Tools/build_sileolite_deb.py MyTweak MyTweak-1.0.0.deb \
 ### 6.2 Установка
 
 - **Встроенный источник:** `Sileo-lite Library` уже добавлен в приложение и указывает на `https://hayaralv.github.io/Sileo-lite/repo/`. Он обновляется при старте. Пакеты устанавливаются обычным UI Sileo/lite после app install — `.deb` не входят в IPA. Вкладка **Packages** и категории репозитория показывают каталог и установленные пакеты; один и тот же пакет не дублируется. Поведение Install/Update/Replace и Update All зависит от **Settings → Sileo-lite → Tweak Activation**: режим `Sileo install queue` (по умолчанию) отправляет действие в оригинальный queue-попап с Confirm, режим `Package card switches` применяет его сразу и включает твики вручную. Pending-действия других типов сохраняются в обоих режимах.
-- **Локальный файл:** **Settings → Sileo-lite → Import Local .deb…** или AirDrop/Share. Файл проходит SHA-256, manifest, анализ и mock-песочницу.
+- **Локальный файл:** **Import Local .deb** в **Packages** или **Settings → Sileo-lite**, либо AirDrop/Share. Файл проходит SHA-256, manifest (или синтез для обычного `.deb`), анализ и mock-песочницу.
 - **Локальный файл при активной очереди:** Install/Replace остаётся доступным, если пакет не `Blocked` и не идёт другая транзакция. После успешной установки AppModel убирает из очереди только действия для изменившихся пакетов; остальные пункты остаются. Поэтому локальный импорт больше не требует предварительно чистить очередь.
 - **Репозиторий — единственный путь поставки визуалов.** Старые one-shot Open Settings/Open Safari, test fixtures Lumen/Aurora и демо Icon Bounce/Cylinder удалены из публикации и исходников. Установленные ранее пакеты с этими известными ID автоматически удаляются при bootstrap, а queue-действия для исчезнувших пакетов отбрасываются.
 

@@ -192,9 +192,9 @@ final class PackageListManager {
     func packageList(identifier: String = "", search: String? = nil, sortPackages sort: Bool = false, repoContext: Repo? = nil, lookupTable: [String: [Package]]? = nil, packagePrepend: [Package]? = nil) -> [Package] {
         var list = allPackagesArray
         let id = identifier.trimmingCharacters(in: .whitespaces)
-        if id == "--installed" { list = Array(installedPackages.values) }
+        if id.isEmpty || id == "--installed" { list = Array(installedPackages.values) }
+        else if id == "--all" { list = allPackagesArray }
         else if id == "--contextInstalled" { list = list.filter { $0.status == .installed && (repoContext == nil || $0.recordSourceID == repoContext?.compatSourceID) } }
-        else if id == "--wishlist" { list = list.filter { WishListManager.shared.isPackageInWishList($0.packageID) } }
         else if id == "--allCategories" { if repoContext == nil { list = list.filter { $0.status != .installed } } }
         else if id.hasPrefix("category:") {
             let cat = String(id.dropFirst("category:".count))

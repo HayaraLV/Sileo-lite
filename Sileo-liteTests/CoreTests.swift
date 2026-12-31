@@ -7,10 +7,13 @@ final class VersionAndDependencyTests: XCTestCase {
         let legacy = #"{"accent":"azure","allowUnknownSources":false,"allowSuspiciousPackages":false,"runRuntimeSimulation":true,"refreshSourcesOnLaunch":true}"#.data(using: .utf8)!
         let decoded = try JSONDecoder().decode(AppSettings.self, from: legacy)
         XCTAssertEqual(decoded.effectiveTweakActivationPolicy, .queue)
+        XCTAssertTrue(decoded.effectiveAutoStartRemoteCall)
         var settings = decoded
         settings.tweakActivationPolicy = .switchControl
+        settings.autoStartRemoteCall = false
         let roundTripped = try JSONDecoder().decode(AppSettings.self, from: JSONEncoder().encode(settings))
         XCTAssertEqual(roundTripped.effectiveTweakActivationPolicy, .switchControl)
+        XCTAssertFalse(roundTripped.effectiveAutoStartRemoteCall)
     }
 
     func testDebianVersionOrdering() {
@@ -180,6 +183,31 @@ final class SecurityAnalyzerTests: XCTestCase {
         XCTAssertTrue(report.requiredPermissions.contains("remote-call"))
         XCTAssertEqual(report.potentialRespring, .recommended)
         XCTAssertEqual(report.kernelRisk, .low)
+    }
+
+    func testModernNullishAndOptionalChainingAreParsedForAnalysis() {
+        let script = """
+        var maybe = null;
+        var value = maybe ?? 3;
+        var obj = { nested: { n: 4 } };
+        var n = (obj?.nested)?.n ?? 0;
+        log(value + n);
+        """
+        let report = SecurityAnalyzer.analyze(script: script, manifest: FixtureSpec().manifest, snapshot: fixtureSnapshot())
+        XCTAssertEqual(report.staticStatus, "Complete", "\(report.findings)")
+        XCTAssertFalse(report.findings.contains { $0.ruleID == "js.parse" })
+        XCTAssertFalse(report.findings.contains { $0.severity >= .high }, "\(report.findings)")
+    }
+
+    func testPrefFunctionReturnsTypedConfigValuesInSandbox() async {
+        let script = """
+        log(String(pref('enabled')) + ':' + String(pref('label')));
+        """
+        let result = await TweakSandbox.simulate(script: script, manifest: FixtureSpec().manifest,
+                                                 configuration: ["enabled": "true", "label": "Moon"])
+        XCTAssertEqual(result.status, "completed", "\(result.errors)")
+        XCTAssertTrue(result.logs.contains("true:Moon"), "logs=\(result.logs)")
+        XCTAssertGreaterThan(result.apiCalls["pref.read"] ?? 0, 0)
     }
 
     func testEvalAndDynamicCodeBlocked() {

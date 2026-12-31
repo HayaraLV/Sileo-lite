@@ -425,17 +425,6 @@ class NativePackageViewController: SileoViewController, PackageActions {
             sharePopup.addAction(ignoreUpdates)
         }
         
-        let wishListText = WishListManager.shared.isPackageInWishList(package.package) ?
-            String(localizationKey: "Package_Wishlist_Remove") : String(localizationKey: "Package_Wishlist_Add")
-        let wishlist = UIAlertAction(title: wishListText, style: .default) { [weak package] _ in
-            guard let package = package else { return }
-            if WishListManager.shared.isPackageInWishList(package.package) {
-                WishListManager.shared.removePackageFromWishList(package.package)
-            } else {
-                _ = WishListManager.shared.addPackageToWishList(package.package)
-            }
-        }
-        sharePopup.addAction(wishlist)
         
         let cancelAction = UIAlertAction(title: String(localizationKey: "Cancel"), style: .cancel, handler: nil)
         sharePopup.addAction(cancelAction)

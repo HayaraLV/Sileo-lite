@@ -38,12 +38,104 @@ enum JavaScriptParser {
               context.exception == nil else {
             throw JavaScriptParseError.syntax(syntaxMessage ?? "Parser initialization failed")
         }
-        guard let string = context.objectForKeyedSubscript("__slParse").call(withArguments: [source]).toString(),
-              let data = string.data(using: .utf8),
-              let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw JavaScriptParseError.syntax(syntaxMessage ?? "Parser returned no AST")
+        func parseOnce(_ text: String) -> (ast: [String: Any]?, message: String?) {
+            context.exception = nil
+            syntaxMessage = nil
+            let result = context.objectForKeyedSubscript("__slParse").call(withArguments: [text])
+            if let exception = context.exception {
+                return (nil, exception.toString() ?? "Unknown parse failure")
+            }
+            guard let string = result?.toString(),
+                  let data = string.data(using: .utf8),
+                  let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                return (nil, syntaxMessage ?? "Parser returned no AST")
+            }
+            return (object, nil)
         }
-        return ParseResult(ast: object)
+        let first = parseOnce(source)
+        if let ast = first.ast { return ParseResult(ast: ast) }
+        // Esprima 4 predates ES2020 nullish coalescing/optional chaining.
+        // Retry with same-length placeholders so line/range positions remain
+        // aligned with the original source for instrumentation and reporting.
+        let normalized = normalizeModernOperators(source)
+        if normalized != source {
+            let second = parseOnce(normalized)
+            if let ast = second.ast { return ParseResult(ast: ast) }
+            // Regex literals can confuse the light quote/comment scanner, so
+            // try an unconditional same-length normalization as a fallback.
+            let naive = normalizeModernOperators(source, respectLiterals: false)
+            if naive != normalized {
+                let third = parseOnce(naive)
+                if let ast = third.ast { return ParseResult(ast: ast) }
+            }
+            throw JavaScriptParseError.syntax(second.message ?? "Parser returned no AST")
+        }
+        throw JavaScriptParseError.syntax(first.message ?? "Parser returned no AST")
+    }
+
+    /// Replaces ES2020 `??`, `??=`, and optional chaining with same-length
+    /// equivalents outside string literals and comments. This is used only
+    /// for AST analysis of otherwise valid modern JavaScript; the original
+    /// source is still what JavaScriptCore executes.
+    private static func normalizeModernOperators(_ source: String, respectLiterals: Bool = true) -> String {
+        let chars = Array(source)
+        var output = ""
+        output.reserveCapacity(chars.count)
+        var i = 0
+        var quote: Character?
+        var inLineComment = false
+        var inBlockComment = false
+        while i < chars.count {
+            let c = chars[i]
+            if respectLiterals {
+                if inLineComment {
+                    output.append(c)
+                    if c == "\n" { inLineComment = false }
+                    i += 1
+                    continue
+                }
+                if inBlockComment {
+                    output.append(c)
+                    if c == "*" && i + 1 < chars.count && chars[i + 1] == "/" {
+                        output.append("/"); i += 2; inBlockComment = false; continue
+                    }
+                    i += 1
+                    continue
+                }
+                if let q = quote {
+                    output.append(c)
+                    if c == "\\" && i + 1 < chars.count {
+                        output.append(chars[i + 1]); i += 2; continue
+                    }
+                    if c == q { quote = nil }
+                    i += 1
+                    continue
+                }
+                if c == "/" && i + 1 < chars.count {
+                    if chars[i + 1] == "/" { output.append("//"); i += 2; inLineComment = true; continue }
+                    if chars[i + 1] == "*" { output.append("/*"); i += 2; inBlockComment = true; continue }
+                }
+                if c == "'" || c == "\"" || c == "`" {
+                    quote = c; output.append(c); i += 1; continue
+                }
+            }
+            if c == "?" && i + 1 < chars.count && chars[i + 1] == "?" {
+                if i + 2 < chars.count && chars[i + 2] == "=" {
+                    output.append("||="); i += 3; continue
+                }
+                output.append("||"); i += 2; continue
+            }
+            if c == "?" && i + 1 < chars.count && chars[i + 1] == "." {
+                let after = i + 2 < chars.count ? chars[i + 2] : " "
+                if after == "[" || after == "(" {
+                    output.append("  "); output.append(after); i += 3; continue
+                }
+                output.append(" ."); i += 2; continue
+            }
+            output.append(c)
+            i += 1
+        }
+        return output
     }
 }
 
@@ -51,7 +143,7 @@ enum JavaScriptParser {
 /// risk assessments, not proof of malicious intent or a kernel-panic oracle.
 enum SecurityAnalyzer {
     static let knownRuntimeAPIs: Set<String> = [
-        "log", "r_pref_str", "r_pref_num", "r_pref_bool", "r_class", "r_sel", "r_responds",
+        "log", "pref", "r_pref_str", "r_pref_num", "r_pref_bool", "r_class", "r_sel", "r_responds",
         "r_msg2", "r_msg2_main", "r_nsstr", "dz_zero_system_file_page",
         "on_cleanup",
         "sileo_gravity_apply", "sileo_gravity_stop",
@@ -362,7 +454,7 @@ enum SecurityAnalyzer {
                             permissions.insert("island-glow")
                             if highestKernelRisk == .none { highestKernelRisk = .low }
                             possibleRespring = moreRestrictive(possibleRespring, .recommended)
-                        } else if name.hasPrefix("r_pref_") {
+                        } else if name == "pref" || name.hasPrefix("r_pref_") {
                             permissions.insert("configuration")
                         } else if name == "setInterval" {
                             intervalCount += 1; permissions.insert("background-timers")

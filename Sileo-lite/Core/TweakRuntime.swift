@@ -124,6 +124,14 @@ final class TweakRuntimeManager: ObservableObject {
         #if targetEnvironment(simulator)
         states[packageID] = .stopped
         #else
+        // After a relaunch no engine exists for a previously enabled tweak.
+        // Marking it stopped must not block on a RemoteCall reconnect: the
+        // package's persisted enabled flag still has to be cleared so the
+        // switch can turn off without enabling the tweak again first.
+        guard let engine = engines.removeValue(forKey: packageID) else {
+            states[packageID] = .stopped
+            return
+        }
         // Cleanup handlers call native bridges. After a background cycle the
         // first foreground reconnect can fail; stopping then used to release
         // the JS engine while leaving e.g. the Sileo Orbit window animating in
@@ -144,10 +152,6 @@ final class TweakRuntimeManager: ObservableObject {
                 guard attempt < 5 else { break }
                 try? await Task.sleep(for: .milliseconds(400))
             }
-        }
-        guard let engine = engines.removeValue(forKey: packageID) else {
-            states[packageID] = .stopped
-            return
         }
         await stopEngine(engine, packageID: packageID)
         AppLog.shared.log(.info, .runtime, "Tweak stopped\(name.map { ": \($0)" } ?? "")")
@@ -185,7 +189,8 @@ final class TweakRuntimeManager: ObservableObject {
         engine.setLogHandler { message in
             AppLog.shared.log(.info, .runtime, "[\(package.name)] \(message)")
         }
-        let compiled = JSTweakParams.compile(script: script, values: package.configuration)
+        let compiled = JSTweakParams.compile(script: script, values: package.configuration,
+                                             fields: package.manifest.config)
         let succeeded: Bool = await withCheckedContinuation { continuation in
             engine.run(script: compiled.code, name: package.name, values: compiled.values) { ok in
                 continuation.resume(returning: ok)

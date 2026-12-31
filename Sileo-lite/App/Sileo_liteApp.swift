@@ -234,7 +234,8 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
             }
         }
         #endif
-        if let url = launchOptions?[.url] as? URL, url.pathExtension.lowercased() == "deb" {
+        if let url = launchOptions?[.url] as? URL,
+           ["deb", "js"].contains(url.pathExtension.lowercased()) {
             scheduleLocalDebReview(url)
         }
         return true
@@ -242,7 +243,7 @@ final class SileoLiteAppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, open url: URL,
                      options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        guard url.pathExtension.lowercased() == "deb" else { return false }
+        guard ["deb", "js"].contains(url.pathExtension.lowercased()) else { return false }
         guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return false }
         scheduleLocalDebReview(url)
         return true

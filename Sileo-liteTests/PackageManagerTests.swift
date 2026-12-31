@@ -343,12 +343,17 @@ final class PackageManagerTests: XCTestCase {
         XCTAssertNotNil(riskyOutcome.installed[risky.id])
     }
 
-    func testLocalDebWithoutSileoLiteManifestIsRejected() async throws {
+    func testLocalOrdinaryDebWithoutSileoLiteManifestIsAccepted() async throws {
         let controlTar = try FixtureArchive.tar([
-            .init(path: "control", data: Data("Package: com.sileolite.fixture.notmanifest\nVersion: 1.0.0\nArchitecture: iphoneos-arm64\n".utf8))
+            .init(path: "control", data: Data("Package: com.sileolite.fixture.ordinary\nVersion: 1.0.0\nArchitecture: iphoneos-arm64\nName: Ordinary Tweak\nDescription: Ordinary deb fixture\n".utf8))
         ])
+        let script = """
+        // @param: switch | enabled | Enabled | true
+        // @param: slider | strength | Strength | 1.5 | 0-3
+        log('ordinary deb');
+        """
         let dataTar = try FixtureArchive.tar([
-            .init(path: "SileoLite/main.js", data: Data("log('not a sileo-lite package');".utf8))
+            .init(path: "Library/Application Support/Ordinary/main.js", data: Data(script.utf8))
         ])
         let deb = FixtureArchive.ar([
             ("debian-binary", Data("2.0\n".utf8)),
@@ -356,14 +361,171 @@ final class PackageManagerTests: XCTestCase {
             ("data.tar", dataTar)
         ])
         let manager = PackageManager(session: mockSession())
-        do {
-            _ = try await manager.inspectLocalDeb(data: deb, snapshot: fixtureSnapshot())
-            XCTFail("A .deb without SileoLite/manifest.json must not be installable")
-        } catch {
-            XCTAssertTrue(error.localizedDescription.contains("manifest"), "Unexpected error: \(error)")
+        let inspection = try await manager.inspectLocalDeb(data: deb, snapshot: fixtureSnapshot())
+        XCTAssertEqual(inspection.package.packageID, "com.sileolite.fixture.ordinary")
+        XCTAssertEqual(inspection.package.name, "Ordinary Tweak")
+        XCTAssertEqual(inspection.package.runtimeHint, "javascript")
+        XCTAssertEqual(inspection.verification.manifest?.runtime, .javascript)
+        XCTAssertEqual(inspection.verification.manifest?.entryPoint, "Library/Application Support/Ordinary/main.js")
+        XCTAssertEqual(inspection.verification.manifest?.config.map(\.key), ["enabled", "strength"])
+        XCTAssertTrue(inspection.verification.manifest?.config.allSatisfy { ($0.warning ?? "").contains("WARNING") } == true)
+        XCTAssertTrue(inspection.verification.checks.contains { $0.id == "manifest" && $0.status == .warning })
+
+        let outcome = try await manager.execute(
+            actions: [PackageAction(kind: .install, package: inspection.package)],
+            sources: [LocalDebPackage.sourceID: LocalDebPackage.source],
+            catalog: [], snapshot: fixtureSnapshot(), policy: InstallPolicy(),
+            localArtifacts: [inspection.package.packageID: deb], confirmedLocalImport: true
+        )
+        XCTAssertEqual(outcome.installed[inspection.package.packageID]?.manifest.config.count, 2)
+    }
+
+    func testCyanideTweakFeedParsesDirectJavaScriptAndInstallsWithParamWarnings() async throws {
+        let script = """
+        // @param: switch | enabled | Enabled | true
+        // @param: text | label | Label | Aurora
+        // @param: color | tint | Tint | #FFAA00
+        // @param: slider | amount | Amount | 2 | 0-5
+        // @param: number | count | Count | 3
+        // @param: switch | badName! | Ignored | true
+        log("direct js");
+        """
+        let feed: [String: Any] = [
+            "repoName": "Cyanide Fixture Repo",
+            "author": "Fixture Author",
+            "tweaks": [[
+                "id": "com.sileolite.fixture.cyanide",
+                "name": "Cyanide Fixture Tweak",
+                "description": "Direct JavaScript tweak",
+                "version": "1.2.3",
+                "scriptURL": "https://fixture.example/tweaks/cyanide.js"
+            ]]
+        ]
+        let feedData = try JSONSerialization.data(withJSONObject: feed, options: [.sortedKeys])
+        MockURLProtocol.install { request in
+            guard let url = request.url else { throw FixtureError.invalidResponse }
+            switch url.path {
+            case "/repo/stable.json": return (httpResponse(url), feedData)
+            case "/tweaks/cyanide.js": return (httpResponse(url), Data(script.utf8))
+            default: return (httpResponse(url, status: 404), Data())
+            }
         }
-        let installed = await manager.installedSnapshot()
-        XCTAssertTrue(installed.isEmpty)
+        let repoManager = RepositoryManager(session: mockSession())
+        let refreshed = try await repoManager.refresh(
+            RepositorySource(url: "https://fixture.example/repo/stable.json", indexKind: .sileoLiteJSON)
+        )
+        XCTAssertEqual(refreshed.source.name, "Cyanide Fixture Repo")
+        let record = try XCTUnwrap(refreshed.packages.first)
+        XCTAssertEqual(record.packageID, "com.sileolite.fixture.cyanide")
+        XCTAssertEqual(record.author, "Fixture Author")
+        XCTAssertEqual(record.runtimeHint, "javascript")
+        XCTAssertTrue(record.isDirectJavaScript)
+        XCTAssertEqual(record.downloadURL, "https://fixture.example/tweaks/cyanide.js")
+
+        let manager = PackageManager(session: mockSession())
+        let sources = [refreshed.source.id: refreshed.source]
+        let inspection = try await manager.inspect(record, sources: sources, snapshot: fixtureSnapshot())
+        XCTAssertEqual(inspection.verification.checks.first { $0.id == "sha256" }?.status, .warning)
+        XCTAssertEqual(inspection.verification.manifest?.runtime, .javascript)
+        XCTAssertEqual(inspection.verification.manifest?.entryPoint, "SileoLite/main.js")
+        let fields = try XCTUnwrap(inspection.verification.manifest?.config)
+        XCTAssertEqual(fields.map(\.key), ["enabled", "label", "tint", "amount", "count"])
+        XCTAssertTrue(fields.allSatisfy { ($0.warning ?? "").contains("WARNING") })
+        XCTAssertEqual(fields.first { $0.key == "enabled" }?.type, .toggle)
+        XCTAssertEqual(fields.first { $0.key == "tint" }?.defaultValue, "#FFAA00")
+        XCTAssertEqual(fields.first { $0.key == "amount" }?.maximum, 5)
+        XCTAssertEqual(inspection.trust, .trusted)
+
+        let outcome = try await manager.execute(
+            actions: [PackageAction(kind: .install, package: record)],
+            sources: sources, catalog: refreshed.packages, snapshot: fixtureSnapshot(), policy: InstallPolicy()
+        )
+        let installed = try XCTUnwrap(outcome.installed[record.packageID])
+        XCTAssertEqual(installed.configuration["label"], "Aurora")
+        XCTAssertEqual(installed.manifest.config.count, 5)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: AppPaths.packageDirectory(for: record.packageID).appendingPathComponent("contents/SileoLite/main.js").path))
+        let updated = try await manager.setConfiguration(["enabled": "false", "count": "9"], packageID: record.packageID)
+        XCTAssertEqual(updated.first { $0.packageID == record.packageID }?.configuration["count"], "9")
+        XCTAssertTrue(updated.first { $0.packageID == record.packageID }?.manifest.config.allSatisfy { ($0.warning ?? "").contains("WARNING") } == true)
+    }
+
+    func testLocalJavaScriptImportUsesDirectJavaScriptPipelineAndRequiresConfirmation() async throws {
+        let script = """
+        // @param: switch | enabled | Enabled | true
+        // @param: text | label | Label | Aurora
+        log("local js");
+        """
+        let data = Data(script.utf8)
+        let manager = PackageManager(session: mockSession())
+        let inspection = try await manager.inspectLocalJS(data: data, filename: "My Local Tweak.js", snapshot: fixtureSnapshot())
+        XCTAssertEqual(inspection.package.sourceID, LocalJSPackage.sourceID)
+        XCTAssertEqual(inspection.package.sourceName, "Local .js")
+        XCTAssertEqual(inspection.package.packageID, "com.sileolite.local.my-local-tweak")
+        XCTAssertEqual(inspection.package.runtimeHint, "javascript")
+        XCTAssertTrue(inspection.package.isDirectJavaScript)
+        XCTAssertEqual(inspection.trust, .unknown)
+        XCTAssertEqual(inspection.verification.manifest?.entryPoint, "SileoLite/main.js")
+        XCTAssertEqual(inspection.verification.manifest?.config.map(\.key), ["enabled", "label"])
+        XCTAssertTrue(inspection.verification.manifest?.config.allSatisfy { ($0.warning ?? "").contains("WARNING") } == true)
+        XCTAssertTrue(inspection.verification.checks.contains { $0.id == "source" && $0.detail.contains("local .js") })
+        XCTAssertTrue(inspection.verification.checks.contains { $0.id == "sha256" && $0.status == .warning })
+
+        let action = PackageAction(kind: .install, package: inspection.package)
+        let sources = [LocalJSPackage.sourceID: LocalJSPackage.source]
+        do {
+            _ = try await manager.execute(
+                actions: [action], sources: sources, catalog: [], snapshot: fixtureSnapshot(),
+                policy: InstallPolicy(), localArtifacts: [inspection.package.packageID: data],
+                confirmedLocalImport: false
+            )
+            XCTFail("A local .js file must require explicit confirmation")
+        } catch {
+            XCTAssertTrue(error.localizedDescription.contains("confirmation"), "Unexpected error: \(error)")
+        }
+        let outcome = try await manager.execute(
+            actions: [action], sources: sources, catalog: [], snapshot: fixtureSnapshot(),
+            policy: InstallPolicy(), localArtifacts: [inspection.package.packageID: data],
+            confirmedLocalImport: true
+        )
+        let installed = try XCTUnwrap(outcome.installed[inspection.package.packageID])
+        XCTAssertEqual(installed.sourceID, LocalJSPackage.sourceID)
+        XCTAssertEqual(installed.sourceName, "Local .js")
+        XCTAssertEqual(installed.manifest.runtime, .javascript)
+        XCTAssertEqual(installed.configuration["label"], "Aurora")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: AppPaths.packageDirectory(for: inspection.package.packageID)
+            .appendingPathComponent("contents/SileoLite/main.js").path))
+    }
+
+    func testLocalJavaScriptImportRejectsEmptyAndOversizedScripts() async throws {
+        let manager = PackageManager(session: mockSession())
+        do {
+            _ = try await manager.inspectLocalJS(data: Data(), filename: "Empty.js", snapshot: fixtureSnapshot())
+            XCTFail("Empty local .js must be rejected")
+        } catch {}
+        let oversized = Data(repeating: 0x61, count: PackageVerifier.maximumCyanideScriptBytes + 1)
+        do {
+            _ = try await manager.inspectLocalJS(data: oversized, filename: "Huge.js", snapshot: fixtureSnapshot())
+            XCTFail("Oversized local .js must be rejected")
+        } catch {}
+    }
+
+    func testCyanideTweakFeedCapsAndRejectsInvalidEntries() throws {
+        let source = RepositorySource(url: "https://fixture.example/repo/stable.json", indexKind: .sileoLiteJSON)
+        var tweaks: [[String: Any]] = []
+        for index in 0..<300 {
+            tweaks.append([
+                "id": "com.sileolite.fixture.cap\(index)",
+                "name": "Cap \(index)",
+                "version": "1.0.\(index)",
+                "scriptURL": "https://fixture.example/t\(index).js"
+            ])
+        }
+        tweaks.append(["id": "com.sileolite.fixture.http", "name": "HTTP", "version": "1.0.0", "scriptURL": "http://fixture.example/insecure.js"])
+        let data = try JSONSerialization.data(withJSONObject: ["repoName": "Caps", "tweaks": tweaks])
+        let parsed = try DebianIndexParser.parseJSONIndex(data, source: source)
+        XCTAssertEqual(parsed.records.count, 256)
+        XCTAssertTrue(parsed.isTweakFeed)
+        XCTAssertNil(parsed.records.first { $0.packageID == "com.sileolite.fixture.http" })
     }
 
     func testAppBundleShipsNoTweakDebPackages() {

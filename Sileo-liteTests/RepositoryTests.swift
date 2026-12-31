@@ -61,6 +61,144 @@ final class RepositoryTests: XCTestCase {
         }
     }
 
+    func testCyanideTweaksJSONIndexResolvesRepoNameAndDirectScripts() async throws {
+        let feed: [String: Any] = [
+            "repoName": "Cyanide Repo",
+            "author": "Repo Author",
+            "tweaks": [
+                ["id": "com.fixture.cyanide", "name": "Cyanide Tweak", "description": "JS tweak", "version": "", "scriptURL": "https://fixture.example/scripts/cyanide.js"],
+                ["id": "bad id", "name": "Invalid", "scriptURL": "https://fixture.example/scripts/bad.js"]
+            ]
+        ]
+        let body = try JSONSerialization.data(withJSONObject: feed, options: [.sortedKeys])
+        MockURLProtocol.install { request in
+            guard let url = request.url else { throw FixtureError.invalidResponse }
+            if url.path == "/repo/stable.json" { return (httpResponse(url), body) }
+            return (httpResponse(url, status: 404), Data())
+        }
+        let manager = RepositoryManager(session: mockSession())
+        let result = try await manager.refresh(RepositorySource(url: "https://fixture.example/repo/stable.json"))
+        XCTAssertEqual(result.source.name, "Cyanide Repo")
+        XCTAssertEqual(result.source.indexKind, .sileoLiteJSON)
+        XCTAssertEqual(result.packages.count, 1)
+        let package = try XCTUnwrap(result.packages.first)
+        XCTAssertEqual(package.packageID, "com.fixture.cyanide")
+        XCTAssertEqual(package.author, "Repo Author")
+        XCTAssertEqual(package.version, "0.0.0")
+        XCTAssertEqual(package.runtimeHint, "javascript")
+        XCTAssertEqual(package.downloadURL, "https://fixture.example/scripts/cyanide.js")
+        XCTAssertTrue(package.sha256.isEmpty)
+        XCTAssertTrue(package.isDirectJavaScript)
+        XCTAssertEqual(result.source.packageCount, 1)
+    }
+
+    func testCyanideTweaksJSONIndexRejectsOversizedFeed() async throws {
+        var tweaks: [[String: Any]] = []
+        for index in 0..<256 {
+            tweaks.append([
+                "id": "com.fixture.big\(index)",
+                "name": "Big \(index)",
+                "version": "1.0.0",
+                "scriptURL": "https://fixture.example/\(String(repeating: "a", count: 2048))\(index).js"
+            ])
+        }
+        let body = try JSONSerialization.data(withJSONObject: ["repoName": "Big", "tweaks": tweaks])
+        XCTAssertGreaterThan(body.count, RepositoryManager.maximumCyanideRepoBytes)
+        MockURLProtocol.install { request in
+            guard let url = request.url else { throw FixtureError.invalidResponse }
+            return (httpResponse(url), body)
+        }
+        do {
+            _ = try await RepositoryManager(session: mockSession()).refresh(RepositorySource(url: "https://fixture.example/repo/stable.json"))
+            XCTFail("Expected oversized Cyanide feed rejection")
+        } catch let error as RepositoryError {
+            guard case .responseTooLarge = error else { return XCTFail("Wrong error: \(error)") }
+        }
+    }
+
+    func testInlineJSONScriptPackageParsesPrefsAndInstallsWithWarning() async throws {
+        let script = """
+        const label = pref('label') ?? 'Default';
+        const count = Number(pref('amount') ?? 2);
+        const on = pref('enabled') ?? false;
+        log(label + count + (on ? '!' : ''));
+        """
+        let feed: [String: Any] = [
+            "name": "Inline Tweak Repo",
+            "description": "Inline script test source",
+            "packages": [[
+                "id": "com.fixture.inline",
+                "name": "Inline Pref Tweak",
+                "version": "1.2.3",
+                "author": "Inline Author",
+                "description": "Inline script with prefs",
+                "script": script,
+                "section": "Tweaks",
+                "prefs": [
+                    ["kind": "switch", "key": "enabled", "title": "Enabled", "default": 1],
+                    ["kind": "slider", "key": "amount", "title": "Amount", "default": 2, "min": 0, "max": 5, "step": 1],
+                    ["kind": "text", "key": "label", "title": "Label", "default": "Hello"],
+                    ["kind": "note", "title": "Informational note without key"]
+                ]
+            ]]
+        ]
+        let body = try JSONSerialization.data(withJSONObject: feed, options: [.sortedKeys])
+        MockURLProtocol.install { request in
+            guard let url = request.url else { throw FixtureError.invalidResponse }
+            if url.path == "/repo/stable.json" { return (httpResponse(url), body) }
+            return (httpResponse(url, status: 404), Data())
+        }
+        let repoManager = RepositoryManager(session: mockSession())
+        let refreshed = try await repoManager.refresh(RepositorySource(url: "https://fixture.example/repo/stable.json"))
+        XCTAssertEqual(refreshed.source.name, "Inline Tweak Repo")
+        XCTAssertEqual(refreshed.packages.count, 1)
+        let package = try XCTUnwrap(refreshed.packages.first)
+        XCTAssertEqual(package.packageID, "com.fixture.inline")
+        XCTAssertEqual(package.runtimeHint, "javascript")
+        XCTAssertTrue(package.isDirectJavaScript)
+        XCTAssertEqual(package.inlineScript, script)
+        XCTAssertEqual(package.inlineConfig?.map(\.key), ["enabled", "amount", "label"])
+        XCTAssertTrue(package.inlineConfig?.allSatisfy { ($0.warning ?? "").contains("WARNING") } == true)
+        XCTAssertEqual(package.inlineConfig?.first { $0.key == "enabled" }?.type, .toggle)
+        XCTAssertEqual(package.inlineConfig?.first { $0.key == "enabled" }?.defaultValue, "true")
+        XCTAssertEqual(package.inlineConfig?.first { $0.key == "amount" }?.maximum, 5)
+        XCTAssertEqual(package.inlineConfig?.first { $0.key == "amount" }?.step, 1)
+        XCTAssertTrue(package.downloadURL.contains("#inline-com.fixture.inline"))
+
+        let manager = PackageManager(session: mockSession())
+        let sources = [refreshed.source.id: refreshed.source]
+        let inspection = try await manager.inspect(package, sources: sources, snapshot: fixtureSnapshot())
+        XCTAssertEqual(inspection.trust, .trusted)
+        XCTAssertEqual(inspection.verification.checks.first { $0.id == "sha256" }?.status, .warning)
+        XCTAssertEqual(inspection.verification.checks.first { $0.id == "config" }?.detail.contains("WARNING"), true)
+        XCTAssertEqual(inspection.verification.manifest?.config.count, 3)
+        XCTAssertEqual(inspection.security.runtimeSimulation?.status, "completed", "\(inspection.security.runtimeSimulation?.errors ?? [])")
+        XCTAssertTrue(inspection.security.detectedAPIs.contains("pref"))
+
+        let outcome = try await manager.execute(
+            actions: [PackageAction(kind: .install, package: package)],
+            sources: sources, catalog: refreshed.packages, snapshot: fixtureSnapshot(), policy: InstallPolicy()
+        )
+        let installed = try XCTUnwrap(outcome.installed[package.packageID])
+        XCTAssertEqual(installed.configuration["enabled"], "true")
+        XCTAssertEqual(installed.configuration["amount"], "2")
+        XCTAssertEqual(installed.configuration["label"], "Hello")
+        XCTAssertTrue(installed.manifest.config.allSatisfy { ($0.warning ?? "").contains("WARNING") })
+        XCTAssertTrue(FileManager.default.fileExists(
+            atPath: AppPaths.packageDirectory(for: package.packageID).appendingPathComponent("contents/SileoLite/main.js").path))
+    }
+
+    func testInlineJSONScriptRejectsOversizedScriptAndNonObjectPrefsSafely() throws {
+        let source = RepositorySource(url: "https://fixture.example/repo/stable.json", indexKind: .sileoLiteJSON)
+        let oversized = String(repeating: "a", count: PackageVerifier.maximumCyanideScriptBytes + 1)
+        let feed: [String: Any] = ["name": "Bad", "packages": [[
+            "id": "com.fixture.toobig", "name": "Too Big", "version": "1.0.0",
+            "author": "A", "description": "d", "script": oversized, "prefs": "not-an-array"
+        ]]]
+        let data = try JSONSerialization.data(withJSONObject: feed)
+        XCTAssertThrowsError(try DebianIndexParser.parseJSONIndex(data, source: source))
+    }
+
     func testUnsignedDebianIndexIsPinnedAndLaterDigestChangeIsFlagged() async throws {
         let spec = FixtureSpec()
         let artifact = try spec.deb()
@@ -157,4 +295,5 @@ final class RepositoryTests: XCTestCase {
             XCTAssertTrue(error.localizedDescription.contains("503"), "Unexpected error: \(error)")
         }
     }
+
 }

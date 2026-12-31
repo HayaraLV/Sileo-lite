@@ -830,16 +830,6 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
             sharePopup.addAction(ignoreUpdates)
         }
         
-        let wishListText = WishListManager.shared.isPackageInWishList(package.package) ?
-            String(localizationKey: "Package_Wishlist_Remove") : String(localizationKey: "Package_Wishlist_Add")
-        let wishlist = UIAlertAction(title: wishListText, style: .default) { _ in
-            if WishListManager.shared.isPackageInWishList(package.package) {
-                WishListManager.shared.removePackageFromWishList(package.package)
-            } else {
-                _ = WishListManager.shared.addPackageToWishList(package.package)
-            }
-        }
-        sharePopup.addAction(wishlist)
         if let package = self.package {
             let inspect = UIAlertAction(title: "Sileo-lite: Inspect Security & Sandbox", style: .default) { _ in
                 let vc = SileoInspectionViewController(packageID: package.package)

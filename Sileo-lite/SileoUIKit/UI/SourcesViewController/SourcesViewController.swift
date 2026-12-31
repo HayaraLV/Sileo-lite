@@ -349,6 +349,17 @@ final class SourcesViewController: SileoViewController {
     private func deleteRepo(at indexPath: IndexPath) {
         guard indexPath.section == 1, indexPath.row < sortedRepoList.count else { return }
         let repo = self.sortedRepoList[indexPath.row]
+        let alert = UIAlertController(title: "Remove Repository?",
+                                      message: "Remove \(repo.displayName)? Packages from this source will disappear from the catalog.",
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: String(localizationKey: "Cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: "Remove", style: .destructive) { [weak self] _ in
+            self?.performDeleteRepo(repo)
+        })
+        present(alert, animated: true)
+    }
+
+    private func performDeleteRepo(_ repo: Repo) {
         Task { @MainActor [weak self] in
             let removed = await RepoManager.shared.remove(repo: repo)
             guard let self else { return }

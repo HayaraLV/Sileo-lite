@@ -28,7 +28,7 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
     @IBInspectable final var showSearchField: Bool = false
     @IBInspectable final var showUpdates: Bool = false
     private var configuredShowUpdates: Bool = false
-    @IBInspectable final var showWishlist: Bool = false
+    @IBInspectable final var showLocalImport: Bool = false
     @IBInspectable final public var loadProvisional: Bool = false
      
     @IBInspectable final public var packagesLoadIdentifier: String = ""
@@ -126,16 +126,11 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
             }
         }
 
-        if showWishlist {
-            let exportBtn = UIBarButtonItem(title: String(localizationKey: "Export"), style: .plain, target: self, action: #selector(self.exportButtonClicked(_:)))
-            self.navigationItem.leftBarButtonItem = exportBtn
-            
-            let wishlistBtn = UIBarButtonItem(title: String(localizationKey: "Wishlist"), style: .plain, target: self, action: #selector(self.showWishlist(_:)))
-            self.navigationItem.rightBarButtonItem = wishlistBtn
-        }
-        
-        if packagesLoadIdentifier.contains("--wishlist") {
-            NotificationCenter.default.addObserver(self, selector: #selector(self.reloadData), name: WishListManager.changeNotification, object: nil)
+        if showLocalImport {
+            let importBtn = UIBarButtonItem(title: "+", style: .plain, target: self, action: #selector(self.openLocalImport(_:)))
+            importBtn.accessibilityLabel = "Import Local File"
+            importBtn.accessibilityIdentifier = "packages-import-local"
+            self.navigationItem.rightBarButtonItem = importBtn
         }
         
         if !localizableTitle.isEmpty {
@@ -441,11 +436,8 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
         }
     }
     
-    @objc func showWishlist(_ sender: Any?) {
-        let wishlistController = PackageListViewController(nibName: "PackageListViewController", bundle: nil)
-        wishlistController.title = String(localizationKey: "Wishlist")
-        wishlistController.packagesLoadIdentifier = "--wishlist"
-        self.navigationController?.pushViewController(wishlistController, animated: true)
+    @objc func openLocalImport(_ sender: Any?) {
+        SileoLocalImportViewController.presentImportMenu(from: self)
     }
     
     private func hapticResponse() {
@@ -907,7 +899,7 @@ extension PackageListViewController: UISearchResultsUpdating {
                                                       packagePrepend: betterContext.installed ?? [])
                 self.searchCache[query.lowercased()] = packages
             } else {
-                packages = packageManager.packageList(identifier: self.packagesLoadIdentifier,
+                packages = packageManager.packageList(identifier: self.showSearchField ? "--all" : self.packagesLoadIdentifier,
                                                       search: query,
                                                       sortPackages: self.packagesLoadIdentifier != "--installed",
                                                       repoContext: self.repoContext,

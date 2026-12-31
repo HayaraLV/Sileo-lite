@@ -146,9 +146,58 @@ class TabBarController: UITabBarController, UITabBarControllerDelegate {
         }
         self.popupBar.progressViewStyle = .bottom
         self.popupInteractionStyle = .drag
-        self.presentPopupBar(withContentViewController: downloadsController, animated: true, completion: completion)
+        let originalCompletion = completion
+        self.presentPopupBar(withContentViewController: downloadsController, animated: true) { [weak self] in
+            self?.capturePopupShadowOverlay()
+            self?.updatePopupShadowInterception()
+            originalCompletion?()
+        }
         
         self.updateSileoColors()
+    }
+
+    /// LNPopupController adds a full-screen `_popupShadowView` next to the
+    /// popup content. Its dismissal removes the bar and content but leaves the
+    /// shadow in the root view; when its alpha/interaction state is stale it
+    /// swallows every tap intended for the bottom tab bar. Keep a reference so
+    /// it can never intercept touches while the popup is closed and remove it
+    /// completely when the popup bar is dismissed.
+    private weak var popupShadowOverlay: UIView?
+
+    private func capturePopupShadowOverlay() {
+        if let existing = popupShadowOverlay, existing.superview === view { return }
+        let width = view.bounds.width
+        let height = view.bounds.height
+        for subview in view.subviews {
+            guard type(of: subview) == UIView.self,
+                  subview !== popupDockView,
+                  abs(subview.bounds.width - width) < 0.5,
+                  abs(subview.bounds.height - height) < 0.5,
+                  let recognizers = subview.gestureRecognizers,
+                  recognizers.contains(where: { $0 is UITapGestureRecognizer }) else { continue }
+            popupShadowOverlay = subview
+            return
+        }
+    }
+
+    private func removePopupShadowOverlay() {
+        popupShadowOverlay?.isUserInteractionEnabled = false
+        popupShadowOverlay?.removeFromSuperview()
+        popupShadowOverlay = nil
+    }
+
+    private func updatePopupShadowInterception() {
+        guard popupIsPresented else {
+            removePopupShadowOverlay()
+            return
+        }
+        capturePopupShadowOverlay()
+        // LNPopupController leaves its full-screen backdrop behind after a
+        // popup bar is dismissed. While the bar is only presented it must not
+        // intercept touches; only an open popup may use it to dismiss on an
+        // outside tap.
+        let state = popupPresentationState
+        popupShadowOverlay?.isUserInteractionEnabled = state == .open
     }
 
     /// iOS 26 nests the real tab bar inside `_UITabBarContainerWrapperView`,
@@ -211,7 +260,13 @@ class TabBarController: UITabBarController, UITabBarControllerDelegate {
         }
         
         popupIsPresented = false
-        self.dismissPopupBar(animated: true, completion: completion)
+        popupShadowOverlay?.isUserInteractionEnabled = false
+        let originalCompletion = completion
+        let cleanup: (() -> Void)? = { [weak self] in
+            self?.removePopupShadowOverlay()
+            originalCompletion?()
+        }
+        self.dismissPopupBar(animated: true, completion: cleanup)
     }
     
     func presentPopupController() {
@@ -231,7 +286,12 @@ class TabBarController: UITabBarController, UITabBarControllerDelegate {
             popupLock.signal()
         }
         
-        self.openPopup(animated: true, completion: completion)
+        let originalCompletion = completion
+        self.openPopup(animated: true) { [weak self] in
+            self?.capturePopupShadowOverlay()
+            self?.updatePopupShadowInterception()
+            originalCompletion?()
+        }
     }
     
     func dismissPopupController() {
@@ -249,6 +309,7 @@ class TabBarController: UITabBarController, UITabBarControllerDelegate {
             popupLock.signal()
         }
         
+        popupShadowOverlay?.isUserInteractionEnabled = false
         self.closePopup(animated: true, completion: completion)
     }
     
@@ -336,6 +397,7 @@ class TabBarController: UITabBarController, UITabBarControllerDelegate {
         if UIDevice.current.userInterfaceIdiom == .pad {
             self.updatePopup()
         }
+        updatePopupShadowInterception()
     }
     
     #if DEBUG

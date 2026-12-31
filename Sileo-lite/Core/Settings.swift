@@ -44,9 +44,16 @@ struct AppSettings: Codable, Hashable, Sendable {
     /// Optional so settings written by older builds (without this key) still decode.
     /// The effective default is the original-style install queue.
     var tweakActivationPolicy: TweakActivationPolicy?
+    /// Optional so older settings blobs decode; defaults to automatic startup
+    /// of Kernel R/W + RemoteCall when Sileo-lite launches.
+    var autoStartRemoteCall: Bool?
 
     var effectiveTweakActivationPolicy: TweakActivationPolicy {
         tweakActivationPolicy ?? .queue
+    }
+
+    var effectiveAutoStartRemoteCall: Bool {
+        autoStartRemoteCall ?? true
     }
 }
 

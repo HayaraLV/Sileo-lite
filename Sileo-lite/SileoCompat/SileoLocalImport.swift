@@ -1,15 +1,45 @@
 import UIKit
 import UniformTypeIdentifiers
 
-/// Original-Sileo-styled entry point for user-supplied `.deb` packages.
-/// Files can arrive through Files.app (Documents sharing) or the document picker.
+enum LocalImportKind: Sendable {
+    case deb
+    case js
+
+    var fileExtension: String {
+        switch self {
+        case .deb: return "deb"
+        case .js: return "js"
+        }
+    }
+
+    var displayName: String { "Local .\(fileExtension)" }
+
+    var listTitle: String { "Import \(displayName)" }
+
+    var reviewTitle: String { "Review \(displayName)" }
+}
+
+/// Original-Sileo-styled entry point for user-supplied `.deb` and `.js`
+/// files. Files can arrive through Files.app (Documents sharing) or the
+/// document picker.
 final class SileoLocalImportViewController: SileoTableViewController, UIDocumentPickerDelegate {
+    private let kind: LocalImportKind
     private var files: [URL] = []
-    private let cellIdentifier = "SileoLocalDebFileCell"
+    private let cellIdentifier = "SileoLocalImportFileCell"
+
+    init(kind: LocalImportKind = .deb) {
+        self.kind = kind
+        super.init(style: .grouped)
+    }
+
+    required init?(coder: NSCoder) {
+        self.kind = .deb
+        super.init(coder: coder)
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Import Local .deb"
+        title = kind.listTitle
         tableView.backgroundColor = .sileoBackgroundColor
         tableView.separatorColor = .sileoSeparatorColor
         tableView.rowHeight = UITableView.automaticDimension
@@ -30,7 +60,7 @@ final class SileoLocalImportViewController: SileoTableViewController, UIDocument
         let urls = (try? fm.contentsOfDirectory(at: AppPaths.documents, includingPropertiesForKeys: keys,
                                                 options: [.skipsHiddenFiles])) ?? []
         files = urls.filter { url in
-            guard url.pathExtension.lowercased() == "deb" else { return false }
+            guard url.pathExtension.lowercased() == kind.fileExtension else { return false }
             return (try? url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
         }.sorted { lhs, rhs in
             let left = (try? lhs.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate) ?? .distantPast
@@ -48,14 +78,20 @@ final class SileoLocalImportViewController: SileoTableViewController, UIDocument
     }
 
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        "Local .deb Packages"
+        kind == .js ? "Local .js Tweaks" : "Local .deb Packages"
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         if files.isEmpty {
-            return "No .deb files are in Documents. Use Files… above, or open Files → On My iPhone → Sileo-lite and copy a .deb into this app's folder.\n\nOnly Sileo-lite packages containing SileoLite/manifest.json can be installed. Plain, gzip and bzip2 archives are supported; xz and zstd are not. Maintainer scripts are never executed."
+            if kind == .js {
+                return "No .js files are in Documents. Use Files… above, or open Files → On My iPhone → Sileo-lite and copy a .js tweak into this app's folder.\n\nLocal JavaScript tweaks use the same direct-JavaScript verification, static analysis, mocked sandbox and transactional install pipeline as repository tweaks. Scripts are UTF-8 and limited to 512 KiB."
+            }
+            return "No .deb files are in Documents. Use Files… above, or open Files → On My iPhone → Sileo-lite and copy a .deb into this app's folder.\n\nBoth Sileo-lite packages with SileoLite/manifest.json and ordinary Cyanide-style .deb packages are supported. Plain, gzip and bzip2 archives are supported; xz and zstd are not. Maintainer scripts are never executed."
         }
-        return "Choose a local .deb to inspect its signature, security analysis and sandbox result before installation. XZ and zstd archives are not supported."
+        if kind == .js {
+            return "Choose a local .js tweak to inspect its static security analysis, @param configuration warnings and sandbox result before installation. Scripts are stored as SileoLite/main.js and run only when you enable the tweak."
+        }
+        return "Choose a local .deb to inspect its signature, security analysis and sandbox result before installation. Ordinary .deb JavaScript parameters are parsed from // @param comments and clearly marked WARNING. XZ and zstd archives are not supported."
     }
 
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -65,8 +101,10 @@ final class SileoLocalImportViewController: SileoTableViewController, UIDocument
         cell.detailTextLabel?.numberOfLines = 3
         cell.selectionStyle = .default
         if files.isEmpty {
-            cell.textLabel?.text = "No Local Packages"
-            cell.detailTextLabel?.text = "Tap Files… to choose a .deb, or copy one into Sileo-lite's Documents folder."
+            cell.textLabel?.text = kind == .js ? "No Local .js Tweaks" : "No Local Packages"
+            cell.detailTextLabel?.text = kind == .js
+                ? "Tap Files… to choose a .js file, or copy one into Sileo-lite's Documents folder."
+                : "Tap Files… to choose a .deb, or copy one into Sileo-lite's Documents folder."
             cell.accessoryType = .none
             return cell
         }
@@ -91,8 +129,8 @@ final class SileoLocalImportViewController: SileoTableViewController, UIDocument
 
     @objc private func chooseFile() {
         // A declared custom UTI would need an app Info.plist. The broad data
-        // type keeps .deb files selectable in Files; the extension is checked
-        // again after selection and inside the review screen.
+        // type keeps both file types selectable in Files; the extension is
+        // checked again after selection and inside the review screen.
         let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.data], asCopy: true)
         picker.delegate = self
         picker.allowsMultipleSelection = false
@@ -101,21 +139,59 @@ final class SileoLocalImportViewController: SileoTableViewController, UIDocument
 
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let url = urls.first else { return }
-        guard url.pathExtension.lowercased() == "deb" else {
-            presentAlert(title: "Unsupported File", message: "Only .deb packages can be imported. Choose a file whose name ends in .deb.")
+        guard url.pathExtension.lowercased() == kind.fileExtension else {
+            presentAlert(title: "Unsupported File",
+                         message: kind == .js
+                            ? "Only .js tweaks can be imported from this screen. Choose a file whose name ends in .js."
+                            : "Only .deb packages can be imported from this screen. Choose a file whose name ends in .deb.")
             return
         }
         review(fileURL: url)
     }
 
     private func review(fileURL: URL) {
-        navigationController?.pushViewController(SileoLocalPackageReviewController(fileURL: fileURL), animated: true)
+        navigationController?.pushViewController(SileoLocalPackageReviewController(fileURL: fileURL, kind: kind), animated: true)
     }
 
     private func presentAlert(title: String, message: String) {
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .cancel))
         present(alert, animated: true)
+    }
+
+    /// The Packages tab's `+` menu and Settings entry point use the same
+    /// explicit JS / .deb / Cancel choice.
+    static func presentImportMenu(from presenter: UIViewController,
+                                  sourceView: UIView? = nil,
+                                  sourceRect: CGRect? = nil) {
+        let alert = UIAlertController(title: "Import Local File", message: nil, preferredStyle: .actionSheet)
+        alert.addAction(UIAlertAction(title: "JS", style: .default) { _ in
+            open(kind: .js, from: presenter)
+        })
+        alert.addAction(UIAlertAction(title: ".deb", style: .default) { _ in
+            open(kind: .deb, from: presenter)
+        })
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        if let popover = alert.popoverPresentationController {
+            if let sourceView {
+                popover.sourceView = sourceView
+                popover.sourceRect = sourceRect ?? sourceView.bounds
+            } else {
+                popover.sourceView = presenter.view
+                popover.sourceRect = CGRect(x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 0, height: 0)
+                popover.permittedArrowDirections = []
+            }
+        }
+        presenter.present(alert, animated: true)
+    }
+
+    private static func open(kind: LocalImportKind, from presenter: UIViewController) {
+        let controller = SileoLocalImportViewController(kind: kind)
+        if let navigation = presenter.navigationController {
+            navigation.pushViewController(controller, animated: true)
+        } else {
+            presenter.present(UINavigationController(rootViewController: controller), animated: true)
+        }
     }
 }
 
@@ -125,6 +201,7 @@ final class SileoLocalImportViewController: SileoTableViewController, UIDocument
 final class SileoLocalPackageReviewController: SileoTableViewController {
     private let fileURL: URL
     private let sourceFilename: String
+    private let kind: LocalImportKind
     private let presentedModally: Bool
     private var packageData: Data?
     private var inspection: PackageInspection?
@@ -133,9 +210,14 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
     private var installing = false
     private var rightActivity: UIActivityIndicatorView?
 
-    init(fileURL: URL, presentedModally: Bool = false) {
+    init(fileURL: URL, kind: LocalImportKind? = nil, presentedModally: Bool = false) {
         self.fileURL = fileURL
         self.sourceFilename = fileURL.lastPathComponent
+        if let kind {
+            self.kind = kind
+        } else {
+            self.kind = fileURL.pathExtension.lowercased() == "js" ? .js : .deb
+        }
         self.presentedModally = presentedModally
         super.init(style: .grouped)
     }
@@ -146,12 +228,12 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Review Local .deb"
+        title = kind.reviewTitle
         tableView.backgroundColor = .sileoBackgroundColor
         tableView.separatorColor = .sileoSeparatorColor
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 68
-        AppLog.shared.log(.debug, .app, "Loaded local .deb review", detail: sourceFilename)
+        AppLog.shared.log(.debug, .app, "Loaded local .\(kind.fileExtension) review", detail: sourceFilename)
         if presentedModally {
             navigationItem.leftBarButtonItem = UIBarButtonItem(title: "Close", style: .plain,
                                                                target: self, action: #selector(closeReview))
@@ -175,8 +257,14 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
         Task { @MainActor [weak self] in
             guard let self else { return }
             do {
-                let data = try await Self.readData(at: self.fileURL)
-                switch await AppModel.shared.inspectLocalDeb(data) {
+                let data = try await Self.readData(at: self.fileURL, kind: self.kind)
+                let result: Result<PackageInspection, Error>
+                if self.kind == .js {
+                    result = await AppModel.shared.inspectLocalJS(data, filename: self.sourceFilename)
+                } else {
+                    result = await AppModel.shared.inspectLocalDeb(data)
+                }
+                switch result {
                 case .success(let value):
                     self.packageData = data
                     self.inspection = value
@@ -185,7 +273,8 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
                 }
             } catch {
                 self.errorText = error.localizedDescription
-                AppLog.shared.log(.error, .package, "Local .deb review failed", detail: error.localizedDescription)
+                AppLog.shared.log(.error, .package, "Local .\(self.kind.fileExtension) review failed",
+                                  detail: error.localizedDescription)
             }
             self.loading = false
             self.tableView.reloadData()
@@ -193,11 +282,11 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
         }
     }
 
-    private static func readData(at url: URL) async throws -> Data {
+    private static func readData(at url: URL, kind: LocalImportKind) async throws -> Data {
         try await Task.detached(priority: .userInitiated) {
-            guard url.pathExtension.lowercased() == "deb" else {
+            guard url.pathExtension.lowercased() == kind.fileExtension else {
                 throw NSError(domain: "Sileo-lite.LocalImport", code: 1,
-                              userInfo: [NSLocalizedDescriptionKey: "Only .deb packages can be imported."])
+                              userInfo: [NSLocalizedDescriptionKey: "Only .\(kind.fileExtension) files can be imported here."])
             }
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -206,11 +295,12 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
                 throw NSError(domain: "Sileo-lite.LocalImport", code: 2,
                               userInfo: [NSLocalizedDescriptionKey: "The selected item is not a regular file."])
             }
-            if let size = values.fileSize, size > PackageManager.maximumArtifactBytes {
+            let maximumBytes = kind == .js ? PackageVerifier.maximumCyanideScriptBytes : PackageManager.maximumArtifactBytes
+            if let size = values.fileSize, size > maximumBytes {
                 throw PackageManagerError.responseTooLarge
             }
             let data = try Data(contentsOf: url, options: [.mappedIfSafe])
-            guard data.count <= PackageManager.maximumArtifactBytes else { throw PackageManagerError.responseTooLarge }
+            guard data.count <= maximumBytes else { throw PackageManagerError.responseTooLarge }
             return data
         }.value
     }
@@ -241,7 +331,9 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         if section == 0 {
             guard let inspection else { return nil }
-            var notes = ["This .deb is a user-selected local file. It has no repository signature, so integrity checks do not verify the developer's identity."]
+            var notes = [kind == .js
+                ? "This .js tweak is a user-selected local file. It has no repository signature, so integrity checks do not verify the developer's identity."
+                : "This .deb is a user-selected local file. It has no repository signature, so integrity checks do not verify the developer's identity."]
             if let existing = AppModel.shared.installedPackage(for: inspection.package.packageID) {
                 notes.append("Version \(existing.version) is currently installed. Replacing preserves its saved configuration and is protected by the transaction rollback journal.")
             }
@@ -266,12 +358,12 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
         cell.detailTextLabel?.numberOfLines = 0
         cell.selectionStyle = .none
         if loading {
-            cell.textLabel?.text = "Reading and verifying .deb…"
-            cell.detailTextLabel?.text = "SHA-256, archive structure, manifest, static JavaScript analysis and mocked sandbox simulation."
+            cell.textLabel?.text = "Reading and verifying .\(kind.fileExtension)…"
+            cell.detailTextLabel?.text = "SHA-256, \(kind == .js ? "UTF-8 JavaScript, @param schema" : "archive structure, manifest"), static JavaScript analysis and mocked sandbox simulation."
             return cell
         }
         if let errorText {
-            cell.textLabel?.text = "Cannot Import .deb"
+            cell.textLabel?.text = "Cannot Import .\(kind.fileExtension)"
             cell.detailTextLabel?.text = errorText
             return cell
         }
@@ -283,19 +375,25 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
                 cell.detailTextLabel?.text = "Identifier: \(package.packageID)\nRuntime: \(inspection.verification.manifest?.runtime.title ?? package.runtimeHint ?? "Unknown") · Architecture: \(package.architecture)\nFile: \(sourceFilename)"
             } else if indexPath.row == 1 {
                 cell.textLabel?.text = "Source & Trust: \(inspection.trust.title)"
-                cell.detailTextLabel?.text = "Local .deb · a file chosen by the user\n\(inspection.security.trustRationale)"
+                cell.detailTextLabel?.text = "\(kind.displayName) · a file chosen by the user\n\(inspection.security.trustRationale)"
             } else if indexPath.row == 2 {
                 let security = inspection.security
                 cell.textLabel?.text = "Security \(security.securityScore)/100 · Compatibility \(security.compatibilityScore)/100"
                 cell.detailTextLabel?.text = security.summary
             } else if indexPath.row == 3 {
                 cell.textLabel?.text = "Dependencies"
-                cell.detailTextLabel?.text = package.dependencies.isEmpty
-                    ? "None declared in control. Any dependency added here must come from installed packages or configured repositories."
-                    : package.dependencies.map(\.display).joined(separator: "\n")
+                cell.detailTextLabel?.text = kind == .js
+                    ? "None. A local JavaScript tweak is self-contained."
+                    : (package.dependencies.isEmpty
+                        ? "None declared in control. Any dependency added here must come from installed packages or configured repositories."
+                        : package.dependencies.map(\.display).joined(separator: "\n"))
             } else if indexPath.row == 4 {
                 cell.textLabel?.text = "SHA-256"
-                cell.detailTextLabel?.text = "\(package.sha256)\n\(ByteCountFormatter.string(fromByteCount: Int64(package.size), countStyle: .file)) · ar + tar"
+                cell.detailTextLabel?.text = "\(package.sha256)\n\(ByteCountFormatter.string(fromByteCount: Int64(package.size), countStyle: .file)) · \(kind == .js ? "UTF-8 JavaScript" : "ar + tar")"
+                if let config = inspection.verification.manifest?.config, !config.isEmpty,
+                   config.contains(where: { !($0.warning ?? "").isEmpty }) {
+                    cell.detailTextLabel?.text = (cell.detailTextLabel?.text ?? "") + "\nWARNING: \(config.count) parameter(s) parsed from JavaScript @param comments"
+                }
             } else {
                 cell.textLabel?.text = "Installed State"
                 if let existing = AppModel.shared.installedPackage(for: package.packageID) {
@@ -375,11 +473,15 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
         let suspicious = inspection.trust == .suspicious
         var lines: [String] = []
         if let existing {
-            lines.append("Install \(package.name) \(package.version) from this local file and replace installed version \(existing.version)?")
+            lines.append("Install \(package.name) \(package.version) from this local .\(kind.fileExtension) file and replace installed version \(existing.version)?")
         } else {
-            lines.append("Install \(package.name) \(package.version) from this local file?")
+            lines.append("Install \(package.name) \(package.version) from this local .\(kind.fileExtension) file?")
         }
-        lines.append("Sileo-lite will re-verify it, extract it only inside its managed app container, and keep a rollback backup. Maintainer scripts are never executed.")
+        if kind == .js {
+            lines.append("Sileo-lite will re-verify it, store it only inside its managed app container, and keep a rollback backup. The script is not executed during installation; it runs only in the sandboxed JavaScript runtime when you enable it.")
+        } else {
+            lines.append("Sileo-lite will re-verify it, extract it only inside its managed app container, and keep a rollback backup. Maintainer scripts are never executed.")
+        }
         lines.append("This file has no signed repository origin. Only continue if you trust it.")
         if let queued = AppModel.shared.queue.first(where: { $0.package.packageID == package.packageID }) {
             lines.append("The queued \(queued.kind.rawValue) action for \(package.name) will be replaced by this local install. Other queue items remain unchanged.")
@@ -387,7 +489,13 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
         if suspicious {
             lines.append("The security analysis found high-severity risk patterns. Review them above; Install Anyway is available only after this confirmation.")
         }
-        let alert = UIAlertController(title: suspicious ? "Install Suspicious Local .deb?" : "Install Local .deb?",
+        let title: String
+        if suspicious {
+            title = kind == .js ? "Install Suspicious Local .js?" : "Install Suspicious Local .deb?"
+        } else {
+            title = kind == .js ? "Install Local .js?" : "Install Local .deb?"
+        }
+        let alert = UIAlertController(title: title,
                                       message: lines.joined(separator: "\n\n"), preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: suspicious ? "Install Anyway" : "Install",
@@ -404,10 +512,18 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
         updateInstallButton()
         Task { @MainActor [weak self] in
             guard let self else { return }
-            let ok = await AppModel.shared.installLocalDeb(
-                data, inspection: inspection, confirmed: true,
-                allowSuspiciousOverride: inspection.trust == .suspicious
-            )
+            let ok: Bool
+            if self.kind == .js {
+                ok = await AppModel.shared.installLocalJS(
+                    data, inspection: inspection, confirmed: true,
+                    allowSuspiciousOverride: inspection.trust == .suspicious
+                )
+            } else {
+                ok = await AppModel.shared.installLocalDeb(
+                    data, inspection: inspection, confirmed: true,
+                    allowSuspiciousOverride: inspection.trust == .suspicious
+                )
+            }
             self.installing = false
             self.updateInstallButton()
             self.tableView.reloadData()
@@ -448,7 +564,7 @@ final class SileoLocalPackageReviewController: SileoTableViewController {
     }
 
     private func presentInstallError(_ message: String) {
-        let alert = UIAlertController(title: "Cannot Install .deb", message: message, preferredStyle: .alert)
+        let alert = UIAlertController(title: "Cannot Install .\(kind.fileExtension)", message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .cancel))
         present(alert, animated: true)
     }

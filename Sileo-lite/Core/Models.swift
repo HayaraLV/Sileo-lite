@@ -187,9 +187,23 @@ struct PackageRecord: Identifiable, Codable, Hashable, Sendable {
     let publishedAt: Date?
     let popularity: Int?
     let indexedAt: Date
+    /// Inline JavaScript supplied directly by a JSON repository entry (for
+    /// example Lober26-style `packages[].script`). Never loaded from network.
+    var inlineScript: String? = nil
+    /// Configuration fields supplied by a JSON entry's declarative `prefs[]`.
+    var inlineConfig: [ConfigField]? = nil
 
     var id: String { "\(sourceID.uuidString.lowercased())/\(packageID)" }
     var authorDisplayName: String { author.isEmpty ? (maintainer.isEmpty ? "Unknown developer" : maintainer) : author }
+
+    /// Cyanide-style JSON feeds publish plain `.js` tweaks instead of `.deb`
+    /// archives. Sileo-lite packages with a manifest still use a `.deb` URL.
+    var isDirectJavaScript: Bool {
+        let hint = (runtimeHint ?? "").lowercased()
+        guard hint == TweakRuntimeKind.javascript.rawValue || hint == "js" else { return false }
+        let ext = URL(string: downloadURL)?.pathExtension.lowercased() ?? ""
+        return ext != "deb" && ext != "ldeb"
+    }
 }
 
 // MARK: - Repository
@@ -317,13 +331,18 @@ struct ConfigField: Identifiable, Codable, Hashable, Sendable {
     var maximum: Double?
     var step: Double?
     var options: [String]?
+    /// Present when a field was inferred from a non-manifest source such as a
+    /// Cyanide-style JavaScript `@param` comment. UI and docs must show it.
+    var warning: String?
 
     var id: String { key }
 
     init(key: String, title: String? = nil, type: ConfigFieldType, defaultValue: String,
-         minimum: Double? = nil, maximum: Double? = nil, step: Double? = nil, options: [String]? = nil) {
+         minimum: Double? = nil, maximum: Double? = nil, step: Double? = nil, options: [String]? = nil,
+         warning: String? = nil) {
         self.key = key; self.title = title ?? key; self.type = type; self.defaultValue = defaultValue
         self.minimum = minimum; self.maximum = maximum; self.step = step; self.options = options
+        self.warning = warning
     }
 }
 

@@ -14,7 +14,8 @@ enum TweakSandbox {
         var logs: [String] = []
         var errors: [String] = []
         let values: [String: String]
-        init(values: [String: String]) { self.values = values }
+        let types: [String: String]
+        init(values: [String: String], types: [String: String]) { self.values = values; self.types = types }
         func record(_ name: String) {
             calls[name, default: 0] += 1
         }
@@ -45,7 +46,9 @@ enum TweakSandbox {
             return result
         }
         let start = Date()
-        let recorder = Recorder(values: values)
+        var types: [String: String] = [:]
+        for field in manifest?.config ?? [] { types[field.key] = field.type.rawValue }
+        let recorder = Recorder(values: values, types: types)
         let output = await Task.detached(priority: .userInitiated) {
             runInstrumented(instrumented, recorder: recorder)
         }.value
@@ -91,6 +94,11 @@ enum TweakSandbox {
             return recorder.values[name] ?? ""
         }
         context.setObject(unsafeBitCast(prefBlock, to: AnyObject.self), forKeyedSubscript: "__host_pref_str" as NSString)
+        let prefTypeBlock: @convention(block) (JSValue) -> String = { key in
+            let name = key.toString() ?? ""
+            return recorder.types[name] ?? ""
+        }
+        context.setObject(unsafeBitCast(prefTypeBlock, to: AnyObject.self), forKeyedSubscript: "__host_pref_type" as NSString)
         context.evaluateScript(prelude(stepLimit: stepLimit))
         guard context.exception == nil else {
             return (false, "unavailable", ["Sandbox prelude failed: \(context.exception?.toString() ?? "unknown")"], 0)
@@ -174,6 +182,12 @@ enum TweakSandbox {
             }
         }
         function log(value) { __record("log", String(value)); }
+        function pref(key) {
+            var t = String(__host_pref_type(String(key)));
+            if (t === "toggle") { return r_pref_bool(key); }
+            if (t === "slider" || t === "number") { return r_pref_num(key); }
+            return r_pref_str(key);
+        }
         function r_pref_str(key) { __record("r_pref_str", String(key)); return String(__host_pref_str(String(key))); }
         function r_pref_num(key) { __record("r_pref_num", String(key)); var n = Number(__host_pref_str(String(key))); return isFinite(n) ? n : 0; }
         function r_pref_bool(key) { __record("r_pref_bool", String(key)); var v = String(__host_pref_str(String(key))).toLowerCase(); return v === "true" || v === "1" || v === "yes" || v === "on"; }

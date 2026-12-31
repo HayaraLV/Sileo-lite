@@ -13,10 +13,12 @@ struct VerifiedArchive: Sendable {
 enum PackageVerifier {
     static let maximumManifestBytes = 64 * 1024
     static let maximumScriptBytes = 2 * 1024 * 1024
+    static let maximumCyanideScriptBytes = 512 * 1024
 
     static func sourceTrust(_ source: RepositorySource) -> (TrustLevel, String) {
-        if source.id == LocalDebPackage.sourceID {
-            return (.unknown, "User-selected local .deb; no repository signature or remote index pin applies")
+        if LocalImportSource.isLocal(source.id) {
+            let kind = source.id == LocalJSPackage.sourceID ? "local .js file" : "local .deb"
+            return (.unknown, "User-selected \(kind); no repository signature or remote index pin applies")
         }
         if source.lastSignatureVerified {
             return (.verified, "Ed25519 signature over the remote index verified with the pinned public key")
@@ -38,18 +40,30 @@ enum PackageVerifier {
         func add(_ id: String, _ title: String, _ status: VerificationCheck.Status, _ detail: String) {
             checks.append(VerificationCheck(id: id, title: title, status: status, detail: detail))
         }
-        let isLocalImport = source.id == LocalDebPackage.sourceID
+        let isLocalImport = LocalImportSource.isLocal(source.id)
+        let isLocalJavaScript = source.id == LocalJSPackage.sourceID
+        let isDirectJavaScript = artifact.isDirectJavaScript
+        let isInlineJavaScript = artifact.inlineScript != nil
         let expectedHash = artifact.sha256.lowercased()
         let actualHash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
-        let hashOK = actualHash == expectedHash
-        let hashStatus: VerificationCheck.Status = hashOK ? (isLocalImport ? .warning : .passed) : .failed
+        let hasPublishedHash = !expectedHash.isEmpty
+        let hashOK = hasPublishedHash ? actualHash == expectedHash : isDirectJavaScript
+        let hashStatus: VerificationCheck.Status = hashOK ? ((isLocalImport || isInlineJavaScript || (isDirectJavaScript && !hasPublishedHash)) ? .warning : .passed) : .failed
         let hashDetail: String
         if hashOK {
-            hashDetail = isLocalImport
-                ? "Computed SHA-256 for the local file; no independent publisher digest is available"
-                : "Archive digest matches the repository index"
+            if isLocalImport {
+                hashDetail = "Computed SHA-256 for the local file; no independent publisher digest is available"
+            } else if isInlineJavaScript {
+                hashDetail = "Computed SHA-256 for the inline JSON script; the script is covered by the source index digest, not a separate package hash"
+            } else if isDirectJavaScript && !hasPublishedHash {
+                hashDetail = "Computed SHA-256 for the HTTPS script; the Cyanide feed does not publish a per-script digest"
+            } else {
+                hashDetail = isDirectJavaScript ? "Script digest matches the repository JSON" : "Archive digest matches the repository index"
+            }
         } else if isLocalImport {
             hashDetail = "Local file digest no longer matches the inspected record (\(expectedHash.prefix(16))… vs \(actualHash.prefix(16))…)"
+        } else if isDirectJavaScript {
+            hashDetail = "Repository JSON \(expectedHash.prefix(16))… does not match script \(actualHash.prefix(16))…"
         } else {
             hashDetail = "Index \(expectedHash.prefix(16))… does not match archive \(actualHash.prefix(16))…"
         }
@@ -64,75 +78,122 @@ enum PackageVerifier {
 
         var manifest: TweakManifest?
         var parsed: DebArchive?
-        do {
-            let archive = try DebArchive.read(data)
-            parsed = archive
-            add("archive", "Archive integrity", .passed, "ar container, control.tar, and data.tar parsed successfully")
-            add("structure", "Archive structure", .passed,
-                "\(archive.dataEntries.count) payload entries; links, devices, duplicate and traversal paths rejected")
+        var manifestPath: String?
+        var directScript: String?
+        var directEntries: [TarEntry]?
 
-            // Control metadata must agree with the index.
-            let controlID = archive.controlFields["package"]?.lowercased()
-            let controlVersion = archive.controlFields["version"]
-            if (controlID == nil || controlID == artifact.packageID) && (controlVersion == nil || controlVersion == artifact.version) {
-                let completion = isLocalImport ? "local package record" : "repository index"
-                add("control", "Control metadata", controlID == nil || controlVersion == nil ? .warning : .passed,
-                    controlID == nil || controlVersion == nil ? "Control metadata is incomplete; package record metadata was used" : "Package and Version match the \(completion)")
+        if artifact.isDirectJavaScript {
+            if data.count <= maximumCyanideScriptBytes, let script = String(data: data, encoding: .utf8), !script.isEmpty {
+                let synthesized = Self.javascriptManifest(
+                    script: script, packageID: artifact.packageID, name: artifact.name,
+                    version: artifact.version, author: artifact.author, summary: artifact.summary,
+                    minIOS: artifact.minIOS, inlineFields: artifact.inlineConfig,
+                    entryPoint: "SileoLite/main.js"
+                )
+                manifest = synthesized
+                directScript = script
+                directEntries = [TarEntry(path: "SileoLite/main.js", kind: .file, mode: 0o644, data: data)]
+                add("archive", "Archive integrity", .passed,
+                    isLocalImport ? "Local JavaScript file verified as UTF-8" : "Cyanide-compatible direct JavaScript tweak")
+                add("structure", "Archive structure", .skipped, "No .deb container; the script is stored as SileoLite/main.js")
+                add("control", "Control metadata", .warning,
+                    isLocalImport ? "No Debian control file; metadata comes from the local filename" : "No Debian control file; metadata comes from the JSON source")
+                add("manifest", "Manifest", .warning,
+                    isLocalImport ? "Synthesized from the local filename and JavaScript @param declarations" : "Synthesized from package metadata and JavaScript @param declarations")
+                add("manifest.id", "Package identifier", .passed, "Manifest id matches the package record")
+                add("manifest.version", "Manifest version", .passed, "Manifest version matches the package record")
+                add("manifest.schema", "Manifest schema", .passed, "Synthesized schema and valid identifier syntax")
+                add("runtime", "Runtime availability", .passed, synthesized.runtime.installSupport)
+                let keys = Set(synthesized.config.map(\.key))
+                let valid = keys.count == synthesized.config.count && synthesized.config.allSatisfy { configFieldValid($0) }
+                let configSource = artifact.inlineConfig?.isEmpty == false ? "JSON prefs" : "@param comments"
+                add("config", "Configuration schema", valid ? .passed : .failed, valid ? "\(synthesized.config.count) configuration field(s) parsed with WARNING from \(configSource)" : "Invalid or duplicate configuration field")
+                add("entrypoint", "JavaScript entry point", .passed, "SileoLite/main.js (\(data.count) bytes, UTF-8)")
+                add("executables", "Executable components", .passed, "JavaScript-only package; no native binaries detected")
             } else {
-                let sourceDescription = isLocalImport ? "local package record" : "index"
-                add("control", "Control metadata", .failed,
-                    "Control file (\(controlID ?? "missing") \(controlVersion ?? "")) does not match \(sourceDescription) (\(artifact.packageID) \(artifact.version))")
+                add("archive", "Archive integrity", .failed, "Direct JavaScript tweak is empty, not UTF-8, or larger than 512 KiB")
             }
+        } else {
+            do {
+                let archive = try DebArchive.read(data)
+                parsed = archive
+                add("archive", "Archive integrity", .passed, "ar container, control.tar, and data.tar parsed successfully")
+                add("structure", "Archive structure", .passed,
+                    "\(archive.dataEntries.count) payload entries; links, devices, duplicate and traversal paths rejected")
 
-            guard let manifestEntry = archive.dataEntries.first(where: { $0.isFile && $0.path == "SileoLite/manifest.json" }) else {
-                throw ArchiveError.corrupt("SileoLite/manifest.json is missing from data.tar")
-            }
-            guard manifestEntry.data.count <= maximumManifestBytes else { throw ArchiveError.limitExceeded("manifest is larger than 64 KiB") }
-            guard let decoded = try? JSONDecoder().decode(TweakManifest.self, from: manifestEntry.data) else {
-                throw ArchiveError.corrupt("SileoLite/manifest.json is not valid manifest JSON")
-            }
-            manifest = decoded
-            add("manifest", "Manifest", .passed, "Schema \(decoded.schemaVersion), \(decoded.runtime.title) runtime")
-            add("manifest.id", "Package identifier", decoded.id == artifact.packageID ? .passed : .failed,
-                decoded.id == artifact.packageID ? "Manifest id matches the package record" : "Manifest id \(decoded.id) differs from the package record (\(artifact.packageID))")
-            add("manifest.version", "Manifest version", decoded.version == artifact.version ? .passed : .failed,
-                decoded.version == artifact.version ? "Manifest version matches the package record" : "Manifest version \(decoded.version) differs from the package record (\(artifact.version))")
-            let schemaOK = decoded.schemaVersion == 1 && DependencyParser.isValidPackageID(decoded.id)
-            add("manifest.schema", "Manifest schema", schemaOK ? .passed : .failed, schemaOK ? "Supported schema and identifier syntax" : "Unsupported schema or invalid identifier")
-            let installOK = decoded.runtime.canInstall
-            add("runtime", "Runtime availability", installOK ? .passed : .failed, decoded.runtime.installSupport)
-            if decoded.config.count > 64 {
-                add("config", "Configuration schema", .failed, "More than 64 configuration fields")
-            } else {
-                let keys = Set(decoded.config.map(\.key))
-                let valid = keys.count == decoded.config.count && decoded.config.allSatisfy { configFieldValid($0) }
-                add("config", "Configuration schema", valid ? .passed : .failed, valid ? "\(decoded.config.count) configuration field(s) validated" : "Invalid or duplicate configuration field")
-            }
-
-            if decoded.runtime == .javascript {
-                if let entry = decoded.entryPoint, let scriptEntry = archive.dataEntries.first(where: { $0.isFile && $0.path == entry }),
-                   scriptEntry.path.hasPrefix("SileoLite/"), entry.hasSuffix(".js"), scriptEntry.data.count <= maximumScriptBytes,
-                   String(data: scriptEntry.data, encoding: .utf8) != nil {
-                    add("entrypoint", "JavaScript entry point", .passed, "\(entry) (\(scriptEntry.data.count) bytes, UTF-8)")
+                // Control metadata must agree with the index.
+                let controlID = archive.controlFields["package"]?.lowercased()
+                let controlVersion = archive.controlFields["version"]
+                if (controlID == nil || controlID == artifact.packageID) && (controlVersion == nil || controlVersion == artifact.version) {
+                    let completion = isLocalImport ? "local package record" : "repository index"
+                    add("control", "Control metadata", controlID == nil || controlVersion == nil ? .warning : .passed,
+                        controlID == nil || controlVersion == nil ? "Control metadata is incomplete; package record metadata was used" : "Package and Version match the \(completion)")
                 } else {
-                    add("entrypoint", "JavaScript entry point", .failed, "Entry point must be a UTF-8 .js file under SileoLite/ no larger than 2 MiB")
+                    let sourceDescription = isLocalImport ? "local package record" : "index"
+                    add("control", "Control metadata", .failed,
+                        "Control file (\(controlID ?? "missing") \(controlVersion ?? "")) does not match \(sourceDescription) (\(artifact.packageID) \(artifact.version))")
                 }
-            } else {
-                add("entrypoint", "JavaScript entry point", .skipped, "Not applicable to \(decoded.runtime.title)")
-            }
 
-            // Hidden executable components are never legitimate in the
-            // JavaScript/resource/config packages this runtime installs.
-            let executableFindings = executableFindings(in: archive.dataEntries)
-            if executableFindings.isEmpty {
-                add("executables", "Executable components", .passed, "No Mach-O/fat binaries, shared libraries, or shebang launchers detected")
-            } else {
-                let onlyExpectedScript = executableFindings.allSatisfy { $0.hasPrefix("script:") }
-                add("executables", "Executable components", onlyExpectedScript ? .warning : .failed,
-                    executableFindings.joined(separator: "; "))
+                let manifestEntry = archive.dataEntries.first(where: { $0.isFile && $0.path == "SileoLite/manifest.json" })
+                let isOrdinaryDeb = manifestEntry == nil
+                let decoded: TweakManifest
+                if let manifestEntry {
+                    guard manifestEntry.data.count <= maximumManifestBytes else { throw ArchiveError.limitExceeded("manifest is larger than 64 KiB") }
+                    guard let explicit = try? JSONDecoder().decode(TweakManifest.self, from: manifestEntry.data) else {
+                        throw ArchiveError.corrupt("SileoLite/manifest.json is not valid manifest JSON")
+                    }
+                    decoded = explicit
+                    manifestPath = "SileoLite/manifest.json"
+                    add("manifest", "Manifest", .passed, "Schema \(decoded.schemaVersion), \(decoded.runtime.title) runtime")
+                } else {
+                    decoded = Self.ordinaryDebManifest(archive, packageID: artifact.packageID, name: artifact.name,
+                                                       version: artifact.version, author: artifact.author,
+                                                       summary: artifact.summary, minIOS: artifact.minIOS)
+                    add("manifest", "Manifest", .warning, "SileoLite/manifest.json is absent; ordinary .deb metadata inferred from control and payload (\(decoded.runtime.title) runtime)")
+                }
+                manifest = decoded
+                add("manifest.id", "Package identifier", decoded.id == artifact.packageID ? .passed : .failed,
+                    decoded.id == artifact.packageID ? "Manifest id matches the package record" : "Manifest id \(decoded.id) differs from the package record (\(artifact.packageID))")
+                add("manifest.version", "Manifest version", decoded.version == artifact.version ? .passed : .failed,
+                    decoded.version == artifact.version ? "Manifest version matches the package record" : "Manifest version \(decoded.version) differs from the package record (\(artifact.version))")
+                let schemaOK = decoded.schemaVersion == 1 && DependencyParser.isValidPackageID(decoded.id)
+                add("manifest.schema", "Manifest schema", schemaOK ? .passed : .failed, schemaOK ? "Supported schema and identifier syntax" : "Unsupported schema or invalid identifier")
+                let installOK = decoded.runtime.canInstall
+                add("runtime", "Runtime availability", installOK ? .passed : .failed, decoded.runtime.installSupport)
+                if decoded.config.count > 64 {
+                    add("config", "Configuration schema", .failed, "More than 64 configuration fields")
+                } else {
+                    let keys = Set(decoded.config.map(\.key))
+                    let valid = keys.count == decoded.config.count && decoded.config.allSatisfy { configFieldValid($0) }
+                    let suffix = isOrdinaryDeb && !decoded.config.isEmpty ? " (parsed from @param comments with WARNING)" : ""
+                    add("config", "Configuration schema", valid ? .passed : .failed, valid ? "\(decoded.config.count) configuration field(s) validated\(suffix)" : "Invalid or duplicate configuration field")
+                }
+
+                if decoded.runtime == .javascript {
+                    if let entry = decoded.entryPoint, let scriptEntry = archive.dataEntries.first(where: { $0.isFile && $0.path == entry }),
+                       isOrdinaryDeb || scriptEntry.path.hasPrefix("SileoLite/"), entry.hasSuffix(".js"), scriptEntry.data.count <= maximumScriptBytes,
+                       String(data: scriptEntry.data, encoding: .utf8) != nil {
+                        add("entrypoint", "JavaScript entry point", .passed, "\(entry) (\(scriptEntry.data.count) bytes, UTF-8)")
+                    } else {
+                        add("entrypoint", "JavaScript entry point", .failed, isOrdinaryDeb ? "Entry point must be a UTF-8 .js file in data.tar no larger than 2 MiB" : "Entry point must be a UTF-8 .js file under SileoLite/ no larger than 2 MiB")
+                    }
+                } else {
+                    add("entrypoint", "JavaScript entry point", .skipped, "Not applicable to \(decoded.runtime.title)")
+                }
+
+                // Hidden executable components are never legitimate in the
+                // JavaScript/resource/config packages this runtime installs.
+                let executableFindings = executableFindings(in: archive.dataEntries)
+                if executableFindings.isEmpty {
+                    add("executables", "Executable components", .passed, "No Mach-O/fat binaries, shared libraries, or shebang launchers detected")
+                } else {
+                    let onlyExpectedScript = executableFindings.allSatisfy { $0.hasPrefix("script:") }
+                    add("executables", "Executable components", onlyExpectedScript ? .warning : .failed,
+                        executableFindings.joined(separator: "; "))
+                }
+            } catch {
+                add("archive", "Archive integrity", .failed, error.localizedDescription)
             }
-        } catch {
-            add("archive", "Archive integrity", .failed, error.localizedDescription)
         }
 
         let manifestValue = manifest ?? TweakManifest(id: "", name: "", version: "", author: "", summary: "", runtime: .unknown)
@@ -152,7 +213,8 @@ enum PackageVerifier {
         add("source", "Source trust", sourceTrust.0 == .verified ? .passed : (sourceTrust.0 == .trusted ? .passed : .warning), sourceTrust.1)
         let signatureText: String
         if isLocalImport {
-            signatureText = "No repository signature is available for a local .deb. The SHA-256 identifies the chosen bytes but does not verify the developer's identity."
+            let kind = isLocalJavaScript ? "local .js file" : "local .deb"
+            signatureText = "No repository signature is available for a \(kind). The SHA-256 identifies the chosen bytes but does not verify the developer's identity."
         } else if source.lastSignatureVerified {
             signatureText = "Repository index Ed25519 signature verified; this package's SHA-256 matches that signed index"
         } else {
@@ -162,15 +224,117 @@ enum PackageVerifier {
 
         let failed = checks.contains { $0.status == .failed }
         let result: TrustLevel = failed ? .blocked : sourceTrust.0
-        let script = manifestValue.runtime == .javascript
-            ? manifestValue.entryPoint.flatMap { path in parsed?.dataEntries.first(where: { $0.path == path })?.data }.flatMap { String(data: $0, encoding: .utf8) } : nil
+        let script = directScript ?? (manifestValue.runtime == .javascript
+            ? manifestValue.entryPoint.flatMap { path in parsed?.dataEntries.first(where: { $0.path == path })?.data }.flatMap { String(data: $0, encoding: .utf8) } : nil)
         let report = PackageVerificationReport(
             packageID: artifact.packageID, version: artifact.version, sha256: actualHash,
             archiveSize: Int64(data.count), manifest: manifestValue, checks: checks, result: result,
             signatureSummary: signatureText,
             sourceSummary: "\(source.displayName) — \(source.normalizedURL) — \(sourceTrust.1)",
-            manifestPath: manifest == nil ? nil : "SileoLite/manifest.json")
-        return VerifiedArchive(report: report, manifest: manifestValue, entries: parsed?.dataEntries ?? [], script: script)
+            manifestPath: manifestPath)
+        return VerifiedArchive(report: report, manifest: manifestValue, entries: directEntries ?? parsed?.dataEntries ?? [], script: script)
+    }
+
+    static let parsedParamWarning = "WARNING: This parameter was parsed from a Cyanide-style // @param comment in the JavaScript. Values are injected as JavaScript variables; review the script before changing them."
+
+    static func configFields(fromJavaScript script: String) -> [ConfigField] {
+        var fields: [ConfigField] = []
+        var seen = Set<String>()
+        for param in JSTweakParams.parse(script) where seen.insert(param.name).inserted {
+            let title = String(param.label.prefix(80))
+            switch param.type {
+            case .toggle:
+                fields.append(ConfigField(key: param.name, title: title, type: .toggle,
+                                          defaultValue: JSTweakParams.boolValue(param.defaultValue) ? "true" : "false",
+                                          warning: parsedParamWarning))
+            case .text:
+                var value = param.defaultValue
+                while value.utf8.count > 1024, !value.isEmpty { value.removeLast() }
+                fields.append(ConfigField(key: param.name, title: title, type: .text,
+                                          defaultValue: value, warning: parsedParamWarning))
+            case .color:
+                let raw = param.defaultValue.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
+                let validHex = (raw.count == 7 || raw.count == 9) && raw.hasPrefix("#") && raw.dropFirst().allSatisfy { $0.isHexDigit }
+                fields.append(ConfigField(key: param.name, title: title, type: .color,
+                                          defaultValue: validHex ? raw : "#000000", warning: parsedParamWarning))
+            case .slider:
+                var minimum = param.rangeMin
+                var maximum = param.rangeMax
+                if minimum == nil || maximum == nil || minimum! >= maximum! || !minimum!.isFinite || !maximum!.isFinite {
+                    minimum = 0; maximum = 100
+                }
+                let lo = minimum!, hi = maximum!
+                var value = Double(param.defaultValue) ?? lo
+                if !value.isFinite { value = lo }
+                value = min(max(value, lo), hi)
+                fields.append(ConfigField(key: param.name, title: title, type: .slider,
+                                          defaultValue: jsNumber(value), minimum: lo, maximum: hi,
+                                          warning: parsedParamWarning))
+            case .number:
+                var value = Double(param.defaultValue) ?? 0
+                if !value.isFinite { value = 0 }
+                var minimum = param.rangeMin
+                var maximum = param.rangeMax
+                if minimum == nil || maximum == nil || minimum! >= maximum! || !minimum!.isFinite || !maximum!.isFinite {
+                    minimum = nil; maximum = nil
+                } else {
+                    value = min(max(value, minimum!), maximum!)
+                }
+                fields.append(ConfigField(key: param.name, title: title, type: .number,
+                                          defaultValue: jsNumber(value), minimum: minimum, maximum: maximum,
+                                          warning: parsedParamWarning))
+            }
+        }
+        return fields
+    }
+
+    private static func jsNumber(_ value: Double) -> String {
+        if value == value.rounded() && abs(value) < 1e15 { return String(format: "%.0f", value) }
+        return String(format: "%.12g", value)
+    }
+
+    static func javascriptManifest(script: String, packageID: String, name: String, version: String,
+                                   author: String, summary: String, minIOS: String?,
+                                   inlineFields: [ConfigField]? = nil,
+                                   entryPoint: String?) -> TweakManifest {
+        let fields: [ConfigField]
+        if let inlineFields, !inlineFields.isEmpty {
+            fields = inlineFields
+        } else {
+            fields = configFields(fromJavaScript: script)
+        }
+        return TweakManifest(schemaVersion: 1, id: packageID, name: name, version: version,
+                             author: author, summary: summary, runtime: .javascript,
+                             activation: .persistent, background: .restore,
+                             entryPoint: entryPoint, minIOS: minIOS,
+                             architectures: ["iphoneos-arm64", "all"],
+                             permissions: ["remote-call", "configuration"],
+                             config: fields)
+    }
+
+    static func ordinaryDebManifest(_ archive: DebArchive, packageID: String, name: String,
+                                    version: String, author: String, summary: String,
+                                    minIOS: String?) -> TweakManifest {
+        let scripts = archive.dataEntries.filter { entry in
+            entry.isFile && entry.path.lowercased().hasSuffix(".js") &&
+                entry.data.count <= maximumScriptBytes && String(data: entry.data, encoding: .utf8) != nil
+        }.sorted { lhs, rhs in
+            let lp = lhs.path.hasPrefix("SileoLite/"), rp = rhs.path.hasPrefix("SileoLite/")
+            if lp != rp { return lp }
+            if lhs.path.count != rhs.path.count { return lhs.path.count < rhs.path.count }
+            return lhs.path < rhs.path
+        }
+        if let first = scripts.first, let script = String(data: first.data, encoding: .utf8) {
+            return javascriptManifest(script: script, packageID: packageID, name: name,
+                                      version: version, author: author, summary: summary,
+                                      minIOS: minIOS, entryPoint: first.path)
+        }
+        return TweakManifest(schemaVersion: 1, id: packageID, name: name, version: version,
+                             author: author, summary: summary, runtime: .resourceOnly,
+                             activation: .persistent, background: .restore,
+                             entryPoint: nil, minIOS: minIOS,
+                             architectures: ["iphoneos-arm64", "all"],
+                             permissions: [], config: [])
     }
 
     static func configFieldValid(_ field: ConfigField) -> Bool {

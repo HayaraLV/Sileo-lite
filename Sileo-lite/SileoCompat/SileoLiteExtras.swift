@@ -296,7 +296,12 @@ final class SileoLitePackageOptionsController: SileoTableViewController {
             }
         } else if indexPath.section == 1 {
             if installed?.manifest.runtime == .javascript {
-                if indexPath.row == 0 { cell.textLabel?.text = "Configure Parameters"; cell.accessoryType = .disclosureIndicator; cell.detailTextLabel?.text = "\(installed?.manifest.config.count ?? 0) configurable field(s)" }
+                if indexPath.row == 0 {
+                    cell.textLabel?.text = "Configure Parameters"; cell.accessoryType = .disclosureIndicator
+                    let count = installed?.manifest.config.count ?? 0
+                    let inferred = installed?.manifest.config.contains { !($0.warning ?? "").isEmpty } ?? false
+                    cell.detailTextLabel?.text = "\(count) configurable field(s)" + (inferred ? " · WARNING: parsed from JS @param" : "")
+                }
                 else if indexPath.row == 1 { cell.textLabel?.text = "Save / Reset Configuration"; cell.accessoryType = .disclosureIndicator }
                 else { cell.textLabel?.text = "Configuration is app-local"; cell.detailTextLabel?.text = "Values are validated and injected when the tweak starts."; cell.selectionStyle = .none; cell.detailTextLabel?.numberOfLines = 0 }
             } else { cell.textLabel?.text = "No runtime configuration"; cell.selectionStyle = .none }
@@ -392,7 +397,16 @@ final class SileoConfigViewController: SileoTableViewController, UITextFieldDele
     }
     override func numberOfSections(in tableView: UITableView) -> Int { 1 }
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { fields.count }
-    override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? { "Saving restarts the JS tweak if it is currently running." }
+    override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
+        guard fields.contains(where: { !($0.warning ?? "").isEmpty }) else { return nil }
+        return "WARNING: Parameters below were parsed from Cyanide-style // @param comments in the JavaScript. Values are injected as JavaScript variables; review the script before changing them."
+    }
+    override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
+        var notes = ["Saving restarts the JS tweak if it is currently running."]
+        let warnings = Array(Set(fields.compactMap { $0.warning }.filter { !$0.isEmpty })).sorted()
+        notes.append(contentsOf: warnings)
+        return notes.joined(separator: "\n\n")
+    }
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let field = fields[indexPath.row]
         let value = draft[field.key] ?? field.defaultValue

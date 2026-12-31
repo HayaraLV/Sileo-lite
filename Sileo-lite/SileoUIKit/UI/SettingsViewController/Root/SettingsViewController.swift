@@ -104,7 +104,7 @@ extension SettingsViewController { // UITableViewDataSource
         case 4:
             return 6
         case 5:
-            return 3
+            return 4
         default:
             return 0
         }
@@ -199,7 +199,7 @@ extension SettingsViewController { // UITableViewDataSource
             }
             return cell
         case 4:
-            let titles = ["Import Local .deb…", "System Console", "Logs", "Security & Install Policy", "Package Queue", "Tweak Activation"]
+            let titles = ["Import Local File…", "System Console", "Logs", "Security & Install Policy", "Package Queue", "Tweak Activation"]
             if indexPath.row == 5 {
                 let cell = self.reusableCell(withStyle: .subtitle, reuseIdentifier: "SileoLiteTweakActivationCellIdentifier")
                 cell.textLabel?.text = titles[indexPath.row]
@@ -213,6 +213,7 @@ extension SettingsViewController { // UITableViewDataSource
             cell.accessoryType = .disclosureIndicator
             return cell
         case 5:
+            if indexPath.row == 3 { return autoStartRemoteCallCell() }
             return settingsTweakCell(indexPath)
         case 3: // About section
             switch indexPath.row {
@@ -295,7 +296,7 @@ extension SettingsViewController { // UITableViewDataSource
             }
         case 4:
             switch indexPath.row {
-            case 0: self.navigationController?.pushViewController(SileoLocalImportViewController(style: .grouped), animated: true)
+            case 0: SileoLocalImportViewController.presentImportMenu(from: self)
             case 1: self.navigationController?.pushViewController(SileoSystemViewController(style: .grouped), animated: true)
             case 2: self.navigationController?.pushViewController(SileoLogsViewController(style: .plain), animated: true)
             case 3: self.navigationController?.pushViewController(SileoSecurityPolicyViewController(style: .grouped), animated: true)
@@ -334,6 +335,8 @@ extension SettingsViewController { // UITableViewDataSource
                 if !runtimeReady && !runtimeBusy {
                     startRuntime(then: nil)
                 }
+            case 3:
+                toggleAutoStartRemoteCall()
             default:
                 break
             }
@@ -423,6 +426,10 @@ extension SettingsViewController { // UITableViewDataSource
         var needsHeightUpdate = false
         for row in 0..<rows {
             let indexPath = IndexPath(row: row, section: 5)
+            if let autoCell = tableView.cellForRow(at: indexPath) as? SileoLiteAutoStartCell {
+                autoCell.setSwitchOn(AppModel.shared.preferences.settings.effectiveAutoStartRemoteCall)
+                continue
+            }
             guard let cell = tableView.cellForRow(at: indexPath) as? SileoLiteRuntimeRowCell else { continue }
             let oldHeight = cell.bounds.height
             configureRuntimeCell(cell, row: row)
@@ -461,6 +468,24 @@ extension SettingsViewController { // UITableViewDataSource
         }
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         present(alert, animated: true)
+    }
+
+    private func autoStartRemoteCallCell() -> UITableViewCell {
+        let cell = SileoLiteAutoStartCell()
+        cell.configure(isOn: AppModel.shared.preferences.settings.effectiveAutoStartRemoteCall)
+        cell.onChange = { [weak self] isOn in
+            AppModel.shared.preferences.settings.autoStartRemoteCall = isOn
+            AppLog.shared.log(.info, .app, "Auto-start RemoteCall on launch",
+                              detail: isOn ? "Enabled" : "Disabled")
+            self?.refreshRuntimeRowsInPlace()
+        }
+        return cell
+    }
+
+    private func toggleAutoStartRemoteCall() {
+        let current = AppModel.shared.preferences.settings.effectiveAutoStartRemoteCall
+        AppModel.shared.preferences.settings.autoStartRemoteCall = !current
+        refreshRuntimeRowsInPlace()
     }
 
     private func settingsTweakCell(_ indexPath: IndexPath) -> UITableViewCell {
@@ -935,5 +960,70 @@ final class SileoLiteRuntimeRowCell: UITableViewCell {
 
     @objc private func handleButtonTap() {
         buttonAction?()
+    }
+}
+
+
+final class SileoLiteAutoStartCell: UITableViewCell {
+    private let titleLabel = UILabel()
+    private let detailLabel = UILabel()
+    private let toggle = UISwitch()
+    var onChange: ((Bool) -> Void)?
+
+    init() {
+        super.init(style: .default, reuseIdentifier: nil)
+        backgroundColor = .clear
+        selectionStyle = .none
+        accessibilityIdentifier = "settings-runtime-autostart"
+
+        titleLabel.font = .systemFont(ofSize: 16, weight: .semibold)
+        titleLabel.textColor = .sileoLabel
+        titleLabel.numberOfLines = 0
+        titleLabel.text = "Auto-start RemoteCall on launch"
+
+        detailLabel.font = .systemFont(ofSize: 13)
+        detailLabel.textColor = .secondaryLabel
+        detailLabel.numberOfLines = 0
+        detailLabel.text = "Initialize Kernel R/W and attach RemoteCall automatically when Sileo-lite launches. Manual runtime controls still work when disabled."
+
+        toggle.onTintColor = .tintColor
+        toggle.addTarget(self, action: #selector(toggleChanged), for: .valueChanged)
+        toggle.setContentHuggingPriority(.required, for: .horizontal)
+        toggle.setContentCompressionResistancePriority(.required, for: .horizontal)
+
+        let textStack = UIStackView(arrangedSubviews: [titleLabel, detailLabel])
+        textStack.axis = .vertical
+        textStack.alignment = .fill
+        textStack.spacing = 4
+
+        let rootStack = UIStackView(arrangedSubviews: [textStack, toggle])
+        rootStack.axis = .horizontal
+        rootStack.alignment = .center
+        rootStack.spacing = 12
+        rootStack.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(rootStack)
+        NSLayoutConstraint.activate([
+            rootStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 12),
+            rootStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -12),
+            rootStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 16),
+            rootStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16)
+        ])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func configure(isOn: Bool) {
+        setSwitchOn(isOn)
+    }
+
+    func setSwitchOn(_ isOn: Bool) {
+        if toggle.isOn != isOn { toggle.setOn(isOn, animated: false) }
+    }
+
+    @objc private func toggleChanged() {
+        onChange?(toggle.isOn)
     }
 }

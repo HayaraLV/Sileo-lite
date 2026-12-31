@@ -108,7 +108,7 @@ enum JSTweakParams {
         return values
     }
 
-    static func compile(script: String, values input: [String: String]) -> (code: String, values: [String: String]) {
+    static func compile(script: String, values input: [String: String], fields: [ConfigField]? = nil) -> (code: String, values: [String: String]) {
         var values = input
         let params = parse(script)
         var final = "//Variables injected by lara\n"
@@ -127,8 +127,54 @@ enum JSTweakParams {
                 final += "var \(p.name) = \(jsNumberLiteral(current));\n"
             }
         }
-        final += "// --------------------------------------\n\n"
+        final += "// --------------------------------------\n"
+        let prefFields: [ConfigField]
+        if let fields, !fields.isEmpty {
+            prefFields = fields
+        } else {
+            prefFields = params.map { p in
+                let type: ConfigFieldType
+                switch p.type {
+                case .toggle: type = .toggle
+                case .text: type = .text
+                case .color: type = .color
+                case .slider: type = .slider
+                case .number: type = .number
+                }
+                return ConfigField(key: p.name, title: p.label, type: type, defaultValue: p.defaultValue)
+            }
+        }
+        final += prefFunction(fields: prefFields, values: values)
+        final += "\n"
         final += script
         return (final, values)
+    }
+
+    /// Some JSON sources (for example Lober26) call a global `pref(key)`
+    /// instead of reading injected variables. Return the value with the type
+    /// declared in the configuration schema so JavaScript comparisons behave
+    /// as expected (booleans stay booleans, sliders stay numbers).
+    private static func prefFunction(fields: [ConfigField], values: [String: String]) -> String {
+        guard !fields.isEmpty else { return "" }
+        var lines = ["function pref(key) {", "  switch (String(key)) {"]
+        var seen = Set<String>()
+        for field in fields where !seen.contains(field.key) {
+            seen.insert(field.key)
+            let raw = values[field.key] ?? field.defaultValue
+            let literal: String
+            switch field.type {
+            case .toggle:
+                literal = boolValue(raw) ? "true" : "false"
+            case .slider, .number:
+                literal = jsNumberLiteral(raw)
+            case .text, .color, .picker, .image:
+                literal = jsStringLiteral(raw)
+            }
+            lines.append("  case \(jsStringLiteral(field.key)): return \(literal);")
+        }
+        lines.append("  default: return undefined;")
+        lines.append("  }")
+        lines.append("}")
+        return lines.joined(separator: "\n") + "\n"
     }
 }

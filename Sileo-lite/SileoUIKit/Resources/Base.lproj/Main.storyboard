@@ -136,7 +136,7 @@
                         <userDefinedRuntimeAttribute type="string" keyPath="packagesLoadIdentifier" value=""/>
                         <userDefinedRuntimeAttribute type="boolean" keyPath="showUpdates" value="YES"/>
                         <userDefinedRuntimeAttribute type="string" keyPath="localizableTitle" value="Packages_Page"/>
-                        <userDefinedRuntimeAttribute type="boolean" keyPath="showWishlist" value="YES"/>
+                        <userDefinedRuntimeAttribute type="boolean" keyPath="showLocalImport" value="YES"/>
                     </userDefinedRuntimeAttributes>
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="Gjk-k8-M7U" userLabel="First Responder" sceneMemberID="firstResponder"/>
