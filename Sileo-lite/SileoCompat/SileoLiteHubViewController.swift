@@ -236,12 +236,13 @@ final class SileoLiteHubViewController: SileoTableViewController {
                 status = runtimeState.title
             }
             let backgroundNote = package.manifest.background == .persist ? " · visible on Home Screen" : ""
-            cell.detailTextLabel?.text = "\(status) · v\(package.version) · \(package.manifest.config.count) parameter(s)\(backgroundNote)\nTap the name for configuration, options and verification."
+            let runtimeNote = runtimeReady ? "" : " · start Runtime to toggle"
+            cell.detailTextLabel?.text = "\(status)\(runtimeNote) · v\(package.version) · \(package.manifest.config.count) parameter(s)\(backgroundNote)\nTap the name for configuration, options and verification."
             let toggle = SileoLiteTweakSwitch()
             toggle.packageID = package.packageID
             toggle.isOn = package.enabled
             toggle.accessibilityIdentifier = "hub-switch-\(package.packageID)"
-            toggle.isEnabled = !runtimeBusy && !AppModel.shared.isApplying
+            toggle.isEnabled = runtimeReady && !runtimeBusy && !AppModel.shared.isApplying
             toggle.addTarget(self, action: #selector(tweakToggleChanged(_:)), for: .valueChanged)
             cell.accessoryView = toggle
             cell.selectionStyle = .default

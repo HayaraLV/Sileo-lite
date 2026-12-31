@@ -56,12 +56,51 @@ class SettingsViewController: BaseSettingsViewController, ThemeSelected {
                                                selector: #selector(updateSileoColors),
                                                name: SileoThemeManager.sileoChangedThemeNotification,
                                                object: nil)
+        NotificationCenter.default.addObserver(weakSelf as Any,
+                                               selector: #selector(developerModeDidChange),
+                                               name: Notification.Name("DeveloperMode"),
+                                               object: nil)
         observeTweakRuntime()
     }
     
     override func updateSileoColors() {
         super.updateSileoColors()
         tableView.reloadData()
+    }
+
+    @objc private func developerModeDidChange() {
+        DispatchQueue.main.async { [weak self] in
+            self?.tableView?.reloadSections(IndexSet(integer: 3), with: .none)
+        }
+    }
+
+    private var appVersionBuild: String {
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?"
+        return "\(version) (build \(build))"
+    }
+
+    private func copyDeveloperDiagnostics() {
+        let info = Bundle.main.infoDictionary
+        let kernel = KernelRWBridge.shared
+        let remote = RemoteCallBridge.shared
+        let snapshotCount = ((try? FileManager.default.contentsOfDirectory(atPath: AppPaths.snapshotsRoot.path)) ?? []).count
+        let report = [
+            "Sileo-lite \(appVersionBuild)",
+            "Bundle: \(Bundle.main.bundleIdentifier ?? "?")",
+            "Device: \(UIDevice.current.model) · iOS \(UIDevice.current.systemVersion)",
+            "Profile: \(kernel.machine.isEmpty ? "?" : kernel.machine) / \(kernel.build.isEmpty ? "?" : kernel.build)",
+            "Kernel R/W: \(kernel.state.title)",
+            "RemoteCall: \(remote.state.title)",
+            "Sources: \(AppModel.shared.sources.count)",
+            "Installed packages: \(AppModel.shared.installed.count)",
+            "Queued actions: \(AppModel.shared.queue.count)",
+            "Snapshots: \(snapshotCount)"
+        ].joined(separator: "\n")
+        UIPasteboard.general.string = report
+        let alert = UIAlertController(title: "Developer Diagnostics Copied", message: report, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+        present(alert, animated: true)
     }
 
     func loadProviders() {
@@ -98,13 +137,13 @@ extension SettingsViewController { // UITableViewDataSource
         case 1: // Themes
             return 5
         case 2: // Settings
-            return 5
+            return 4
         case 3: // Sileo-lite
-            return 6
+            return 5 + (UserDefaults.standard.bool(forKey: "DeveloperMode") ? 1 : 0)
         case 4: // Runtime
             return 4
         case 5: // About
-            return 1
+            return 5
         default:
             return 0
         }
@@ -190,21 +229,26 @@ extension SettingsViewController { // UITableViewDataSource
                 cell.fallback = false
                 cell.defaultKey = "DeveloperMode"
                 cell.viewControllerForPresentation = self
-            case 4:
-                cell.amyPogLabel.text = String(localizationKey: "Auto_Complete_Queue")
-                cell.defaultKey = "AutoComplete"
             default:
                 fatalError("You done goofed")
             }
             return cell
         case 3:
-            let titles = ["Import Local File…", "System Console", "Logs", "Security & Install Policy", "Package Queue", "Tweak Activation"]
-            if indexPath.row == 5 {
+            let titles = ["System Console", "Logs", "Security & Install Policy", "Package Queue", "Tweak Activation"]
+            if indexPath.row == 4 {
                 let cell = self.reusableCell(withStyle: .subtitle, reuseIdentifier: "SileoLiteTweakActivationCellIdentifier")
                 cell.textLabel?.text = titles[indexPath.row]
                 cell.detailTextLabel?.text = AppModel.shared.preferences.settings.effectiveTweakActivationPolicy.title
                 cell.detailTextLabel?.numberOfLines = 2
                 cell.accessoryType = .disclosureIndicator
+                return cell
+            }
+            if indexPath.row == 5, UserDefaults.standard.bool(forKey: "DeveloperMode") {
+                let cell = self.reusableCell(withStyle: .subtitle, reuseIdentifier: "SileoLiteDeveloperDiagnosticsCellIdentifier")
+                cell.textLabel?.text = "Developer Diagnostics"
+                cell.detailTextLabel?.text = "Copy build, device, Runtime, package and snapshot report."
+                cell.detailTextLabel?.numberOfLines = 2
+                cell.accessibilityIdentifier = "settings-developer-diagnostics"
                 return cell
             }
             let cell = self.reusableCell(withStyle: .default, reuseIdentifier: "SileoLiteCellIdentifier")
@@ -304,34 +348,19 @@ extension SettingsViewController { // UITableViewDataSource
             default: break
             }
         case 2:
-            switch indexPath.row {
-            case 0: SileoLocalImportViewController.presentImportMenu(from: self)
-            case 1: self.navigationController?.pushViewController(SileoSystemViewController(style: .grouped), animated: true)
-            case 2: self.navigationController?.pushViewController(SileoLogsViewController(style: .plain), animated: true)
-            case 3: self.navigationController?.pushViewController(SileoSecurityPolicyViewController(style: .grouped), animated: true)
-            case 4:
-                if DownloadManager.shared.operationCount() > 0 { TabBarController.singleton?.presentPopupController() }
-                else { let a = UIAlertController(title: String(localizationKey: "Package_Queue"), message: String(localizationKey: "Package_Queue_Empty"), preferredStyle: .alert); a.addAction(UIAlertAction(title: "OK", style: .cancel)); self.present(a, animated: true) }
-            case 5:
-                presentTweakActivationModePicker()
-            default: break
-            }
+            break // Setting switches are handled by SettingsSwitchTableViewCell.
         case 3:
             switch indexPath.row {
-            case 0:
-                self.cacheClear()
-            case 1:
-                let teamViewController: SileoTeamViewController = SileoTeamViewController()
-                self.navigationController?.pushViewController(teamViewController, animated: true)
-            case 2:
-                let licensesViewController: LicensesTableViewController = LicensesTableViewController()
-                self.navigationController?.pushViewController(licensesViewController, animated: true)
+            case 0: self.navigationController?.pushViewController(SileoSystemViewController(style: .grouped), animated: true)
+            case 1: self.navigationController?.pushViewController(SileoLogsViewController(style: .plain), animated: true)
+            case 2: self.navigationController?.pushViewController(SileoSecurityPolicyViewController(style: .grouped), animated: true)
             case 3:
-                let languageSelection = LanguageSelectionViewController(style: .grouped)
-                self.navigationController?.pushViewController(languageSelection, animated: true)
+                if DownloadManager.shared.operationCount() > 0 { TabBarController.singleton?.presentPopupController() }
+                else { let a = UIAlertController(title: String(localizationKey: "Package_Queue"), message: String(localizationKey: "Package_Queue_Empty"), preferredStyle: .alert); a.addAction(UIAlertAction(title: "OK", style: .cancel)); self.present(a, animated: true) }
             case 4:
-                let vc = PrivacyViewController.viewController(privacyLink: canisterPrivacyPolicy)
-                self.present(vc, animated: true)
+                presentTweakActivationModePicker()
+            case 5 where UserDefaults.standard.bool(forKey: "DeveloperMode"):
+                copyDeveloperDiagnostics()
             default: break
             }
         case 4:
@@ -367,6 +396,9 @@ extension SettingsViewController { // UITableViewDataSource
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch section {
         case 0: // Payment Providers section
+            if hasLoadedOnce && authenticatedProviders.isEmpty && unauthenticatedProviders.isEmpty {
+                return nil
+            }
             return String(localizationKey: "Settings_Payment_Provider_Heading")
         case 1:
             return String(localizationKey: "Theme_Settings")
@@ -384,10 +416,8 @@ extension SettingsViewController { // UITableViewDataSource
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        if section == 5 { return String(localizationKey: "Footer_HayaraLV") }
-        if section == 6 {
-            return String(localizationKey: "Footer_Runtime")
-        }
+        if section == 4 { return String(localizationKey: "Footer_Runtime") }
+        if section == 5 { return "Sileo-lite \(appVersionBuild)\n\(String(localizationKey: "Footer_HayaraLV"))" }
         return nil
     }
 

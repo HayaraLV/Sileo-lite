@@ -67,9 +67,6 @@ class SettingsSwitchTableViewCell: UITableViewCell {
                 })
                 alert.addAction(UIAlertAction(title: String(localizationKey: "OK"), style: .default) { _ in
                     UserDefaults.standard.setValue(sender.isOn, forKey: key); NotificationCenter.default.post(name: Notification.Name(key), object: nil)
-                    let alert = UIAlertController(title: String(localizationKey: "Pog_Developer"), message: nil, preferredStyle: .alert)
-                    alert.addAction(UIAlertAction(title: String(localizationKey: "OK"), style: .default))
-                    view.present(alert, animated: true)
                 })
                 view.present(alert, animated: true)
             } else {

@@ -7,6 +7,102 @@ struct InstallPolicy: Codable, Hashable, Sendable {
     var runRuntimeSimulation: Bool = true
 }
 
+// MARK: - Sileo-lite snapshots
+
+struct SnapshotFile: Codable, Hashable, Sendable {
+    let path: String
+    let existed: Bool
+    let sha256: String?
+    let permissions: Int?
+    let byteCount: Int?
+}
+
+struct SnapshotRecord: Codable, Identifiable, Sendable {
+    let id: UUID
+    let packageID: String
+    let createdAt: Date
+    let files: [SnapshotFile]
+}
+
+/// Crash-safe, permission-preserving backup of files before a future native
+/// package edits them. Stage 1 only supports app-managed relative paths;
+/// remote VFS/plist providers are layered on top in the next stage.
+enum SnapshotManager {
+    static func create(packageID: String, paths: [String]) throws -> SnapshotRecord {
+        let fm = FileManager.default
+        let id = UUID()
+        let root = AppPaths.snapshotsRoot.appendingPathComponent(id.uuidString.lowercased(), isDirectory: true)
+        let backupRoot = root.appendingPathComponent("files", isDirectory: true)
+        try fm.createDirectory(at: backupRoot, withIntermediateDirectories: true)
+        var records: [SnapshotFile] = []
+        for path in paths {
+            let url = try localFileURL(path)
+            var isDirectory: ObjCBool = false
+            let exists = fm.fileExists(atPath: url.path, isDirectory: &isDirectory)
+            if exists, isDirectory.boolValue { throw SnapshotError.unsupported("directory snapshots are not supported: \(path)") }
+            guard exists else {
+                records.append(SnapshotFile(path: path, existed: false, sha256: nil, permissions: nil, byteCount: nil))
+                continue
+            }
+            let data = try Data(contentsOf: url)
+            let attrs = try fm.attributesOfItem(atPath: url.path)
+            let permissions = (attrs[.posixPermissions] as? NSNumber)?.intValue
+            try AppPaths.writeProtected(data, to: backupRoot.appendingPathComponent(SnapshotManager.safeName(path)))
+            records.append(SnapshotFile(path: path, existed: true, sha256: SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined(),
+                                        permissions: permissions, byteCount: data.count))
+        }
+        let record = SnapshotRecord(id: id, packageID: packageID, createdAt: Date(), files: records)
+        try AppPaths.writeProtected(JSONEncoder().encode(record), to: root.appendingPathComponent("manifest.json"))
+        return record
+    }
+
+    static func restore(_ record: SnapshotRecord) throws {
+        let fm = FileManager.default
+        let backupRoot = AppPaths.snapshotsRoot.appendingPathComponent(record.id.uuidString.lowercased(), isDirectory: true)
+            .appendingPathComponent("files", isDirectory: true)
+        for item in record.files {
+            let target = try localFileURL(item.path)
+            if !item.existed {
+                try? fm.removeItem(at: target)
+                continue
+            }
+            let data = try Data(contentsOf: backupRoot.appendingPathComponent(SnapshotManager.safeName(item.path)))
+            if let expected = item.sha256,
+               SHA256.hash(data: data).map({ String(format: "%02x", $0) }).joined() != expected {
+                throw SnapshotError.unsupported("snapshot checksum mismatch for \(item.path)")
+            }
+            try fm.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: target, options: .atomic)
+            if let permissions = item.permissions {
+                try fm.setAttributes([.posixPermissions: permissions], ofItemAtPath: target.path)
+            }
+        }
+    }
+
+    private static func safeName(_ path: String) -> String {
+        path.replacingOccurrences(of: "/", with: "_").replacingOccurrences(of: ":", with: "_")
+    }
+
+    private static func localFileURL(_ relativePath: String) throws -> URL {
+        guard !relativePath.isEmpty, !relativePath.hasPrefix("/"),
+              !relativePath.split(separator: "/").contains("..") else {
+            throw SnapshotError.unsupported("snapshot path must be a safe relative path")
+        }
+        let url = AppPaths.root.appendingPathComponent(relativePath).standardizedFileURL
+        guard url.path.hasPrefix(AppPaths.root.standardizedFileURL.path + "/") else {
+            throw SnapshotError.unsupported("snapshot path escapes the managed root")
+        }
+        return url
+    }
+}
+
+enum SnapshotError: LocalizedError {
+    case unsupported(String)
+    var errorDescription: String? {
+        switch self { case .unsupported(let message): return message }
+    }
+}
+
 struct PackageInspection: Identifiable, Hashable, Sendable {
     let package: PackageRecord
     let verification: PackageVerificationReport

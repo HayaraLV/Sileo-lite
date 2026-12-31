@@ -96,6 +96,8 @@
 "News_Page" = "New";
 "Sources_Page" = "Sources";
 "Packages_Page" = "Packages";
+"Packages_Empty_Title" = "No Installed Packages";
+"Packages_Empty_Message" = "Install a tweak from Sources, then manage it here.";
 "Search_Page" = "Search";
 "Search_History" = "Recently Searched";
 "Clear_Search_History" = "Clear";
@@ -153,6 +155,7 @@
 "Settings_Page_Title" = "Settings";
 "Dark_Mode_Toggle" = "Dark Mode";
 "Theme" = "Theme";
+"Themes_Heading" = "Themes";
 "Tint_Color" = "Tint Color";
 "Reset_Tint_Color" = "Reset Tint Color";
 "Auto_Complete_Queue" = "Auto Complete Queue";
@@ -160,9 +163,8 @@
 "Swipe_Actions" = "Swipe Actions";
 "Show_Provisional" = "Show Packages From Canister";
 "Developer_Mode" = "Developer Mode";
-"Pog_Developer" = "You are now a developer!";
-"Developer_Mode_Explain" = "Developer Mode disables the HTTPS requirement of the Payment API.";
-"iCloud_Profile" = "Show iCloud Picture in Featured";
+"Pog_Developer" = "Developer Mode enabled";
+"Developer_Mode_Explain" = "Developer Mode adds a diagnostics row to Settings that copies build, device, runtime and snapshot information.";
 "Cache_Size" = "Cache Size";
 "Clear_Cache" = "Clear Network Cache";
 "Clear_Cache_Message" = "Do you want to clear the network cache? This will free %@";

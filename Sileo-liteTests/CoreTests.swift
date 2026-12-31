@@ -610,7 +610,7 @@ final class SettingsSwitchAuditTests: XCTestCase {
     func testSettingsSectionShowsOnlyLiveSwitches() {
         let controller = SettingsViewController(style: .grouped)
         let tableView = UITableView()
-        XCTAssertEqual(controller.tableView(tableView, numberOfRowsInSection: 2), 5)
+        XCTAssertEqual(controller.tableView(tableView, numberOfRowsInSection: 2), 4)
     }
 }
 

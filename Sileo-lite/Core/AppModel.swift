@@ -70,6 +70,7 @@ final class AppModel: ObservableObject {
         catalog = CatalogSanitizer.unique(cached)
         pruneQueueForCurrentCatalog()
         await cleanupRetiredBuiltInPackages()
+        await cleanupStandaloneJavaScriptPackages()
         runtime.applyInstalledState(installed)
         AppLog.shared.log(.info, .app, "Sileo-lite started",
                           detail: "\(sources.count) source(s), \(installed.count) installed package(s), \(cached.count) catalog record(s)")
@@ -286,6 +287,32 @@ final class AppModel: ObservableObject {
         }
     }
 
+    /// Sileo-lite installs only real .deb packages. Older builds could
+    /// install direct .js files (local or Cyanide JSON feeds). Remove only
+    /// those synthesized packages; legacy JavaScript inside a real .deb stays
+    /// supported until the native port is complete.
+    private func cleanupStandaloneJavaScriptPackages() async {
+        let standalone = installed.filter { package in
+            guard package.manifest.runtime == .javascript else { return false }
+            return package.verification.checks.contains {
+                $0.id == "structure" && $0.status == .skipped && $0.detail.hasPrefix("No .deb container")
+            }
+        }
+        guard !standalone.isEmpty else { return }
+        let actions = standalone.map {
+            PackageAction(kind: .remove, package: compatPackageRecord($0), fromVersion: $0.version)
+        }
+        AppLog.shared.log(.info, .package, "Removing standalone JavaScript packages",
+                          detail: standalone.map { "\($0.packageID) \($0.version)" }.joined(separator: ", "))
+        let removed = await apply(actions: actions, localArtifacts: [:], confirmedLocalImport: false,
+                                  allowLocalSuspiciousOverride: false, allowUnknownOverride: false,
+                                  allowSuspiciousOverride: false, clearsQueue: false)
+        if !removed {
+            AppLog.shared.log(.warning, .package, "Standalone JavaScript cleanup deferred",
+                              detail: errorMessage ?? "Package transaction rejected")
+        }
+    }
+
     private var settingsAllowCatalogRefresh: Bool { true }
 
     private func markSourceError(_ id: UUID, _ error: Error) {
@@ -460,6 +487,46 @@ final class AppModel: ObservableObject {
         saveQueue()
     }
 
+    /// Removes installed packages chosen in the Packages tab's edit mode. The
+    /// action goes through the same verified transaction/rollback pipeline as
+    /// an ordinary uninstall, but does not wait for the install queue popup:
+    /// the user already confirmed this batch explicitly.
+    @discardableResult
+    func removePackages(_ packageIDs: Set<String>) async -> Bool {
+        guard !packageIDs.isEmpty else { return false }
+        guard !isApplying else {
+            errorMessage = "Another package transaction is already in progress."
+            return false
+        }
+        let actions: [PackageAction] = packageIDs.compactMap { packageID in
+            guard let installed = installedPackage(for: packageID) else { return nil }
+            return PackageAction(kind: .remove,
+                                 package: compatPackageRecord(installed),
+                                 fromVersion: installed.version)
+        }
+        guard !actions.isEmpty else {
+            errorMessage = "None of the selected packages are installed."
+            return false
+        }
+        errorMessage = nil
+        AppLog.shared.log(.info, .package, "Removing selected tweaks",
+                          detail: actions.map { $0.package.packageID }.joined(separator: ", "))
+        let ok = await apply(actions: actions, localArtifacts: [:], confirmedLocalImport: false,
+                             allowLocalSuspiciousOverride: false,
+                             allowUnknownOverride: false, allowSuspiciousOverride: false,
+                             clearsQueue: false)
+        guard ok else { return false }
+        let removedIDs = Set(actions.map { $0.package.packageID })
+        let finished = queue.filter { removedIDs.contains($0.package.packageID) }
+        if !finished.isEmpty {
+            queue.removeAll { removedIDs.contains($0.package.packageID) }
+            saveQueue()
+            AppLog.shared.log(.info, .package, "Cleared queued work for removed packages",
+                              detail: finished.map { "\($0.kind.rawValue) \($0.package.packageID)" }.joined(separator: ", "))
+        }
+        return true
+    }
+
     @discardableResult
     func applyQueue(allowUnknownOverride: Bool = false, allowSuspiciousOverride: Bool = false) async -> Bool {
         guard !isApplying, !queue.isEmpty else { return false }
@@ -606,8 +673,10 @@ final class AppModel: ObservableObject {
         busyMessage = "Verifying, simulating and staging packages…"
         errorMessage = nil
         await runtime.stopAll(enabled: installed)
-        let policy = InstallPolicy(allowUnknownSources: preferences.settings.allowUnknownSources || allowUnknownOverride,
-                                   allowSuspiciousPackages: preferences.settings.allowSuspiciousPackages || allowSuspiciousOverride,
+        // Sileo-lite installs .deb packages from third-party repositories
+        // without an allow-toggle. Blocked findings remain blocked for safety.
+        let policy = InstallPolicy(allowUnknownSources: true,
+                                   allowSuspiciousPackages: true,
                                    runRuntimeSimulation: preferences.settings.runRuntimeSimulation)
         do {
             let map = transactionSources()
@@ -695,6 +764,14 @@ final class AppModel: ObservableObject {
         await runtime.restoreEnabledTweaks(installed)
     }
 
+    /// Tweak switches are only meaningful while lara's kernel context and
+    /// SpringBoard RemoteCall are both live. UI checks this before enabling a
+    /// control; the model repeats the check so an automated or stale control
+    /// can never start a native cleanup against an absent session.
+    var runtimeReady: Bool {
+        kernel.state == .ready && remote.state == .connected
+    }
+
     @discardableResult
     func setEnabled(_ enabled: Bool, for package: InstalledPackage) async -> Bool {
         guard package.manifest.runtime == .javascript else { return true }
@@ -707,6 +784,24 @@ final class AppModel: ObservableObject {
             return false
         }
         errorMessage = nil
+        guard runtimeReady else {
+            errorMessage = "Kernel R/W and RemoteCall are not active. Start the runtime in Runtime before changing a tweak."
+            AppLog.shared.log(.warning, .runtime,
+                              "Tweak switch blocked: RemoteCall is not active",
+                              detail: package.name)
+            return false
+        }
+        // A cached .connected state can outlive a respring or a broken
+        // SpringBoard worker. Never call on_cleanup (or apply a native visual)
+        // through a session that does not answer even getpid.
+        let sessionAlive = await remote.healthCheck()
+        guard sessionAlive else {
+            errorMessage = "RemoteCall is not responding. Reconnect the runtime before changing a tweak."
+            AppLog.shared.log(.warning, .runtime,
+                              "Tweak switch blocked: RemoteCall health check failed",
+                              detail: package.name)
+            return false
+        }
         do {
             if enabled {
                 let alreadyRunning = package.enabled
@@ -982,6 +1077,20 @@ final class AppModel: ObservableObject {
             await remote.suspendForBackground()
         }
         await refreshDiagnostics(verifyRemote: false)
+    }
+
+    /// Language changes need a fresh process, but calling exit(0) with a live
+    /// RemoteCall leaves SpringBoard's RemoteCall worker and the kernel socket
+    /// carrier behind, which can look like (or cause) a respring. Reuse the
+    /// proven background suspension before terminating this process. Native
+    /// `background: persist` effects deliberately remain in SpringBoard, just
+    /// as they do after a normal app-switcher dismissal.
+    func prepareForRelaunch(reason: String) async {
+        AppLog.shared.log(.info, .app, "Preparing Sileo-lite relaunch", detail: reason)
+        await runtime.stopAll(enabled: installed, preservingBackgroundEffects: true)
+        await remote.suspendForBackground()
+        await refreshDiagnostics(verifyRemote: false)
+        AppLog.shared.log(.info, .app, "Relaunch teardown finished; safe to exit", detail: reason)
     }
 
     /// Foreground resumes only the existing kernel carrier. ds_run is never

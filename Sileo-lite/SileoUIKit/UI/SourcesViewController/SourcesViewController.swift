@@ -164,25 +164,29 @@ final class SourcesViewController: SileoViewController {
                 nav.rightBarButtonItem = UIBarButtonItem(title: exportTitle, style: .plain, target: self, action: #selector(self.exportSources(_:)))
             } else {
                 nav.leftBarButtonItem = UIBarButtonItem(title: String(localizationKey: "Edit"), style: .done, target: self, action: #selector(self.toggleEditing(_:)))
-                if #available(iOS 14.0, *) {
-                    let promptAddRepoAction = UIAction(title: "Add Repo", image: .init(systemName: "plus.circle")) { _ in
-                        self.addSource(nil)
-                    }
-                    
-                    let importReposAction = UIAction(title: "Import Repos", image: .init(systemName: "archivebox")) { _ in
-                        self.promptImportRepos()
-                    }
-                    
-                    let menu = UIMenu(title: "Add Repos", children: [promptAddRepoAction, importReposAction])
-                    nav.rightBarButtonItem = UIBarButtonItem(systemItem: .add, primaryAction: promptAddRepoAction, menu: menu)
-                } else {
-                    nav.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .add, target: self, action: #selector(self.addSource(_:)))
-                }
+                nav.rightBarButtonItem = self.makeAddSourceItem()
             }
             
         }
     }
     #endif
+
+    private func makeAddSourceItem() -> UIBarButtonItem {
+        let button = SileoCircularAddButton(accessibilityLabel: "Add Source")
+        button.accessibilityIdentifier = "sources-add"
+        let promptAddRepoAction = UIAction(title: "Add Repo", image: .init(systemName: "plus")) { [weak self] _ in
+            self?.addSource(nil)
+        }
+        let importReposAction = UIAction(title: "Import Repos", image: .init(systemName: "archivebox")) { [weak self] _ in
+            self?.promptImportRepos()
+        }
+        button.menu = UIMenu(title: "Add Source", children: [promptAddRepoAction, importReposAction])
+        // Preserve the original Sileo behavior: tap adds a repo, long-press
+        // opens the secondary "Import Repos" menu.
+        button.showsMenuAsPrimaryAction = false
+        button.addTarget(self, action: #selector(addSource(_:)), for: .touchUpInside)
+        return UIBarButtonItem(customView: button)
+    }
     
     func importRepos(fromURL url: URL) {
         Task { @MainActor [weak self] in

@@ -61,7 +61,7 @@ final class RepositoryTests: XCTestCase {
         }
     }
 
-    func testCyanideTweaksJSONIndexResolvesRepoNameAndDirectScripts() async throws {
+    func testCyanideTweaksJSONIndexIsRejectedInDebOnlyBuild() async throws {
         let feed: [String: Any] = [
             "repoName": "Cyanide Repo",
             "author": "Repo Author",
@@ -77,22 +77,17 @@ final class RepositoryTests: XCTestCase {
             return (httpResponse(url, status: 404), Data())
         }
         let manager = RepositoryManager(session: mockSession())
-        let result = try await manager.refresh(RepositorySource(url: "https://fixture.example/repo/stable.json"))
-        XCTAssertEqual(result.source.name, "Cyanide Repo")
-        XCTAssertEqual(result.source.indexKind, .sileoLiteJSON)
-        XCTAssertEqual(result.packages.count, 1)
-        let package = try XCTUnwrap(result.packages.first)
-        XCTAssertEqual(package.packageID, "com.fixture.cyanide")
-        XCTAssertEqual(package.author, "Repo Author")
-        XCTAssertEqual(package.version, "0.0.0")
-        XCTAssertEqual(package.runtimeHint, "javascript")
-        XCTAssertEqual(package.downloadURL, "https://fixture.example/scripts/cyanide.js")
-        XCTAssertTrue(package.sha256.isEmpty)
-        XCTAssertTrue(package.isDirectJavaScript)
-        XCTAssertEqual(result.source.packageCount, 1)
+        do {
+            _ = try await manager.refresh(RepositorySource(url: "https://fixture.example/repo/stable.json"))
+            XCTFail("Cyanide JavaScript tweak feeds must be rejected in 2.0")
+        } catch {
+            let message = error.localizedDescription
+            XCTAssertTrue(message.contains("Cyanide JavaScript tweak feeds"), "Unexpected error: \(message)")
+            XCTAssertTrue(message.contains(".deb"), "Rejection should explain the .deb-only policy: \(message)")
+        }
     }
 
-    func testCyanideTweaksJSONIndexRejectsOversizedFeed() async throws {
+    func testOversizedCyanideTweaksJSONIndexIsStillRejected() async throws {
         var tweaks: [[String: Any]] = []
         for index in 0..<256 {
             tweaks.append([
@@ -110,13 +105,15 @@ final class RepositoryTests: XCTestCase {
         }
         do {
             _ = try await RepositoryManager(session: mockSession()).refresh(RepositorySource(url: "https://fixture.example/repo/stable.json"))
-            XCTFail("Expected oversized Cyanide feed rejection")
-        } catch let error as RepositoryError {
-            guard case .responseTooLarge = error else { return XCTFail("Wrong error: \(error)") }
+            XCTFail("Cyanide JavaScript tweak feeds must be rejected in 2.0")
+        } catch {
+            let message = error.localizedDescription
+            XCTAssertTrue(message.contains("Cyanide JavaScript tweak feeds"), "Unexpected error: \(message)")
+            XCTAssertTrue(message.contains(".deb"), "Rejection should explain the .deb-only policy: \(message)")
         }
     }
 
-    func testInlineJSONScriptPackageParsesPrefsAndInstallsWithWarning() async throws {
+    func testInlineJSONScriptPackageIsRejectedInDebOnlyBuild() async throws {
         let script = """
         const label = pref('label') ?? 'Default';
         const count = Number(pref('amount') ?? 2);
@@ -149,46 +146,17 @@ final class RepositoryTests: XCTestCase {
             return (httpResponse(url, status: 404), Data())
         }
         let repoManager = RepositoryManager(session: mockSession())
-        let refreshed = try await repoManager.refresh(RepositorySource(url: "https://fixture.example/repo/stable.json"))
-        XCTAssertEqual(refreshed.source.name, "Inline Tweak Repo")
-        XCTAssertEqual(refreshed.packages.count, 1)
-        let package = try XCTUnwrap(refreshed.packages.first)
-        XCTAssertEqual(package.packageID, "com.fixture.inline")
-        XCTAssertEqual(package.runtimeHint, "javascript")
-        XCTAssertTrue(package.isDirectJavaScript)
-        XCTAssertEqual(package.inlineScript, script)
-        XCTAssertEqual(package.inlineConfig?.map(\.key), ["enabled", "amount", "label"])
-        XCTAssertTrue(package.inlineConfig?.allSatisfy { ($0.warning ?? "").contains("WARNING") } == true)
-        XCTAssertEqual(package.inlineConfig?.first { $0.key == "enabled" }?.type, .toggle)
-        XCTAssertEqual(package.inlineConfig?.first { $0.key == "enabled" }?.defaultValue, "true")
-        XCTAssertEqual(package.inlineConfig?.first { $0.key == "amount" }?.maximum, 5)
-        XCTAssertEqual(package.inlineConfig?.first { $0.key == "amount" }?.step, 1)
-        XCTAssertTrue(package.downloadURL.contains("#inline-com.fixture.inline"))
-
-        let manager = PackageManager(session: mockSession())
-        let sources = [refreshed.source.id: refreshed.source]
-        let inspection = try await manager.inspect(package, sources: sources, snapshot: fixtureSnapshot())
-        XCTAssertEqual(inspection.trust, .trusted)
-        XCTAssertEqual(inspection.verification.checks.first { $0.id == "sha256" }?.status, .warning)
-        XCTAssertEqual(inspection.verification.checks.first { $0.id == "config" }?.detail.contains("WARNING"), true)
-        XCTAssertEqual(inspection.verification.manifest?.config.count, 3)
-        XCTAssertEqual(inspection.security.runtimeSimulation?.status, "completed", "\(inspection.security.runtimeSimulation?.errors ?? [])")
-        XCTAssertTrue(inspection.security.detectedAPIs.contains("pref"))
-
-        let outcome = try await manager.execute(
-            actions: [PackageAction(kind: .install, package: package)],
-            sources: sources, catalog: refreshed.packages, snapshot: fixtureSnapshot(), policy: InstallPolicy()
-        )
-        let installed = try XCTUnwrap(outcome.installed[package.packageID])
-        XCTAssertEqual(installed.configuration["enabled"], "true")
-        XCTAssertEqual(installed.configuration["amount"], "2")
-        XCTAssertEqual(installed.configuration["label"], "Hello")
-        XCTAssertTrue(installed.manifest.config.allSatisfy { ($0.warning ?? "").contains("WARNING") })
-        XCTAssertTrue(FileManager.default.fileExists(
-            atPath: AppPaths.packageDirectory(for: package.packageID).appendingPathComponent("contents/SileoLite/main.js").path))
+        do {
+            _ = try await repoManager.refresh(RepositorySource(url: "https://fixture.example/repo/stable.json"))
+            XCTFail("Inline JavaScript packages must be rejected in 2.0")
+        } catch {
+            let message = error.localizedDescription
+            XCTAssertTrue(message.contains("Inline JavaScript packages"), "Unexpected error: \(message)")
+            XCTAssertTrue(message.contains(".deb"), "Rejection should explain the .deb-only policy: \(message)")
+        }
     }
 
-    func testInlineTweakFeedRepinsChangedIndexAndInstallsComputedHelper() async throws {
+    func testInlineTweakFeedIsRejectedBeforePinOrInstall() async throws {
         func makeBody(version: String, script: String) throws -> Data {
             let feed: [String: Any] = [
                 "name": "Inline Script Repo",
@@ -210,48 +178,21 @@ final class RepositoryTests: XCTestCase {
         }
         log(String(optional({ text: function() { return 'ok'; } }, 'text')));
         """
-        let scriptV2 = scriptV1 + "\nlog('v2');"
-        var currentBody = try makeBody(version: "1.0.0", script: scriptV1)
+        let currentBody = try makeBody(version: "1.0.0", script: scriptV1)
         MockURLProtocol.install { request in
             guard let url = request.url else { throw FixtureError.invalidResponse }
             if url.path == "/repo/stable.json" { return (httpResponse(url), currentBody) }
             return (httpResponse(url, status: 404), Data())
         }
         let repoManager = RepositoryManager(session: mockSession())
-        let first = try await repoManager.refresh(RepositorySource(url: "https://fixture.example/repo/stable.json"))
-        XCTAssertFalse(first.source.indexChangedSincePin)
-        XCTAssertEqual(PackageVerifier.sourceTrust(first.source).0, .trusted)
-        let firstDigest = first.source.pinnedIndexDigest
-        let firstBodyDigest = await RepositoryManager.sha256(currentBody)
-        XCTAssertEqual(firstDigest, firstBodyDigest)
-
-        // Inline-script feeds embed their package payload in the index, so a
-        // republished feed is expected to receive a fresh pin just like the
-        // built-in library instead of staying permanently Unknown.
-        currentBody = try makeBody(version: "1.0.1", script: scriptV2)
-        let second = try await repoManager.refresh(first.source)
-        XCTAssertFalse(second.source.indexChangedSincePin)
-        XCTAssertNil(second.source.lastError)
-        let secondBodyDigest = await RepositoryManager.sha256(currentBody)
-        XCTAssertEqual(second.source.pinnedIndexDigest, secondBodyDigest)
-        XCTAssertNotEqual(second.source.pinnedIndexDigest, firstDigest)
-        XCTAssertEqual(PackageVerifier.sourceTrust(second.source).0, .trusted)
-
-        let package = try XCTUnwrap(second.packages.first)
-        XCTAssertEqual(package.version, "1.0.1")
-        let manager = PackageManager(session: mockSession())
-        let sources = [second.source.id: second.source]
-        let inspection = try await manager.inspect(package, sources: sources, snapshot: fixtureSnapshot())
-        XCTAssertEqual(inspection.trust, .trusted)
-        XCTAssertTrue(inspection.security.findings.contains { $0.ruleID == "js.dynamic-member" })
-        XCTAssertTrue(inspection.security.findings.filter { $0.severity >= .high }.isEmpty)
-
-        let outcome = try await manager.execute(
-            actions: [PackageAction(kind: .install, package: package)],
-            sources: sources, catalog: second.packages, snapshot: fixtureSnapshot(), policy: InstallPolicy()
-        )
-        XCTAssertEqual(outcome.changedPackageIDs, [package.packageID])
-        XCTAssertNotNil(outcome.installed[package.packageID])
+        do {
+            _ = try await repoManager.refresh(RepositorySource(url: "https://fixture.example/repo/stable.json"))
+            XCTFail("Inline JavaScript packages must be rejected before pinning or install")
+        } catch {
+            let message = error.localizedDescription
+            XCTAssertTrue(message.contains("Inline JavaScript packages"), "Unexpected error: \(message)")
+            XCTAssertTrue(message.contains(".deb"), "Rejection should explain the .deb-only policy: \(message)")
+        }
     }
 
     func testInlineJSONScriptRejectsOversizedScriptAndNonObjectPrefsSafely() throws {

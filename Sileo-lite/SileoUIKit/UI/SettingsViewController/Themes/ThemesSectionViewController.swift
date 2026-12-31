@@ -17,7 +17,10 @@ class ThemesSectionViewController: BaseSettingsViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         
-        navigationItem.rightBarButtonItem = .init(barButtonSystemItem: .add, target: self, action: #selector(promptController))
+        let addButton = SileoCircularAddButton(accessibilityLabel: "Add Theme")
+        addButton.accessibilityIdentifier = "themes-add"
+        addButton.addTarget(self, action: #selector(promptController), for: .touchUpInside)
+        navigationItem.rightBarButtonItem = UIBarButtonItem(customView: addButton)
         navigationItem.title = String(localizationKey: "Manage_Themes")
     }
     
@@ -106,7 +109,7 @@ class ThemesSectionViewController: BaseSettingsViewController {
     }
     
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        return "Themes"
+        return String(localizationKey: "Themes_Heading")
     }
     
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {

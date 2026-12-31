@@ -245,10 +245,19 @@ final class TweakRuntimeManager: ObservableObject {
     }
 
     private func stopEngine(_ engine: JSTweakEngine, packageID: String) async {
-        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-            engine.stop {
-                continuation.resume()
-            }
+        // A broken tweak or a stale SpringBoard RemoteCall can block its
+        // on_cleanup handler forever. Bound the wait so one teardown cannot
+        // keep a switch, a deletion or the language relaunch wedged. The
+        // engine's own queue is retained by JSTweakEngine; the model now has
+        // a hard upper bound and can report the failure.
+        let gate = TweakStopGate()
+        let timedOut = await gate.wait(timeout: 4.0) { completion in
+            engine.stop(completion: completion)
+        }
+        if timedOut {
+            AppLog.shared.log(.warning, .runtime,
+                              "Tweak cleanup timed out after 4s; control released",
+                              detail: packageID)
         }
         states[packageID] = .stopped
     }
@@ -307,5 +316,43 @@ final class TweakRuntimeManager: ObservableObject {
                 }
             }
         }
+    }
+}
+
+/// Single-shot continuation used by `stopEngine`. Only the first signal wins:
+/// either the engine's completion handler or the timeout resumes the waiter.
+private final class TweakStopGate: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Bool, Never>?
+    private var finished = false
+
+    func wait(timeout: TimeInterval, start: (@escaping () -> Void) -> Void) async -> Bool {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+            lock.lock()
+            if finished {
+                lock.unlock()
+                continuation.resume(returning: false)
+                return
+            }
+            self.continuation = continuation
+            lock.unlock()
+            start { [weak self] in self?.finish(timedOut: false) }
+            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + timeout) { [weak self] in
+                self?.finish(timedOut: true)
+            }
+        }
+    }
+
+    private func finish(timedOut: Bool) {
+        lock.lock()
+        guard !finished else {
+            lock.unlock()
+            return
+        }
+        finished = true
+        let continuation = self.continuation
+        self.continuation = nil
+        lock.unlock()
+        continuation?.resume(returning: timedOut)
     }
 }

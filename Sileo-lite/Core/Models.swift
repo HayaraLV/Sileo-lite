@@ -312,6 +312,24 @@ enum TweakActivationMode: String, Codable, Sendable {
     case action
 }
 
+/// Declarative v2 package action type. Stage 1 records and validates the
+/// declared type; patch execution is enabled only by the later native engines.
+enum NativeTweakType: String, Codable, CaseIterable, Sendable {
+    case plistPatch = "plist_patch"
+    case vfsReplace = "vfs_replace"
+    case kernelOffset = "kernel_offset"
+    case ipaInject = "ipa_inject"
+
+    var title: String {
+        switch self {
+        case .plistPatch: return "Property list patch"
+        case .vfsReplace: return "File replacement"
+        case .kernelOffset: return "Kernel data-only offset"
+        case .ipaInject: return "IPA injection"
+        }
+    }
+}
+
 /// What happens when Sileo-lite goes to background.
 ///
 /// `restore` stops the tweak and runs its cleanup hook. `persist` leaves the
@@ -361,10 +379,20 @@ struct TweakManifest: Codable, Hashable, Sendable {
     let architectures: [String]
     let permissions: [String]
     let config: [ConfigField]
+    // Sileo-lite declarative package manifest (schemaVersion 2).
+    let nativeType: NativeTweakType?
+    let maxIOS: String?
+    let supportedChips: [String]
+    let depends: [String]
+    let conflicts: [String]
+    let fileHashes: [String: String]
 
     enum CodingKeys: String, CodingKey {
         case schemaVersion, id, name, version, author, summary, description, runtime, activation, background
         case entryPoint, minIOS, architectures, permissions, config
+        case minIOSSnake = "min_ios", maxIOS, maxIOSSnake = "max_ios"
+        case supportedChips, supportedChipsSnake = "supported_chips"
+        case nativeType = "type", depends, conflicts, fileHashes = "files"
     }
 
     init(schemaVersion: Int = 1, id: String, name: String, version: String, author: String,
@@ -372,11 +400,17 @@ struct TweakManifest: Codable, Hashable, Sendable {
          background: TweakBackgroundBehavior = .restore,
          entryPoint: String? = nil,
          minIOS: String? = nil, architectures: [String] = ["iphoneos-arm64", "all"],
-         permissions: [String] = [], config: [ConfigField] = []) {
+         permissions: [String] = [], config: [ConfigField] = [],
+         nativeType: NativeTweakType? = nil, maxIOS: String? = nil,
+         supportedChips: [String] = [], depends: [String] = [], conflicts: [String] = [],
+         fileHashes: [String: String] = [:]) {
         self.schemaVersion = schemaVersion; self.id = id; self.name = name; self.version = version
         self.author = author; self.summary = summary; self.runtime = runtime
         self.activation = activation; self.background = background; self.entryPoint = entryPoint
         self.minIOS = minIOS; self.architectures = architectures; self.permissions = permissions; self.config = config
+        self.nativeType = nativeType; self.maxIOS = maxIOS
+        self.supportedChips = supportedChips; self.depends = depends
+        self.conflicts = conflicts; self.fileHashes = fileHashes
     }
 
     init(from decoder: Decoder) throws {
@@ -395,6 +429,16 @@ struct TweakManifest: Codable, Hashable, Sendable {
         background = TweakBackgroundBehavior(rawValue: backgroundRaw) ?? .restore
         entryPoint = try c.decodeIfPresent(String.self, forKey: .entryPoint)
         minIOS = try c.decodeIfPresent(String.self, forKey: .minIOS)
+            ?? (try c.decodeIfPresent(String.self, forKey: .minIOSSnake))
+        maxIOS = try c.decodeIfPresent(String.self, forKey: .maxIOS)
+            ?? (try c.decodeIfPresent(String.self, forKey: .maxIOSSnake))
+        let typeRaw = try c.decodeIfPresent(String.self, forKey: .nativeType)
+        nativeType = typeRaw.flatMap(NativeTweakType.init(rawValue:))
+        supportedChips = try c.decodeIfPresent([String].self, forKey: .supportedChips)
+            ?? (try c.decodeIfPresent([String].self, forKey: .supportedChipsSnake)) ?? []
+        depends = try c.decodeIfPresent([String].self, forKey: .depends) ?? []
+        conflicts = try c.decodeIfPresent([String].self, forKey: .conflicts) ?? []
+        fileHashes = try c.decodeIfPresent([String: String].self, forKey: .fileHashes) ?? [:]
         architectures = try c.decodeIfPresent([String].self, forKey: .architectures) ?? ["iphoneos-arm64", "all"]
         permissions = try c.decodeIfPresent([String].self, forKey: .permissions) ?? []
         config = try c.decodeIfPresent([ConfigField].self, forKey: .config) ?? []
@@ -410,6 +454,12 @@ struct TweakManifest: Codable, Hashable, Sendable {
         try c.encode(background, forKey: .background)
         try c.encodeIfPresent(entryPoint, forKey: .entryPoint)
         try c.encodeIfPresent(minIOS, forKey: .minIOS)
+        try c.encodeIfPresent(maxIOS, forKey: .maxIOS)
+        try c.encodeIfPresent(nativeType, forKey: .nativeType)
+        try c.encode(supportedChips, forKey: .supportedChips)
+        try c.encode(depends, forKey: .depends)
+        try c.encode(conflicts, forKey: .conflicts)
+        try c.encode(fileHashes, forKey: .fileHashes)
         try c.encode(architectures, forKey: .architectures)
         try c.encode(permissions, forKey: .permissions)
         try c.encode(config, forKey: .config)

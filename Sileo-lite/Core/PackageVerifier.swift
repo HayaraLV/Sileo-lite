@@ -44,6 +44,9 @@ enum PackageVerifier {
         let isLocalJavaScript = source.id == LocalJSPackage.sourceID
         let isDirectJavaScript = artifact.isDirectJavaScript
         let isInlineJavaScript = artifact.inlineScript != nil
+        if isLocalJavaScript || isDirectJavaScript || isInlineJavaScript {
+            throw ArchiveError.corrupt("Standalone JavaScript tweaks are not supported in Sileo-lite. Install a .deb package instead.")
+        }
         let expectedHash = artifact.sha256.lowercased()
         let actualHash = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
         let hasPublishedHash = !expectedHash.isEmpty
@@ -156,8 +159,34 @@ enum PackageVerifier {
                     decoded.id == artifact.packageID ? "Manifest id matches the package record" : "Manifest id \(decoded.id) differs from the package record (\(artifact.packageID))")
                 add("manifest.version", "Manifest version", decoded.version == artifact.version ? .passed : .failed,
                     decoded.version == artifact.version ? "Manifest version matches the package record" : "Manifest version \(decoded.version) differs from the package record (\(artifact.version))")
-                let schemaOK = decoded.schemaVersion == 1 && DependencyParser.isValidPackageID(decoded.id)
-                add("manifest.schema", "Manifest schema", schemaOK ? .passed : .failed, schemaOK ? "Supported schema and identifier syntax" : "Unsupported schema or invalid identifier")
+                let schemaOK = (decoded.schemaVersion == 1 || decoded.schemaVersion == 2) && DependencyParser.isValidPackageID(decoded.id)
+                add("manifest.schema", "Manifest schema", schemaOK ? .passed : .failed,
+                    schemaOK ? "Supported schema \(decoded.schemaVersion) and identifier syntax" : "Unsupported schema or invalid identifier")
+                if decoded.schemaVersion == 2 {
+                    let typeOK = decoded.nativeType != nil
+                    add("manifest.v2.type", "Native package type", typeOK ? .passed : .failed,
+                        typeOK ? "Declared type: \(decoded.nativeType?.title ?? "")" : "Schema 2 requires a supported type: plist_patch, vfs_replace, kernel_offset or ipa_inject")
+                    let boundsOK = decoded.minIOS?.isEmpty == false && decoded.maxIOS?.isEmpty == false && !decoded.supportedChips.isEmpty
+                    add("manifest.v2.bounds", "Compatibility bounds", boundsOK ? .passed : .warning,
+                        boundsOK ? "min_ios, max_ios and supported_chips are declared" : "Schema 2 should declare min_ios, max_ios and supported_chips")
+                    let payloadEntries = archive.dataEntries.filter { $0.isFile && $0.path != "SileoLite/manifest.json" }
+                    let payload = Dictionary(uniqueKeysWithValues: payloadEntries.map { ($0.path, $0.data) })
+                    var problems: [String] = []
+                    for (path, expected) in decoded.fileHashes {
+                        guard let data = payload[path] else {
+                            problems.append("\(path): missing")
+                            continue
+                        }
+                        let actual = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
+                        if actual.lowercased() != expected.lowercased() { problems.append("\(path): hash mismatch") }
+                    }
+                    for path in payload.keys where decoded.fileHashes[path] == nil {
+                        problems.append("\(path): unlisted")
+                    }
+                    let filesOK = !decoded.fileHashes.isEmpty && problems.isEmpty
+                    add("manifest.v2.files", "Package file hashes", filesOK ? .passed : .failed,
+                        filesOK ? "\(decoded.fileHashes.count) payload file(s) match sha256" : (problems.isEmpty ? "files sha256 map is required for schema 2" : problems.prefix(4).joined(separator: "; ")))
+                }
                 let installOK = decoded.runtime.canInstall
                 add("runtime", "Runtime availability", installOK ? .passed : .failed, decoded.runtime.installSupport)
                 if decoded.config.count > 64 {

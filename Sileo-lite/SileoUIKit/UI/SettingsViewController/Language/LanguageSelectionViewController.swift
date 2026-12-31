@@ -49,17 +49,24 @@ class LanguageSelectionViewController: BaseSettingsViewController, LanguageSelec
                 UserDefaults.standard.setValue(selectedLanguage, forKey: "SelectedLanguage")
             }
             UserDefaults.standard.synchronize()
-            guard let window = UIApplication.shared.windows.first else { exit(0) }
             self.isFired = true
             self.setNeedsStatusBarAppearanceUpdate()
-            let animator = UIViewPropertyAnimator(duration: 0.3, dampingRatio: 1) {
-                window.alpha = 0
-                window.transform = .init(scaleX: 0.9, y: 0.9)
+            // Close Sileo-lite cleanly. A bare exit(0) with RemoteCall still
+            // attached used to tear down the SpringBoard session from under
+            // the target and looked like a respring. Reuse the proven
+            // background suspension first, then animate the process away.
+            Task { @MainActor [weak self] in
+                await AppModel.shared.prepareForRelaunch(reason: "language change")
+                guard let self, let window = UIApplication.shared.windows.first else { exit(0) }
+                let animator = UIViewPropertyAnimator(duration: 0.3, dampingRatio: 1) {
+                    window.alpha = 0
+                    window.transform = .init(scaleX: 0.9, y: 0.9)
+                }
+                animator.addCompletion { _ in
+                    exit(0)
+                }
+                animator.startAnimation()
             }
-            animator.addCompletion { _ in
-                exit(0)
-            }
-            animator.startAnimation()
         }))
         alert.addAction(UIAlertAction(title: String(localizationKey: "Cancel"), style: .cancel, handler: { _ in
             alert.dismiss(animated: true)

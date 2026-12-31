@@ -75,8 +75,8 @@ final class SettingsStore: ObservableObject {
     }
 
     var installPolicy: InstallPolicy {
-        InstallPolicy(allowUnknownSources: settings.allowUnknownSources,
-                      allowSuspiciousPackages: settings.allowSuspiciousPackages,
+        InstallPolicy(allowUnknownSources: true,
+                      allowSuspiciousPackages: true,
                       runRuntimeSimulation: settings.runRuntimeSimulation)
     }
 

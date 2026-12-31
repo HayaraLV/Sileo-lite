@@ -67,10 +67,6 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
                                                selector: #selector(updateSileoColors),
                                                name: SileoThemeManager.sileoChangedThemeNotification,
                                                object: nil)
-        NotificationCenter.default.addObserver(weakSelf as Any,
-                                               selector: #selector(updatePicture),
-                                               name: Notification.Name("iCloudProfile"),
-                                               object: nil)
         
         FRUIView.animate(withDuration: 0.7, animations: {
             self.activityIndicatorView?.alpha = 0
@@ -261,12 +257,6 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
         }
     }
     
-    @objc private func updatePicture() {
-        if let button = self.profileButton {
-            self.profileButton = setPicture(button)
-        }
-    }
-    
     private func windowCheck() {
         guard let tabBarController = UIApplication.shared.windows.first?.rootViewController as? UITabBarController else {
             fatalError("Invalid Storyboard")
@@ -284,18 +274,7 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
     func setPicture(_ button: UIButton) -> UIButton {
         button.heightAnchor.constraint(equalToConstant: 40).isActive = true
         button.widthAnchor.constraint(equalToConstant: 40).isActive = true
-        if UserDefaults.standard.bool(forKey: "iCloudProfile", fallback: true),
-            let image = ICloudPFPHandler.refreshiCloudPicture({ image in
-                DispatchQueue.main.async {
-                    if UserDefaults.standard.bool(forKey: "iCloudProfile", fallback: true) {
-                        button.setImage(image, for: .normal)
-                    }
-                }
-            }) {
-                button.setImage(image, for: .normal)
-        } else {
-            button.setImage(UIImage(named: "User")?.withRenderingMode(.alwaysTemplate), for: .normal)
-        }
+        button.setImage(UIImage(named: "User")?.withRenderingMode(.alwaysTemplate), for: .normal)
         button.tintColor = .tintColor
         windowCheck()
         return button

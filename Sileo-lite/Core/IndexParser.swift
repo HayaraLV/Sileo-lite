@@ -47,6 +47,9 @@ struct DebianIndexParser {
         }
         let rawPackages = object["packages"] as? [[String: Any]]
         let rawTweaks = object["tweaks"] as? [[String: Any]]
+        if rawTweaks != nil {
+            throw IndexParseError.invalidValue("Cyanide JavaScript tweak feeds are not supported in Sileo-lite; publish .deb packages instead.")
+        }
         guard rawPackages != nil || rawTweaks != nil else {
             throw IndexParseError.malformed("JSON index needs a packages or tweaks array")
         }
@@ -95,34 +98,14 @@ struct DebianIndexParser {
             return fields
         }
 
-        var hasInlineScripts = false
+        let hasInlineScripts = false
         if let rawPackages {
             for package in rawPackages {
                 var mapped = fields(from: package, fallbackAuthor: "", isTweak: false)
                 var inlineScript: String?
                 var inlineConfig: [ConfigField]?
-                if let script = (package["script"] as? String)?.trimmed.nonEmpty {
-                    let lowercase = script.lowercased()
-                    let looksLikeURL = lowercase.hasPrefix("https://") || lowercase.hasPrefix("http://")
-                    if mapped["filename"] == nil, looksLikeURL || lowercase.hasSuffix(".js") {
-                        mapped["filename"] = script
-                        mapped["sileolite-direct-js"] = "1"
-                        mapped["sileolite-runtime"] = mapped["sileolite-runtime"] ?? "javascript"
-                    } else if !looksLikeURL {
-                        inlineScript = script
-                        hasInlineScripts = true
-                        mapped["sileolite-runtime"] = mapped["sileolite-runtime"] ?? "javascript"
-                        if mapped["version"]?.trimmed.isEmpty != false || !DebVersion.isValid(mapped["version"] ?? "") {
-                            mapped["version"] = "0.0.0"
-                        }
-                        if mapped["description"] == nil { mapped["description"] = mapped["summary"] }
-                        if mapped["author"]?.trimmed.nonEmpty == nil, let repoAuthor = (package["author"] as? String)?.trimmed.nonEmpty {
-                            mapped["author"] = repoAuthor
-                        }
-                        mapped.removeValue(forKey: "script")
-                        let parsed = parsePrefs(package["prefs"])
-                        if !parsed.isEmpty { inlineConfig = parsed }
-                    }
+                if (package["script"] as? String)?.trimmed.nonEmpty != nil {
+                    throw IndexParseError.invalidValue("Inline JavaScript packages are not supported in Sileo-lite; publish .deb packages instead.")
                 }
                 records.append(try makeRecord(fields: mapped, source: source, sourceName: name ?? source.displayName,
                                               indexedAt: indexedAt, inlineScript: inlineScript,

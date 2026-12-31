@@ -178,6 +178,16 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
                 DispatchQueue.main.async { self?.refreshRuntimeState() }
             }
             .store(in: &runtimeCancellables)
+        KernelRWBridge.shared.objectWillChange
+            .sink { [weak self] _ in
+                DispatchQueue.main.async { self?.refreshRuntimeState() }
+            }
+            .store(in: &runtimeCancellables)
+        RemoteCallBridge.shared.objectWillChange
+            .sink { [weak self] _ in
+                DispatchQueue.main.async { self?.refreshRuntimeState() }
+            }
+            .store(in: &runtimeCancellables)
         
         let navBarDownloadButton = PackageQueueButton()
         navBarDownloadButton.viewControllerForPresentation = self
@@ -266,7 +276,11 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
               let installed = compatMain({ AppModel.shared.installedPackage(for: packageID) }),
               let toggle = navBarRuntimeSwitch else { return }
         toggle.isOn = installed.enabled
-        toggle.isEnabled = !runtimeOperationInFlight && !compatMain { AppModel.shared.isApplying }
+        // Never let a stale session perform native cleanup. The switch is
+        // deliberately grey until both Kernel R/W and a healthy RemoteCall
+        // are available; Runtime can be started from its own section.
+        toggle.isEnabled = runtimeReady && !runtimeOperationInFlight
+            && !compatMain { AppModel.shared.isApplying }
     }
 
     @objc private func runtimeSwitchChanged(_ sender: UISwitch) {
@@ -407,7 +421,8 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
                 let isNewToggle = navBarRuntimeSwitch == nil
                 let toggle = navBarRuntimeSwitch ?? UISwitch()
                 toggle.isOn = sileoInstalled.enabled
-                toggle.isEnabled = !runtimeOperationInFlight && !compatMain { AppModel.shared.isApplying }
+                toggle.isEnabled = runtimeReady && !runtimeOperationInFlight
+                    && !compatMain { AppModel.shared.isApplying }
                 toggle.accessibilityIdentifier = "package-runtime-switch"
                 toggle.accessibilityLabel = "Enable \(sileoInstalled.name)"
                 if isNewToggle {

@@ -96,6 +96,8 @@
 "News_Page" = "Новые";
 "Sources_Page" = "Источники";
 "Packages_Page" = "Пакеты";
+"Packages_Empty_Title" = "Нет установленных пакетов";
+"Packages_Empty_Message" = "Установите твик в разделе «Источники» — управлять им можно здесь.";
 "Search_Page" = "Поиск";
 "Search_History" = "Недавние запросы";
 "Clear_Search_History" = "Очистить";
@@ -153,6 +155,7 @@
 "Settings_Page_Title" = "Настройки";
 "Dark_Mode_Toggle" = "Тёмный режим";
 "Theme" = "Тема";
+"Themes_Heading" = "Темы";
 "Tint_Color" = "Цвет оттенка";
 "Reset_Tint_Color" = "Сбросить цвет оттенка";
 "Auto_Complete_Queue" = "Автоматически завершать очередь";
@@ -160,9 +163,8 @@
 "Swipe_Actions" = "Смахнуть";
 "Show_Provisional" = "Показать предварительный пакет";
 "Developer_Mode" = "Режим разработчика";
-"Pog_Developer" = "Теперь ты разработчик!";
-"Developer_Mode_Explain" = "Режим разработчика отключает требование HTTPS для платежного API.";
-"iCloud_Profile" = "Показать изображение iCloud в избранном";
+"Pog_Developer" = "Режим разработчика включён";
+"Developer_Mode_Explain" = "Режим разработчика добавляет в настройки строку диагностики: она копирует данные о сборке, устройстве, Runtime и снапшотах.";
 "Cache_Size" = "Размер кеша";
 "Clear_Cache" = "Очистить сетевой кэш";
 "Clear_Cache_Message" = "Хочешь очистить сетевой кэш? Это освободит %@";

@@ -37,11 +37,12 @@ enum AppPaths {
     }
     static var tempRoot: URL { root.appendingPathComponent("tmp", isDirectory: true) }
     static var imagesDirectory: URL { root.appendingPathComponent("images", isDirectory: true) }
+    static var snapshotsRoot: URL { root.appendingPathComponent("snapshots", isDirectory: true) }
     static var logsFile: URL { root.appendingPathComponent("logs.jsonl") }
 
     static func ensureDirectories() throws {
         let fm = FileManager.default
-        for url in [root, indexCache, installedRoot, transactionRoot, downloadCache, tempRoot, imagesDirectory] {
+        for url in [root, indexCache, installedRoot, transactionRoot, downloadCache, tempRoot, imagesDirectory, snapshotsRoot] {
             try fm.createDirectory(at: url, withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.completeUnlessOpen])
         }
     }

@@ -1,6 +1,7 @@
 import UIKit
 import WebKit
 import UniformTypeIdentifiers
+import Combine
 
 // New Sileo-lite menus drawn with the original Sileo table/cell theme.
 // They use Sileo-lite's own diagnostics, logging, security policy and runtime.
@@ -208,8 +209,6 @@ final class SileoLogsViewController: SileoTableViewController, UISearchResultsUp
 
 final class SileoSecurityPolicyViewController: SileoTableViewController {
     private let rows: [(String, String, WritableKeyPath<AppSettings, Bool>)] = [
-        ("Allow Unknown sources", "Permit packages with unverified source identity or incomplete static analysis. They stay labelled Unknown.", \AppSettings.allowUnknownSources),
-        ("Allow Suspicious packages", "Permit packages with high-severity static findings after review. Critical findings stay blocked.", \AppSettings.allowSuspiciousPackages),
         ("Runtime simulation before install", "Execute JavaScript in a mocked JavaScriptCore sandbox with no RemoteCall/libkrw/VFS binding and a cooperative step limit.", \AppSettings.runRuntimeSimulation),
         ("Refresh sources on launch", "Revalidate enabled indexes after startup.", \AppSettings.refreshSourcesOnLaunch)
     ]
@@ -226,8 +225,8 @@ final class SileoSecurityPolicyViewController: SileoTableViewController {
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         if indexPath.section == 1 {
             let cell = SileoTableViewCell(style: .subtitle, reuseIdentifier: nil)
-            cell.textLabel?.text = "Current policy: " + (SettingsStore.shared.settings.allowUnknownSources ? "review overrides disabled for Unknown" : "Unknown requires confirmation")
-            cell.detailTextLabel?.text = SettingsStore.shared.settings.allowSuspiciousPackages ? "Suspicious allowed" : "Suspicious requires confirmation"
+            cell.textLabel?.text = "Install policy: open"
+            cell.detailTextLabel?.text = "Unknown and Suspicious .deb packages install without an override. Critical/Blocked findings stay blocked."
             cell.detailTextLabel?.numberOfLines = 2
             cell.selectionStyle = .none
             return cell
@@ -254,6 +253,11 @@ final class SileoSecurityPolicyViewController: SileoTableViewController {
 final class SileoLitePackageOptionsController: SileoTableViewController {
     let packageID: String
     private var installed: InstalledPackage? { compatMain { AppModel.shared.installedPackage(for: packageID) } }
+    private var runtimeCancellables = Set<AnyCancellable>()
+    private var runtimeRefreshScheduled = false
+    private var runtimeReady: Bool {
+        KernelRWBridge.shared.state == .ready && RemoteCallBridge.shared.state == .connected
+    }
     init(packageID: String) { self.packageID = packageID; super.init(style: .grouped) }
     required init?(coder: NSCoder) { fatalError() }
     override func viewDidLoad() {
@@ -262,8 +266,23 @@ final class SileoLitePackageOptionsController: SileoTableViewController {
         tableView.backgroundColor = .sileoBackgroundColor
         tableView.separatorColor = .sileoSeparatorColor
         NotificationCenter.default.addObserver(self, selector: #selector(reload), name: PackageListManager.reloadNotification, object: nil)
+        KernelRWBridge.shared.objectWillChange.receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.scheduleRuntimeRefresh() }.store(in: &runtimeCancellables)
+        RemoteCallBridge.shared.objectWillChange.receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.scheduleRuntimeRefresh() }.store(in: &runtimeCancellables)
     }
+    override func viewWillAppear(_ animated: Bool) { super.viewWillAppear(animated); tableView.reloadData() }
     @objc private func reload() { DispatchQueue.main.async { self.tableView.reloadData() } }
+    private func scheduleRuntimeRefresh() {
+        guard !runtimeRefreshScheduled else { return }
+        runtimeRefreshScheduled = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+            guard let self else { return }
+            self.runtimeRefreshScheduled = false
+            guard self.isViewLoaded else { return }
+            self.tableView.reloadSections(IndexSet(integer: 0), with: .none)
+        }
+    }
     override func numberOfSections(in tableView: UITableView) -> Int { 3 }
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         if section == 0 { return 1 }
@@ -287,8 +306,15 @@ final class SileoLitePackageOptionsController: SileoTableViewController {
                     } else {
                         let state = TweakRuntimeManager.shared.state(for: packageID, manifest: inst.manifest)
                         cell.textLabel?.text = "Enabled"
-                        cell.detailTextLabel?.text = state.title + " · runs only while Sileo-lite is active with live RemoteCall"
-                        let sw = UISwitch(); sw.isOn = inst.enabled; sw.addTarget(self, action: #selector(toggleRuntime(_:)), for: .valueChanged); cell.accessoryView = sw; cell.selectionStyle = .none
+                        cell.detailTextLabel?.text = state.title + (runtimeReady
+                            ? " · runs only while Sileo-lite is active with live RemoteCall"
+                            : " · RemoteCall is inactive; start Runtime to toggle")
+                        let sw = UISwitch()
+                        sw.isOn = inst.enabled
+                        sw.isEnabled = runtimeReady && !AppModel.shared.isApplying
+                        sw.addTarget(self, action: #selector(toggleRuntime(_:)), for: .valueChanged)
+                        cell.accessoryView = sw
+                        cell.selectionStyle = .none
                     }
                 } else {
                     cell.textLabel?.text = inst.manifest.runtime.title; cell.detailTextLabel?.text = inst.manifest.runtime.installSupport; cell.detailTextLabel?.numberOfLines = 0; cell.selectionStyle = .none
@@ -343,6 +369,11 @@ final class SileoLitePackageOptionsController: SileoTableViewController {
     }
     @objc private func toggleRuntime(_ sender: UISwitch) {
         guard let inst = installed else { return }
+        guard runtimeReady else {
+            sender.setOn(inst.enabled, animated: true)
+            tableView.reloadSections(IndexSet(integer: 0), with: .none)
+            return
+        }
         sender.isEnabled = false
         Task { @MainActor in
             _ = await AppModel.shared.setEnabled(sender.isOn, for: inst)

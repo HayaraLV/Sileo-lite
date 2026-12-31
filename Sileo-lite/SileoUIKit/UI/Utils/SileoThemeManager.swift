@@ -160,6 +160,7 @@ class SileoThemeManager: NSObject {
         FRUIView.animate(withDuration: 0.25) {
             NotificationCenter.default.post(name: SileoThemeManager.sileoChangedThemeNotification, object: nil)
         }
+        updateUserInterface()
     }
     
     func updateUserInterface() {
@@ -179,5 +180,76 @@ class SileoThemeManager: NSObject {
             button.setTitleColor(UIColor.isDarkModeEnabled ? .black : .white, for: .normal)
             button.backgroundColor = UIColor.isDarkModeEnabled ? UIColor(red: 0.85, green: 0.85, blue: 0.85, alpha: 1.00) : UIColor(red: 0.20, green: 0.20, blue: 0.20, alpha: 1.00)
         }
+        // The accent picked in Settings must reach standard UIKit controls
+        // too, not only Sileo's custom views. Existing windows inherit this
+        // value; the appearance entries cover controllers created later.
+        for window in UIApplication.shared.windows {
+            window.tintColor = tintColor
+        }
+        UINavigationBar.appearance().tintColor = tintColor
+        UIToolbar.appearance().tintColor = tintColor
+        UITabBar.appearance().tintColor = tintColor
+    }
+}
+
+/// Round accent "+" used by primary navigation actions. It listens for the
+/// tint notification so an already visible button changes immediately after
+/// the user picks another "Tint Color" in Settings.
+final class SileoCircularAddButton: UIButton {
+    convenience init(accessibilityLabel: String) {
+        self.init(frame: .zero)
+        self.accessibilityLabel = accessibilityLabel
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        configure()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        configure()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    private func configure() {
+        translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            widthAnchor.constraint(equalToConstant: 30),
+            heightAnchor.constraint(equalToConstant: 30)
+        ])
+        layer.cornerRadius = 15
+        layer.masksToBounds = true
+        layer.cornerCurve = .continuous
+        setContentHuggingPriority(.required, for: .horizontal)
+        setContentCompressionResistancePriority(.required, for: .horizontal)
+        NotificationCenter.default.addObserver(self,
+                                               selector: #selector(applyAccent),
+                                               name: SileoThemeManager.sileoChangedThemeNotification,
+                                               object: nil)
+        applyAccent()
+    }
+
+    @objc private func applyAccent() {
+        let accent = SileoThemeManager.shared.tintColor
+        backgroundColor = accent
+        tintColor = Self.foregroundColor(on: accent)
+        setImage(UIImage(systemName: "plus",
+                         withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold)),
+                 for: .normal)
+    }
+
+    /// Keep the plus readable when the chosen accent is very light.
+    private static func foregroundColor(on color: UIColor) -> UIColor {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        guard color.getRed(&red, green: &green, blue: &blue, alpha: &alpha) else { return .white }
+        func linear(_ component: CGFloat) -> CGFloat {
+            component <= 0.04045 ? component / 12.92 : pow((component + 0.055) / 1.055, 2.4)
+        }
+        let luminance = 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
+        return luminance > 0.55 ? .black : .white
     }
 }

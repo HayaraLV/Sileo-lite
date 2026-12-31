@@ -10,6 +10,7 @@ import Foundation
 import Evander
 import os
 import SwipeCellKit
+import UniformTypeIdentifiers
 
 var searchHistory: [String] {
     get {
@@ -53,6 +54,13 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
         }
     }
     private var canisterHeartbeat: Timer?
+    private var packagesImportItem: UIBarButtonItem?
+    private var packagesEditItem: UIBarButtonItem?
+    private var packagesRemoveItem: UIBarButtonItem?
+    private var selectedPackageIDs: Set<String> = []
+    private var removingPackages = false
+    private var packagesLoaded = false
+    private lazy var packagesEmptyView = PackageListEmptyStateView()
     
     @IBInspectable var localizableTitle: String = ""
     
@@ -71,6 +79,7 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
         if let textField = searchController?.searchBar.value(forKey: "searchField") as? UITextField {
             textField.textColor = .sileoLabel
         }
+        (collectionView?.backgroundView as? PackageListEmptyStateView)?.applyColors()
     }
     
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -127,10 +136,29 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
         }
 
         if showLocalImport {
-            let importBtn = UIBarButtonItem(title: "+", style: .plain, target: self, action: #selector(self.openLocalImport(_:)))
-            importBtn.accessibilityLabel = "Import Local File"
+            let importBtn = SileoCircularAddButton(accessibilityLabel: "Import Local .deb Packages")
             importBtn.accessibilityIdentifier = "packages-import-local"
-            self.navigationItem.rightBarButtonItem = importBtn
+            importBtn.addTarget(self, action: #selector(self.openLocalImport(_:)), for: .touchUpInside)
+            let importItem = UIBarButtonItem(customView: importBtn)
+            packagesImportItem = importItem
+            self.navigationItem.rightBarButtonItem = importItem
+
+            let editItem = UIBarButtonItem(title: String(localizationKey: "Edit"),
+                                           style: .done,
+                                           target: self,
+                                           action: #selector(togglePackageEditing(_:)))
+            editItem.accessibilityIdentifier = "packages-edit"
+            packagesEditItem = editItem
+            navigationItem.leftBarButtonItem = editItem
+
+            let removeItem = UIBarButtonItem(title: String(localizationKey: "Remove"),
+                                             style: .done,
+                                             target: self,
+                                             action: #selector(removeSelectedTweaks(_:)))
+            removeItem.tintColor = .systemRed
+            removeItem.isEnabled = false
+            removeItem.accessibilityIdentifier = "packages-remove-selected"
+            packagesRemoveItem = removeItem
         }
         
         if !localizableTitle.isEmpty {
@@ -246,6 +274,131 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
         }
     }
 
+    @objc private func togglePackageEditing(_ sender: Any?) {
+        setEditing(!isEditing, animated: true)
+    }
+
+    override func setEditing(_ editing: Bool, animated: Bool) {
+        guard showLocalImport else { return }
+        super.setEditing(editing, animated: animated)
+        guard let collectionView else { return }
+        // UICollectionView selection is not tied to UIViewController editing,
+        // so manage it explicitly and keep the navigation contract (Edit on
+        // the left, Remove on the right) in sync with the Sources screen.
+        let previouslySelected = collectionView.indexPathsForSelectedItems ?? []
+        collectionView.allowsMultipleSelection = false
+        collectionView.allowsMultipleSelectionDuringEditing = false
+        previouslySelected.forEach { collectionView.deselectItem(at: $0, animated: false) }
+        selectedPackageIDs.removeAll()
+        collectionView.allowsMultipleSelection = editing
+        collectionView.allowsMultipleSelectionDuringEditing = editing
+        updatePackageEditingNavigation()
+        collectionView.reloadData()
+        updatePackagesEmptyState()
+    }
+
+    private func updatePackageEditingNavigation() {
+        guard showLocalImport else { return }
+        packagesEditItem?.title = String(localizationKey: isEditing ? "Done" : "Edit")
+        if isEditing {
+            packagesEditItem?.isEnabled = !removingPackages
+            let base = String(localizationKey: "Remove")
+            packagesRemoveItem?.title = selectedPackageIDs.isEmpty
+                ? base
+                : "\(base) (\(selectedPackageIDs.count))"
+            packagesRemoveItem?.isEnabled = !selectedPackageIDs.isEmpty
+                && !removingPackages
+                && !AppModel.shared.isApplying
+            navigationItem.rightBarButtonItem = packagesRemoveItem
+        } else {
+            packagesRemoveItem?.isEnabled = false
+            navigationItem.rightBarButtonItem = packagesImportItem
+            packagesEditItem?.isEnabled = packagesLoaded && !packages.isEmpty && !removingPackages
+        }
+    }
+
+    private func updatePackagesEmptyState() {
+        guard isViewLoaded, showLocalImport else { return }
+        let query = (searchController?.searchBar.text ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let hasContent = !packages.isEmpty
+            || !availableUpdates.isEmpty
+            || !ignoredUpdates.isEmpty
+            || !provisionalPackages.isEmpty
+        let shouldShowEmpty = packagesLoaded
+            && query.isEmpty
+            && !hasContent
+            && !isEditing
+        if shouldShowEmpty {
+            packagesEmptyView.applyColors()
+            collectionView?.backgroundView = packagesEmptyView
+        } else if collectionView?.backgroundView === packagesEmptyView {
+            collectionView?.backgroundView = nil
+        }
+        if !isEditing {
+            packagesEditItem?.isEnabled = packagesLoaded && !packages.isEmpty && !removingPackages
+        }
+    }
+
+    private func editablePackageID(at indexPath: IndexPath) -> String? {
+        let section = findWhatFuckingSectionThisIs(indexPath.section)
+        guard section == .packages || section == .reallyBoringList,
+              let package = packages[safe: indexPath.row] else { return nil }
+        return package.packageID
+    }
+
+    @objc private func removeSelectedTweaks(_ sender: Any?) {
+        guard !removingPackages, !selectedPackageIDs.isEmpty else { return }
+        let ids = selectedPackageIDs
+        let names = ids.compactMap { packageID in
+            compatMain { AppModel.shared.installedPackage(for: packageID)?.name }
+        }.sorted()
+        let alert = UIAlertController(
+            title: "Remove Selected Tweaks?",
+            message: "Stop active effects and remove \(names.count) package(s):\n\n\(names.joined(separator: "\n"))",
+            preferredStyle: .alert
+        )
+        alert.view.tintColor = SileoThemeManager.shared.tintColor
+        alert.addAction(UIAlertAction(title: String(localizationKey: "Cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: String(localizationKey: "Remove"), style: .destructive) { [weak self] _ in
+            // Let the confirmation alert finish dismissing before presenting
+            // the blocking progress alert.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                self?.performSelectedRemoval(ids)
+            }
+        })
+        present(alert, animated: true)
+    }
+
+    private func performSelectedRemoval(_ ids: Set<String>) {
+        guard !ids.isEmpty, !removingPackages else { return }
+        removingPackages = true
+        updatePackageEditingNavigation()
+        let progress = UIAlertController(title: "Removing Selected Tweaks",
+                                         message: "Stopping active effects and removing \(ids.count) package(s)…",
+                                         preferredStyle: .alert)
+        present(progress, animated: true)
+        Task { @MainActor [weak self] in
+            let ok = await AppModel.shared.removePackages(ids)
+            guard let self else { return }
+            self.removingPackages = false
+            progress.dismiss(animated: true) { [weak self] in
+                guard let self else { return }
+                self.setEditing(false, animated: false)
+                self.reloadData()
+                if ok {
+                    UINotificationFeedbackGenerator().notificationOccurred(.success)
+                } else if self.view.window != nil {
+                    let error = UIAlertController(title: "Could Not Remove Tweaks",
+                                                  message: AppModel.shared.errorMessage ?? "The removal did not complete.",
+                                                  preferredStyle: .alert)
+                    error.addAction(UIAlertAction(title: "OK", style: .cancel))
+                    self.present(error, animated: true)
+                }
+            }
+        }
+    }
+
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         searchController?.searchBar.isFirstResponder ?? false
     }
@@ -270,6 +423,7 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
     }
 
     @objc func reloadData() {
+        if isEditing { setEditing(false, animated: false) }
         self.searchCache = [:]
         self.cachedInstalled = nil
         if showUpdates {
@@ -437,7 +591,11 @@ class PackageListViewController: SileoViewController, UIGestureRecognizerDelegat
     }
     
     @objc func openLocalImport(_ sender: Any?) {
-        SileoLocalImportViewController.presentImportMenu(from: self)
+        let type = UTType(filenameExtension: "deb") ?? .data
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [type], asCopy: true)
+        picker.delegate = self
+        picker.allowsMultipleSelection = true
+        present(picker, animated: true)
     }
     
     private func hapticResponse() {
@@ -588,6 +746,8 @@ extension PackageListViewController: UICollectionViewDataSource {
         case .searchHistoryList:
             fatalError("Shouldn't have gotten here!")
         }
+        cell.selectionMode = isEditing
+            && (section == .packages || section == .reallyBoringList)
         
         return cell
     }
@@ -663,10 +823,30 @@ extension PackageListViewController: UICollectionViewDataSource {
 }
 
 extension PackageListViewController: UICollectionViewDelegate {
+    func collectionView(_ collectionView: UICollectionView, shouldSelectItemAt indexPath: IndexPath) -> Bool {
+        guard isEditing else { return true }
+        return editablePackageID(at: indexPath) != nil
+    }
+
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        if isEditing {
+            if let packageID = editablePackageID(at: indexPath) {
+                selectedPackageIDs.insert(packageID)
+                updatePackageEditingNavigation()
+            }
+            return
+        }
         collectionView.deselectItem(at: indexPath, animated: true)
         guard let pvc = self.controller(indexPath: indexPath) else { return }
         self.navigationController?.pushViewController(pvc, animated: true)
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
+        guard isEditing else { return }
+        if let packageID = editablePackageID(at: indexPath) {
+            selectedPackageIDs.remove(packageID)
+            updatePackageEditingNavigation()
+        }
     }
 }
 
@@ -701,6 +881,7 @@ extension PackageListViewController: UICollectionViewDelegateFlowLayout {
 
 extension PackageListViewController: UIViewControllerPreviewingDelegate {
     func previewingContext(_ previewingContext: UIViewControllerPreviewing, viewControllerForLocation location: CGPoint) -> UIViewController? {
+        guard !isEditing else { return nil }
         guard let indexPath = collectionView?.indexPathForItem(at: location),
               let pvc = self.controller(indexPath: indexPath)
         else {
@@ -717,6 +898,7 @@ extension PackageListViewController: UIViewControllerPreviewingDelegate {
 @available(iOS 13.0, *)
 extension PackageListViewController {
     func collectionView(_ collectionView: UICollectionView, contextMenuConfigurationForItemAt indexPath: IndexPath, point: CGPoint) -> UIContextMenuConfiguration? {
+        guard !isEditing else { return nil }
         if findWhatFuckingSectionThisIs(indexPath.section) == .searchHistoryList {
             return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
                 let copyItemAction = UIAction(title: "Copy", image: UIImage(systemName: "doc.on.doc")) { _ in
@@ -751,6 +933,9 @@ extension PackageListViewController {
 }
 
 extension PackageListViewController: UISearchBarDelegate {
+    func searchBarTextDidBeginEditing(_ searchBar: UISearchBar) {
+        if isEditing { setEditing(false, animated: false) }
+    }
     
     func searchBarCancelButtonClicked(_ searchBar: UISearchBar) {
         self.provisionalPackages.removeAll()
@@ -866,6 +1051,7 @@ extension PackageListViewController: UISearchResultsUpdating {
         }
         
         let query = searchBar.text ?? ""
+        updatePackagesEmptyState()
         // Only the Packages (installed/updates) tab is configured to show the
         // "Installed" header and sort control. Repository category, All
         // Categories, wishlist and author lists must stay plain lists: they
@@ -920,6 +1106,7 @@ extension PackageListViewController: UISearchResultsUpdating {
             }
             DispatchQueue.main.async {
                 self.packages = packages
+                self.packagesLoaded = true
                 AppLog.shared.log(.debug, .package, "Package list results",
                                   detail: "identifier=\(self.packagesLoadIdentifier) query=\(query) count=\(packages.count)")
                 self.updateProvisional()
@@ -928,6 +1115,7 @@ extension PackageListViewController: UISearchResultsUpdating {
                     UIView.performWithoutAnimation {
                         self.collectionView?.reloadData()
                     }
+                    self.updatePackagesEmptyState()
                 }
             }
         }
@@ -947,4 +1135,138 @@ enum PackageListSection {
     case canister
     case reallyBoringList
     case searchHistoryList
+}
+
+/// Quiet empty state for the Packages tab when the managed container has no
+/// installed tweaks. Without it the tab was an unexplained black screen.
+final class PackageListEmptyStateView: UIView {
+    private let iconView = UIImageView()
+    private let titleLabel = UILabel()
+    private let messageLabel = UILabel()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        backgroundColor = .clear
+
+        iconView.image = UIImage(systemName: "shippingbox",
+                                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 40, weight: .regular))
+        iconView.contentMode = .scaleAspectFit
+        iconView.translatesAutoresizingMaskIntoConstraints = false
+        iconView.heightAnchor.constraint(equalToConstant: 56).isActive = true
+
+        titleLabel.text = String(localizationKey: "Packages_Empty_Title")
+        titleLabel.font = .systemFont(ofSize: 20, weight: .semibold)
+        titleLabel.textAlignment = .center
+        titleLabel.numberOfLines = 0
+
+        messageLabel.text = String(localizationKey: "Packages_Empty_Message")
+        messageLabel.font = .systemFont(ofSize: 14, weight: .regular)
+        messageLabel.textAlignment = .center
+        messageLabel.numberOfLines = 0
+
+        let stack = UIStackView(arrangedSubviews: [iconView, titleLabel, messageLabel])
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 8
+        stack.setCustomSpacing(14, after: iconView)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.centerXAnchor.constraint(equalTo: centerXAnchor),
+            stack.centerYAnchor.constraint(equalTo: centerYAnchor, constant: -32),
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 32),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -32)
+        ])
+        applyColors()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    func applyColors() {
+        iconView.tintColor = SileoThemeManager.shared.tintColor
+        titleLabel.textColor = .sileoLabel
+        messageLabel.textColor = .secondaryLabel
+    }
+}
+
+extension PackageListViewController: UIDocumentPickerDelegate {
+    func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        let selected = urls.filter { $0.pathExtension.lowercased() == "deb" }
+        guard !selected.isEmpty else {
+            let alert = UIAlertController(title: "No .deb Selected", message: "Only Debian .deb packages can be imported.", preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+            if presentedViewController == nil { present(alert, animated: true) }
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+            self?.importLocalDebs(selected)
+        }
+    }
+
+    private func importLocalDebs(_ urls: [URL]) {
+        let progress = UIAlertController(title: "Importing .deb Packages",
+                                        message: "Verifying and installing \(urls.count) selected file(s)…",
+                                        preferredStyle: .alert)
+        present(progress, animated: true)
+        Task { @MainActor [weak self] in
+            var installed: [String] = []
+            var failed: [String] = []
+            for url in urls {
+                do {
+                    let data = try await PackageListViewController.readLocalDebData(url)
+                    switch await AppModel.shared.inspectLocalDeb(data) {
+                    case .failure(let error):
+                        failed.append("\(url.lastPathComponent): \(error.localizedDescription)")
+                    case .success(let inspection):
+                        let ok = await AppModel.shared.installLocalDeb(
+                            data, inspection: inspection, confirmed: true,
+                            allowSuspiciousOverride: inspection.trust == .suspicious)
+                        if ok {
+                            installed.append("\(inspection.package.name) \(inspection.package.version)")
+                            AppLog.shared.log(.info, .package, "Batch local import installed \(inspection.package.name)")
+                        } else {
+                            failed.append("\(url.lastPathComponent): \(AppModel.shared.errorMessage ?? "Installation failed")")
+                        }
+                    }
+                } catch {
+                    failed.append("\(url.lastPathComponent): \(error.localizedDescription)")
+                }
+            }
+            progress.dismiss(animated: true) { [weak self] in
+                guard let self else { return }
+                self.reloadData()
+                var lines: [String] = []
+                if !installed.isEmpty { lines.append("Installed:\n" + installed.joined(separator: "\n")) }
+                if !failed.isEmpty { lines.append("Not installed:\n" + failed.joined(separator: "\n")) }
+                let alert = UIAlertController(title: failed.isEmpty ? "Import Complete" : "Import Finished with Errors",
+                                              message: lines.joined(separator: "\n\n"), preferredStyle: .alert)
+                alert.addAction(UIAlertAction(title: "OK", style: .cancel))
+                self.present(alert, animated: true)
+            }
+        }
+    }
+
+    private static func readLocalDebData(_ url: URL) async throws -> Data {
+        try await Task.detached(priority: .userInitiated) {
+            guard url.pathExtension.lowercased() == "deb" else {
+                throw NSError(domain: "Sileo-lite.LocalImport", code: 1,
+                              userInfo: [NSLocalizedDescriptionKey: "Only .deb packages can be imported here."])
+            }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            let values = try url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
+            guard values.isRegularFile == true else {
+                throw NSError(domain: "Sileo-lite.LocalImport", code: 2,
+                              userInfo: [NSLocalizedDescriptionKey: "The selected item is not a regular file."])
+            }
+            if let size = values.fileSize, size > PackageManager.maximumArtifactBytes {
+                throw PackageManagerError.responseTooLarge
+            }
+            let data = try Data(contentsOf: url, options: [.mappedIfSafe])
+            guard data.count <= PackageManager.maximumArtifactBytes else { throw PackageManagerError.responseTooLarge }
+            return data
+        }.value
+    }
 }

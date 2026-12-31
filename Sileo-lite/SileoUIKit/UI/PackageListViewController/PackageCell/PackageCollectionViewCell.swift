@@ -22,6 +22,14 @@ class PackageCollectionViewCell: SwipeCollectionViewCell {
     var numberOfItems: CGFloat = 0
     var alwaysHidesSeparator = false
     var stateBadgeView: PackageStateBadgeView?
+    private var selectionMarkView: UIImageView?
+    private var selectionTextConstraints: [(constraint: NSLayoutConstraint, original: CGFloat)] = []
+    var selectionMode = false {
+        didSet { updateSelectionMark() }
+    }
+    override var isSelected: Bool {
+        didSet { updateSelectionMark() }
+    }
     
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -95,6 +103,30 @@ class PackageCollectionViewCell: SwipeCollectionViewCell {
                 stateBadgeView.centerYAnchor.constraint(equalTo: imageView.bottomAnchor).isActive = true
             }
         }
+
+        // Edit mode: keep the package row readable while showing an
+        // unambiguous circle/checkmark at the trailing edge.
+        let mark = UIImageView()
+        mark.translatesAutoresizingMaskIntoConstraints = false
+        mark.contentMode = .center
+        mark.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 21, weight: .regular)
+        mark.isHidden = true
+        mark.isAccessibilityElement = false
+        contentView.addSubview(mark)
+        NSLayoutConstraint.activate([
+            mark.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -16),
+            mark.centerYAnchor.constraint(equalTo: contentView.centerYAnchor),
+            mark.widthAnchor.constraint(equalToConstant: 26),
+            mark.heightAnchor.constraint(equalToConstant: 26)
+        ])
+        selectionMarkView = mark
+        let labels = [titleLabel, authorLabel, descriptionLabel].compactMap { $0 }
+        for constraint in contentView.constraints
+            where constraint.firstAttribute == .trailing
+                && labels.contains(where: { $0 === constraint.firstItem }) {
+            selectionTextConstraints.append((constraint, constraint.constant))
+        }
+        updateSelectionMark()
         
         weak var weakSelf = self
         NotificationCenter.default.addObserver(weakSelf as Any,
@@ -107,6 +139,21 @@ class PackageCollectionViewCell: SwipeCollectionViewCell {
         if !(targetPackage?.commercial ?? false) {
             titleLabel?.textColor = .sileoLabel
         }
+        updateSelectionMark()
+    }
+
+    private func updateSelectionMark() {
+        guard let mark = selectionMarkView else { return }
+        mark.isHidden = !selectionMode
+        let selected = selectionMode && isSelected
+        mark.image = UIImage(systemName: selected ? "checkmark.circle.fill" : "circle")
+        mark.tintColor = selected ? SileoThemeManager.shared.tintColor : .tertiaryLabel
+        for item in selectionTextConstraints {
+            item.constraint.constant = item.original + (selectionMode ? 38 : 0)
+        }
+        var traits = accessibilityTraits
+        if selected { traits.insert(.selected) } else { traits.remove(.selected) }
+        accessibilityTraits = traits
     }
     
     override func layoutSubviews() {
@@ -165,6 +212,7 @@ class PackageCollectionViewCell: SwipeCollectionViewCell {
 
 extension PackageCollectionViewCell: SwipeCollectionViewCellDelegate {
     func collectionView(_ collectionView: UICollectionView, editActionsForItemAt indexPath: IndexPath, for orientation: SwipeActionsOrientation) -> [SwipeAction]? {
+        if selectionMode { return nil }
         // Different actions depending on where we are headed
         // Also making sure that the set package actually exists
         if let provisionalPackage = provisionalTarget {
@@ -239,7 +287,7 @@ extension PackageCollectionViewCell: SwipeCollectionViewCellDelegate {
             self.hapticResponse()
             self.hideSwipe(animated: true)
         }
-        addRepo.backgroundColor = UIColor.systemPink
+        addRepo.backgroundColor = SileoThemeManager.shared.tintColor
         addRepo.image = UIImage(systemNameOrNil: "plus.app")
         return addRepo
     }

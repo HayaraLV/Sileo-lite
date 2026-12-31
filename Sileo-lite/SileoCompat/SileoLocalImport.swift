@@ -159,30 +159,13 @@ final class SileoLocalImportViewController: SileoTableViewController, UIDocument
         present(alert, animated: true)
     }
 
-    /// The Packages tab's `+` menu and Settings entry point use the same
-    /// explicit JS / .deb / Cancel choice.
+    /// Sileo-lite accepts only real .deb packages. The old standalone
+    /// .js importer stays unreachable and is retained only for legacy
+    /// .deb-embedded JavaScript packages.
     static func presentImportMenu(from presenter: UIViewController,
                                   sourceView: UIView? = nil,
                                   sourceRect: CGRect? = nil) {
-        let alert = UIAlertController(title: "Import Local File", message: nil, preferredStyle: .actionSheet)
-        alert.addAction(UIAlertAction(title: "JS", style: .default) { _ in
-            open(kind: .js, from: presenter)
-        })
-        alert.addAction(UIAlertAction(title: ".deb", style: .default) { _ in
-            open(kind: .deb, from: presenter)
-        })
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        if let popover = alert.popoverPresentationController {
-            if let sourceView {
-                popover.sourceView = sourceView
-                popover.sourceRect = sourceRect ?? sourceView.bounds
-            } else {
-                popover.sourceView = presenter.view
-                popover.sourceRect = CGRect(x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 0, height: 0)
-                popover.permittedArrowDirections = []
-            }
-        }
-        presenter.present(alert, animated: true)
+        open(kind: .deb, from: presenter)
     }
 
     private static func open(kind: LocalImportKind, from presenter: UIViewController) {
