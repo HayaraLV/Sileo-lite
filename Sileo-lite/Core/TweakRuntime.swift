@@ -113,6 +113,27 @@ final class TweakRuntimeManager: ObservableObject {
         #endif
     }
 
+    /// Update configuration with a timeout to prevent hanging. Falls back to
+    /// restart if timeout expires.
+    func updateConfigurationWithTimeout(_ package: InstalledPackage, timeout: TimeInterval = 10.0) async -> Bool {
+        #if targetEnvironment(simulator)
+        return false
+        #else
+        guard let engine = engines[package.packageID] else { return false }
+        let types = Dictionary(uniqueKeysWithValues: package.manifest.config.map { ($0.key, $0.type.rawValue) })
+        return await withCheckedContinuation { continuation in
+            let deadline = DispatchTime.now() + timeout
+            engine.updatePreferences(values: package.configuration, types: types) { applied in
+                continuation.resume(returning: applied)
+            }
+            Task {
+                try? await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
+                continuation.resume(returning: false)
+            }
+        }
+        #endif
+    }
+
     /// Runs a one-shot action exactly once. The engine, timers and JSContext
     /// are destroyed before this method returns; the package's `enabled` flag
     /// is intentionally untouched.

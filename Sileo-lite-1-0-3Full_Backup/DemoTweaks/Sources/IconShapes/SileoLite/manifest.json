@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "com.hayaralv.demo.iconshapes",
+  "name": "Sileo-lite Demo: Icon Shapes",
+  "version": "1.1.0",
+  "author": "HayaraLV",
+  "summary": "Masks Home Screen icon artwork into circle, heart, square or a custom PNG mask without replacing the app icons themselves. Custom masks use the PNG alpha channel and keep the icon at its original size.",
+  "runtime": "javascript",
+  "activation": "persistent",
+  "background": "persist",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": ["iphoneos-arm64", "all"],
+  "permissions": ["remote-call", "configuration", "icon-shapes"],
+  "config": [
+    {"key": "shape", "title": "Shape", "type": "picker", "defaultValue": "circle", "options": ["circle", "heart", "square", "custom"]},
+    {"key": "customMask", "title": "Custom Shape PNG", "type": "image", "defaultValue": ""}
+  ]
+}

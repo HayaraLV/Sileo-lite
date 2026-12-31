@@ -1,0 +1,27 @@
+# Build outputs / artifacts
+*.ipa
+*.ipa.zip
+build/
+DerivedData/
+*.xcarchive
+*.xcuserstate
+xcuserdata/
+Resources/*
+
+# Python / tooling caches
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Release checksums
+*.ipa.sha256
+
+# Local diagnostics and signing material
+*.log
+*.mobileprovision
+*.p12
+*.p8
+work/
+outputs/

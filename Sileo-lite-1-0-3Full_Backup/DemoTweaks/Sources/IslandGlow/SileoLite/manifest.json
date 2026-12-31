@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "com.hayaralv.demo.islandglow",
+  "name": "Sileo-lite Visual: Island Glow",
+  "version": "1.0.0",
+  "author": "HayaraLV",
+  "summary": "Adds a configurable colored glow to the Dynamic Island shadow. Requires a device with Dynamic Island (iPhone 14 Pro, iPhone 16 Pro and newer supported models); other devices report unavailable.",
+  "runtime": "javascript",
+  "activation": "persistent",
+  "background": "persist",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": ["iphoneos-arm64", "all"],
+  "permissions": ["remote-call", "configuration", "island-glow"],
+  "config": [
+    {"key": "color", "title": "Glow Color", "type": "color", "defaultValue": "#AF52DE"},
+    {"key": "radius", "title": "Glow Radius (points)", "type": "slider", "defaultValue": "18", "minimum": 1, "maximum": 40, "step": 1},
+    {"key": "opacity", "title": "Glow Intensity", "type": "slider", "defaultValue": "0.80", "minimum": 0, "maximum": 1, "step": 0.05},
+    {"key": "keepVisible", "title": "Keep Glow Visible", "type": "toggle", "defaultValue": "true"}
+  ]
+}

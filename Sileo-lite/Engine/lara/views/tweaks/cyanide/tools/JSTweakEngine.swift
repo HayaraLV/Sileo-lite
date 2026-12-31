@@ -39,6 +39,7 @@ final class JSTweakEngine {
     private var hookTimer: DispatchSourceTimer?
     private var goneActions: [(handle: UInt64, selector: String, arg: Double)] = []
     private var goneSeen: Set<String> = []
+    private let screenInfo: (width: Double, height: Double, scale: Double)
 
     private final class HookRecord: @unchecked Sendable {
         let className: String
@@ -60,6 +61,8 @@ final class JSTweakEngine {
         self.logHandler = { message in
             laramgr.shared.logmsg("(js) \(message)")
         }
+        let bounds = UIScreen.main.bounds
+        self.screenInfo = (Double(bounds.width), Double(bounds.height), Double(UIScreen.main.scale))
     }
 
     deinit {
@@ -772,16 +775,12 @@ final class JSTweakEngine {
         let machine = withUnsafePointer(to: &info.machine) {
             $0.withMemoryRebound(to: CChar.self, capacity: 1) { String(cString: $0) }
         }
-        let screen: (Double, Double, Double) = DispatchQueue.main.sync {
-            let bounds = UIScreen.main.bounds
-            return (Double(bounds.width), Double(bounds.height), Double(UIScreen.main.scale))
-        }
         return [
             "model": machine,
             "system": UIDevice.current.systemVersion,
-            "width": screen.0,
-            "height": screen.1,
-            "scale": screen.2,
+            "width": screenInfo.width,
+            "height": screenInfo.height,
+            "scale": screenInfo.scale,
             "duo": false
         ]
     }

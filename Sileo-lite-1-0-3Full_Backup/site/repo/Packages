@@ -1,0 +1,127 @@
+Package: com.hayaralv.demo.gravity
+Version: 2.0.1
+Architecture: iphoneos-arm64
+Name: Sileo-lite Demo: Gravity
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Makes Home Screen icons fall and bounce with real SpringBoard physics. Modes: fall, tilt with 20 Hz CoreMotion and upward shake responses, or shake to toggle. The effect stays visible on the Home Screen while Sileo-lite is backgrounded.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoGravity-2.0.1.deb
+Size: 20672
+SHA256: b60e5e7349cb5be6c176d7be6477300c30bc0cb3cf4c37cb342acc16b33f7f13
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.snow
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Demo: Snow
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Animated snowfall on the Home Screen using native Core Animation layers. Density, flake size, speed and full-screen spawning are configurable.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoSnow-1.0.0.deb
+Size: 20672
+SHA256: b244a50e1eafe144393c48848cc77b187ccdcc7c452f4d291ff295592efa8792
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.iconshapes
+Version: 1.1.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Demo: Icon Shapes
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Masks Home Screen icon artwork into circle, heart, square or a custom PNG mask without replacing the app icons themselves. Custom masks use the PNG alpha channel and keep the icon at its original size.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoIconShapes-1.1.0.deb
+Size: 20672
+SHA256: 4565ba10f5daa572835e5723423baf6a80a960a1da53036b12e0a914c1b7d2b3
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.sileoorbit
+Version: 1.1.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: Sileo Orbit
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: A floating Sileo icon drifts across the Home Screen using Core Animation. Choose the built-in Sileo icon or your own PNG; every PNG is normalized to one square canvas, so source dimensions never change the on-screen size. Travel time, icon size and screen coverage are configurable.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoSileoOrbit-1.1.0.deb
+Size: 20672
+SHA256: c7319b39cf4e516de09d26578a38a086b6a37b31a9886d886d04a633a37d43a2
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.anitime
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: AniTime
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: AniTime animated anime-character clock on the Lock Screen, based on Larp's AnimeClock/FlexClock implementation. Animated or static digits, seconds, clock height, vertical offset and optional tint are configurable.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoAniTime-1.0.0.deb
+Size: 20672
+SHA256: 41e0db9404563e47b4d6ae800cf1644b808e1e2422bf0a660f03043a327eff6f
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.statusclock
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: Status Clock
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Customizes the SpringBoard status-bar time format, including seconds, using the native date formatters. Original formats are restored when disabled.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoStatusClock-1.0.0.deb
+Size: 20672
+SHA256: 2b8c630e89606596248ff8778ee97ace6426d430cc499b01b7bd392e6f015401
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.statusbarcolors
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: Status Bar Colors
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Recolors the Home Screen status-bar Wi-Fi, cellular, network and battery glyphs with live color filters. Original colors return when disabled.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoStatusBarColors-1.0.0.deb
+Size: 20672
+SHA256: 4baed84b1b231be0ea7b48c89ceb77871fcb15577deab60c6c0b1697018c9477
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29
+
+Package: com.hayaralv.demo.islandglow
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: Island Glow
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Adds a configurable colored glow to the Dynamic Island shadow. Requires a device with Dynamic Island (iPhone 14 Pro, iPhone 16 Pro and newer supported models); other devices report unavailable.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoIslandGlow-1.0.0.deb
+Size: 20672
+SHA256: 238a3e41891a3c1f51cde6ed16bcb0d55a2c69e3e1b366f84099afe37c9f718a
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2026-12-29

@@ -88,23 +88,21 @@ class SettingsViewController: BaseSettingsViewController, ThemeSelected {
 
 extension SettingsViewController { // UITableViewDataSource
     override func numberOfSections(in tableView: UITableView) -> Int {
-        6
+        5
     }
-    
+
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch section {
         case 0: // Payment Providers section
             return authenticatedProviders.count + unauthenticatedProviders.count + (hasLoadedOnce ? 0 : 1)
         case 1: // Themes
             return 5
-        case 2:
+        case 2: // Settings
             return 5
-        case 3: // About section
-            return 5
-        case 4:
+        case 3: // Sileo-lite
             return 6
-        case 5:
-            return 4
+        case 4: // About
+            return 5
         default:
             return 0
         }
@@ -177,28 +175,27 @@ extension SettingsViewController { // UITableViewDataSource
             case 0:
                 cell.amyPogLabel.text = String(localizationKey: "Swipe_Actions")
                 cell.fallback = true
-                cell.defaultKey = "SwipeActions"
+                cell.defaultKey = "SwipeSettings"
             case 1:
-                cell.amyPogLabel.text = String(localizationKey: "iCloud_Profile")
-                cell.fallback = true
-                cell.defaultKey = "iCloudProfile"
-            case 2:
                 cell.amyPogLabel.text = String(localizationKey: "Auto_Complete_Queue")
                 cell.defaultKey = "AutoComplete"
-            case 3:
+            case 2:
                 cell.amyPogLabel.text = String(localizationKey: "Show_Search_History")
                 cell.defaultKey = "ShowSearchHistory"
                 cell.fallback = true
-            case 4:
+            case 3:
                 cell.amyPogLabel.text = String(localizationKey: "Developer_Mode")
                 cell.fallback = false
                 cell.defaultKey = "DeveloperMode"
                 cell.viewControllerForPresentation = self
+            case 4:
+                cell.amyPogLabel.text = String(localizationKey: "Auto_Complete_Queue")
+                cell.defaultKey = "AutoComplete"
             default:
                 fatalError("You done goofed")
             }
             return cell
-        case 4:
+        case 3:
             let titles = ["Import Local File…", "System Console", "Logs", "Security & Install Policy", "Package Queue", "Tweak Activation"]
             if indexPath.row == 5 {
                 let cell = self.reusableCell(withStyle: .subtitle, reuseIdentifier: "SileoLiteTweakActivationCellIdentifier")
@@ -212,10 +209,10 @@ extension SettingsViewController { // UITableViewDataSource
             cell.textLabel?.text = titles[indexPath.row]
             cell.accessoryType = .disclosureIndicator
             return cell
-        case 5:
+        case 4:
             if indexPath.row == 3 { return autoStartRemoteCallCell() }
             return settingsTweakCell(indexPath)
-        case 3: // About section
+        case 5:
             switch indexPath.row {
             case 0:
                 let cell = self.reusableCell(withStyle: .value1, reuseIdentifier: "CacheSizeIdenitifer")
@@ -245,7 +242,7 @@ extension SettingsViewController { // UITableViewDataSource
             default:
                 fatalError("You done goofed")
             }
-            
+
         default:
             return UITableViewCell()
         }
@@ -294,7 +291,7 @@ extension SettingsViewController { // UITableViewDataSource
                 self.navigationController?.pushViewController(menuSettingsVC, animated: true)
             default: break
             }
-        case 4:
+        case 2:
             switch indexPath.row {
             case 0: SileoLocalImportViewController.presentImportMenu(from: self)
             case 1: self.navigationController?.pushViewController(SileoSystemViewController(style: .grouped), animated: true)
@@ -302,12 +299,12 @@ extension SettingsViewController { // UITableViewDataSource
             case 3: self.navigationController?.pushViewController(SileoSecurityPolicyViewController(style: .grouped), animated: true)
             case 4:
                 if DownloadManager.shared.operationCount() > 0 { TabBarController.singleton?.presentPopupController() }
-                else { let a = UIAlertController(title: "Package Queue", message: "The queue is empty. Add or remove a package from its page.", preferredStyle: .alert); a.addAction(UIAlertAction(title: "OK", style: .cancel)); self.present(a, animated: true) }
+                else { let a = UIAlertController(title: String(localizationKey: "Package_Queue"), message: String(localizationKey: "Package_Queue_Empty"), preferredStyle: .alert); a.addAction(UIAlertAction(title: "OK", style: .cancel)); self.present(a, animated: true) }
             case 5:
                 presentTweakActivationModePicker()
             default: break
             }
-        case 3: // About section
+        case 3:
             switch indexPath.row {
             case 0:
                 self.cacheClear()
@@ -325,21 +322,9 @@ extension SettingsViewController { // UITableViewDataSource
                 self.present(vc, animated: true)
             default: break
             }
-        case 5:
-            switch indexPath.row {
-            case 0:
-                startKernelOnly()
-            case 1:
-                startRemoteOnly()
-            case 2:
-                if !runtimeReady && !runtimeBusy {
-                    startRuntime(then: nil)
-                }
-            case 3:
-                toggleAutoStartRemoteCall()
-            default:
-                break
-            }
+        case 4:
+            if indexPath.row == 3 { autoStartRemoteCallCell(); return }
+            settingsTweakCell(indexPath); return
         default:
             break
         }
@@ -352,23 +337,21 @@ extension SettingsViewController { // UITableViewDataSource
             return String(localizationKey: "Settings_Payment_Provider_Heading")
         case 1:
             return String(localizationKey: "Theme_Settings")
-        case 2: // Translation Credit Section OR Settings section
+        case 2: // Settings
             return String(localizationKey: "Settings")
-        case 4:
+        case 3: // Sileo-lite
             return "Sileo-lite"
-        case 3: // About section
-            return String(localizationKey: "About")
-        case 5:
-            return "Runtime"
+        case 4: // Runtime
+            return String(localizationKey: "Runtime")
         default:
             return nil
         }
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        if section == 4 { return "Developed by HayaraLV." }
-        if section == 5 {
-            return "Start or verify Kernel R/W + RemoteCall here. Tweaks are enabled, run and configured from the Packages tab. An already running runtime is not started again."
+        if section == 3 { return String(localizationKey: "Footer_HayaraLV") }
+        if section == 4 {
+            return String(localizationKey: "Footer_Runtime")
         }
         return nil
     }
@@ -421,11 +404,11 @@ extension SettingsViewController { // UITableViewDataSource
 
     private func refreshRuntimeRowsInPlace() {
         guard isViewLoaded, let tableView else { return }
-        let rows = tableView.numberOfRows(inSection: 5)
+        let rows = tableView.numberOfRows(inSection: 4)
         guard rows > 0 else { return }
         var needsHeightUpdate = false
         for row in 0..<rows {
-            let indexPath = IndexPath(row: row, section: 5)
+            let indexPath = IndexPath(row: row, section: 4)
             if let autoCell = tableView.cellForRow(at: indexPath) as? SileoLiteAutoStartCell {
                 autoCell.setSwitchOn(AppModel.shared.preferences.settings.effectiveAutoStartRemoteCall)
                 continue
@@ -454,8 +437,8 @@ extension SettingsViewController { // UITableViewDataSource
     private func presentTweakActivationModePicker() {
         let current = AppModel.shared.preferences.settings.effectiveTweakActivationPolicy
         let alert = UIAlertController(
-            title: "Tweak Activation",
-            message: "Choose how repository installs and updates are applied. Manual package-card switches stay available in both modes.",
+            title: String(localizationKey: "Tweak_Activation"),
+            message: String(localizationKey: "Tweak_Activation_Message"),
             preferredStyle: .alert
         )
         for mode in TweakActivationPolicy.allCases {
@@ -463,7 +446,7 @@ extension SettingsViewController { // UITableViewDataSource
             alert.addAction(UIAlertAction(title: title, style: .default) { [weak self] _ in
                 AppModel.shared.preferences.settings.tweakActivationPolicy = mode
                 AppLog.shared.log(.info, .app, "Tweak activation mode changed", detail: "\(mode.title) — \(mode.detail)")
-                self?.tableView.reloadSections(IndexSet(integer: 4), with: .none)
+                self?.tableView.reloadSections(IndexSet(integer: 3), with: .none)
             })
         }
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))

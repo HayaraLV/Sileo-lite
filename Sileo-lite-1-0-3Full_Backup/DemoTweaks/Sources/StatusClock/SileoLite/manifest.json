@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "com.hayaralv.demo.statusclock",
+  "name": "Sileo-lite Visual: Status Clock",
+  "version": "1.0.0",
+  "author": "HayaraLV",
+  "summary": "Customizes the SpringBoard status-bar time format, including seconds, using the native date formatters. Original formats are restored when disabled.",
+  "runtime": "javascript",
+  "activation": "persistent",
+  "background": "persist",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": ["iphoneos-arm64", "all"],
+  "permissions": ["remote-call", "configuration", "status-clock"],
+  "config": [
+    {"key": "format", "title": "Time Format (e.g. HH:mm:ss)", "type": "text", "defaultValue": "HH:mm:ss"}
+  ]
+}

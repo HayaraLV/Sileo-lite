@@ -9,7 +9,7 @@ final class SileoSystemViewController: SileoTableViewController {
     private var timer: Timer?
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Sileo-lite System"
+        title = String(localizationKey: "System")
         tableView.backgroundColor = .sileoBackgroundColor
         tableView.separatorColor = .sileoSeparatorColor
         tableView.rowHeight = UITableView.automaticDimension
@@ -24,12 +24,12 @@ final class SileoSystemViewController: SileoTableViewController {
         return compatMain { DiagnosticsCenter.shared.snapshot.checks }.count + 1
     }
     override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        switch section { case 0: return "Runtime"; case 1: return "Controls"; default: return "Subsystem Diagnostics" }
+        switch section { case 0: return String(localizationKey: "Runtime"); case 1: return String(localizationKey: "Controls"); default: return String(localizationKey: "Subsystem_Diagnostics") }
     }
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        if section == 0 { return "Sileo-lite reports real lara backend state. It never displays a connected state before ds_run/RemoteCall succeeds." }
-        if section == 1 { return "Initialization and respring require explicit confirmation. No exploit action runs automatically." }
-        return "Static analysis, mocked sandbox simulation, and verification are separate. They are risk assessments, not guarantees."
+        if section == 0 { return String(localizationKey: "Runtime_Footer") }
+        if section == 1 { return String(localizationKey: "Controls_Footer") }
+        return String(localizationKey: "Verification_Footer")
     }
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = SileoTableViewCell(style: .subtitle, reuseIdentifier: nil)
@@ -39,31 +39,31 @@ final class SileoSystemViewController: SileoTableViewController {
         if indexPath.section == 0 {
             if indexPath.row == 0 {
                 let state = KernelRWBridge.shared.state
-                cell.textLabel?.text = "Kernel R/W"
+                cell.textLabel?.text = String(localizationKey: "Kernel_RW")
                 cell.detailTextLabel?.text = state.title + (state == .ready ? String(format: " · base 0x%llx", KernelRWBridge.shared.kernelBase) : "")
             } else if indexPath.row == 1 {
                 let state = RemoteCallBridge.shared.state
-                cell.textLabel?.text = "RemoteCall"
+                cell.textLabel?.text = String(localizationKey: "RemoteCall")
                 cell.detailTextLabel?.text = state.title + (RemoteCallBridge.shared.sessionPID > 0 ? " · SpringBoard pid \(RemoteCallBridge.shared.sessionPID)" : "")
             } else if indexPath.row == 2 {
                 let count = compatMain { AppModel.shared.installed.filter { $0.enabled && $0.manifest.runtime == .javascript }.count }
-                cell.textLabel?.text = "JavaScript Tweak Runtime"
+                cell.textLabel?.text = String(localizationKey: "JavaScript_Runtime")
                 cell.detailTextLabel?.text = "\(count) enabled JS tweak(s) · JavaScriptCore + real RemoteCall bridge"
             } else {
                 let k = KernelRWBridge.shared
-                cell.textLabel?.text = "Signed Offset Profile"
+                cell.textLabel?.text = String(localizationKey: "Signed_Profile")
                 cell.detailTextLabel?.text = (k.profileSigned ? "Loaded" : "Unavailable") + " · \(k.machine.isEmpty ? "unknown" : k.machine) / \(k.build.isEmpty ? "unknown" : k.build)"
             }
             cell.selectionStyle = .none
         } else if indexPath.section == 1 {
-            let labels = ["Prepare / Refresh Signed Profile", "Initialize Kernel R/W", "Connect RemoteCall", "Refresh Diagnostics", "Respring…"]
+            let labels = [String(localizationKey: "Refresh_Profile"), String(localizationKey: "Initialize_Kernel"), String(localizationKey: "Connect_RemoteCall"), String(localizationKey: "Refresh_Diagnostics"), String(localizationKey: "Respring")]
             cell.textLabel?.text = labels[indexPath.row]
-            cell.detailTextLabel?.text = indexPath.row == 4 ? "Device-only. Stops tweaks, releases RemoteCall, then presents lara's WebKit payload." : nil
+            cell.detailTextLabel?.text = indexPath.row == 4 ? String(localizationKey: "Respring_Footer") : nil
             cell.accessoryType = indexPath.row == 3 ? .none : .disclosureIndicator
         } else {
             if indexPath.row == 0 {
-                cell.textLabel?.text = "Run all diagnostics"
-                cell.detailTextLabel?.text = "Performs the live getpid RemoteCall check when connected."
+                cell.textLabel?.text = String(localizationKey: "Run_Diagnostics")
+                cell.detailTextLabel?.text = String(localizationKey: "Diagnostics_Footer")
                 cell.accessoryType = .disclosureIndicator
             } else {
                 let checks = compatMain { DiagnosticsCenter.shared.snapshot.checks }
@@ -81,26 +81,26 @@ final class SileoSystemViewController: SileoTableViewController {
             case 0: Task { @MainActor in await AppModel.shared.refreshSignedProfile(); self.tableView.reloadData() }
             case 1:
                 if KernelRWBridge.shared.state == .ready {
-                    let alert = UIAlertController(title: "Kernel R/W Already Running",
-                                                  message: "ds_run() is already initialized. It was not restarted.",
+                    let alert = UIAlertController(title: String(localizationKey: "Kernel_RW_Already_Running"),
+                                                  message: String(localizationKey: "Kernel_RW_Already_Running_Message"),
                                                   preferredStyle: .alert)
                     alert.addAction(UIAlertAction(title: "OK", style: .cancel))
                     present(alert, animated: true)
                 } else {
-                    confirm("Initialize Kernel R/W?", "Runs lara's real ds_run() kernel backend. This is not a simulation and can fail or destabilize an unsupported device. The exploit runs only after your confirmation.") { Task { @MainActor in await AppModel.shared.initializeKernel(); self.tableView.reloadData() } }
+                    confirm(String(localizationKey: "Initialize_Kernel?"), String(localizationKey: "Initialize_Kernel_Message")) { Task { @MainActor in await AppModel.shared.initializeKernel(); self.tableView.reloadData() } }
                 }
             case 2:
                 let state = RemoteCallBridge.shared.state
                 if state == .connected {
-                    let sheet = UIAlertController(title: "RemoteCall", message: "SpringBoard pid \(RemoteCallBridge.shared.sessionPID)", preferredStyle: .actionSheet)
-                    sheet.addAction(UIAlertAction(title: "Health Check", style: .default) { _ in Task { @MainActor in _ = await RemoteCallBridge.shared.healthCheck(); await AppModel.shared.refreshDiagnostics(verifyRemote: false); self.tableView.reloadData() } })
-                    sheet.addAction(UIAlertAction(title: "Recover Connection", style: .default) { _ in Task { @MainActor in await AppModel.shared.recoverRemote(); self.tableView.reloadData() } })
-                    sheet.addAction(UIAlertAction(title: "Disconnect", style: .destructive) { _ in Task { @MainActor in await AppModel.shared.disconnectRemote(); self.tableView.reloadData() } })
+                    let sheet = UIAlertController(title: String(localizationKey: "RemoteCall"), message: String(format: String(localizationKey: "RemoteCall_Message"), RemoteCallBridge.shared.sessionPID), preferredStyle: .actionSheet)
+                    sheet.addAction(UIAlertAction(title: String(localizationKey: "Health_Check"), style: .default) { _ in Task { @MainActor in _ = await RemoteCallBridge.shared.healthCheck(); await AppModel.shared.refreshDiagnostics(verifyRemote: false); self.tableView.reloadData() } })
+                    sheet.addAction(UIAlertAction(title: String(localizationKey: "Recover_Connection"), style: .default) { _ in Task { @MainActor in await AppModel.shared.recoverRemote(); self.tableView.reloadData() } })
+                    sheet.addAction(UIAlertAction(title: String(localizationKey: "Disconnect"), style: .destructive) { _ in Task { @MainActor in await AppModel.shared.disconnectRemote(); self.tableView.reloadData() } })
                     sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
                     present(sheet, animated: true)
                 } else if state == .initializing {
-                    let alert = UIAlertController(title: "RemoteCall Is Starting",
-                                                  message: "Initialization is already in progress; a second attempt was not started.",
+                    let alert = UIAlertController(title: String(localizationKey: "RemoteCall_Is_Starting"),
+                                                  message: String(localizationKey: "RemoteCall_Is_Starting_Message"),
                                                   preferredStyle: .alert)
                     alert.addAction(UIAlertAction(title: "OK", style: .cancel))
                     present(alert, animated: true)
@@ -108,7 +108,7 @@ final class SileoSystemViewController: SileoTableViewController {
                     Task { @MainActor in _ = await AppModel.shared.connectRemote(); self.tableView.reloadData() }
                 }
             case 3: Task { @MainActor in await AppModel.shared.refreshDiagnostics(verifyRemote: true); self.tableView.reloadData() }
-            case 4: confirm("Respring SpringBoard?", "Sileo-lite stops enabled tweaks and releases RemoteCall first. The WebKit pressure payload from lara is not guaranteed to restart SpringBoard.") {
+            case 4: confirm(String(localizationKey: "Respring_SpringBoard?"), String(localizationKey: "Respring_Message")) {
                 Task { @MainActor in
                     let ok = await AppModel.shared.performConfirmedRespring()
                     if ok {
@@ -485,7 +485,9 @@ final class SileoConfigViewController: SileoTableViewController, UITextFieldDele
     }
     @objc private func sliderChanged(_ s: UISlider) {
         let v = String(format: "%.2f", s.value); let field = fields[s.tag]; update(field.key, v)
-        if let cell = s.superview?.superview as? UITableViewCell { cell.detailTextLabel?.text = v }
+        if let cell = tableView.cellForRow(at: IndexPath(row: s.tag, section: 0)) {
+            cell.detailTextLabel?.text = v
+        }
         scheduleLiveApply()
     }
     @objc private func textChanged(_ tf: UITextField) { update(fields[tf.tag].key, tf.text ?? "") }

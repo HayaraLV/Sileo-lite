@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "com.hayaralv.demo.sileoorbit",
+  "name": "Sileo-lite Visual: Sileo Orbit",
+  "version": "1.1.0",
+  "author": "HayaraLV",
+  "summary": "A floating Sileo icon drifts across the Home Screen using Core Animation. Choose the built-in Sileo icon or your own PNG; every PNG is normalized to one square canvas, so source dimensions never change the on-screen size. Travel time, icon size and screen coverage are configurable.",
+  "runtime": "javascript",
+  "activation": "persistent",
+  "background": "persist",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": ["iphoneos-arm64", "all"],
+  "permissions": ["remote-call", "configuration", "sileo-icon-orbit"],
+  "config": [
+    {"key": "speed", "title": "Travel Time (seconds)", "type": "slider", "defaultValue": "6.0", "minimum": 2.0, "maximum": 12.0, "step": 0.5},
+    {"key": "size", "title": "Icon Size", "type": "slider", "defaultValue": "64", "minimum": 40, "maximum": 110, "step": 2},
+    {"key": "range", "title": "Screen Coverage", "type": "slider", "defaultValue": "0.90", "minimum": 0.30, "maximum": 1.0, "step": 0.05},
+    {"key": "customPNG", "title": "Custom PNG", "type": "image", "defaultValue": ""}
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "minVersion": "1.0.0",
+  "class": "FeaturedStackView",
+  "views": [
+    {
+      "class": "FeaturedHeaderView",
+      "title": "Sileo-lite",
+      "subtitle": "Твики и визуальные эффекты для iOS 27"
+    },
+    {
+      "class": "FeaturedBannersView",
+      "itemSize": "{263, 148}",
+      "itemCornerRadius": 16,
+      "banners": [
+        {
+          "url": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-gravity.png",
+          "title": "Gravity 2.0.1",
+          "package": "com.hayaralv.demo.gravity",
+          "hideShadow": false
+        },
+        {
+          "url": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-shapes.png",
+          "title": "Icon Shapes 1.1",
+          "package": "com.hayaralv.demo.iconshapes",
+          "hideShadow": false
+        },
+        {
+          "url": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-tools.png",
+          "title": "Статус-бар и Island",
+          "package": "com.hayaralv.demo.statusbarcolors",
+          "hideShadow": false
+        }
+      ]
+    },
+    {
+      "class": "FeaturedHeaderView",
+      "title": "Обзор"
+    },
+    {
+      "class": "FeaturedAnnouncementsView",
+      "items": [
+        {
+          "icon": "sparkles",
+          "title": "Что нового в 1.0.3",
+          "body": "Обновлённая лента, свайпы для установленных пакетов и поиск, который остаётся сверху при прокрутке.",
+          "buttonTitle": "Открыть пакеты",
+          "action": "openPackages"
+        },
+        {
+          "icon": "shippingbox",
+          "title": "Восемь встроенных твиков",
+          "body": "Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors и Island Glow.",
+          "buttonTitle": "Открыть источники",
+          "action": "openSources"
+        }
+      ]
+    },
+    {
+      "class": "FeaturedHeaderView",
+      "title": "Популярное"
+    },
+    {
+      "class": "FeaturedPackageView",
+      "package": "com.hayaralv.demo.gravity",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-gravity.png",
+      "packageName": "Gravity",
+      "packageAuthor": "HayaraLV",
+      "repoName": "Sileo-lite Library"
+    },
+    {
+      "class": "FeaturedPackageView",
+      "package": "com.hayaralv.demo.iconshapes",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-shapes.png",
+      "packageName": "Icon Shapes",
+      "packageAuthor": "HayaraLV",
+      "repoName": "Sileo-lite Library"
+    },
+    {
+      "class": "FeaturedPackageView",
+      "package": "com.hayaralv.demo.islandglow",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-islandglow.png",
+      "packageName": "Island Glow",
+      "packageAuthor": "HayaraLV",
+      "repoName": "Sileo-lite Library"
+    },
+    {
+      "class": "FeaturedHeaderView",
+      "title": "Источники"
+    },
+    {
+      "class": "FeaturedAnnouncementsView",
+      "items": [
+        {
+          "icon": "tray.and.arrow.down",
+          "title": "Sileo-lite Library",
+          "body": "Встроенный источник с восемью твиками. Добавляйте свои HTTPS-репозитории и проверяйте доверие перед установкой.",
+          "buttonTitle": "Открыть источники",
+          "action": "openSources"
+        }
+      ]
+    }
+  ]
+}

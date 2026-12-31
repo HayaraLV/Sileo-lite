@@ -178,7 +178,13 @@ final class Repo: Equatable {
     var displayName: String { repoName.isEmpty ? rawURL : repoName }
     var url: URL? { URL(string: rawURL) }
     var repoURL: String { url?.absoluteString ?? rawURL }
-    var displayURL: String { rawURL }
+    var displayURL: String {
+        let urlStr = rawURL
+        if urlStr.count > 20 {
+            return String(urlStr.prefix(20)) + "…"
+        }
+        return urlStr
+    }
     var primaryComponentURL: URL? { url }
     var isFlat: Bool { true }
     var totalProgress: CGFloat { startedRefresh ? 0.1 + ((releaseProgress + packagesProgress + releaseGPGProgress) / 3 * 0.9) : 0 }

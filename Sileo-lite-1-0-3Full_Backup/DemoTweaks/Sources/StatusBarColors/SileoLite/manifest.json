@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "com.hayaralv.demo.statusbarcolors",
+  "name": "Sileo-lite Visual: Status Bar Colors",
+  "version": "1.0.0",
+  "author": "HayaraLV",
+  "summary": "Recolors the Home Screen status-bar Wi-Fi, cellular, network and battery glyphs with live color filters. Original colors return when disabled.",
+  "runtime": "javascript",
+  "activation": "persistent",
+  "background": "persist",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": ["iphoneos-arm64", "all"],
+  "permissions": ["remote-call", "configuration", "status-bar-colors"],
+  "config": [
+    {"key": "wifi", "title": "Wi-Fi Color", "type": "color", "defaultValue": "#39D5FF"},
+    {"key": "cellular", "title": "Cellular Color", "type": "color", "defaultValue": "#A783FF"},
+    {"key": "network", "title": "Network Color", "type": "color", "defaultValue": "#FFB755"},
+    {"key": "battery", "title": "Battery Color", "type": "color", "defaultValue": "#4BDF88"}
+  ]
+}

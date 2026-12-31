@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="Sileo-lite Library — real JavaScript tweaks for SpringBoard RemoteCall, with a downloadable .deb library and Sileo-lite repository.">
+  <meta name="author" content="HayaraLV">
+  <title>Sileo-lite Library — HayaraLV</title>
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="./" aria-label="Sileo-lite home">
+        <img src="assets/icon.png" alt="" width="28" height="28">
+        <span>Sileo-lite <em>/ Library</em></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#library">Library</a>
+        <a href="#repository">Repository</a>
+        <a href="#how">How to use</a>
+        <a href="https://github.com/HayaraLV/Sileo-lite">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow" id="welcomeEyebrow">HAYARALV / SILEO-LITE</p>
+        <h1 id="welcomeTitle">Welcome to <span>Sileo-lite.</span></h1>
+        <p class="lead" id="welcomeMessage">Eight original visual effects: Gravity 2.0, Snow, Icon Shapes with square and custom PNG masks, Sileo Orbit, AniTime, Status Clock, Status Bar Colors and Island Glow. Every tweak comes from the repository; nothing is bundled in the app. Support: all devices on iOS 27.0–27.2.1; tested on iPhone 16 Pro and iPhone 14 Pro (both iOS 27.2.1).</p>
+        <p class="notice" id="welcomeNotice">v1.0.0 · stable release, unsigned. Kernel R/W, RemoteCall and visual tweaks can restart your device or cause a kernel panic. Use a test device. Supports all devices on iOS 27.0–27.2.1; tested on iPhone 16 Pro and iPhone 14 Pro (both iOS 27.2.1).</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#library">Browse the library</a>
+          <a class="button button-quiet" href="https://github.com/HayaraLV/Sileo-lite">View source</a>
+        </div>
+        <dl class="hero-stats" aria-label="Library facts">
+          <div><dt>Runtime</dt><dd>SpringBoard RemoteCall</dd></div>
+          <div><dt>Library</dt><dd>8 repository visuals</dd></div>
+          <div><dt>Target</dt><dd>iOS 27 · arm64</dd></div>
+        </dl>
+      </div>
+
+      <aside class="interface-preview" aria-label="Illustrative Runtime interface">
+        <div class="preview-cap"><span>INTERFACE PREVIEW</span><span class="dot"></span></div>
+        <div class="preview-card">
+          <div class="preview-head">
+            <div>
+              <p class="preview-kicker">CONTROL SURFACE</p>
+              <h2>Runtime</h2>
+            </div>
+            <span class="status-pill">READY</span>
+          </div>
+          <div class="preview-status">
+            <div><span>Kernel R/W</span><b>Ready</b></div>
+            <div><span>RemoteCall</span><b>SpringBoard</b></div>
+          </div>
+          <div class="preview-divider"></div>
+          <div class="preview-tweak">
+            <div class="preview-tweak-head"><span>Sileo Orbit</span><i class="switch on" aria-hidden="true"></i></div>
+            <p>Persistent visual tweaks keep their switch and parameters. The Sileo icon drifts across the Home Screen using Core Animation.</p>
+            <label><span>Travel time</span><output>6.0 s</output></label>
+            <input type="range" min="2" max="12" step="0.5" value="6" disabled aria-label="Travel time preview">
+            <label><span>Screen coverage</span><output>90%</output></label>
+            <input type="range" min="0.3" max="1" step="0.05" value="0.9" disabled aria-label="Screen coverage preview">
+          </div>
+          <div class="preview-divider"></div>
+          <div class="preview-one-shot">
+            <div><span>Sileo Orbit</span><small>Repository installation</small></div>
+            <b>6</b>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="library" class="section wrap">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">DOWNLOADABLE .deb PACKAGES</p>
+          <h2 id="libraryTitle">Sileo-lite Library</h2>
+        </div>
+        <p id="librarySummary">Eight native visual tweaks delivered by the repository. The same catalog is embedded as a Sileo-lite source; the app itself ships no .deb files.</p>
+      </div>
+      <div class="filter-row" id="filters" role="group" aria-label="Filter library">
+        <button class="filter is-active" data-filter="all">All <span id="countAll">—</span></button>
+        <button class="filter" data-filter="Visual">Visual</button>
+      </div>
+      <div class="library-grid" id="libraryGrid" aria-live="polite">
+        <p class="loading">Loading the library index…</p>
+      </div>
+      <noscript><p class="loading">JavaScript is disabled. Open <a href="library.json">library.json</a> for the package list.</p></noscript>
+    </section>
+
+    <section id="repository" class="section wrap">
+      <div class="repo-panel">
+        <div>
+          <p class="eyebrow">USE IT AS A SILEO-LITE SOURCE</p>
+          <h2>One URL. Every package.</h2>
+          <p>The library is also a plain Debian-style repository, and this source is already embedded in Sileo-lite. Refresh it and install from the normal package UI. The index is unsigned, so Sileo-lite will still ask you to confirm Unknown packages.</p>
+          <div class="copy-field">
+            <code id="repoURL">https://hayaralv.github.io/Sileo-lite/repo/</code>
+            <button class="button button-small" data-copy="repoURL">Copy</button>
+          </div>
+          <p class="fine">Each install still goes through SHA-256, manifest, static analysis and the local transaction. The page and repository contain only the safe packages listed above; deliberately malicious verifier fixtures are not published.</p>
+        </div>
+        <div class="repo-art" aria-hidden="true">
+          <span>HTTPS</span>
+          <strong>repo/</strong>
+          <small>Packages<br>debs/*.deb</small>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="section wrap">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">FROM DOWNLOAD TO SPRINGBOARD</p>
+          <h2>How a tweak runs.</h2>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span>01</span><h3>Install from the repository</h3><p>Open the built-in Sileo-lite Library source or download a .deb here. Review the package and confirm installation; the app bundle contains no tweak packages.</p></li>
+        <li><span>02</span><h3>Start the runtime</h3><p>Open the profile menu on Featured and use the Runtime section to start Kernel R/W + RemoteCall after the explicit kernel warning. Nothing kernel-related starts at launch, and an already-running runtime is reused. Installed tweaks are enabled, run and configured from their package card in the Packages tab.</p></li>
+        <li><span>03</span><h3>Toggle and configure</h3><p>Every visual keeps a switch and its own parameters. Gravity exposes mode, strength and bounce; Snow exposes density, flake size, speed and full-screen spawning; Icon Shapes offers circle, heart, square and a custom PNG alpha mask; Sileo Orbit exposes travel time, icon size, screen coverage and an optional custom PNG (always normalized to the same display size); AniTime exposes animated/static digits, seconds, height, offset and tint; Status Clock, Status Bar Colors and Island Glow expose their own format, palette and glow controls.</p></li>
+        <li><span>04</span><h3>Change or stop</h3><p>Use Change on a package page for colours and parameters. Every persistent tweak must restore what it changed through its cleanup hook.</p></li>
+      </ol>
+      <div class="notice-block">
+        <strong>Safety boundary</strong>
+        <p>The v1.0.0 release is stable for the tested workflows, but the IPA is unsigned and kernel prerequisites remain risky. Kernel R/W and RemoteCall are real device primitives. A failure can restart SpringBoard, panic the kernel or lose unsaved data. Keep a backup and use a test device.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <img src="assets/icon.png" alt="" width="32" height="32">
+        <p>Sileo-lite Library<br><span>by HayaraLV</span></p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/HayaraLV/Sileo-lite">Source</a>
+        <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v1.0.0">v1.0.0 release</a>
+        <a href="https://github.com/HayaraLV/Sileo-lite/blob/main/Docs/TWEAK_AUTHORING.md">Tweak guide</a>
+      </div>
+      <p class="fine">Gravity Lite is based on Julio Verne's Gravity. AniTime uses the AnimeClock/FlexClock artwork by tr3tol. Credits and licences are listed in the repository. Supports all devices on iOS 27.0–27.2.1; tested on iPhone 16 Pro and iPhone 14 Pro (both iOS 27.2.1).</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

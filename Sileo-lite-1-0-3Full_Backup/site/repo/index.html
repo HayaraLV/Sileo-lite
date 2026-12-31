@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090b">
+  <title>Sileo-lite Repository</title>
+  <style>
+    :root { color-scheme: dark; --bg:#09090b; --panel:#131317; --line:#2a2a31; --text:#f4f4f5; --muted:#9a9aa5; --accent:#8fb4ff; }
+    * { box-sizing: border-box; }
+    body { margin:0; background:radial-gradient(800px 380px at 80% -10%, rgba(100,143,255,.16), transparent 65%), var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height:1.5; }
+    main { width:min(100% - 40px, 820px); margin:0 auto; padding:56px 0 72px; }
+    .eyebrow { color:var(--muted); font-size:11px; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { margin:10px 0 18px; font-size:clamp(2.4rem, 8vw, 5rem); line-height:.9; letter-spacing:-.06em; text-transform:uppercase; }
+    p { color:var(--muted); max-width:660px; }
+    code { color:var(--accent); font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.9em; overflow-wrap:anywhere; }
+    .url { margin:22px 0; padding:14px 16px; border:1px solid var(--line); border-radius:12px; background:var(--panel); }
+    .links { display:flex; flex-wrap:wrap; gap:10px; margin:22px 0 30px; }
+    a { color:var(--text); text-decoration:none; }
+    .button { display:inline-flex; min-height:40px; align-items:center; padding:0 15px; border:1px solid var(--line); border-radius:999px; font-size:12px; font-weight:700; background:var(--panel); }
+    .button.primary { color:var(--bg); background:var(--text); border-color:var(--text); }
+    h2 { margin:38px 0 12px; font-size:21px; letter-spacing:-.03em; }
+    ul { display:grid; gap:8px; padding:0; list-style:none; }
+    li { display:flex; justify-content:space-between; gap:18px; padding:13px 15px; border:1px solid var(--line); border-radius:10px; background:var(--panel); font-size:13px; }
+    li span { color:var(--muted); font-size:11px; white-space:nowrap; }
+    li a { color:var(--accent); }
+    footer { margin-top:34px; color:var(--muted); font-size:11px; }
+    @media (max-width:560px) { li { align-items:flex-start; flex-direction:column; gap:3px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">Sileo-lite · Github Pages</p>
+    <h1>Repository</h1>
+    <p>This is the Debian-style package index used by Sileo-lite. The same source is embedded in the app and refreshes automatically; packages are installed after the app is installed.</p>
+    <div class="url"><code>https://hayaralv.github.io/Sileo-lite/repo/</code></div>
+    <div class="links">
+      <a class="button primary" href="../">Open the Library</a>
+      <a class="button" href="Packages">Plain Packages index</a>
+      <a class="button" href="../library.json">Library JSON</a>
+    </div>
+    <h2>Packages</h2>
+    <ul>
+      <!-- PACKAGES:START -->
+      <li><a href="debs/DemoGravity-2.0.1.deb">Sileo-lite Demo: Gravity</a><span>2.0.1 · visual</span></li>
+      <li><a href="debs/DemoSnow-1.0.0.deb">Sileo-lite Demo: Snow</a><span>1.0.0 · visual</span></li>
+      <li><a href="debs/DemoIconShapes-1.1.0.deb">Sileo-lite Demo: Icon Shapes</a><span>1.1.0 · visual</span></li>
+      <li><a href="debs/DemoSileoOrbit-1.1.0.deb">Sileo-lite Visual: Sileo Orbit</a><span>1.1.0 · visual</span></li>
+      <li><a href="debs/DemoAniTime-1.0.0.deb">Sileo-lite Visual: AniTime</a><span>1.0.0 · visual</span></li>
+      <li><a href="debs/DemoStatusClock-1.0.0.deb">Sileo-lite Visual: Status Clock</a><span>1.0.0 · visual</span></li>
+      <li><a href="debs/DemoStatusBarColors-1.0.0.deb">Sileo-lite Visual: Status Bar Colors</a><span>1.0.0 · visual</span></li>
+      <li><a href="debs/DemoIslandGlow-1.0.0.deb">Sileo-lite Visual: Island Glow</a><span>1.0.0 · visual</span></li>
+    <!-- PACKAGES:END -->
+    </ul>
+    <footer>Index is unsigned; Sileo-lite asks to confirm Unknown packages. Kernel features are for test devices.</footer>
+  </main>
+</body>
+</html>

@@ -702,6 +702,10 @@ final class AppModel: ObservableObject {
             errorMessage = "This is a one-shot action. Use Run instead of a persistent switch."
             return false
         }
+        guard !isApplying else {
+            AppLog.shared.log(.warning, .package, "Enable/disable skipped: already applying")
+            return false
+        }
         errorMessage = nil
         do {
             if enabled {
@@ -737,6 +741,10 @@ final class AppModel: ObservableObject {
             errorMessage = "This tweak is not a one-shot action."
             return false
         }
+        guard !isApplying else {
+            AppLog.shared.log(.warning, .package, "Run action skipped: already applying")
+            return false
+        }
         errorMessage = nil
         do {
             try await runtime.runOnce(package)
@@ -753,11 +761,15 @@ final class AppModel: ObservableObject {
     @discardableResult
     func saveConfiguration(_ values: [String: String], for package: InstalledPackage) async -> Bool {
         errorMessage = nil
+        guard !isApplying else {
+            AppLog.shared.log(.warning, .package, "Configuration save skipped: already applying")
+            return false
+        }
         do {
             let wasRunning = runtime.state(for: package.packageID, manifest: package.manifest).isRunning
             installed = try await packageManager.setConfiguration(values, packageID: package.packageID)
             if wasRunning, let updated = installedPackage(for: package.packageID) {
-                let appliedLive = await runtime.updateConfiguration(updated)
+                let appliedLive = await runtime.updateConfigurationWithTimeout(updated, timeout: 5.0)
                 if appliedLive {
                     AppLog.shared.log(.info, .runtime, "Configuration applied live: \(package.name)")
                 } else {
