@@ -210,6 +210,20 @@ final class SecurityAnalyzerTests: XCTestCase {
         XCTAssertGreaterThan(result.apiCalls["pref.read"] ?? 0, 0)
     }
 
+    func testComputedMemberHelperIsMediumRiskNotHighRisk() {
+        let script = """
+        function optional(obj, method) {
+            try { return obj && obj[method](); } catch (_) { return null; }
+        }
+        log(String(optional({ text: function() { return 'ok'; } }, 'text')));
+        """
+        let report = SecurityAnalyzer.analyze(script: script, manifest: FixtureSpec().manifest, snapshot: fixtureSnapshot())
+        XCTAssertTrue(report.findings.contains { $0.ruleID == "js.dynamic-member" && $0.severity == .medium })
+        XCTAssertTrue(report.findings.filter { $0.severity >= .high }.isEmpty, "\(report.findings)")
+        XCTAssertEqual(report.staticStatus, "Complete")
+        XCTAssertNotEqual(report.trust, .suspicious)
+    }
+
     func testEvalAndDynamicCodeBlocked() {
         let report = SecurityAnalyzer.analyze(script: "var x = '1+1'; eval(x);", manifest: FixtureSpec().manifest, snapshot: fixtureSnapshot())
         XCTAssertEqual(report.trust, .blocked)

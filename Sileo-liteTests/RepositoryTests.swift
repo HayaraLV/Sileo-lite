@@ -188,6 +188,72 @@ final class RepositoryTests: XCTestCase {
             atPath: AppPaths.packageDirectory(for: package.packageID).appendingPathComponent("contents/SileoLite/main.js").path))
     }
 
+    func testInlineTweakFeedRepinsChangedIndexAndInstallsComputedHelper() async throws {
+        func makeBody(version: String, script: String) throws -> Data {
+            let feed: [String: Any] = [
+                "name": "Inline Lober-style Repo",
+                "packages": [[
+                    "id": "com.fixture.inline.repin",
+                    "name": "Inline Repin Tweak",
+                    "version": version,
+                    "author": "Inline Author",
+                    "description": "Inline script updated between refreshes",
+                    "script": script,
+                    "section": "Status Bar"
+                ]]
+            ]
+            return try JSONSerialization.data(withJSONObject: feed, options: [.sortedKeys])
+        }
+        let scriptV1 = """
+        function optional(obj, method) {
+            try { return obj && obj[method](); } catch (_) { return null; }
+        }
+        log(String(optional({ text: function() { return 'ok'; } }, 'text')));
+        """
+        let scriptV2 = scriptV1 + "\nlog('v2');"
+        var currentBody = try makeBody(version: "1.0.0", script: scriptV1)
+        MockURLProtocol.install { request in
+            guard let url = request.url else { throw FixtureError.invalidResponse }
+            if url.path == "/repo/stable.json" { return (httpResponse(url), currentBody) }
+            return (httpResponse(url, status: 404), Data())
+        }
+        let repoManager = RepositoryManager(session: mockSession())
+        let first = try await repoManager.refresh(RepositorySource(url: "https://fixture.example/repo/stable.json"))
+        XCTAssertFalse(first.source.indexChangedSincePin)
+        XCTAssertEqual(PackageVerifier.sourceTrust(first.source).0, .trusted)
+        let firstDigest = first.source.pinnedIndexDigest
+        let firstBodyDigest = await RepositoryManager.sha256(currentBody)
+        XCTAssertEqual(firstDigest, firstBodyDigest)
+
+        // Inline-script feeds embed their package payload in the index, so a
+        // republished feed is expected to receive a fresh pin just like the
+        // built-in library instead of staying permanently Unknown.
+        currentBody = try makeBody(version: "1.0.1", script: scriptV2)
+        let second = try await repoManager.refresh(first.source)
+        XCTAssertFalse(second.source.indexChangedSincePin)
+        XCTAssertNil(second.source.lastError)
+        let secondBodyDigest = await RepositoryManager.sha256(currentBody)
+        XCTAssertEqual(second.source.pinnedIndexDigest, secondBodyDigest)
+        XCTAssertNotEqual(second.source.pinnedIndexDigest, firstDigest)
+        XCTAssertEqual(PackageVerifier.sourceTrust(second.source).0, .trusted)
+
+        let package = try XCTUnwrap(second.packages.first)
+        XCTAssertEqual(package.version, "1.0.1")
+        let manager = PackageManager(session: mockSession())
+        let sources = [second.source.id: second.source]
+        let inspection = try await manager.inspect(package, sources: sources, snapshot: fixtureSnapshot())
+        XCTAssertEqual(inspection.trust, .trusted)
+        XCTAssertTrue(inspection.security.findings.contains { $0.ruleID == "js.dynamic-member" })
+        XCTAssertTrue(inspection.security.findings.filter { $0.severity >= .high }.isEmpty)
+
+        let outcome = try await manager.execute(
+            actions: [PackageAction(kind: .install, package: package)],
+            sources: sources, catalog: second.packages, snapshot: fixtureSnapshot(), policy: InstallPolicy()
+        )
+        XCTAssertEqual(outcome.changedPackageIDs, [package.packageID])
+        XCTAssertNotNil(outcome.installed[package.packageID])
+    }
+
     func testInlineJSONScriptRejectsOversizedScriptAndNonObjectPrefsSafely() throws {
         let source = RepositorySource(url: "https://fixture.example/repo/stable.json", indexKind: .sileoLiteJSON)
         let oversized = String(repeating: "a", count: PackageVerifier.maximumCyanideScriptBytes + 1)

@@ -39,6 +39,11 @@ actor RepositoryManager {
     static let maximumExpandedIndexBytes = 128 * 1024 * 1024
     static let maximumPackagesPerSource = 30_000
     static let maximumCyanideRepoBytes = 512 * 1024
+    /// Inline-script JSON feeds (Lober26-style `packages[].script`) embed all
+    /// tweak payloads in the index itself, so a multi-tweak feed legitimately
+    /// exceeds the Cyanide URL-list limit while each script still stays below
+    /// PackageVerifier.maximumCyanideScriptBytes.
+    static let maximumInlineTweakRepoBytes = 16 * 1024 * 1024
     static let maximumCyanideTweaksPerSource = 256
     private let session: URLSession
     private let decoder = JSONDecoder()
@@ -126,13 +131,18 @@ actor RepositoryManager {
                 source.lastSignatureVerified = false
             }
             let parsed = try DebianIndexParser.parseJSONIndex(raw, source: source)
-            if parsed.isTweakFeed {
+            let hasInlineScripts = parsed.records.contains { $0.inlineScript != nil }
+            if hasInlineScripts {
+                guard raw.count <= Self.maximumInlineTweakRepoBytes else { throw RepositoryError.responseTooLarge }
+                guard parsed.records.count <= Self.maximumCyanideTweaksPerSource else { throw RepositoryError.responseTooLarge }
+            } else if parsed.isTweakFeed {
                 guard raw.count <= Self.maximumCyanideRepoBytes else { throw RepositoryError.responseTooLarge }
                 guard parsed.records.count <= Self.maximumCyanideTweaksPerSource else { throw RepositoryError.responseTooLarge }
             }
             guard parsed.records.count <= Self.maximumPackagesPerSource else { throw RepositoryError.responseTooLarge }
             if let name = parsed.name?.trimmed.nonEmpty, !name.isEmpty { source.name = name }
-            source = applyPin(source, digest: Self.sha256(raw), verified: verified)
+            source = applyPin(source, digest: Self.sha256(raw), verified: verified,
+                              repinInlineTweaks: hasInlineScripts)
             source.lastRefresh = Date(); if !source.indexChangedSincePin { source.lastError = nil }; source.packageCount = parsed.records.count
             try saveCache(sourceID: source.id, packages: parsed.records)
             let format = parsed.isTweakFeed ? "Cyanide tweaks" : "packages"
@@ -160,7 +170,7 @@ actor RepositoryManager {
                 }
                 let records = try DebianIndexParser.parseDebianPackages(text, source: source, sourceName: source.displayName)
                 guard records.count <= Self.maximumPackagesPerSource else { throw RepositoryError.responseTooLarge }
-                source = applyPin(source, digest: Self.sha256(raw), verified: false)
+                source = applyPin(source, digest: Self.sha256(raw), verified: false, repinInlineTweaks: false)
                 source.lastRefresh = Date(); if !source.indexChangedSincePin { source.lastError = nil }; source.packageCount = records.count
                 try saveCache(sourceID: source.id, packages: records)
                 AppLog.shared.log(.success, .repository, "Index refreshed: \(source.displayName)",
@@ -180,11 +190,12 @@ actor RepositoryManager {
         throw RepositoryError.noIndexFound(errors)
     }
 
-    private func applyPin(_ source: RepositorySource, digest: String, verified: Bool) -> RepositorySource {
+    private func applyPin(_ source: RepositorySource, digest: String, verified: Bool,
+                          repinInlineTweaks: Bool) -> RepositorySource {
         var updated = source
         updated.lastSignatureVerified = verified
         if let pinned = source.pinnedIndexDigest, pinned != digest, !verified {
-            if source.id == SileoLiteLibrary.builtInRepositoryID {
+            if source.id == SileoLiteLibrary.builtInRepositoryID || repinInlineTweaks {
                 // The built-in library is published from this project's
                 // gh-pages deployment and gains packages with app releases.
                 // Its unsigned digest legitimately changes on every publish;
@@ -194,7 +205,10 @@ actor RepositoryManager {
                 updated.pinnedIndexDigest = digest
                 updated.indexChangedSincePin = false
                 updated.lastError = nil
-                AppLog.shared.log(.info, .repository, "Built-in library index re-pinned",
+                let label = source.id == SileoLiteLibrary.builtInRepositoryID
+                    ? "Built-in library index re-pinned"
+                    : "\(source.displayName) inline tweak index re-pinned"
+                AppLog.shared.log(.info, .repository, label,
                                   detail: "SHA-256 \(digest.prefix(16))…")
             } else {
                 updated.indexChangedSincePin = true

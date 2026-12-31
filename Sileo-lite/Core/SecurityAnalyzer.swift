@@ -344,8 +344,13 @@ enum SecurityAnalyzer {
                 }
                 if calleeType == "MemberExpression", (callee["computed"] as? Bool) == true,
                    let property = callee["property"] as? [String: Any], property["type"] as? String != "Literal" {
-                    add(.high, "Dynamic dispatch", "Computed method call", "A method name is computed at runtime; static checks cannot identify which function is called.", node: node, confidence: .medium, rule: "js.dynamic-member")
-                    analysisIncomplete = true
+                    // Dynamic property dispatch is worth flagging, but unlike
+                    // eval or a dynamic RemoteCall selector it does not by
+                    // itself execute unreviewed code or bypass the runtime API
+                    // boundary. Keep it as a medium finding so helper-style
+                    // `obj[method]()` wrappers in trusted feeds are not
+                    // escalated to Suspicious on their own.
+                    add(.medium, "Dynamic dispatch", "Computed method call", "A method name is computed at runtime; static checks cannot identify which function is called.", node: node, confidence: .medium, rule: "js.dynamic-member")
                 }
                 if let name = calleeName {
                     if knownRuntimeAPIs.contains(name) {

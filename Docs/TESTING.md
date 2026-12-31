@@ -33,7 +33,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 | IPA не содержит ни одного `.deb`; визуалы поставляются только репозиторием | `PackageManagerTests.testAppBundleShipsNoTweakDebPackages` |
 | локальный Install не блокируется чужой очередью; после успеха заменяются только queue-действия для изменённых пакетов | `PackageManagerTests.testLocalInstallAllowsUnrelatedQueueAndSupersedesOnlyMatchingActions` |
 | `sileo_icon_orbit_*` известны анализатору, запрашивают permission и исполняются в mock-песочнице | `SecurityAnalyzerTests` |
-| встроенная библиотека пере-пинит изменённый unsigned index; пользовательский источник при смене digest остаётся Unknown | `RepositoryTests` |
+| встроенная библиотека и inline-script JSON feed пере-пинят изменённый unsigned index; остальной пользовательский источник при смене digest остаётся Unknown | `RepositoryTests` |
 | `on_cleanup` выполняется при stop, bridge-вызовы внутри cleanup разрешены | `JSTweakEngineTests` |
 | дубли package ID в каталоге схлопываются по source+package (keep newest) | `CatalogSanitizerTests` |
 | восстановление прерванной транзакции | `PackageManagerTests` |
