@@ -15,9 +15,9 @@
     },
     {
       "class": "FeaturedPackageView",
-      "package": "com.hayaralv.demo.gravity",
+      "package": "com.hayaralv.demo.anitime",
       "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/tweak-1.png",
-      "packageName": "Gravity",
+      "packageName": "AniTime",
       "packageAuthor": "HayaraLV",
       "repoName": "Sileo-lite Library"
     },
@@ -31,9 +31,9 @@
     },
     {
       "class": "FeaturedPackageView",
-      "package": "com.hayaralv.demo.iconshapes",
+      "package": "com.hayaralv.demo.snow",
       "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/tweak-1.png",
-      "packageName": "Icon Shapes",
+      "packageName": "Snow",
       "packageAuthor": "HayaraLV",
       "repoName": "Sileo-lite Library"
     },
