@@ -24,8 +24,8 @@ settings:
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     GENERATE_INFOPLIST_FILE: NO
-    CURRENT_PROJECT_VERSION: 23
-    MARKETING_VERSION: 1.0.5
+    CURRENT_PROJECT_VERSION: 24
+    MARKETING_VERSION: 1.0.6
     ENABLE_PREVIEWS: YES
     STRING_CATALOG_GENERATE_SYMBOLS: YES
 packages:
@@ -179,5 +179,7 @@ targets:
           - "$(SRCROOT)/Sileo-lite/Engine/lara/headers"
           - "$(SRCROOT)/Sileo-lite/Engine/lara/lib/choma"
           - "$(SRCROOT)/Sileo-lite/Engine/lara/kexploit"
+          - "$(SRCROOT)/Sileo-lite/Engine/lara/classes/cyanide_home"
           - "$(SRCROOT)/Sileo-lite/Engine/lara/kexploit/pe"
           - "$(SRCROOT)/Sileo-lite/Engine/lara/kexploit/TaskRop"
+          - "$(SRCROOT)/Sileo-lite/Sources/Larp-iOS-main/lara"

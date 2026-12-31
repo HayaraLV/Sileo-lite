@@ -265,8 +265,7 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
         guard let packageID = package?.package,
               let installed = compatMain({ AppModel.shared.installedPackage(for: packageID) }),
               let toggle = navBarRuntimeSwitch else { return }
-        let state = TweakRuntimeManager.shared.state(for: installed.packageID, manifest: installed.manifest)
-        toggle.isOn = installed.enabled && state.isRunning
+        toggle.isOn = installed.enabled
         toggle.isEnabled = !runtimeOperationInFlight && !compatMain { AppModel.shared.isApplying }
     }
 
@@ -407,8 +406,7 @@ class PackageViewController: SileoViewController, PackageQueueButtonDataProvider
             case .persistent:
                 let isNewToggle = navBarRuntimeSwitch == nil
                 let toggle = navBarRuntimeSwitch ?? UISwitch()
-                let state = TweakRuntimeManager.shared.state(for: sileoInstalled.packageID, manifest: sileoInstalled.manifest)
-                toggle.isOn = sileoInstalled.enabled && state.isRunning
+                toggle.isOn = sileoInstalled.enabled
                 toggle.isEnabled = !runtimeOperationInFlight && !compatMain { AppModel.shared.isApplying }
                 toggle.accessibilityIdentifier = "package-runtime-switch"
                 toggle.accessibilityLabel = "Enable \(sileoInstalled.name)"

@@ -127,6 +127,40 @@ final class PackageManagerTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(history.count, 3, file: file, line: line)
     }
 
+    func testEnabledPersistsPerPackageAcrossRelaunch() async throws {
+        var first = FixtureSpec(id: "com.sileolite.fixture.enabled.first", name: "First")
+        first.config = []
+        var second = FixtureSpec(id: "com.sileolite.fixture.enabled.second", name: "Second")
+        second.config = []
+        let firstDeb = try first.deb()
+        let secondDeb = try second.deb()
+        let (source, packages) = try await serveSignedRepository(
+            specs: [first, second], artifacts: [first.id: firstDeb, second.id: secondDeb]
+        )
+        let firstPackage = try XCTUnwrap(packages.first { $0.packageID == first.id })
+        let secondPackage = try XCTUnwrap(packages.first { $0.packageID == second.id })
+        let manager = PackageManager(session: mockSession())
+        _ = try await manager.execute(
+            actions: [PackageAction(kind: .install, package: firstPackage),
+                      PackageAction(kind: .install, package: secondPackage)],
+            sources: actionsSource(source), catalog: packages,
+            snapshot: fixtureSnapshot(), policy: InstallPolicy()
+        )
+
+        let afterEnable = try await manager.setEnabled(true, packageID: first.id)
+        XCTAssertEqual(Set(afterEnable.filter(\.enabled).map(\.packageID)), [first.id])
+
+        let relaunched = PackageManager(session: mockSession())
+        let reloaded = await relaunched.installedSnapshot()
+        XCTAssertEqual(reloaded.first { $0.packageID == first.id }?.enabled, true)
+        XCTAssertEqual(reloaded.first { $0.packageID == second.id }?.enabled, false)
+
+        _ = try await relaunched.setEnabled(false, packageID: first.id)
+        let afterDisable = await PackageManager(session: mockSession()).installedSnapshot()
+        XCTAssertEqual(afterDisable.first { $0.packageID == first.id }?.enabled, false)
+        XCTAssertEqual(afterDisable.first { $0.packageID == second.id }?.enabled, false)
+    }
+
     func testDependenciesAreTransactedTogether() async throws {
         let base = FixtureSpec(id: "com.sileolite.fixture.base", name: "Base Fixture", version: "1.0.0", config: [])
         var dependent = FixtureSpec(id: "com.sileolite.fixture.dependent", name: "Dependent Fixture", version: "1.0.0", config: [])
