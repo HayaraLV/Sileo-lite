@@ -188,7 +188,7 @@ struct PackageRecord: Identifiable, Codable, Hashable, Sendable {
     let popularity: Int?
     let indexedAt: Date
     /// Inline JavaScript supplied directly by a JSON repository entry (for
-    /// example Lober26-style `packages[].script`). Never loaded from network.
+    /// example inline-script `packages[].script`). Never loaded from network.
     var inlineScript: String? = nil
     /// Configuration fields supplied by a JSON entry's declarative `prefs[]`.
     var inlineConfig: [ConfigField]? = nil

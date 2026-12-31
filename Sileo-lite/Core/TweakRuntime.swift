@@ -191,8 +191,9 @@ final class TweakRuntimeManager: ObservableObject {
         }
         let compiled = JSTweakParams.compile(script: script, values: package.configuration,
                                              fields: package.manifest.config)
+        let types = Dictionary(uniqueKeysWithValues: package.manifest.config.map { ($0.key, $0.type.rawValue) })
         let succeeded: Bool = await withCheckedContinuation { continuation in
-            engine.run(script: compiled.code, name: package.name, values: compiled.values) { ok in
+            engine.run(script: compiled.code, name: package.name, values: compiled.values, types: types) { ok in
                 continuation.resume(returning: ok)
             }
         }

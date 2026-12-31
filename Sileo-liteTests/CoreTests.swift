@@ -280,6 +280,34 @@ final class SecurityAnalyzerTests: XCTestCase {
         XCTAssertTrue(callbackReport.findings.contains { $0.ruleID == "js.timer-callback" }, "findings=\(callbackReport.findings.map { "\($0.ruleID):\($0.title)" }) apis=\(callbackReport.detectedAPIs) perms=\(callbackReport.requiredPermissions)")
     }
 
+    func testInlineRuntimeCompatibilityAPIsAreRecognizedByAnalyzer() {
+        let script = """
+        var board = cls('SpringBoard');
+        var icons = views('SBApplicationIcon');
+        hook('SBIconView', 'setAlpha:', function(self, alpha) {});
+        always('SBIconView', 'setAlpha:', true);
+        onPrefs(function() {});
+        onSwitch(function(enabled) {});
+        after(1, function() { log('ok', icons.length); });
+        var stop = every(1, function() { log('ok'); });
+        stop();
+        board.description();
+        board.call('description');
+        log(String(pref('enabled')) + ':' + device.system);
+        """
+        let report = SecurityAnalyzer.analyze(script: script, manifest: FixtureSpec().manifest, snapshot: fixtureSnapshot())
+        XCTAssertFalse(report.findings.contains { $0.ruleID == "js.unknown-function" },
+                       "findings=\(report.findings.map { "\($0.ruleID):\($0.title)" })")
+        XCTAssertFalse(report.findings.contains { $0.ruleID == "js.dynamic-selector" },
+                       "findings=\(report.findings.map { "\($0.ruleID):\($0.title)" })")
+        XCTAssertTrue(report.requiredPermissions.contains("remote-call"))
+        XCTAssertTrue(report.requiredPermissions.contains("configuration"))
+        XCTAssertTrue(report.requiredPermissions.contains("background-timers"))
+        XCTAssertTrue(report.requiredPermissions.contains("lifecycle-cleanup"))
+        XCTAssertTrue(report.detectedAPIs.contains("cls"))
+        XCTAssertTrue(report.detectedAPIs.contains("hook"))
+    }
+
     func testSileoOrbitBridgeIsKnownAndRunsInMockSandbox() async {
         let script = """
         var applied = sileo_icon_orbit_apply({ speed: 6, size: 64, range: 0.9 });

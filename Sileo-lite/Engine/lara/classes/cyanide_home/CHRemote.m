@@ -1644,3 +1644,1068 @@ bool r_read_nsstring(uint64_t str, char *out, size_t outLen)
     return copied;
 }
 
+
+// MARK: - JavaScript tweak runtime bridge (JSTweakEngine)
+
+#import <math.h>
+#import <objc/runtime.h>
+
+enum {
+    CHJS_NODE_NULL = 0,
+    CHJS_NODE_NUMBER = 1,
+    CHJS_NODE_BOOL = 2,
+    CHJS_NODE_STRING = 3,
+    CHJS_NODE_OBJECT = 4,
+    CHJS_NODE_ARRAY = 5,
+};
+
+enum {
+    CHJS_MAX_ARGS = 8,
+    CHJS_MAX_NEST = 4,
+    CHJS_KEEP_CAP = 16384,
+};
+
+typedef struct CHJSNode {
+    int kind;
+    double number;
+    int boolean;
+    char *string;
+    uint64_t object;
+    struct CHJSNode *items;
+    int count;
+} CHJSNode;
+
+typedef struct {
+    uint64_t obj;
+    char name[256];
+    int argc;
+    CHJSNode args[CHJS_MAX_ARGS];
+    int active;
+} CHJSCallState;
+
+static _Thread_local CHJSCallState t_chjs_call;
+
+static void chjs_node_clear(CHJSNode *n)
+{
+    if (!n) return;
+    if (n->string) free(n->string);
+    if (n->items) {
+        for (int i = 0; i < n->count; i++) chjs_node_clear(&n->items[i]);
+        free(n->items);
+    }
+    memset(n, 0, sizeof(*n));
+}
+
+static void chjs_call_clear(void)
+{
+    for (int i = 0; i < CHJS_MAX_ARGS; i++) chjs_node_clear(&t_chjs_call.args[i]);
+    memset(&t_chjs_call, 0, sizeof(t_chjs_call));
+}
+
+static CHJSNode *chjs_arg_node(int index)
+{
+    if (!t_chjs_call.active || index < 0 || index >= t_chjs_call.argc) return NULL;
+    return &t_chjs_call.args[index];
+}
+
+void ch_js_call_begin(uint64_t obj, const char *name, int argc)
+{
+    chjs_call_clear();
+    if (argc < 0) argc = 0;
+    if (argc > CHJS_MAX_ARGS) argc = CHJS_MAX_ARGS;
+    t_chjs_call.obj = obj;
+    t_chjs_call.argc = argc;
+    t_chjs_call.active = 1;
+    if (name) {
+        strncpy(t_chjs_call.name, name, sizeof(t_chjs_call.name) - 1);
+        t_chjs_call.name[sizeof(t_chjs_call.name) - 1] = '\0';
+    }
+}
+
+void ch_js_arg_null(int index)
+{
+    CHJSNode *n = chjs_arg_node(index);
+    if (!n) return;
+    chjs_node_clear(n);
+    n->kind = CHJS_NODE_NULL;
+}
+
+void ch_js_arg_number(int index, double value)
+{
+    CHJSNode *n = chjs_arg_node(index);
+    if (!n) return;
+    chjs_node_clear(n);
+    n->kind = CHJS_NODE_NUMBER;
+    n->number = value;
+}
+
+void ch_js_arg_bool(int index, int value)
+{
+    CHJSNode *n = chjs_arg_node(index);
+    if (!n) return;
+    chjs_node_clear(n);
+    n->kind = CHJS_NODE_BOOL;
+    n->boolean = value ? 1 : 0;
+}
+
+void ch_js_arg_string(int index, const char *value)
+{
+    CHJSNode *n = chjs_arg_node(index);
+    if (!n) return;
+    chjs_node_clear(n);
+    n->kind = CHJS_NODE_STRING;
+    n->string = value ? strdup(value) : NULL;
+}
+
+void ch_js_arg_object(int index, uint64_t obj)
+{
+    CHJSNode *n = chjs_arg_node(index);
+    if (!n) return;
+    chjs_node_clear(n);
+    n->kind = CHJS_NODE_OBJECT;
+    n->object = obj;
+}
+
+void ch_js_arg_array(int index, int count)
+{
+    CHJSNode *n = chjs_arg_node(index);
+    if (!n) return;
+    chjs_node_clear(n);
+    if (count < 0) count = 0;
+    if (count > 512) count = 512;
+    n->kind = CHJS_NODE_ARRAY;
+    n->count = count;
+    if (count > 0) n->items = calloc((size_t)count, sizeof(CHJSNode));
+}
+
+static CHJSNode *chjs_array_item(int index, int item)
+{
+    CHJSNode *n = chjs_arg_node(index);
+    if (!n || n->kind != CHJS_NODE_ARRAY || item < 0 || item >= n->count || !n->items) return NULL;
+    return &n->items[item];
+}
+
+void ch_js_array_null(int index, int item)
+{
+    CHJSNode *n = chjs_array_item(index, item);
+    if (!n) return;
+    chjs_node_clear(n);
+    n->kind = CHJS_NODE_NULL;
+}
+
+void ch_js_array_number(int index, int item, double value)
+{
+    CHJSNode *n = chjs_array_item(index, item);
+    if (!n) return;
+    chjs_node_clear(n);
+    n->kind = CHJS_NODE_NUMBER;
+    n->number = value;
+}
+
+void ch_js_array_bool(int index, int item, int value)
+{
+    CHJSNode *n = chjs_array_item(index, item);
+    if (!n) return;
+    chjs_node_clear(n);
+    n->kind = CHJS_NODE_BOOL;
+    n->boolean = value ? 1 : 0;
+}
+
+void ch_js_array_string(int index, int item, const char *value)
+{
+    CHJSNode *n = chjs_array_item(index, item);
+    if (!n) return;
+    chjs_node_clear(n);
+    n->kind = CHJS_NODE_STRING;
+    n->string = value ? strdup(value) : NULL;
+}
+
+void ch_js_array_object(int index, int item, uint64_t obj)
+{
+    CHJSNode *n = chjs_array_item(index, item);
+    if (!n) return;
+    chjs_node_clear(n);
+    n->kind = CHJS_NODE_OBJECT;
+    n->object = obj;
+}
+
+// Deduplicated retain table for remote objects exposed to JavaScript.
+static uint64_t gCHJSKeep[CHJS_KEEP_CAP];
+static int gCHJSKeepPid = 0;
+static uint64_t gCHJSKeepGen = 0;
+static int gCHJSKeepUsed = 0;
+
+uint64_t ch_js_keep(uint64_t obj)
+{
+    if (!r_is_objc_ptr(obj)) return 0;
+    int pid = remote_call_current_pid();
+    uint64_t gen = remote_call_current_process_generation();
+    if (pid != gCHJSKeepPid || gen != gCHJSKeepGen || gCHJSKeepUsed >= CHJS_KEEP_CAP - 8) {
+        memset(gCHJSKeep, 0, sizeof(gCHJSKeep));
+        gCHJSKeepPid = pid;
+        gCHJSKeepGen = gen;
+        gCHJSKeepUsed = 0;
+    }
+    uint64_t mask = CHJS_KEEP_CAP - 1;
+    uint64_t slot = ((obj >> 4) * 11400714819323198485ULL) & mask;
+    for (int i = 0; i < 32; i++) {
+        uint64_t at = gCHJSKeep[(slot + (uint64_t)i) & mask];
+        if (at == obj) return obj;
+        if (at == 0) {
+            bool completed = false;
+            uint64_t kept = r_retain_checked(obj, &completed);
+            if (!kept) {
+                if (completed) {
+                    // retain completed but returned no pointer: nothing safe to record
+                }
+                return 0;
+            }
+            gCHJSKeep[(slot + (uint64_t)i) & mask] = obj;
+            gCHJSKeepUsed++;
+            return kept;
+        }
+    }
+    return obj;
+}
+
+void ch_js_release_on_main(uint64_t obj)
+{
+    if (!obj) return;
+    r_release_on_main_async(obj);
+}
+
+static bool chjs_responds(uint64_t obj, const char *selName)
+{
+    if (!r_is_objc_ptr(obj) || !selName) return false;
+    if (r_responds(obj, selName)) return true;
+    uint64_t sel = r_sel(selName);
+    if (!sel) return false;
+    uint64_t cls = r_call_stable(R_TIMEOUT, "object_getClass", obj, 0, 0, 0, 0, 0, 0, 0);
+    if (!r_is_objc_ptr(cls)) return false;
+    uint64_t method = r_call_stable(R_TIMEOUT, "class_getInstanceMethod", cls, sel, 0, 0, 0, 0, 0, 0);
+    return method != 0;
+}
+
+int ch_js_has_selector(uint64_t obj, const char *selName)
+{
+    return chjs_responds(obj, selName) ? 1 : 0;
+}
+
+int ch_js_class_has_method(const char *className, const char *selName, int meta)
+{
+    if (!className || !selName) return 0;
+    uint64_t cls = r_class(className);
+    if (!cls) return 0;
+    uint64_t target = cls;
+    if (meta) {
+        target = r_call_stable(R_TIMEOUT, "object_getClass", cls, 0, 0, 0, 0, 0, 0, 0);
+        if (!target) return 0;
+    }
+    uint64_t sel = r_sel(selName);
+    if (!sel) return 0;
+    uint64_t method = r_call_stable(R_TIMEOUT, "class_getInstanceMethod", target, sel, 0, 0, 0, 0, 0, 0);
+    return method != 0;
+}
+
+static bool chjs_pick_selector(uint64_t obj, char *work, const int *inner, int innerCount,
+                               int from, int left)
+{
+    if (left == 0) return chjs_responds(obj, work);
+    for (int i = from; i + left <= innerCount; i++) {
+        work[inner[i]] = ':';
+        if (chjs_pick_selector(obj, work, inner, innerCount, i + 1, left - 1)) return true;
+        work[inner[i]] = '_';
+    }
+    return false;
+}
+
+static void chjs_resolve_selector(uint64_t obj, const char *name, int argc, char *out, size_t cap)
+{
+    if (!out || cap == 0) return;
+    out[0] = '\0';
+    if (!name) return;
+    strncpy(out, name, cap - 1);
+    out[cap - 1] = '\0';
+    if (strchr(name, ':') || !strchr(name, '_') || argc <= 0) return;
+    size_t len = strlen(name);
+    if (len == 0 || name[len - 1] != '_' || len >= cap) return;
+    out[len - 1] = ':';
+    int inner[64];
+    int ic = 0;
+    size_t lead = 0;
+    while (lead < len && name[lead] == '_') lead++;
+    for (size_t i = lead; i + 1 < len && ic < 64; i++) {
+        if (name[i] == '_') inner[ic++] = (int)i;
+    }
+    if (ic < argc - 1) return;
+    if (!chjs_pick_selector(obj, out, inner, ic, 0, argc - 1)) {
+        for (int i = 0; i < ic; i++) out[inner[i]] = '_';
+    }
+}
+
+static const char *chjs_skip_qualifiers(const char *t)
+{
+    while (t && *t && strchr("rnNoORV", *t)) t++;
+    return t ? t : "";
+}
+
+typedef struct {
+    char type;
+    size_t offset;
+} CHJSField;
+
+static const char *chjs_flatten(const char *t, size_t base, CHJSField *out, int *n, int max,
+                                size_t *size, size_t *align)
+{
+    t = chjs_skip_qualifiers(t);
+    if (*t == '{') {
+        const char *p = t + 1;
+        while (*p && *p != '=' && *p != '}') p++;
+        if (*p != '=') return NULL;
+        p++;
+        size_t off = 0, al = 1;
+        while (*p && *p != '}') {
+            if (*p == '"') {
+                p++;
+                while (*p && *p != '"') p++;
+                if (*p) p++;
+                continue;
+            }
+            size_t fs = 0, fa = 1;
+            NSUInteger s2 = 0, a2 = 0;
+            @try { NSGetSizeAndAlignment(p, &s2, &a2); } @catch (id e) { return NULL; }
+            fa = a2 ?: 1;
+            off = (off + fa - 1) / fa * fa;
+            const char *next = chjs_flatten(p, base + off, out, n, max, &fs, &fa);
+            if (!next) return NULL;
+            off += s2;
+            if (a2 > al) al = a2;
+            p = next;
+        }
+        if (*p != '}') return NULL;
+        if (size) *size = (off + al - 1) / al * al;
+        if (align) *align = al;
+        return p + 1;
+    }
+    if (!strchr("cislqCISLQBfd", *t) || *n >= max) return NULL;
+    NSUInteger s = 0, a = 0;
+    @try { NSGetSizeAndAlignment(t, &s, &a); } @catch (id e) { return NULL; }
+    out[(*n)++] = (CHJSField){ *t, base };
+    if (size) *size = s;
+    if (align) *align = a;
+    return t + 1;
+}
+
+static double chjs_num_get(char type, const void *p)
+{
+    switch (type) {
+        case 'c': return *(const int8_t *)p;
+        case 'i': return *(const int32_t *)p;
+        case 's': return *(const int16_t *)p;
+        case 'l': return *(const int32_t *)p;
+        case 'q': return (double)*(const int64_t *)p;
+        case 'C': return *(const uint8_t *)p;
+        case 'I': return *(const uint32_t *)p;
+        case 'S': return *(const uint16_t *)p;
+        case 'L': return *(const uint32_t *)p;
+        case 'Q': return (double)*(const uint64_t *)p;
+        case 'B': return *(const uint8_t *)p != 0;
+        case 'f': return *(const float *)p;
+        case 'd': return *(const double *)p;
+    }
+    return 0;
+}
+
+static void chjs_num_set(char type, void *p, double v)
+{
+    switch (type) {
+        case 'c': *(int8_t *)p = (int8_t)v; break;
+        case 'i': case 'l': *(int32_t *)p = (int32_t)v; break;
+        case 's': *(int16_t *)p = (int16_t)v; break;
+        case 'q': *(int64_t *)p = (int64_t)v; break;
+        case 'C': *(uint8_t *)p = (uint8_t)v; break;
+        case 'I': case 'L': *(uint32_t *)p = (uint32_t)v; break;
+        case 'S': *(uint16_t *)p = (uint16_t)v; break;
+        case 'Q': *(uint64_t *)p = (uint64_t)v; break;
+        case 'B': *(uint8_t *)p = v != 0; break;
+        case 'f': *(float *)p = (float)v; break;
+        case 'd': *(double *)p = v; break;
+    }
+}
+
+typedef struct {
+    char *p;
+    size_t len;
+    size_t cap;
+} CHJSBuf;
+
+static void chjs_buf_reserve(CHJSBuf *b, size_t extra)
+{
+    if (!b) return;
+    size_t need = b->len + extra + 1;
+    if (need <= b->cap) return;
+    size_t cap = b->cap ? b->cap * 2 : 256;
+    while (cap < need) cap *= 2;
+    char *p = realloc(b->p, cap);
+    if (!p) return;
+    b->p = p;
+    b->cap = cap;
+}
+
+static void chjs_buf_append(CHJSBuf *b, const char *s, size_t n)
+{
+    chjs_buf_reserve(b, n);
+    if (!b->p) return;
+    memcpy(b->p + b->len, s, n);
+    b->len += n;
+    b->p[b->len] = '\0';
+}
+
+static void chjs_buf_str(CHJSBuf *b, const char *s)
+{
+    if (s) chjs_buf_append(b, s, strlen(s));
+}
+
+static void chjs_buf_printf(CHJSBuf *b, const char *fmt, ...)
+{
+    char tmp[256];
+    va_list ap;
+    va_start(ap, fmt);
+    int n = vsnprintf(tmp, sizeof(tmp), fmt, ap);
+    va_end(ap);
+    if (n > 0) chjs_buf_append(b, tmp, (size_t)(n < (int)sizeof(tmp) ? n : (int)sizeof(tmp) - 1));
+}
+
+static void chjs_buf_json_string(CHJSBuf *b, const char *s)
+{
+    chjs_buf_append(b, "\"", 1);
+    if (s) {
+        for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+            unsigned char c = *p;
+            switch (c) {
+                case '"': chjs_buf_append(b, "\\\"", 2); break;
+                case '\\': chjs_buf_append(b, "\\\\", 2); break;
+                case '\b': chjs_buf_append(b, "\\b", 2); break;
+                case '\f': chjs_buf_append(b, "\\f", 2); break;
+                case '\n': chjs_buf_append(b, "\\n", 2); break;
+                case '\r': chjs_buf_append(b, "\\r", 2); break;
+                case '\t': chjs_buf_append(b, "\\t", 2); break;
+                default:
+                    if (c < 0x20) {
+                        char esc[8];
+                        snprintf(esc, sizeof(esc), "\\u%04x", c);
+                        chjs_buf_str(b, esc);
+                    } else {
+                        chjs_buf_append(b, (const char *)&c, 1);
+                    }
+                    break;
+            }
+        }
+    }
+    chjs_buf_append(b, "\"", 1);
+}
+
+static void chjs_buf_json_number(CHJSBuf *b, double v)
+{
+    if (!isfinite(v)) { chjs_buf_str(b, "0"); return; }
+    chjs_buf_printf(b, "%.17g", v);
+}
+
+static bool chjs_read_cstring(uint64_t remotePtr, char *out, size_t cap)
+{
+    if (!out || cap == 0) return false;
+    out[0] = '\0';
+    if (!remotePtr) return false;
+    uint64_t dup = r_call_stable(R_TIMEOUT, "strdup", remotePtr, 0, 0, 0, 0, 0, 0, 0);
+    if (dup) {
+        bool ok = ch_remote_read(dup, out, cap - 1);
+        out[cap - 1] = '\0';
+        r_free(dup);
+        if (ok) return true;
+        out[0] = '\0';
+    }
+    if (ch_remote_read(remotePtr, out, cap - 1)) {
+        out[cap - 1] = '\0';
+        return true;
+    }
+    out[0] = '\0';
+    return false;
+}
+
+typedef struct {
+    uint64_t *objects;
+    int objectCount;
+    int objectCap;
+    uint64_t *rawFree;
+    int rawCount;
+    int rawCap;
+} CHJSKeepList;
+
+static void chjs_keep_add_object(CHJSKeepList *k, uint64_t obj)
+{
+    if (!k || !obj) return;
+    if (k->objectCount >= k->objectCap) {
+        int cap = k->objectCap ? k->objectCap * 2 : 16;
+        uint64_t *p = realloc(k->objects, (size_t)cap * sizeof(uint64_t));
+        if (!p) return;
+        k->objects = p;
+        k->objectCap = cap;
+    }
+    k->objects[k->objectCount++] = obj;
+}
+
+static void chjs_keep_add_raw(CHJSKeepList *k, uint64_t ptr)
+{
+    if (!k || !ptr) return;
+    if (k->rawCount >= k->rawCap) {
+        int cap = k->rawCap ? k->rawCap * 2 : 8;
+        uint64_t *p = realloc(k->rawFree, (size_t)cap * sizeof(uint64_t));
+        if (!p) return;
+        k->rawFree = p;
+        k->rawCap = cap;
+    }
+    k->rawFree[k->rawCount++] = ptr;
+}
+
+static void chjs_keep_release(CHJSKeepList *k)
+{
+    if (!k) return;
+    for (int i = 0; i < k->objectCount; i++) r_release(k->objects[i]);
+    for (int i = 0; i < k->rawCount; i++) r_free(k->rawFree[i]);
+    free(k->objects);
+    free(k->rawFree);
+    memset(k, 0, sizeof(*k));
+}
+
+static uint64_t chjs_make_number(const CHJSNode *n, CHJSKeepList *keep)
+{
+    if (!n) return 0;
+    uint64_t cls = r_class("NSNumber");
+    if (!r_is_objc_ptr(cls)) return 0;
+    uint64_t num = 0;
+    if (n->kind == CHJS_NODE_BOOL) {
+        num = r_msg_retained_return(cls, r_sel("numberWithBool:"), n->boolean ? 1 : 0, 0, 0, 0);
+    } else {
+        double d = n->number;
+        if (isfinite(d) && d == (double)(long long)d && fabs(d) < 4.5e15) {
+            num = r_msg_retained_return(cls, r_sel("numberWithLongLong:"), (uint64_t)(long long)d, 0, 0, 0);
+        } else {
+            uint64_t ptr = r_msg2_main_raw(cls, "numberWithDouble:", &d, sizeof(d),
+                                           NULL, 0, NULL, 0, NULL, 0);
+            if (r_is_objc_ptr(ptr)) {
+                bool completed = false;
+                uint64_t kept = r_retain_checked(ptr, &completed);
+                if (kept) num = kept;
+                else if (completed) r_release(ptr);
+            }
+        }
+    }
+    if (num) chjs_keep_add_object(keep, num);
+    return num;
+}
+
+static uint64_t chjs_make_object(const CHJSNode *n, CHJSKeepList *keep, int depth);
+
+static uint64_t chjs_make_array(const CHJSNode *n, CHJSKeepList *keep, int depth)
+{
+    uint64_t cls = r_class("NSMutableArray");
+    if (!r_is_objc_ptr(cls)) return 0;
+    uint64_t arr = r_msg_retained_return(cls, r_sel("array"), 0, 0, 0, 0);
+    if (!r_is_objc_ptr(arr)) return 0;
+    chjs_keep_add_object(keep, arr);
+    uint64_t addSel = r_sel("addObject:");
+    for (int i = 0; i < n->count; i++) {
+        uint64_t item = chjs_make_object(&n->items[i], keep, depth + 1);
+        if (!item) {
+            uint64_t nullCls = r_class("NSNull");
+            if (r_is_objc_ptr(nullCls)) item = r_msg_retained_return(nullCls, r_sel("null"), 0, 0, 0, 0);
+            if (item) chjs_keep_add_object(keep, item);
+        }
+        if (!item) continue;
+        r_msg(arr, addSel, item, 0, 0, 0);
+    }
+    return arr;
+}
+
+static uint64_t chjs_make_object(const CHJSNode *n, CHJSKeepList *keep, int depth)
+{
+    if (!n || depth > CHJS_MAX_NEST) return 0;
+    switch (n->kind) {
+        case CHJS_NODE_NULL:
+            return 0;
+        case CHJS_NODE_NUMBER:
+        case CHJS_NODE_BOOL:
+            return chjs_make_number(n, keep);
+        case CHJS_NODE_STRING: {
+            if (!n->string) return 0;
+            uint64_t s = r_nsstr_retained(n->string);
+            if (s) chjs_keep_add_object(keep, s);
+            return s;
+        }
+        case CHJS_NODE_OBJECT:
+            return n->object;
+        case CHJS_NODE_ARRAY:
+            return chjs_make_array(n, keep, depth + 1);
+    }
+    return 0;
+}
+
+static bool chjs_marshal_arg(const CHJSNode *n, const char *rawType, uint8_t *buf,
+                             size_t bufCap, CHJSKeepList *keep, int depth)
+{
+    const char *type = chjs_skip_qualifiers(rawType);
+    if (!type || !*type) return false;
+    switch (*type) {
+        case 'v':
+            return true;
+        case '@': {
+            if (type[1] == '?') return false;
+            uint64_t ptr = 0;
+            if (n && n->kind != CHJS_NODE_NULL) {
+                ptr = chjs_make_object(n, keep, depth);
+            }
+            if (bufCap < sizeof(uint64_t)) return false;
+            *(uint64_t *)buf = ptr;
+            return true;
+        }
+        case '#': {
+            uint64_t cls = 0;
+            if (n && n->kind == CHJS_NODE_STRING && n->string) {
+                cls = r_class(n->string);
+            } else if (n && n->kind == CHJS_NODE_OBJECT) {
+                cls = n->object;
+            }
+            if (bufCap < sizeof(uint64_t)) return false;
+            *(uint64_t *)buf = cls;
+            return true;
+        }
+        case ':': {
+            uint64_t sel = 0;
+            if (n && n->kind == CHJS_NODE_STRING && n->string) {
+                sel = r_sel(n->string);
+            } else if (n && n->kind == CHJS_NODE_OBJECT) {
+                sel = n->object;
+            }
+            if (bufCap < sizeof(uint64_t)) return false;
+            *(uint64_t *)buf = sel;
+            return true;
+        }
+        case '*': {
+            uint64_t ptr = 0;
+            if (n && n->kind == CHJS_NODE_STRING && n->string) {
+                ptr = r_alloc_str(n->string);
+                chjs_keep_add_raw(keep, ptr);
+            }
+            if (bufCap < sizeof(uint64_t)) return false;
+            *(uint64_t *)buf = ptr;
+            return true;
+        }
+        case '^':
+        case '?': {
+            uint64_t ptr = 0;
+            if (n && (n->kind == CHJS_NODE_NUMBER || n->kind == CHJS_NODE_BOOL)) {
+                ptr = (uint64_t)(n->kind == CHJS_NODE_BOOL ? (n->boolean ? 1 : 0) : n->number);
+            } else if (n && n->kind == CHJS_NODE_OBJECT) {
+                ptr = n->object;
+            }
+            if (bufCap < sizeof(uint64_t)) return false;
+            *(uint64_t *)buf = ptr;
+            return true;
+        }
+        case '{': {
+            CHJSField fields[32];
+            int count = 0;
+            if (!chjs_flatten(type, 0, fields, &count, 32, NULL, NULL)) return false;
+            if (!n || n->kind != CHJS_NODE_ARRAY) {
+                // Allow a single scalar for a one-field struct; otherwise fail.
+                if (!n || count != 1) return false;
+                chjs_num_set(fields[0].type, buf + fields[0].offset,
+                             n->kind == CHJS_NODE_BOOL ? n->boolean : n->number);
+                return true;
+            }
+            for (int i = 0; i < count; i++) {
+                double v = 0;
+                if (i < n->count && n->items) {
+                    const CHJSNode *it = &n->items[i];
+                    if (it->kind == CHJS_NODE_NUMBER) v = it->number;
+                    else if (it->kind == CHJS_NODE_BOOL) v = it->boolean ? 1 : 0;
+                }
+                chjs_num_set(fields[i].type, buf + fields[i].offset, v);
+            }
+            return true;
+        }
+        default: {
+            if (!strchr("cislqCISLQBfd", *type)) return false;
+            double v = 0;
+            if (n) {
+                if (n->kind == CHJS_NODE_BOOL) v = n->boolean ? 1 : 0;
+                else if (n->kind == CHJS_NODE_NUMBER) v = n->number;
+                else if (n->kind == CHJS_NODE_STRING && n->string) v = atof(n->string);
+                else if (n->kind != CHJS_NODE_NULL) return false;
+            }
+            chjs_num_set(*type, buf, v);
+            return true;
+        }
+    }
+}
+
+static bool chjs_is_class(uint64_t obj, const char *name)
+{
+    uint64_t cls = r_class(name);
+    if (!r_is_objc_ptr(obj) || !r_is_objc_ptr(cls)) return false;
+    uint64_t sel = r_sel("isKindOfClass:");
+    if (!sel) return false;
+    uint64_t r = r_msg(obj, sel, cls, 0, 0, 0);
+    return (r & 0xff) != 0;
+}
+
+static double chjs_call_double_value(uint64_t obj)
+{
+    uint64_t bits = r_msg2_main_raw(obj, "doubleValue", NULL, 0, NULL, 0, NULL, 0, NULL, 0);
+    double d = 0;
+    memcpy(&d, &bits, sizeof(d));
+    return d;
+}
+
+static int chjs_call_bool_value(uint64_t obj)
+{
+    uint64_t bits = r_msg2_main_raw(obj, "boolValue", NULL, 0, NULL, 0, NULL, 0, NULL, 0);
+    return (bits & 0xff) ? 1 : 0;
+}
+
+static void chjs_append_object_json(CHJSBuf *out, uint64_t obj, int depth);
+
+static void chjs_append_array_json(CHJSBuf *out, uint64_t array, int depth)
+{
+    chjs_buf_str(out, "[");
+    uint64_t count = r_msg(array, r_sel("count"), 0, 0, 0, 0);
+    if (count > 512) count = 512;
+    uint64_t objAt = r_sel("objectAtIndex:");
+    for (uint64_t i = 0; i < count; i++) {
+        if (i) chjs_buf_str(out, ",");
+        uint64_t value = r_msg(array, objAt, i, 0, 0, 0);
+        chjs_append_object_json(out, value, depth + 1);
+    }
+    chjs_buf_str(out, "]");
+}
+
+static void chjs_append_dictionary_json(CHJSBuf *out, uint64_t dict, int depth)
+{
+    if (depth > CHJS_MAX_NEST) { chjs_buf_str(out, "null"); return; }
+    chjs_buf_str(out, "{");
+    uint64_t keys = r_msg(dict, r_sel("allKeys"), 0, 0, 0, 0);
+    if (r_is_objc_ptr(keys)) {
+        uint64_t count = r_msg(keys, r_sel("count"), 0, 0, 0, 0);
+        if (count > 256) count = 256;
+        uint64_t objAt = r_sel("objectAtIndex:");
+        uint64_t objectForKey = r_sel("objectForKey:");
+        for (uint64_t i = 0; i < count; i++) {
+            uint64_t key = r_msg(keys, objAt, i, 0, 0, 0);
+            if (!key) continue;
+            char keyBuf[512];
+            if (!chjs_is_class(key, "NSString") || !r_read_nsstring(key, keyBuf, sizeof(keyBuf))) {
+                keyBuf[0] = '\0';
+            }
+            if (!keyBuf[0]) continue;
+            if (i) chjs_buf_str(out, ",");
+            chjs_buf_json_string(out, keyBuf);
+            chjs_buf_str(out, ":");
+            uint64_t value = r_msg(dict, objectForKey, key, 0, 0, 0);
+            chjs_append_object_json(out, value, depth + 1);
+        }
+    }
+    chjs_buf_str(out, "}");
+}
+
+static void chjs_append_object_json(CHJSBuf *out, uint64_t obj, int depth)
+{
+    if (!obj) {
+        chjs_buf_str(out, "null");
+        return;
+    }
+    if (depth <= CHJS_MAX_NEST && chjs_is_class(obj, "NSString")) {
+        char buf[8192];
+        if (!r_read_nsstring(obj, buf, sizeof(buf))) buf[0] = '\0';
+        chjs_buf_json_string(out, buf);
+        return;
+    }
+    if (depth <= CHJS_MAX_NEST && chjs_is_class(obj, "NSNumber")) {
+        uint64_t typePtr = r_msg(obj, r_sel("objCType"), 0, 0, 0, 0);
+        char typeChar = 0;
+        if (typePtr) {
+            char tmp[8];
+            if (chjs_read_cstring(typePtr, tmp, sizeof(tmp))) typeChar = tmp[0];
+        }
+        if (typeChar == 'B') {
+            chjs_buf_str(out, chjs_call_bool_value(obj) ? "true" : "false");
+        } else if (typeChar == 'c') {
+            double d = chjs_call_double_value(obj);
+            if (d == 0 || d == 1) {
+                // BOOL is encoded as 'c' on some runtimes; treat 0/1 as boolean only
+                // when the number's description is 0 or 1 is still ambiguous, so
+                // keep numeric values numeric for scripts that expect numbers.
+            }
+            chjs_buf_json_number(out, d);
+        } else {
+            chjs_buf_json_number(out, chjs_call_double_value(obj));
+        }
+        return;
+    }
+    if (depth <= CHJS_MAX_NEST && chjs_is_class(obj, "NSArray")) {
+        chjs_append_array_json(out, obj, depth + 1);
+        return;
+    }
+    if (depth <= CHJS_MAX_NEST && chjs_is_class(obj, "NSDictionary")) {
+        chjs_append_dictionary_json(out, obj, depth + 1);
+        return;
+    }
+    uint64_t kept = ch_js_keep(obj);
+    if (!kept) kept = obj;
+    chjs_buf_printf(out, "{\"__obj\":\"0x%llx\"}", (unsigned long long)kept);
+}
+
+static void chjs_append_return_json(CHJSBuf *out, const char *rawType,
+                                    const uint8_t *buf, size_t bufLen)
+{
+    const char *type = chjs_skip_qualifiers(rawType);
+    if (!type || !*type) { chjs_buf_str(out, "null"); return; }
+    switch (*type) {
+        case 'v':
+            chjs_buf_str(out, "{\"__undefined\":true}");
+            return;
+        case '@': {
+            uint64_t obj = 0;
+            if (bufLen >= sizeof(uint64_t)) memcpy(&obj, buf, sizeof(uint64_t));
+            chjs_append_object_json(out, obj, 0);
+            return;
+        }
+        case '#': {
+            uint64_t cls = 0;
+            if (bufLen >= sizeof(uint64_t)) memcpy(&cls, buf, sizeof(uint64_t));
+            if (!cls) { chjs_buf_str(out, "null"); return; }
+            chjs_buf_printf(out, "{\"__obj\":\"0x%llx\"}", (unsigned long long)cls);
+            return;
+        }
+        case ':':
+            chjs_buf_str(out, "null");
+            return;
+        case '*': {
+            uint64_t ptr = 0;
+            if (bufLen >= sizeof(uint64_t)) memcpy(&ptr, buf, sizeof(uint64_t));
+            if (!ptr) { chjs_buf_str(out, "null"); return; }
+            char str[4096];
+            if (chjs_read_cstring(ptr, str, sizeof(str))) chjs_buf_json_string(out, str);
+            else chjs_buf_str(out, "null");
+            return;
+        }
+        case '^':
+        case '?': {
+            uint64_t ptr = 0;
+            if (bufLen >= sizeof(uint64_t)) memcpy(&ptr, buf, sizeof(uint64_t));
+            if (!ptr) { chjs_buf_str(out, "null"); return; }
+            chjs_buf_printf(out, "{\"__obj\":\"0x%llx\"}", (unsigned long long)ptr);
+            return;
+        }
+        case 'B': {
+            bool v = bufLen > 0 && buf[0] != 0;
+            chjs_buf_str(out, v ? "true" : "false");
+            return;
+        }
+        case '{': {
+            CHJSField fields[32];
+            int count = 0;
+            if (!chjs_flatten(type, 0, fields, &count, 32, NULL, NULL)) {
+                chjs_buf_str(out, "null");
+                return;
+            }
+            chjs_buf_str(out, "[");
+            for (int i = 0; i < count; i++) {
+                if (i) chjs_buf_str(out, ",");
+                if (fields[i].offset < bufLen) {
+                    chjs_buf_json_number(out, chjs_num_get(fields[i].type, buf + fields[i].offset));
+                } else {
+                    chjs_buf_str(out, "0");
+                }
+            }
+            chjs_buf_str(out, "]");
+            return;
+        }
+        default:
+            if (strchr("cislqCISLQfd", *type) && bufLen > 0) {
+                chjs_buf_json_number(out, chjs_num_get(*type, buf));
+            } else {
+                chjs_buf_str(out, "null");
+            }
+            return;
+    }
+}
+
+char *ch_js_call_finish(char *errBuf, size_t errCap)
+{
+    if (errBuf && errCap) errBuf[0] = '\0';
+    if (!t_chjs_call.active) {
+        if (errBuf && errCap) snprintf(errBuf, errCap, "no pending call");
+        return NULL;
+    }
+    uint64_t obj = t_chjs_call.obj;
+    char *result = NULL;
+    uint64_t sig = 0;
+    uint64_t inv = 0;
+    uint64_t retBufRemote = 0;
+    CHJSKeepList keep = {0};
+
+    if (!r_is_objc_ptr(obj)) {
+        if (errBuf && errCap) snprintf(errBuf, errCap, "invalid receiver");
+        goto out;
+    }
+    char resolved[256];
+    chjs_resolve_selector(obj, t_chjs_call.name, t_chjs_call.argc, resolved, sizeof(resolved));
+    uint64_t sel = r_sel(resolved);
+    if (!sel) {
+        if (errBuf && errCap) snprintf(errBuf, errCap, "no method %s", resolved);
+        goto out;
+    }
+    sig = r_method_signature(obj, sel);
+    if (!r_is_objc_ptr(sig)) {
+        if (errBuf && errCap) snprintf(errBuf, errCap, "no method %s", resolved);
+        goto out;
+    }
+    uint64_t numArgs = r_msg2(sig, "numberOfArguments", 0, 0, 0, 0);
+    if (!r_last_call_ok() || numArgs < 2) {
+        if (errBuf && errCap) snprintf(errBuf, errCap, "invalid method signature for %s", resolved);
+        goto out;
+    }
+    int expected = (int)numArgs - 2;
+    if (expected != t_chjs_call.argc) {
+        if (errBuf && errCap) snprintf(errBuf, errCap, "%s takes %d argument(s), %d given",
+                                       resolved, expected, t_chjs_call.argc);
+        goto out;
+    }
+
+    uint64_t NSInvocation = r_class("NSInvocation");
+    if (!r_is_objc_ptr(NSInvocation)) {
+        if (errBuf && errCap) snprintf(errBuf, errCap, "NSInvocation unavailable");
+        goto out;
+    }
+    inv = r_msg_retained_return(NSInvocation, r_sel("invocationWithMethodSignature:"), sig, 0, 0, 0);
+    if (!r_is_objc_ptr(inv)) {
+        if (errBuf && errCap) snprintf(errBuf, errCap, "cannot create invocation");
+        goto out;
+    }
+    r_msg2(inv, "setTarget:", obj, 0, 0, 0);
+    if (!r_last_call_ok()) {
+        if (errBuf && errCap) snprintf(errBuf, errCap, "setTarget failed");
+        goto out;
+    }
+    r_msg2(inv, "setSelector:", sel, 0, 0, 0);
+    if (!r_last_call_ok()) {
+        if (errBuf && errCap) snprintf(errBuf, errCap, "setSelector failed");
+        goto out;
+    }
+
+    uint64_t setArgSel = r_sel("setArgument:atIndex:");
+    for (int i = 0; i < expected; i++) {
+        uint64_t typePtr = r_msg2(sig, "getArgumentTypeAtIndex:", (uint64_t)(i + 2), 0, 0, 0);
+        if (!r_last_call_ok() || !typePtr) {
+            if (errBuf && errCap) snprintf(errBuf, errCap, "cannot read argument type");
+            goto out;
+        }
+        char typeBuf[256];
+        if (!chjs_read_cstring(typePtr, typeBuf, sizeof(typeBuf))) {
+            if (errBuf && errCap) snprintf(errBuf, errCap, "cannot read argument type string");
+            goto out;
+        }
+        size_t valueSize = 0, align = 0;
+        @try { NSGetSizeAndAlignment(typeBuf, &valueSize, &align); } @catch (id e) { valueSize = 0; }
+        if (valueSize == 0) valueSize = 8;
+        if (valueSize > 1024) {
+            if (errBuf && errCap) snprintf(errBuf, errCap, "argument type too large: %s", typeBuf);
+            goto out;
+        }
+        uint8_t local[1024];
+        memset(local, 0, sizeof(local));
+        if (!chjs_marshal_arg(&t_chjs_call.args[i], typeBuf, local, sizeof(local), &keep, 0)) {
+            if (errBuf && errCap) snprintf(errBuf, errCap, "argument %d (type %s) cannot be converted",
+                                           i + 1, typeBuf);
+            goto out;
+        }
+        size_t argLen = valueSize > 8 ? valueSize : 8;
+        uint64_t argBufRemote = r_call_stable(R_TIMEOUT, "malloc", argLen, 0, 0, 0, 0, 0, 0, 0);
+        if (!argBufRemote) {
+            if (errBuf && errCap) snprintf(errBuf, errCap, "cannot allocate argument buffer");
+            goto out;
+        }
+        bool wrote = ch_remote_write(argBufRemote, local, valueSize);
+        if (wrote) {
+            r_msg(inv, setArgSel, argBufRemote, (uint64_t)(i + 2), 0, 0);
+            wrote = r_last_call_ok();
+        }
+        r_free(argBufRemote);
+        if (!wrote) {
+            if (errBuf && errCap) snprintf(errBuf, errCap, "cannot set argument %d", i + 1);
+            goto out;
+        }
+    }
+
+    r_msg2(inv, "retainArguments", 0, 0, 0, 0);
+    if (!r_last_call_ok()) {
+        if (errBuf && errCap) snprintf(errBuf, errCap, "retainArguments failed");
+        goto out;
+    }
+    uint64_t performSel = r_sel("performSelectorOnMainThread:withObject:waitUntilDone:");
+    uint64_t invokeSel = r_sel("invoke");
+    if (!performSel || !invokeSel) {
+        if (errBuf && errCap) snprintf(errBuf, errCap, "invoke helpers unavailable");
+        goto out;
+    }
+    r_invoke_on_main_wait(inv, performSel, invokeSel);
+    if (!r_last_call_ok()) {
+        if (errBuf && errCap) snprintf(errBuf, errCap, "%s dispatch failed", resolved);
+        goto out;
+    }
+
+    char retType[256];
+    uint64_t retTypePtr = r_msg2(sig, "methodReturnType", 0, 0, 0, 0);
+    if (!r_last_call_ok() || !retTypePtr || !chjs_read_cstring(retTypePtr, retType, sizeof(retType))) {
+        strcpy(retType, "v");
+    }
+    uint64_t retLen = r_msg2(sig, "methodReturnLength", 0, 0, 0, 0);
+    if (!r_last_call_ok()) retLen = 0;
+
+    CHJSBuf out = {0};
+    if (*chjs_skip_qualifiers(retType) == 'v' || retLen == 0) {
+        chjs_buf_str(&out, "{\"__undefined\":true}");
+    } else {
+        if (retLen > 2048) retLen = 2048;
+        size_t allocLen = retLen > 8 ? retLen : 8;
+        retBufRemote = r_call_stable(R_TIMEOUT, "calloc", 1, allocLen, 0, 0, 0, 0, 0, 0);
+        if (!retBufRemote) {
+            if (errBuf && errCap) snprintf(errBuf, errCap, "cannot allocate return buffer");
+            free(out.p);
+            goto out;
+        }
+        r_msg2(inv, "getReturnValue:", retBufRemote, 0, 0, 0);
+        if (!r_last_call_ok()) {
+            if (errBuf && errCap) snprintf(errBuf, errCap, "getReturnValue failed");
+            free(out.p);
+            goto out;
+        }
+        uint8_t localRet[2048];
+        memset(localRet, 0, sizeof(localRet));
+        if (!ch_remote_read(retBufRemote, localRet, retLen)) {
+            if (errBuf && errCap) snprintf(errBuf, errCap, "cannot read return value");
+            free(out.p);
+            goto out;
+        }
+        chjs_append_return_json(&out, retType, localRet, retLen);
+    }
+    if (out.p) result = out.p;
+
+out:
+    if (retBufRemote) r_free(retBufRemote);
+    if (inv) r_msg2(inv, "release", 0, 0, 0, 0);
+    if (sig) r_msg(sig, r_sel("release"), 0, 0, 0, 0);
+    chjs_keep_release(&keep);
+    chjs_call_clear();
+    return result;
+}

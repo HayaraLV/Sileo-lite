@@ -39,7 +39,7 @@ actor RepositoryManager {
     static let maximumExpandedIndexBytes = 128 * 1024 * 1024
     static let maximumPackagesPerSource = 30_000
     static let maximumCyanideRepoBytes = 512 * 1024
-    /// Inline-script JSON feeds (Lober26-style `packages[].script`) embed all
+    /// Inline-script JSON feeds (`packages[].script`) embed all
     /// tweak payloads in the index itself, so a multi-tweak feed legitimately
     /// exceeds the Cyanide URL-list limit while each script still stays below
     /// PackageVerifier.maximumCyanideScriptBytes.

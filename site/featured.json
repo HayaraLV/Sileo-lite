@@ -41,10 +41,17 @@
       "items": [
         {
           "icon": "sparkles",
-          "title": "Что нового в 1.0.3",
-          "body": "Обновлённая лента, свайпы для установленных пакетов и поиск, который остаётся сверху при прокрутке.",
+          "title": "Полная поддержка inline-JS",
+          "body": "Твики из packages[].script теперь реально применяются: cls, views, hook, onPrefs, onSwitch, after, every и whenGone работают в рантайме. Плюс исправлены импорт .deb, вкладка Packages и переключатели.",
           "buttonTitle": "Открыть пакеты",
           "action": "openPackages"
+        },
+        {
+          "icon": "antenna.radiowaves.left.and.right",
+          "title": "Редактируемая первая страница",
+          "body": "Эта лента — живой канал сайта. Объявления, баннеры и карточки обновляются из site/featured.json без пересборки приложения и без обновления из App Store.",
+          "buttonTitle": "Открыть источники",
+          "action": "openSources"
         },
         {
           "icon": "shippingbox",

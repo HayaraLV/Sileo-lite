@@ -150,7 +150,7 @@ enum JSTweakParams {
         return (final, values)
     }
 
-    /// Some JSON sources (for example Lober26) call a global `pref(key)`
+    /// Some JSON sources call a global `pref(key)`
     /// instead of reading injected variables. Return the value with the type
     /// declared in the configuration schema so JavaScript comparisons behave
     /// as expected (booleans stay booleans, sliders stay numbers).

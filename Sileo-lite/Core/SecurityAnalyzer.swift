@@ -156,7 +156,9 @@ enum SecurityAnalyzer {
         "sileo_status_clock_apply", "sileo_status_clock_stop",
         "sileo_statusbar_colors_apply", "sileo_statusbar_colors_stop",
         "sileo_island_glow_apply", "sileo_island_glow_stop",
-        "setTimeout", "clearTimeout", "setInterval", "clearInterval"
+        "setTimeout", "clearTimeout", "setInterval", "clearInterval",
+        "cls", "views", "hook", "always", "onPrefs", "onSwitch",
+        "after", "every", "whenGone", "device"
     ]
 
     private static let standardGlobals: Set<String> = [
@@ -397,8 +399,38 @@ enum SecurityAnalyzer {
                             permissions.insert("remote-call")
                             if highestKernelRisk == .none { highestKernelRisk = .low }
                             possibleRespring = moreRestrictive(possibleRespring, .recommended)
+                        } else if name == "cls" || name == "views" || name == "hook" || name == "always" {
+                            privilegedCallSeen = true
+                            permissions.insert("remote-call")
+                            if highestKernelRisk == .none { highestKernelRisk = .low }
+                            possibleRespring = moreRestrictive(possibleRespring, .recommended)
+                            if name == "hook" || name == "always" {
+                                let args = argumentNodes(node)
+                                let selector = args.count > 1 ? literalString(args[1]) : nil
+                                if let selector {
+                                    inspectSelector(selector, node: node)
+                                    if selector.lowercased().contains("respring") {
+                                        possibleRespring = .required
+                                        highestKernelRisk = .elevated
+                                    }
+                                } else {
+                                    add(.high, "RemoteCall", "Dynamic Objective-C selector", "\(name) receives a selector or class name that is not a string literal. Static review cannot determine which SpringBoard method is affected.", node: node, confidence: .medium, rule: "js.dynamic-selector")
+                                    analysisIncomplete = true
+                                    highestKernelRisk = .unknown
+                                    possibleRespring = moreRestrictive(possibleRespring, .unknown)
+                                }
+                            }
                         } else if name == "on_cleanup" {
                             permissions.insert("lifecycle-cleanup")
+                        } else if name == "whenGone" {
+                            permissions.insert("lifecycle-cleanup")
+                        } else if name == "onPrefs" {
+                            permissions.insert("configuration")
+                        } else if name == "onSwitch" {
+                            permissions.insert("lifecycle-cleanup")
+                        } else if name == "after" || name == "every" {
+                            permissions.insert("background-timers")
+                            inspectTimerCallback(node, name: name)
                         } else if name.hasPrefix("sileo_gravity_") {
                             privilegedCallSeen = true
                             permissions.insert("remote-call")
@@ -494,6 +526,28 @@ enum SecurityAnalyzer {
                             }
                         }
                     }
+                    if (callee["computed"] as? Bool) != true,
+                       let property = callee["property"] as? [String: Any],
+                       (property["name"] as? String) == "call" {
+                        let args = argumentNodes(node)
+                        if let selector = args.first.flatMap({ literalString($0) }) {
+                            privilegedCallSeen = true
+                            permissions.insert("remote-call")
+                            if highestKernelRisk == .none { highestKernelRisk = .low }
+                            possibleRespring = moreRestrictive(possibleRespring, .recommended)
+                            inspectSelector(selector, node: node)
+                            if selector.lowercased().contains("respring") {
+                                possibleRespring = .required
+                                highestKernelRisk = .elevated
+                            }
+                        } else if let first = args.first,
+                                  ["MemberExpression", "CallExpression", "BinaryExpression", "TemplateLiteral", "ConditionalExpression"].contains(first["type"] as? String ?? "") {
+                            privilegedCallSeen = true
+                            permissions.insert("remote-call")
+                            if highestKernelRisk == .none { highestKernelRisk = .low }
+                            add(.medium, "Dynamic dispatch", "Computed Objective-C selector", "A proxy .call() selector is computed at runtime; static checks cannot determine which SpringBoard method is invoked.", node: node, confidence: .medium, rule: "js.dynamic-selector")
+                        }
+                    }
                     if let property = callee["property"] as? [String: Any], (callee["computed"] as? Bool) == true,
                        let name = literalString(property), !knownRuntimeAPIs.contains(name) && name == "eval" {
                         add(.critical, "Dynamic code", "Indirect eval", "A computed eval reference can execute dynamically assembled code.", node: node, rule: "js.dynamic-eval")
@@ -525,7 +579,7 @@ enum SecurityAnalyzer {
         }
         func inspectTimerCallback(_ node: [String: Any], name: String) {
             let args = argumentNodes(node)
-            guard let callback = args.first, ["FunctionExpression", "ArrowFunctionExpression"].contains(callback["type"] as? String ?? "") else { return }
+            guard let callback = args.first(where: { ["FunctionExpression", "ArrowFunctionExpression"].contains($0["type"] as? String ?? "") }) else { return }
             if containsPrivilegedCall(callback as Any) && !callbackIsGuarded(callback) {
                 add(.medium, "Callbacks", "Privileged timer callback without try/catch", "\(name) callback calls a privileged bridge function without a try/catch block. An exception leaves the callback without a controlled cleanup path.", node: node, confidence: .high, rule: "js.timer-callback")
             }
@@ -621,14 +675,12 @@ enum SecurityAnalyzer {
             if type == "FunctionDeclaration", let name = (node["id"] as? [String: Any])?["name"] as? String {
                 names.insert(name)
             }
-            if type == "VariableDeclarator", let id = node["id"] as? [String: Any], let name = id["name"] as? String,
-               let initializer = node["init"] as? [String: Any],
-               ["FunctionExpression", "ArrowFunctionExpression"].contains(initializer["type"] as? String ?? "") {
+            if type == "VariableDeclarator", let id = node["id"] as? [String: Any], let name = id["name"] as? String {
+                // A variable may hold a callback returned by `every()` or another
+                // runtime API; calling it is not an unknown global.
                 names.insert(name)
             }
-            if type == "AssignmentExpression", let left = node["left"] as? [String: Any], let name = left["name"] as? String,
-               let right = node["right"] as? [String: Any],
-               ["FunctionExpression", "ArrowFunctionExpression"].contains(right["type"] as? String ?? "") {
+            if type == "AssignmentExpression", let left = node["left"] as? [String: Any], let name = left["name"] as? String {
                 names.insert(name)
             }
             for (key, value) in node where key != "loc" && key != "range" { walk(value) }

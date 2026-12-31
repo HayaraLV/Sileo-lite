@@ -191,7 +191,7 @@ final class RepositoryTests: XCTestCase {
     func testInlineTweakFeedRepinsChangedIndexAndInstallsComputedHelper() async throws {
         func makeBody(version: String, script: String) throws -> Data {
             let feed: [String: Any] = [
-                "name": "Inline Lober-style Repo",
+                "name": "Inline Script Repo",
                 "packages": [[
                     "id": "com.fixture.inline.repin",
                     "name": "Inline Repin Tweak",

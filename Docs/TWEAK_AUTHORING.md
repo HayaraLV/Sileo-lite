@@ -165,7 +165,7 @@ Sileo-lite также принимает обычные `.deb` без `SileoLite
 
 Формат строки: `@param: <switch|text|color|slider|number> | <jsVariable> | <Label> | <default> [| <min>-<max>]`. Значения компилируются в `var <jsVariable> = ...;` перед скриптом. Поскольку это эвристика по комментариям, а не manifest-схема, такие поля **явно помечаются WARNING** в экране **Configure** (и в отчёте проверки). Перед изменением параметров просмотрите скрипт. До 64 полей, невалидные имена/дубли игнорируются.
 
-**JSON с встроенным скриптом (`packages[].script` + `prefs[]`)** (например, источник Lober26):
+**JSON с встроенным скриптом (`packages[].script` + `prefs[]`)** (inline-script источник):
 
 ```json
 {
@@ -195,11 +195,17 @@ Sileo-lite также принимает обычные `.deb` без `SileoLite
 
 Скрипт исполняется в настоящем JavaScriptCore (`JSTweakEngine`), bridge-функции вызывают SpringBoard через RemoteCall. Доступны:
 
-- `log(message)` — в Sileo-lite Logs.
-- `r_pref_bool`, `r_pref_str`, `r_pref_num` — значения `config`.
+- `log(...values)` — в Sileo-lite Logs.
+- `r_pref_bool`, `r_pref_str`, `r_pref_num` — значения `config`; в inline-скриптах также `pref(key)` с типом из `prefs[]`.
 - `r_class("ClassName")`, `r_sel("selector")`, `r_responds(object, selector)`, `r_nsstr("text")`.
 - `r_msg2(target, selector, a1, a2, a3, a4)` и `r_msg2_main(...)` — Objective-C сообщения через RemoteCall.
-- `setTimeout`, `clearTimeout`, `setInterval`, `clearInterval` — таймеры приложения (не native-эффекты SpringBoard).
+- `cls("ClassName")` — объект-прокси класса; `obj.sel(...)` / `obj['sel'](...)` / `obj.call('sel', ...)` вызывают Objective-C селектор через RemoteCall, а `obj` можно сравнивать и приводить к строке.
+- `views("ClassName")` — массив видимых экземпляров класса в окнах SpringBoard.
+- `hook("ClassName", "selector", function(self, ...args) { ... })` — совместимая обёртка; в Sileo-lite изменения применяются через polling/наблюдение, `always(...)` — no-op для совместимости.
+- `onPrefs(function)` — перезапуск/применение при смене параметров, `onSwitch(function(enabled))` — реакция на включение/выключение, `whenGone(object, selector, arg)` — отложенное действие после исчезновения объекта.
+- `after(seconds, fn)`, `every(seconds, fn)` — таймеры в секундах (не native-эффекты SpringBoard); `every` возвращает функцию остановки.
+- `device` — объект с моделью/версией iOS для условий в скрипте.
+- `setTimeout`, `clearTimeout`, `setInterval`, `clearInterval` — таймеры приложения.
 - `on_cleanup(function)` — функция восстановления.
 - Native visual bridge — см. раздел 5.
 

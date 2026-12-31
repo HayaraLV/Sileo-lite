@@ -174,6 +174,34 @@ int      remote_call_current_pid(void);
 uint64_t remote_call_current_process_generation(void);
 bool     remote_call_uses_vphone_bridge(void);
 
+
+// MARK: - JavaScript tweak runtime bridge (JSTweakEngine)
+
+// Deduplicated retain for remote objects handed to JavaScript proxies.
+uint64_t ch_js_keep(uint64_t obj);
+// Release a deduplicated retained object on SpringBoard's main thread.
+void ch_js_release_on_main(uint64_t obj);
+// True if the remote object/class responds to the selector name.
+int ch_js_has_selector(uint64_t obj, const char *selName);
+// True if the remote class has the instance (or class, when meta != 0) method.
+int ch_js_class_has_method(const char *className, const char *selName, int meta);
+
+// Build one typed Objective-C message call from JavaScript values.
+void ch_js_call_begin(uint64_t obj, const char *name, int argc);
+void ch_js_arg_null(int index);
+void ch_js_arg_number(int index, double value);
+void ch_js_arg_bool(int index, int value);
+void ch_js_arg_string(int index, const char *value);
+void ch_js_arg_object(int index, uint64_t obj);
+void ch_js_arg_array(int index, int count);
+void ch_js_array_null(int index, int item);
+void ch_js_array_number(int index, int item, double value);
+void ch_js_array_bool(int index, int item, int value);
+void ch_js_array_string(int index, int item, const char *value);
+void ch_js_array_object(int index, int item, uint64_t obj);
+// Returns a malloc'd JSON description of the return value, or NULL with errBuf set.
+char * _Nullable ch_js_call_finish(char *errBuf, size_t errCap);
+
 NS_ASSUME_NONNULL_END
 
 #endif /* CHREMOTE_H */

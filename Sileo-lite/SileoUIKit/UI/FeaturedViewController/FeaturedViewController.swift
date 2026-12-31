@@ -27,6 +27,20 @@ final class FeaturedViewController: SileoViewController, UIScrollViewDelegate, F
             {"class": "FeaturedHeaderView", "title": "Обзор"},
             {"class": "FeaturedAnnouncementsView", "items": [
               {
+                "icon": "sparkles",
+                "title": "Полная поддержка inline-JS",
+                "body": "cls, views, hook, onPrefs, onSwitch, after, every и whenGone работают в рантайме: inline-твики реально применяют изменения.",
+                "buttonTitle": "Открыть пакеты",
+                "action": "openPackages"
+              },
+              {
+                "icon": "antenna.radiowaves.left.and.right",
+                "title": "Редактируемая первая страница",
+                "body": "Лента — живой канал сайта. Объявления, баннеры и карточки обновляются без пересборки приложения.",
+                "buttonTitle": "Открыть источники",
+                "action": "openSources"
+              },
+              {
                 "icon": "shippingbox",
                 "title": "Восемь встроенных твиков",
                 "body": "Лента не загрузилась по сети. Откройте каталог, чтобы увидеть установленные и доступные пакеты.",

@@ -181,13 +181,98 @@ enum TweakSandbox {
                 if (snapshot[i].repeating) { __record("timer.repeating", "simulated once"); }
             }
         }
-        function log(value) { __record("log", String(value)); }
+        function log() {
+            var parts = [];
+            for (var i = 0; i < arguments.length; i++) {
+                var x = arguments[i];
+                if (typeof x === "string") { parts.push(x); }
+                else if (x && typeof x === "object" && x.__h) { parts.push(String(x)); }
+                else if (typeof x === "undefined") { parts.push("undefined"); }
+                else { try { parts.push(JSON.stringify(x)); } catch (_) { parts.push(String(x)); } }
+            }
+            __record("log", parts.join(" "));
+        }
         function pref(key) {
             var t = String(__host_pref_type(String(key)));
             if (t === "toggle") { return r_pref_bool(key); }
             if (t === "slider" || t === "number") { return r_pref_num(key); }
             return r_pref_str(key);
         }
+        var __sl_mockSeq = 1;
+        function __sl_mock(handle) {
+            var id = handle || ("mock:" + (__sl_mockSeq++));
+            var target = { __h: id };
+            return new Proxy(target, {
+                get: function (t, k) {
+                    if (k === "__h") { return t.__h; }
+                    if (k === "call") {
+                        return function (sel) {
+                            var args = Array.prototype.slice.call(arguments, 1);
+                            return __sl_mockInvoke(t.__h, String(sel), args);
+                        };
+                    }
+                    if (k === "toString" || k === Symbol.toPrimitive) {
+                        return function () { return "<mock " + t.__h + ">"; };
+                    }
+                    if (typeof k !== "string" || k === "then" || k === "toJSON") { return undefined; }
+                    return function () {
+                        var args = Array.prototype.slice.call(arguments);
+                        return __sl_mockInvoke(t.__h, k, args);
+                    };
+                }
+            });
+        }
+        function __sl_mockInvoke(handle, name, args) {
+            __record("obj." + name, handle);
+            if (/^(bounds|frame)$/.test(name)) { return [0, 0, 100, 100]; }
+            if (name === "center") { return [50, 50]; }
+            if (name === "transform") { return [1, 0, 0, 1, 0, 0]; }
+            if (name === "gridSize") { return [4, 4]; }
+            if (/^convertRect/.test(name)) { return [0, 0, 10, 10]; }
+            if (name === "subviews" || name === "windows") { return []; }
+            if (name === "respondsToSelector_" || name === "isHidden" || name === "isEqual_" || name === "isKindOfClass_") { return false; }
+            if (name === "alpha") { return 0; }
+            if (name === "numberOfLines" || name === "count" || name === "maxNumberOfIcons" || /^numberOf/.test(name)) { return 0; }
+            if (name === "text" || name === "string" || name === "description") { return ""; }
+            if (name === "attributedText") { return null; }
+            if (name === "isEnabled") { return true; }
+            return __sl_mock("mock:" + name + ":" + (__sl_mockSeq++));
+        }
+        function cls(name) {
+            __record("cls", String(name));
+            return __sl_mock("cls:" + String(name));
+        }
+        function views(name) {
+            __record("views", String(name));
+            return [];
+        }
+        function hook(c, sel, fn) {
+            __record("hook", String(c) + " " + String(sel));
+            return !!(fn && (typeof fn === "function" || typeof fn === "object"));
+        }
+        function onPrefs(fn) { __record("onPrefs", ""); return !!(fn && typeof fn === "function"); }
+        function onSwitch(fn) { __record("onSwitch", ""); return !!(fn && typeof fn === "function"); }
+        function whenGone(obj, sel, arg) {
+            __record("whenGone", String(sel));
+            if (obj && typeof obj.__h === "string") { __sl_mockInvoke(obj.__h, String(sel), [arg || 0]); }
+        }
+        function __sl_after(seconds, fn, repeat) {
+            if (typeof fn !== "function") { return 0; }
+            if (__timers.length > 256) { throw new Error("SILEO_SANDBOX_API_LIMIT"); }
+            var id = __nextTimer++;
+            __timers.push({id: id, fn: fn, repeating: !!repeat});
+            __record("timer.create", repeat ? "every" : "after");
+            return id;
+        }
+        function after(seconds, fn) { __sl_after(Number(seconds), fn, false); }
+        function every(seconds, fn) {
+            var id = __sl_after(Number(seconds), fn, true);
+            return function () {
+                __timers = __timers.filter(function (timer) { return timer.id !== id; });
+                __record("timer.clear", "every");
+            };
+        }
+        var device = { model: "Sandbox", system: "27.0", width: 390, height: 844, scale: 3, duo: false };
         function r_pref_str(key) { __record("r_pref_str", String(key)); return String(__host_pref_str(String(key))); }
         function r_pref_num(key) { __record("r_pref_num", String(key)); var n = Number(__host_pref_str(String(key))); return isFinite(n) ? n : 0; }
         function r_pref_bool(key) { __record("r_pref_bool", String(key)); var v = String(__host_pref_str(String(key))).toLowerCase(); return v === "true" || v === "1" || v === "yes" || v === "on"; }

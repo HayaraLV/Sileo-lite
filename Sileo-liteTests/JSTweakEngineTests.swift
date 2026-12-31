@@ -34,6 +34,113 @@ final class JSTweakEngineTests: XCTestCase {
     }
 }
 
+final class JSTweakRuntimeCompatibilityTests: XCTestCase {
+    final class LogBox: @unchecked Sendable {
+        private let lock = NSLock()
+        private var lines: [String] = []
+        func append(_ line: String) { lock.lock(); lines.append(line); lock.unlock() }
+        func snapshot() -> [String] { lock.lock(); defer { lock.unlock() }; return lines }
+    }
+
+    func testPreludeExposesInlineCompatibilityAPIsAndTypedPrefs() async {
+        let box = LogBox()
+        let engine = JSTweakEngine(label: "compat-prelude-unit-test")
+        engine.setLogHandler { box.append($0) }
+        let script = """
+        log([
+          typeof cls, typeof views, typeof hook, typeof always,
+          typeof onPrefs, typeof onSwitch, typeof whenGone,
+          typeof after, typeof every, typeof device, device.system.length > 0
+        ].join(','));
+        log(String(pref('enabled')) + ':' + typeof pref('enabled'));
+        log(String(pref('size')) + ':' + typeof pref('size'));
+        log(String(pref('missing')));
+        onSwitch(function(enabled) { log('SWITCH=' + enabled); });
+        """
+        let ok: Bool = await withCheckedContinuation { continuation in
+            engine.run(script: script, name: "CompatPrelude",
+                       values: ["enabled": "true", "size": "42"],
+                       types: ["enabled": "toggle", "size": "slider"]) { continuation.resume(returning: $0) }
+        }
+        XCTAssertTrue(ok)
+        let text = box.snapshot().joined(separator: "\n")
+        XCTAssertTrue(text.contains("function,function,function,function,function,function,function,function,function,object,true"), text)
+        XCTAssertTrue(text.contains("true:boolean"), text)
+        XCTAssertTrue(text.contains("42:number"), text)
+        XCTAssertTrue(text.contains("undefined"), text)
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            engine.stop { continuation.resume() }
+        }
+        XCTAssertTrue(box.snapshot().joined(separator: "\n").contains("SWITCH=false"),
+                      box.snapshot().joined(separator: "\n"))
+    }
+
+    func testAfterAndEveryUseSecondsAndStopCallbacks() async {
+        let box = LogBox()
+        let fired = expectation(description: "timer callbacks")
+        let runner = JSTweakEngine(label: "compat-timer-\(UUID().uuidString)")
+        runner.setLogHandler { line in
+            box.append(line)
+            if line.contains("AFTER_DONE") { fired.fulfill() }
+        }
+        let script = """
+        var ticks = 0;
+        after(0.05, function() { log('AFTER_FIRED'); });
+        var stop = every(0.05, function() {
+          ticks += 1;
+          log('EVERY_FIRED_' + ticks);
+          if (ticks === 1) {
+            stop();
+          }
+        });
+        after(0.25, function() { log('AFTER_DONE'); });
+        """
+        let ok: Bool = await withCheckedContinuation { continuation in
+            runner.run(script: script, name: "CompatTimers", values: [:]) { continuation.resume(returning: $0) }
+        }
+        XCTAssertTrue(ok)
+        await fulfillment(of: [fired], timeout: 2.0)
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            runner.stop { continuation.resume() }
+        }
+        let text = box.snapshot().joined(separator: "\n")
+        XCTAssertTrue(text.contains("AFTER_FIRED"), text)
+        XCTAssertTrue(text.contains("EVERY_FIRED_1"), text)
+        XCTAssertFalse(text.contains("EVERY_FIRED_2"), text)
+        XCTAssertTrue(text.contains("AFTER_DONE"), text)
+    }
+
+    func testSandboxMocksNewRuntimeAPIsAndRecordsCalls() async {
+        let script = """
+        var board = cls('SpringBoard');
+        var frame = board.bounds();
+        log('frame=' + frame.join(','));
+        var direct = board.call('description');
+        log('desc=' + String(direct));
+        log('views=' + views('SBApplicationIcon').length);
+        log('hook=' + hook('SBIconView', 'setAlpha:', function(self, alpha) {}));
+        onPrefs(function(){});
+        onSwitch(function(enabled){ log('sandbox-switch=' + enabled); });
+        after(0.1, function(){ log('after-ok'); });
+        var stop = every(0.1, function(){ log('every-ok'); });
+        log('stop=' + typeof stop);
+        log('dev=' + device.system);
+        """
+        let result = await TweakSandbox.simulate(script: script, manifest: FixtureSpec().manifest)
+        XCTAssertEqual(result.status, "completed", "\(result.errors)")
+        XCTAssertTrue(result.logs.contains("frame=0,0,100,100"), "\(result.logs)")
+        XCTAssertGreaterThan(result.apiCalls["cls"] ?? 0, 0)
+        XCTAssertGreaterThan(result.apiCalls["views"] ?? 0, 0)
+        XCTAssertGreaterThan(result.apiCalls["hook"] ?? 0, 0)
+        XCTAssertGreaterThan(result.apiCalls["onPrefs"] ?? 0, 0)
+        XCTAssertGreaterThan(result.apiCalls["obj.bounds"] ?? 0, 0)
+        XCTAssertTrue(result.logs.contains("after-ok"), "\(result.logs)")
+        XCTAssertTrue(result.logs.contains("every-ok"), "\(result.logs)")
+        XCTAssertTrue(result.logs.contains("stop=function"), "\(result.logs)")
+        XCTAssertTrue(result.logs.contains("dev=27.0"), "\(result.logs)")
+    }
+}
+
 final class ManifestActivationTests: XCTestCase {
     func testActivationDefaultsToPersistentAndDecodesAction() throws {
         let persistent = """
