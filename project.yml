@@ -24,8 +24,8 @@ settings:
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
     GENERATE_INFOPLIST_FILE: NO
-    CURRENT_PROJECT_VERSION: 22
-    MARKETING_VERSION: 1.0.4
+    CURRENT_PROJECT_VERSION: 23
+    MARKETING_VERSION: 1.0.5
     ENABLE_PREVIEWS: YES
     STRING_CATALOG_GENERATE_SYMBOLS: YES
 packages:
@@ -76,12 +76,31 @@ targets:
       - path: Sileo-lite/Resources
         excludes:
           - Profiles/**
+      - path: Sileo-lite/Resources/Profiles
+        type: folder
+        buildPhase: resources
       - path: Sileo-lite/Assets.xcassets
         buildPhase: resources
       - path: Sileo-lite/Engine/lara/kexploit
       - path: Sileo-lite/Engine/lara/classes/RemoteProfileUpdater.swift
       - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHRemote.m
       - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHViewWalk.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHAppSwitcherGrid.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHAxonLite.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHBacklightFade.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHCarPlaySiri.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHDisableAppLibrary.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHDoubleTapLock.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHDragCoefficient.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHFloatingDock.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHGravityLite.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHIconFlyIn.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHInternal.h
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHJournal.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHLayoutExtras.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHLockScreenDuration.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHNewAppDots.m
+      - path: Sileo-lite/Engine/lara/classes/cyanide_home/CHome.h
       - path: Sileo-lite/Sources/Larp-iOS-main/lara/Customization/NativeTweaks.m
       - path: Sileo-lite/Sources/Larp-iOS-main/lara/Customization/SnowAppearance.m
       - path: Sileo-lite/Sources/Larp-iOS-main/lara/Customization/IconShapeArtwork.m
@@ -128,6 +147,7 @@ targets:
           - "$(SRCROOT)/Sileo-lite/Engine/lara/classes/cyanide_home"
           - "$(SRCROOT)/Sileo-lite/Engine/lara/kexploit/pe"
           - "$(SRCROOT)/Sileo-lite/Engine/lara/kexploit/TaskRop"
+          - "$(SRCROOT)/Sileo-lite/Sources/Larp-iOS-main/lara"
         LIBRARY_SEARCH_PATHS:
           - "$(SRCROOT)/Sileo-lite/Engine/lara/lib"
         OTHER_LDFLAGS:

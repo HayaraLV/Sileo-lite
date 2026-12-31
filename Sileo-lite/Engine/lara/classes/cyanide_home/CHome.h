@@ -124,6 +124,7 @@ void ch_appswitchergrid_forget(void);
 // iPad Dock (floating dock)
 bool ch_floatingdock_apply(void);
 bool ch_floatingdock_relayout(void);
+bool ch_floatingdock_set_options(bool showRecent, bool showLibrary);
 bool ch_floatingdock_has_state(void);
 bool ch_floatingdock_stop(void);
 void ch_floatingdock_forget(void);
@@ -138,6 +139,7 @@ bool ch_sbcustomizer_apply(int dockIcons, int hsCols, int hsRows, bool hideLabel
                            bool arrangePages, int firstPageIcons, int otherPageIcons,
                            bool autoDockApp, const char *dockAppBundleID);
 int ch_sbcustomizer_hide_home_labels(void);
+bool ch_sbcustomizer_set_home_labels_hidden(bool hidden);
 int ch_sbcustomizer_swizzle_home_labels_hidden(void);
 int ch_sbcustomizer_restore_home_labels(void);
 int ch_sbcustomizer_home_labels_hook_active(void);

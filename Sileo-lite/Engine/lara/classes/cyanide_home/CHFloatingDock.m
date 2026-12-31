@@ -208,19 +208,116 @@ static bool floatingdock_patch_gate(uint64_t controllerCls,
     return true;
 }
 
-static uint64_t floatingdock_create_controller(uint64_t iconController, uint64_t scene)
+// 24A446 moved Home Screen creation to SBHomeScreenController and no
+// longer exposes SBMainWorkspace.mainWindowScene. Keep the legacy route
+// for older systems and select only the main-display SpringBoard scene.
+static uint64_t floatingdock_main_scene(uint64_t workspace)
 {
+    if (r_is_objc_ptr(workspace) && r_responds(workspace, "mainWindowScene")) {
+        uint64_t scene = r_msg2_main(workspace, "mainWindowScene", 0, 0, 0, 0);
+        if (r_is_objc_ptr(scene)) return scene;
+    }
+    uint64_t application = r_msg2_main(r_class("UIApplication"), "sharedApplication", 0, 0, 0, 0);
+    if (!r_is_objc_ptr(application) || !r_responds(application, "connectedScenes")) return 0;
+    uint64_t scenes = r_msg2_main(application, "connectedScenes", 0, 0, 0, 0);
+    if (!r_is_objc_ptr(scenes) || !r_responds(scenes, "allObjects")) return 0;
+    uint64_t array = r_msg2_main(scenes, "allObjects", 0, 0, 0, 0);
+    if (!r_is_objc_ptr(array)) return 0;
+    uint64_t count = r_msg2_main(array, "count", 0, 0, 0, 0);
+    if (count > 32) return 0;
+    for (uint64_t index = 0; index < count; index++) {
+        uint64_t scene = r_msg2_main(array, "objectAtIndex:", index, 0, 0, 0);
+        if (r_is_objc_ptr(scene) && r_responds(scene, "isMainDisplayWindowScene") &&
+            r_msg2_main(scene, "isMainDisplayWindowScene", 0, 0, 0, 0) &&
+            r_responds(scene, "homeScreenController")) {
+            ch_logf("[FLOATING-DOCK] using connected main-display SpringBoard scene\n");
+            return scene;
+        }
+    }
+    return 0;
+}
+
+static uint64_t floatingdock_scene_context(uint64_t scene)
+{
+    if (!r_is_objc_ptr(scene)) return 0;
+    const char *accessors[] = {"_abstractWindowSceneDelegate", "delegate"};
+    for (unsigned index = 0; index < 2; index++) {
+        if (!r_responds(scene, accessors[index])) continue;
+        uint64_t delegate = r_msg2_main(scene, accessors[index], 0, 0, 0, 0);
+        if (!r_is_objc_ptr(delegate) || !r_responds(delegate, "_sbWindowSceneContext")) continue;
+        uint64_t context = r_msg2_main(delegate, "_sbWindowSceneContext", 0, 0, 0, 0);
+        if (r_is_objc_ptr(context) && r_responds(context, "setFloatingDockController:")) return context;
+    }
+    return 0;
+}
+
+// The 24A446 convenience creator checks device idiom directly before
+// allocating the controller. Reproduce its native construction/registration
+// sequence using validated methods, without changing UIDevice globally.
+static uint64_t floatingdock_create_native_controller(uint64_t home, uint64_t scene)
+{
+    const char *initializer = "initWithWindowScene:homeScreenContextProvider:applicationController:";
+    uint64_t cls = r_class("SBFloatingDockController");
+    if (!r_is_objc_ptr(cls) || !floatingdock_instance_method(cls, r_sel(initializer)) ||
+        !r_responds(home, "applicationController") ||
+        !r_responds(home, "_configureFloatingDockController:forWindowScene:") ||
+        !r_responds(home, "updateHomeScreenTraitOverridesForWindowScene:") ||
+        !r_responds(home, "additionalFloatingDockControllers") ||
+        !r_responds(home, "setAdditionalFloatingDockControllers:")) {
+        ch_logf("[FLOATING-DOCK] native construction prerequisites are unavailable\n");
+        return 0;
+    }
+    uint64_t applicationController = r_msg2_main(home, "applicationController", 0, 0, 0, 0);
+    if (!r_is_objc_ptr(applicationController)) return 0;
+    uint64_t controllers = r_msg2_main(home, "additionalFloatingDockControllers", 0, 0, 0, 0);
+    if (!r_is_objc_ptr(controllers)) {
+        controllers = r_msg2_main(r_class("NSHashTable"), "weakObjectsHashTable", 0, 0, 0, 0);
+        if (!r_is_objc_ptr(controllers) || !r_responds(controllers, "addObject:")) return 0;
+        r_msg2_main(home, "setAdditionalFloatingDockControllers:", controllers, 0, 0, 0);
+    }
+    if (!r_responds(controllers, "addObject:")) return 0;
+    uint64_t allocated = r_msg2_main(cls, "alloc", 0, 0, 0, 0);
+    if (!r_is_objc_ptr(allocated)) return 0;
+    uint64_t controller = r_msg2_main(allocated, initializer, scene, home, applicationController, 0);
+    if (!r_is_objc_ptr(controller)) {
+        ch_logf("[FLOATING-DOCK] native Dock initializer returned no controller\n");
+        return 0;
+    }
+    r_msg2_main(home, "_configureFloatingDockController:forWindowScene:", controller, scene, 0, 0);
+    r_msg2_main(home, "updateHomeScreenTraitOverridesForWindowScene:", scene, 0, 0, 0);
+    r_msg2_main(controllers, "addObject:", controller, 0, 0, 0);
+    // Keep the allocation owned across main-run-loop calls until the
+    // caller has retained and recorded the controller for this session.
+    ch_logf("[FLOATING-DOCK] native controller constructed and registered\n");
+    return controller;
+}
+
+static uint64_t floatingdock_create_controller(uint64_t iconController, uint64_t scene, bool *ownedOut)
+{
+    *ownedOut = false;
     if (r_responds(iconController, "createFloatingDockControllerForWindowScene:")) {
         return r_msg2_main(iconController, "createFloatingDockControllerForWindowScene:", scene, 0, 0, 0);
     }
-
     if (!r_responds(scene, "homeScreenController")) return 0;
-    uint64_t homeScreenController = r_msg2(scene, "homeScreenController", 0, 0, 0, 0);
-    if (!r_is_objc_ptr(homeScreenController) ||
-        !r_responds(homeScreenController, "createFloatingDockControllerForWindowScene:")) {
+    uint64_t homeScreenController = r_msg2_main(scene, "homeScreenController", 0, 0, 0, 0);
+    if (!r_is_objc_ptr(homeScreenController)) return 0;
+    const char *creators[] = {"createFloatingDockControllerIfSupportedForWindowScene:",
+                              "createFloatingDockControllerForWindowScene:"};
+    for (unsigned index = 0; index < 2; index++) {
+        if (!r_responds(homeScreenController, creators[index])) continue;
+        ch_logf("[FLOATING-DOCK] creator: %s\n", creators[index]);
+        uint64_t controller = r_msg2_main(homeScreenController, creators[index], scene, 0, 0, 0);
+        if (r_is_objc_ptr(controller)) return controller;
+        if (index == 0) {
+            ch_logf("[FLOATING-DOCK] convenience creator declined; trying validated native construction\n");
+            controller = floatingdock_create_native_controller(homeScreenController, scene);
+            *ownedOut = r_is_objc_ptr(controller);
+            return controller;
+        }
         return 0;
     }
-    return r_msg2_main(homeScreenController, "createFloatingDockControllerForWindowScene:", scene, 0, 0, 0);
+    ch_logf("[FLOATING-DOCK] no compatible Home Screen Dock creator\n");
+    return 0;
 }
 
 static uint64_t floatingdock_view_controller(uint64_t controller)
@@ -561,6 +658,67 @@ static void floatingdock_refresh_library_pod(uint64_t controller)
 
 static bool floatingdock_recover_session(void);
 
+bool ch_floatingdock_set_options(bool showRecent, bool showLibrary)
+{
+    if (!gFloatingDockApplied && !floatingdock_recover_session()) return false;
+    uint64_t dock = floatingdock_view_controller(gFloatingDockControllerHint);
+    if (!r_is_objc_ptr(dock)) return false;
+
+    uint64_t suggestions = r_responds(dock, "suggestionsViewController")
+        ? r_msg2_main(dock, "suggestionsViewController", 0, 0, 0, 0) : 0;
+    uint64_t model = r_is_objc_ptr(suggestions) && r_responds(suggestions, "suggestionsModel")
+        ? r_msg2_main(suggestions, "suggestionsModel", 0, 0, 0, 0) : 0;
+    if (!r_is_objc_ptr(model) && r_responds(dock, "suggestionsModel")) {
+        model = r_msg2_main(dock, "suggestionsModel", 0, 0, 0, 0);
+    }
+    uint64_t defaults = r_is_objc_ptr(model) && r_responds(model, "floatingDockDefaults")
+        ? r_msg2_main(model, "floatingDockDefaults", 0, 0, 0, 0) : 0;
+    if (!r_is_objc_ptr(defaults) ||
+        !r_responds(defaults, "setRecentsEnabled:") ||
+        !r_responds(defaults, "recentsEnabled") ||
+        !r_responds(defaults, "setAppLibraryEnabled:") ||
+        !r_responds(defaults, "appLibraryEnabled") ||
+        !r_responds(dock, "setLibraryPodIconEnabled:") ||
+        !r_responds(dock, "setLibraryPodIconVisible:")) {
+        ch_logf("[FLOATING-DOCK] Dock option defaults are unavailable on this SpringBoard build\n");
+        return false;
+    }
+
+    // Hiding suggestions.view only hides its artwork: SpringBoard still
+    // reserves the recent-app slots and briefly animates new apps into them.
+    // Change the same model defaults SpringBoard uses for Dock composition.
+    r_msg2_main(defaults, "setRecentsEnabled:", showRecent ? 1 : 0, 0, 0, 0);
+    r_msg2_main(defaults, "setAppLibraryEnabled:", showLibrary ? 1 : 0, 0, 0, 0);
+    if (r_is_objc_ptr(suggestions) && r_responds(suggestions, "view")) {
+        uint64_t suggestionsView = r_msg2_main(suggestions, "view", 0, 0, 0, 0);
+        if (r_is_objc_ptr(suggestionsView) && r_responds(suggestionsView, "setHidden:")) {
+            r_msg2_main(suggestionsView, "setHidden:", 0, 0, 0, 0);
+        }
+    }
+    if (r_responds(model, "_reloadRecentsAndSuggestions")) {
+        r_msg2_main(model, "_reloadRecentsAndSuggestions", 0, 0, 0, 0);
+    }
+    r_msg2_main(dock, "setLibraryPodIconEnabled:", showLibrary ? 1 : 0, 0, 0, 0);
+    r_msg2_main(dock, "setLibraryPodIconVisible:", showLibrary ? 1 : 0, 0, 0, 0);
+    if (r_responds(dock, "_resizeDockForChangedNumberOfIconsAnimated:")) {
+        r_msg2_main(dock, "_resizeDockForChangedNumberOfIconsAnimated:", 0, 0, 0, 0);
+    }
+    if (r_responds(dock, "layoutUserControlledIconListsWithAnimationType:forceRelayout:")) {
+        r_msg2_main(dock, "layoutUserControlledIconListsWithAnimationType:forceRelayout:", 0, 1, 0, 0);
+    }
+    uint64_t dockView = r_responds(dock, "view")
+        ? r_msg2_main(dock, "view", 0, 0, 0, 0) : 0;
+    if (r_is_objc_ptr(dockView)) {
+        r_msg2_main(dockView, "setNeedsLayout", 0, 0, 0, 0);
+        r_msg2_main(dockView, "layoutIfNeeded", 0, 0, 0, 0);
+    }
+    bool recentApplied = (r_msg2_main(defaults, "recentsEnabled", 0, 0, 0, 0) != 0) == showRecent;
+    bool libraryApplied = (r_msg2_main(defaults, "appLibraryEnabled", 0, 0, 0, 0) != 0) == showLibrary;
+    ch_logf("[FLOATING-DOCK] recent=%d (applied=%d) library=%d (applied=%d)\n",
+            showRecent, recentApplied, showLibrary, libraryApplied);
+    return recentApplied && libraryApplied;
+}
+
 bool ch_floatingdock_apply(void)
 {
     if (gFloatingDockApplied) return true;
@@ -588,16 +746,14 @@ bool ch_floatingdock_apply(void)
     }
 
     uint64_t workspace = r_msg2(workspaceCls, "sharedInstance", 0, 0, 0, 0);
-    uint64_t scene = r_is_objc_ptr(workspace) && r_responds(workspace, "mainWindowScene")
-        ? r_msg2(workspace, "mainWindowScene", 0, 0, 0, 0) : 0;
+    uint64_t scene = floatingdock_main_scene(workspace);
     uint64_t iconController = r_msg2(iconControllerCls, "sharedInstance", 0, 0, 0, 0);
-    uint64_t sceneDelegate = r_is_objc_ptr(scene) && r_responds(scene, "delegate")
-        ? r_msg2(scene, "delegate", 0, 0, 0, 0) : 0;
-    uint64_t sceneContext = r_is_objc_ptr(sceneDelegate) && r_responds(sceneDelegate, "_sbWindowSceneContext")
-        ? r_msg2(sceneDelegate, "_sbWindowSceneContext", 0, 0, 0, 0) : 0;
+    uint64_t sceneContext = floatingdock_scene_context(scene);
 
     if (!r_is_objc_ptr(workspace) || !r_is_objc_ptr(scene) || !r_is_objc_ptr(iconController) ||
         !r_is_objc_ptr(sceneContext) || !r_responds(sceneContext, "setFloatingDockController:")) {
+        ch_logf("[FLOATING-DOCK] scene prerequisites: workspace=%d scene=%d iconController=%d context=%d\n",
+                r_is_objc_ptr(workspace), r_is_objc_ptr(scene), r_is_objc_ptr(iconController), r_is_objc_ptr(sceneContext));
         ch_logf("[FLOATING-DOCK] Unsupported SpringBoard build: the active scene cannot host a Floating Dock controller. No changes were made.\n");
         return false;
     }
@@ -706,7 +862,8 @@ bool ch_floatingdock_apply(void)
         return true;
     }
 
-    uint64_t floatingController = floatingdock_create_controller(iconController, scene);
+    bool nativeControllerOwned = false;
+    uint64_t floatingController = floatingdock_create_controller(iconController, scene, &nativeControllerOwned);
     if (!r_is_objc_ptr(floatingController)) {
         if (r_is_objc_ptr(existingController)) {
             r_msg2_main(sceneContext, "setFloatingDockController:", existingController, 0, 0, 0);
@@ -720,6 +877,8 @@ bool ch_floatingdock_apply(void)
 
     if (!floatingdock_persist_controller(floatingController)) {
         ch_logf("[FLOATING-DOCK] Warning: the new controller could not be retained and saved; do not reapply after restarting Cyanide without respringing.\n");
+    } else if (nativeControllerOwned) {
+        r_msg2_main(floatingController, "release", 0, 0, 0, 0);
     }
 
     bool libraryDefaultsReady = floatingdock_enable_library_defaults_for_controller(floatingController);
@@ -789,12 +948,8 @@ static bool floatingdock_recover_session(void)
     uint64_t workspaceCls = r_class("SBMainWorkspace");
     uint64_t iconControllerCls = r_class("SBIconController");
     uint64_t workspace = r_is_objc_ptr(workspaceCls) ? r_msg2(workspaceCls, "sharedInstance", 0, 0, 0, 0) : 0;
-    uint64_t scene = r_is_objc_ptr(workspace) && r_responds(workspace, "mainWindowScene")
-        ? r_msg2(workspace, "mainWindowScene", 0, 0, 0, 0) : 0;
-    uint64_t sceneDelegate = r_is_objc_ptr(scene) && r_responds(scene, "delegate")
-        ? r_msg2(scene, "delegate", 0, 0, 0, 0) : 0;
-    uint64_t sceneContext = r_is_objc_ptr(sceneDelegate) && r_responds(sceneDelegate, "_sbWindowSceneContext")
-        ? r_msg2(sceneDelegate, "_sbWindowSceneContext", 0, 0, 0, 0) : 0;
+    uint64_t scene = floatingdock_main_scene(workspace);
+    uint64_t sceneContext = floatingdock_scene_context(scene);
     uint64_t iconController = r_is_objc_ptr(iconControllerCls)
         ? r_msg2(iconControllerCls, "sharedInstance", 0, 0, 0, 0) : 0;
     uint64_t stockContainer = r_is_objc_ptr(iconController) ? floatingdock_stock_container(iconController) : 0;
