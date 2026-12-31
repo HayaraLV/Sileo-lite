@@ -16,7 +16,7 @@
     {
       "class": "FeaturedPackageView",
       "package": "com.hayaralv.demo.gravity",
-      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-gravity.png",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/tweak-1.png",
       "packageName": "Gravity",
       "packageAuthor": "HayaraLV",
       "repoName": "Sileo-lite Library"
@@ -24,7 +24,7 @@
     {
       "class": "FeaturedPackageView",
       "package": "com.hayaralv.demo.islandglow",
-      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-islandglow.png",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/tweak-1.png",
       "packageName": "Island Glow",
       "packageAuthor": "HayaraLV",
       "repoName": "Sileo-lite Library"
@@ -32,7 +32,7 @@
     {
       "class": "FeaturedPackageView",
       "package": "com.hayaralv.demo.iconshapes",
-      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/featured-shapes.png",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/tweak-1.png",
       "packageName": "Icon Shapes",
       "packageAuthor": "HayaraLV",
       "repoName": "Sileo-lite Library"
