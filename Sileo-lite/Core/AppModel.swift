@@ -623,7 +623,7 @@ final class AppModel: ObservableObject {
                 queue.removeAll()
                 saveQueue()
             }
-            await activateQueuedPersistentTweaks(actions)
+            // await activateQueuedPersistentTweaks(actions) // Disabled: installed tweaks should not auto-enable
             runtime.applyInstalledState(installed)
             await restoreRuntimeIfConnected()
             AppLog.shared.log(.success, .package, "Package transaction completed",
