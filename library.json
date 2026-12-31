@@ -1,0 +1,318 @@
+{
+  "schemaVersion": 1,
+  "name": "Sileo-lite Library",
+  "updatedAt": "2026-12-31T22:55:21Z",
+  "siteURL": "https://hayaralv.github.io/Sileo-lite/",
+  "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
+  "packages": [
+    {
+      "id": "com.hayaralv.demo.gravity",
+      "name": "Sileo-lite Demo: Gravity",
+      "version": "2.0.1",
+      "author": "HayaraLV",
+      "summary": "Makes Home Screen icons fall and bounce with real SpringBoard physics. Modes: fall, tilt with 20 Hz CoreMotion and upward shake responses, or shake to toggle. The effect stays visible on the Home Screen while Sileo-lite is backgrounded.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "springboard",
+        "physics",
+        "tilt",
+        "shake"
+      ],
+      "config": [
+        {
+          "key": "mode",
+          "title": "Physics Mode",
+          "type": "picker"
+        },
+        {
+          "key": "strength",
+          "title": "Gravity Strength",
+          "type": "slider"
+        },
+        {
+          "key": "bounce",
+          "title": "Bounce",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoGravity-2.0.1.deb",
+      "sha256": "b5ed202536479ae705fa67e9e43480df82e806818dc08ca6b521daa76d813b56",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.snow",
+      "name": "Sileo-lite Demo: Snow",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Animated snowfall on the Home Screen using native Core Animation layers. Density, flake size, speed and full-screen spawning are configurable.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "home-screen",
+        "snow",
+        "sliders"
+      ],
+      "config": [
+        {
+          "key": "density",
+          "title": "Density",
+          "type": "slider"
+        },
+        {
+          "key": "size",
+          "title": "Flake Size",
+          "type": "slider"
+        },
+        {
+          "key": "speed",
+          "title": "Fall Speed",
+          "type": "slider"
+        },
+        {
+          "key": "fillScreen",
+          "title": "Spawn Across Whole Screen",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoSnow-1.0.0.deb",
+      "sha256": "547c78a9dd11964676bd58bcbcf5b6a089943204e94e3fb7335e8261f2a49a16",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.iconshapes",
+      "name": "Sileo-lite Demo: Icon Shapes",
+      "version": "1.1.0",
+      "author": "HayaraLV",
+      "summary": "Masks Home Screen icon artwork into circle, heart, square or a custom PNG mask without replacing the app icons themselves. Custom masks use the PNG alpha channel and keep the icon at its original size.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "home-screen",
+        "icon-mask"
+      ],
+      "config": [
+        {
+          "key": "shape",
+          "title": "Shape",
+          "type": "picker"
+        },
+        {
+          "key": "customMask",
+          "title": "Custom Shape PNG",
+          "type": "image"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoIconShapes-1.1.0.deb",
+      "sha256": "43c42e43505105cb2e52422833523ea6f3e158b324f2e4079d7ee7aeda722c39",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.sileoorbit",
+      "name": "Sileo-lite Visual: Sileo Orbit",
+      "version": "1.1.0",
+      "author": "HayaraLV",
+      "summary": "A floating Sileo icon drifts across the Home Screen using Core Animation. Choose the built-in Sileo icon or your own PNG; every PNG is normalized to one square canvas, so source dimensions never change the on-screen size. Travel time, icon size and screen coverage are configurable.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "floating-icon",
+        "core-animation",
+        "sileo"
+      ],
+      "config": [
+        {
+          "key": "speed",
+          "title": "Travel Time (seconds)",
+          "type": "slider"
+        },
+        {
+          "key": "size",
+          "title": "Icon Size",
+          "type": "slider"
+        },
+        {
+          "key": "range",
+          "title": "Screen Coverage",
+          "type": "slider"
+        },
+        {
+          "key": "customPNG",
+          "title": "Custom PNG",
+          "type": "image"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoSileoOrbit-1.1.0.deb",
+      "sha256": "cbf590af2240a999020da2e2b9101aaf64ff40d89108bc55099951bec489a268",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.anitime",
+      "name": "Sileo-lite Visual: AniTime",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "AniTime animated anime-character clock on the Lock Screen, based on Larp's AnimeClock/FlexClock implementation. Animated or static digits, seconds, clock height, vertical offset and optional tint are configurable.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "lock-screen",
+        "clock",
+        "characters",
+        "gif"
+      ],
+      "config": [
+        {
+          "key": "animated",
+          "title": "Animated Characters",
+          "type": "toggle"
+        },
+        {
+          "key": "seconds",
+          "title": "Show Seconds",
+          "type": "toggle"
+        },
+        {
+          "key": "height",
+          "title": "Clock Height (points)",
+          "type": "slider"
+        },
+        {
+          "key": "offset",
+          "title": "Vertical Offset (points)",
+          "type": "slider"
+        },
+        {
+          "key": "tintEnabled",
+          "title": "Tint Characters",
+          "type": "toggle"
+        },
+        {
+          "key": "tint",
+          "title": "Tint Color",
+          "type": "color"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoAniTime-1.0.0.deb",
+      "sha256": "d08296539628b6c90eb30f85e8a785d0f68a9ba6959b87a5aa36119c6ce408b8",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.statusclock",
+      "name": "Sileo-lite Visual: Status Clock",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Customizes the SpringBoard status-bar time format, including seconds, using the native date formatters. Original formats are restored when disabled.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "status-bar",
+        "clock",
+        "format"
+      ],
+      "config": [
+        {
+          "key": "format",
+          "title": "Time Format (e.g. HH:mm:ss)",
+          "type": "text"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoStatusClock-1.0.0.deb",
+      "sha256": "f2a840c6fb0548942dd986e74a6cf0f433fb10cffc3b594fe36ad58346915bbb",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.statusbarcolors",
+      "name": "Sileo-lite Visual: Status Bar Colors",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Recolors the Home Screen status-bar Wi-Fi, cellular, network and battery glyphs with live color filters. Original colors return when disabled.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "status-bar",
+        "colors",
+        "tint"
+      ],
+      "config": [
+        {
+          "key": "wifi",
+          "title": "Wi-Fi Color",
+          "type": "color"
+        },
+        {
+          "key": "cellular",
+          "title": "Cellular Color",
+          "type": "color"
+        },
+        {
+          "key": "network",
+          "title": "Network Color",
+          "type": "color"
+        },
+        {
+          "key": "battery",
+          "title": "Battery Color",
+          "type": "color"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoStatusBarColors-1.0.0.deb",
+      "sha256": "f3f8a6ea53db22078f52f36b17537ccc92499e59e4daab2f3427144bebc08a61",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.islandglow",
+      "name": "Sileo-lite Visual: Island Glow",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Adds a configurable colored glow to the Dynamic Island shadow. Requires a device with Dynamic Island (iPhone 14 Pro, iPhone 16 Pro and newer supported models); other devices report unavailable.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "dynamic-island",
+        "glow",
+        "color"
+      ],
+      "config": [
+        {
+          "key": "color",
+          "title": "Glow Color",
+          "type": "color"
+        },
+        {
+          "key": "radius",
+          "title": "Glow Radius (points)",
+          "type": "slider"
+        },
+        {
+          "key": "opacity",
+          "title": "Glow Intensity",
+          "type": "slider"
+        },
+        {
+          "key": "keepVisible",
+          "title": "Keep Glow Visible",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoIslandGlow-1.0.0.deb",
+      "sha256": "afc6921d724a989b3a1e83b7ffcf0f2844ab4261d56327f2beb7debc56039b22",
+      "size": 20672
+    }
+  ]
+}

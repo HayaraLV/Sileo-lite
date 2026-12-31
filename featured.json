@@ -1,0 +1,82 @@
+
+{
+  "minVersion": "1.0.0",
+  "class": "FeaturedStackView",
+  "views": [
+    {
+      "class": "FeaturedHeaderView",
+      "title": "Sileo-lite",
+      "subtitle": "Explore more. Customize everything."
+    },
+    {
+      "class": "FeaturedHeaderView",
+      "title": "Editor's Picks",
+      "subtitle": "Selected for your device"
+    },
+    {
+      "class": "FeaturedPackageView",
+      "package": "com.hayaralv.demo.anitime",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/tweak-1.png",
+      "packageName": "AniTime",
+      "packageAuthor": "HayaraLV",
+      "repoName": "Sileo-lite Library"
+    },
+    {
+      "class": "FeaturedPackageView",
+      "package": "com.hayaralv.demo.islandglow",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/tweak-1.png",
+      "packageName": "Island Glow",
+      "packageAuthor": "HayaraLV",
+      "repoName": "Sileo-lite Library"
+    },
+    {
+      "class": "FeaturedPackageView",
+      "package": "com.hayaralv.demo.snow",
+      "packageIcon": "https://raw.githubusercontent.com/HayaraLV/Sileo-lite/main/site/assets/tweak-1.png",
+      "packageName": "Snow",
+      "packageAuthor": "HayaraLV",
+      "repoName": "Sileo-lite Library"
+    },
+    {
+      "class": "FeaturedHeaderView",
+      "title": "Inside Sileo-lite",
+      "subtitle": "A little more than package management"
+    },
+    {
+      "class": "FeaturedAnnouncementsView",
+      "items": [
+        {
+          "icon": "sparkles",
+          "title": "Inline JavaScript",
+          "body": "Dynamic tweak preferences, live parameter updates and support for Cyanide package feeds.",
+          "buttonTitle": "Explore packages",
+          "action": "openPackages"
+        },
+        {
+          "icon": "square.stack.3d.up",
+          "title": "One library. More possibilities.",
+          "body": "Discover original tweaks and adapted packages in the Sileo-lite Library.",
+          "buttonTitle": "Browse sources",
+          "action": "openSources"
+        }
+      ]
+    },
+    {
+      "class": "FeaturedHeaderView",
+      "title": "Your sources",
+      "subtitle": "Everything starts here"
+    },
+    {
+      "class": "FeaturedAnnouncementsView",
+      "items": [
+        {
+          "icon": "shippingbox",
+          "title": "Sileo-lite Library",
+          "body": "Explore the built-in package collection or add your own HTTPS repositories.",
+          "buttonTitle": "Manage sources",
+          "action": "openSources"
+        }
+      ]
+    }
+  ]
+}
