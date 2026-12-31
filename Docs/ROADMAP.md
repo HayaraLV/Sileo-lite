@@ -88,6 +88,7 @@
 Когда дойдёт очередь:
 
 - редактор `manifest.json` (id, name, version, author, activation, minIOS, permissions, config);
+- выбор иконки для создаваемого твика из встроенного набора `Sileo-lite/Assets.xcassets/Category icons/` (32 готовых типа иконок: addons, administration, applications, development, games, multimedia, networking и т.д.) — использовать эти ассеты как библиотеку иконок в будущем in-app builder;
 - редактор JavaScript с проверкой Esprima и тем же `SecurityAnalyzer`/mock sandbox, что и для импорта;
 - предварительный просмотр сгенерированного `control` и списка файлов;
 - сборка ar + plain tar (gzip/bzip2 по желанию) полностью на устройстве;
