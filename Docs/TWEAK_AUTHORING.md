@@ -40,7 +40,7 @@ MyTweak/
 4. Откройте установленный твик во вкладке **Packages** и включите switch в карточке пакета; one-shot запускается кнопкой **Run** там же.
 5. Параметры меняйте кнопкой **Change** в карточке пакета.
 
-Исходники всех восьми визуалов: `DemoTweaks/Sources/<Name>/SileoLite/`. Собранные `.deb` не хранятся в проекте как встроенные ресурсы; генератор сайта кладёт их только в публикуемый репозиторий.
+Исходники всех 13 пакетов библиотеки (8 визуалов Sileo-lite и 5 адаптированных JS-твиков Cyanide/Lightsaber): `DemoTweaks/Sources/<Name>/SileoLite/`. Собранные `.deb` не хранятся в проекте как встроенные ресурсы; генератор сайта кладёт их только в публикуемый репозиторий.
 
 ```sh
 # Gravity 2.0.1
@@ -202,12 +202,28 @@ Sileo-lite также принимает обычные `.deb` без `SileoLite
 - `cls("ClassName")` — объект-прокси класса; `obj.sel(...)` / `obj['sel'](...)` / `obj.call('sel', ...)` вызывают Objective-C селектор через RemoteCall, а `obj` можно сравнивать и приводить к строке.
 - `views("ClassName")` — массив видимых экземпляров класса в окнах SpringBoard.
 - `hook("ClassName", "selector", function(self, ...args) { ... })` — совместимая обёртка; в Sileo-lite изменения применяются через polling/наблюдение, `always(...)` — no-op для совместимости.
-- `onPrefs(function)` — перезапуск/применение при смене параметров, `onSwitch(function(enabled))` — реакция на включение/выключение, `whenGone(object, selector, arg)` — отложенное действие после исчезновения объекта.
+- `onPrefs(function)` — применяется к уже запущенному движку без перезапуска (см. живое обновление параметров ниже), `onSwitch(function(enabled))` — реакция на включение/выключение, `whenGone(object, selector, arg)` — отложенное действие после исчезновения объекта.
+
 - `after(seconds, fn)`, `every(seconds, fn)` — таймеры в секундах (не native-эффекты SpringBoard); `every` возвращает функцию остановки.
 - `device` — объект с моделью/версией iOS для условий в скрипте.
 - `setTimeout`, `clearTimeout`, `setInterval`, `clearInterval` — таймеры приложения.
 - `on_cleanup(function)` — функция восстановления.
 - Native visual bridge — см. раздел 5.
+
+### Живое обновление параметров (v1.1.0)
+
+Слайдер в **Configure** применяет изменения, пока пользователь ведёт ползунок: значение сохраняется с коротким debounce (180 мс), а запущенный движок получает новую конфигурацию через `onPrefs` без остановки/перезапуска. Для этого:
+
+- `r_pref_str`, `r_pref_num`, `r_pref_bool` и `pref(key)` всегда читают актуальные значения — не кешируйте их в переменную на старте, если хотите live-обновление;
+- зарегистрируйте `onPrefs(apply)` и перечитывайте параметры внутри `apply`, переприменяя эффект (примеры — `DemoTweaks/Sources/*/SileoLite/main.js`);
+- скрипты, которые не регистрируют `onPrefs`, по-прежнему перезапускаются при сохранении конфигурации;
+- инжектированные через `// @param` переменные (`var amount = ...`) при live-обновлении тоже переписываются движком, но надёжнее читать `pref('amount')` или `r_pref_*` внутри `onPrefs`-обработчика.
+
+Кнопка **Save** остаётся для явного сохранения, валидации и возврата назад; живое применение не выходит из экрана.
+
+### Готовые JS-твики Cyanide в библиотеке
+
+В `site/repo` перенесены готовые скрипты из Cyanide-репозитория MinePlayer16/Lightsaber: **Hide Dock**, **Dock Color**, **Hide Search Pill**, **Floating Icons** и **Dump Views** (с сохранением авторства и версий). **Hide Home Bar** из этого репозитория не переносится: он использует `dz_zero_system_file_page`, который Sileo-lite намеренно блокирует статическим анализатором. Перенесённые скрипты лежат в `DemoTweaks/Sources/Cyanide*/SileoLite/` с манифестами Sileo-lite, публикуются как обычные пакеты библиотеки и требуют тот же запущенный Kernel R/W + RemoteCall. `Hide Search Pill` в оригинале помечен как протестированный только до iOS 18; на новых iOS он безопасно пишет в лог, если искомый view не найден. Для `Floating Icons`, `Dock Color` и `Dump Views` параметры вынесены в `config` (sliders/color) и поддерживают live-обновление через `onPrefs`, поэтому доступны в **Configure**.
 
 Проверка перед установкой: Esprima AST, блокировка `eval`/опасного VFS, предупреждения о динамических селекторах и mock-песочница. Она не заменяет тест на устройстве.
 
@@ -462,7 +478,7 @@ git push --force https://github.com/HayaraLV/Sileo-lite.git gh-pages
 
 Встроенный источник неподписанный (Debian `Packages`) и использует HTTPS-пиннинг. При обновлении встроенной библиотеки её digest пере-пинится автоматически, чтобы новые визуалы не скрывались за устаревшим pin; пользовательский JSON-источник со встроенными inline-скриптами (`packages[].script`) пере-пинится автоматически, потому что скрипты входят в сам индекс; остальные пользовательские источники при смене digest без подписи становятся Unknown. Для Verified нужен Ed25519-подписанный JSON-индекс и закреплённый public key; генератор сайта этого пока не делает.
 
-Каталог сайта содержит восемь визуалов: Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors и Island Glow. Icon Bounce и Cylinder удалены из публикации. Количество и версии — в `site/library.json`.
+Каталог сайта содержит 13 пакетов: восемь визуалов Sileo-lite (Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors и Island Glow) и пять адаптированных JS-твиков Cyanide/Lightsaber (Hide Dock, Dock Color, Hide Search Pill, Floating Icons и Dump Views). Icon Bounce и Cylinder удалены из публикации. Количество и версии — в `site/library.json`.
 
 ## 8. Проверка и отладка
 
@@ -502,7 +518,7 @@ TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1 xcodebuild -project Sileo-lite.xcodeproj \
 - `Sileo-lite/Sources/Larp-iOS-main/lara/classes/TweakLoader.m` + upstream `tweaks/` — исходный native-код Larp; экспериментальные Icon Bounce/Cylinder больше не публикуются и не подключены к bridge Sileo-lite.
 - `Sileo-lite/Engine/lara/classes/cyanide_home/CHRemote.*` — RemoteCall helper для native-кода.
 
-Gravity основан на Julio Verne's Gravity и Cyanide; Snow/Icon Shapes — на исходниках Larp-iOS/Cyanide; Status Clock/Status Bar Colors/Island Glow используют native-код Larp. AniTime использует Larp `AnimeClock.h` и GIF-арт FlexClock (tr3tol); концепция имени AniTime — yandevelop. Полные списки авторов и лицензии — в [`CREDITS.md`](CREDITS.md), `README.md` и LICENSE-файлах upstream.
+Gravity основан на Julio Verne's Gravity и Cyanide; Snow/Icon Shapes — на исходниках Larp-iOS/Cyanide; Status Clock/Status Bar Colors/Island Glow используют native-код Larp. AniTime использует Larp `AnimeClock.h` и GIF-арт FlexClock (tr3tol); концепция имени AniTime — yandevelop. Hide Dock, Dock Color, Hide Search Pill, Floating Icons и Dump Views перенесены из репозитория MinePlayer16/Lightsaber для Cyanide (авторы @MinePlayer16, 0xjohnny и участники Cyanide/Lightsaber). Полные списки авторов и лицензии — в [`CREDITS.md`](CREDITS.md), `README.md` и LICENSE-файлах upstream.
 
 ## 11. Чек-лист перед публикацией твика
 

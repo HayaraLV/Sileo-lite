@@ -33,7 +33,7 @@
 - [x] Confirm в очереди запускает compat-транзакцию; после завершения download-lock сбрасывается, а кнопки Install/Modify не блокируются устаревшим lock.
 - [x] Вкладка Packages показывает весь каталог репозитория, а не только установленные пакеты; на устройстве подтверждён `Package list loaded ... count=6`.
 - [x] Встроенная библиотека автоматически пере-пинит изменённый HTTPS-index при публикации; пользовательские источники по-прежнему требуют проверки смены digest.
-- [x] IPA больше не содержит `.deb`; в build 13 публикуются восемь визуалов. Четыре старых встроенных test/demo-пакета автоматически удалены с устройства, устаревшие queue-действия отброшены.
+- [x] IPA больше не содержит `.deb`; в build 28 публикуются 13 пакетов (восемь визуалов и пять Cyanide/Lightsaber JS-твиков). Четыре старых встроенных test/demo-пакета автоматически удалены с устройства, устаревшие queue-действия отброшены.
 - [x] **Cyanide-style JS и обычные `.deb`:** JSON-источники с `repoName`/`author`/`tweaks[]` и HTTPS `scriptURL` разбираются в пакеты каталога; прямые `.js`-твики и обычные `.deb` без `SileoLite/manifest.json` проходят тот же verifier/security pipeline. `@param`-поля показываются в Configure с явным **WARNING** (эвристика по комментариям). Лимиты: JSON 512 KiB, 256 tweaks/источник, JS 512 KiB.
 - [x] **Встроенный JS в JSON (`packages[].script` + `prefs[]`) и `pref()`:** inline-script источник разбирается без сетевой загрузки скриптов; `prefs[]` (`switch`/`slider`/`number`/`text`/`color`) конвертируются в поля Configure с WARNING, `pref(key)` возвращает типизированные значения в рантайме и sandbox. Анализатор понимает `??` и `?.` (современный JS поверх Esprima 4). Проверено на живой inline-script ленте из пяти твиков.
 - [x] **Import Local .deb вместо Wishlist:** кнопка «Список желаний» удалена из Packages и заменена рабочим Import Local .deb; действия Wishlist убраны из карточек пакетов. Удаление репозитория в Sources теперь требует подтверждения (Cancel/Remove), защищённый встроенный источник по-прежнему не удаляется.
@@ -62,7 +62,7 @@
 - [x] Альтернативные иконки: 28 вариантов (26 официальных Sileo + Larp/Terminus из 1024px ассетов); выбор и возврат на stock проверены на устройстве.
 - [x] Карточка установленного пакета: кнопка **Change** для любого непустого `config`.
 - [x] `color` редактируется системным `UIColorWell`; sliders, toggles, pickers уже были и остаются.
-- [x] **Восемь визуалов в репозитории (build 13):** Gravity 2.0.1, Snow 1.0.0, Icon Shapes 1.1.0, Sileo Orbit 1.1.0, AniTime 1.0.0, Status Clock 1.0.0, Status Bar Colors 1.0.0, Island Glow 1.0.0. One-shot Open Settings/Open Safari, Lumen/Aurora fixtures и демо Icon Bounce/Cylinder выведены из поставки и публикации; их установленные пакеты удаляются автоматически.
+- [x] **Восемь визуалов в репозитории (build 13):** Gravity 2.0.1, Snow 1.0.0, Icon Shapes 1.1.0, Sileo Orbit 1.1.0, AniTime 1.0.0, Status Clock 1.0.0, Status Bar Colors 1.0.0, Island Glow 1.0.0. One-shot Open Settings/Open Safari, Lumen/Aurora fixtures и демо Icon Bounce/Cylinder выведены из поставки и публикации; их установленные пакеты удаляются автоматически. В build 28 добавлены Hide Dock, Dock Color, Hide Search Pill, Floating Icons и Dump Views; Hide Home Bar не публикуется из-за заблокированного `dz_zero_system_file_page`.
 
 ### Библиотека
 

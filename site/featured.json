@@ -42,7 +42,7 @@
         {
           "icon": "sparkles",
           "title": "Полная поддержка inline-JS",
-          "body": "Твики из packages[].script теперь реально применяются: cls, views, hook, onPrefs, onSwitch, after, every и whenGone работают в рантайме. Плюс исправлены импорт .deb, вкладка Packages и переключатели.",
+          "body": "Твики из packages[].script и Cyanide-фидов работают через cls, views, hook, onPrefs, onSwitch, after, every и whenGone. В v1.1.0 параметры применяются к запущенному твику прямо во время перетаскивания слайдеров.",
           "buttonTitle": "Открыть пакеты",
           "action": "openPackages"
         },
@@ -55,8 +55,8 @@
         },
         {
           "icon": "shippingbox",
-          "title": "Восемь встроенных твиков",
-          "body": "Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors и Island Glow.",
+          "title": "13 пакетов в библиотеке",
+          "body": "Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors, Island Glow и пять адаптированных Cyanide/Lightsaber твиков: Hide Dock, Dock Color, Hide Search Pill, Floating Icons и Dump Views.",
           "buttonTitle": "Открыть источники",
           "action": "openSources"
         }

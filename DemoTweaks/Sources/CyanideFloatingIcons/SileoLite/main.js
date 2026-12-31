@@ -1,0 +1,177 @@
+// floating_icons.js
+// @param: slider | floatY | Vertical Float | 12.0 | 0.0-30.0
+// @param: slider | floatX | Horizontal Float | 5.0 | 0.0-20.0
+// @param: slider | floatRot | Rotation | 0.035 | 0.0-0.1
+// @param: slider | minScale | Min Scale | 0.98 | 0.8-1.0
+// Root-served Cyanide RepoTweak. Uses iOS 26+ rootFolderView paths plus legacy fallbacks.
+
+(function () {
+    "use strict";
+
+    var VERSION = "1.0.1";
+    say("[Floating Icons] Running v" + VERSION + "...");
+
+    function say(msg) {
+        try { if (typeof log === "function") { log(String(msg)); return; } } catch (_) {}
+        try { if (typeof console !== "undefined" && console.log) console.log(String(msg)); } catch (_) {}
+    }
+
+    function isPtr(v) {
+        if (v === null || v === undefined) return false;
+        if (typeof v === "number") return v !== 0;
+        if (typeof v === "string") return v !== "" && v !== "0" && v !== "0x0";
+        return true;
+    }
+
+    function cls(name) { try { return r_class(name); } catch (_) { return 0; } }
+    function msg(obj, sel, a1, a2, a3, a4) { if (!isPtr(obj)) return 0; try { return r_msg2(obj, sel, a1 || 0, a2 || 0, a3 || 0, a4 || 0); } catch (_) { return 0; } }
+    function msgMain(obj, sel, a1, a2, a3, a4) { if (!isPtr(obj)) return 0; try { return r_msg2_main(obj, sel, a1 || 0, a2 || 0, a3 || 0, a4 || 0); } catch (_) { return 0; } }
+    function ns(str) { try { return r_nsstr(String(str)); } catch (_) { return 0; } }
+    function truthy(v) {
+        if (typeof v === "number") return v !== 0;
+        if (typeof v === "string") return v !== "" && v !== "0" && v !== "0x0";
+        return !!v;
+    }
+    
+    //converts the string to a native selector
+    function responds(obj, sel) { 
+        if (!isPtr(obj)) return false; 
+        try { 
+            return typeof r_responds === "function" ? truthy(r_responds(obj, r_sel(sel))) : true; 
+        } catch (_) { return false; } 
+    }
+    
+    function call(obj, sel, main, a1, a2, a3, a4) { 
+        if (!isPtr(obj) || !responds(obj, sel)) return 0; 
+        return main ? msgMain(obj, sel, a1, a2, a3, a4) : msg(obj, sel, a1, a2, a3, a4); 
+    }
+
+    function clampNumber(value, lo, hi, def) {
+        var n = Number(value);
+        if (!isFinite(n)) n = def;
+        if (n < lo) n = lo;
+        if (n > hi) n = hi;
+        return n;
+    }
+
+    function prefValue(key, legacy, fallback) {
+        if (typeof pref === "function") {
+            var v = pref(key);
+            if (v !== undefined && v !== null && v !== "") return v;
+        }
+        return (legacy !== undefined) ? legacy : fallback;
+    }
+
+    var animCls = cls("CABasicAnimation");
+    var decCls = cls("NSDecimalNumber");
+
+    function dec(value) {
+        return msg(decCls, "decimalNumberWithString:", ns(String(value)));
+    }
+
+    function createAnim(keyPath, fromVal, toVal, duration) {
+        var anim = msg(animCls, "animationWithKeyPath:", ns(keyPath));
+        msg(anim, "setFromValue:", dec(fromVal));
+        msg(anim, "setToValue:", dec(toVal));
+        msg(anim, "setValue:forKey:", dec(duration), ns("duration"));
+        msg(anim, "setValue:forKey:", dec("99999.0"), ns("repeatCount"));
+        msg(anim, "setAutoreverses:", 1);
+        msg(anim, "setRemovedOnCompletion:", 0);
+
+        var tf = msg(cls("CAMediaTimingFunction"), "functionWithName:", ns("easeInEaseOut"));
+        msg(anim, "setTimingFunction:", tf);
+        return anim;
+    }
+
+    var animY = 0;
+    var animX = 0;
+    var animRot = 0;
+    var animScale = 0;
+
+    function rebuildAnimations() {
+        var curY = clampNumber(prefValue("floatY", typeof floatY !== "undefined" ? floatY : undefined, 12.0), 0.0, 30.0, 12.0);
+        var curX = clampNumber(prefValue("floatX", typeof floatX !== "undefined" ? floatX : undefined, 5.0), 0.0, 20.0, 5.0);
+        var curRot = clampNumber(prefValue("floatRot", typeof floatRot !== "undefined" ? floatRot : undefined, 0.035), 0.0, 0.1, 0.035);
+        var curScale = clampNumber(prefValue("minScale", typeof minScale !== "undefined" ? minScale : undefined, 0.98), 0.8, 1.0, 0.98);
+        animY = createAnim("transform.translation.y", (-curY).toString(), curY.toString(), "3.7");
+        animX = createAnim("transform.translation.x", (-curX).toString(), curX.toString(), "4.3");
+        animRot = createAnim("transform.rotation.z", (-curRot).toString(), curRot.toString(), "2.9");
+        animScale = createAnim("transform.scale", curScale.toString(), "1.0", "5.1");
+    }
+
+    function addTarget(targets, view, label) {
+        if (!isPtr(view)) return;
+        var key = String(view);
+        for (var i = 0; i < targets.length; i++) if (String(targets[i].view) === key) return;
+        targets.push({ view: view, label: label });
+    }
+
+    function applyAnimations(view, label) {
+        if (!isPtr(view)) return false;
+        var layer = msgMain(view, "layer");
+        if (!isPtr(layer)) return false;
+        
+        var keys = ["FloatY", "FloatX", "FloatRot", "FloatScale"];
+        for (var i = 0; i < keys.length; i++) msgMain(layer, "removeAnimationForKey:", ns(keys[i]));
+        
+        msgMain(layer, "addAnimation:forKey:", animY, ns("FloatY"));
+        msgMain(layer, "addAnimation:forKey:", animX, ns("FloatX"));
+        msgMain(layer, "addAnimation:forKey:", animRot, ns("FloatRot"));
+        msgMain(layer, "addAnimation:forKey:", animScale, ns("FloatScale"));
+        
+        say("[Floating Icons] Animated " + label + ".");
+        return true;
+    }
+
+    // Helper for iOS 26+ rootFolderView bypassing responds() checks
+    function rootFolderView(mgr) {
+        var rootController = msg(mgr, "rootFolderController");
+        if (!isPtr(rootController)) rootController = msg(mgr, "_rootFolderController");
+        
+        var rootView = msgMain(rootController, "rootFolderView");
+        if (!isPtr(rootView)) rootView = msgMain(rootController, "rootFolderViewIfLoaded");
+        if (!isPtr(rootView)) rootView = msgMain(rootController, "folderView");
+        
+        return rootView;
+    }
+
+    function apply() {
+        rebuildAnimations();
+        var ctrl = msg(cls("SBIconController"), "sharedInstance");
+        var mgr = msg(ctrl, "iconManager");
+        var targets = [];
+
+        // Locates Dock (iOS 18 + iOS 26)
+        var dockList = msg(mgr, "dockListView");
+        if (!isPtr(dockList)) dockList = msg(ctrl, "dockListView"); // iOS 18 fallback
+        if (!isPtr(dockList)) {
+            var rootView = rootFolderView(mgr);
+            if (isPtr(rootView)) dockList = msgMain(rootView, "dockListView"); // iOS 26
+        }
+        addTarget(targets, dockList, "dockListView");
+
+        // Locates Homescreen (iOS 18 + iOS 26)
+        var rootFC = msg(mgr, "rootFolderController");
+        if (!isPtr(rootFC)) rootFC = msg(mgr, "_rootFolderController"); // iOS 18 fallback
+
+        if (isPtr(rootFC)) {
+            var folderView = msgMain(rootFC, "folderView");
+            addTarget(targets, msgMain(folderView, "scrollView"), "folderView.scrollView");
+        } else {
+            var rootView2 = rootFolderView(mgr);
+            if (isPtr(rootView2)) {
+                addTarget(targets, msgMain(rootView2, "scrollView"), "rootFolderView.scrollView");
+            }
+        }
+
+        var applied = 0;
+        for (var i = 0; i < targets.length; i++) {
+            if (applyAnimations(targets[i].view, targets[i].label)) applied++;
+        }
+
+        say(applied > 0 ? "[Floating Icons] SUCCESS: applied animation to " + applied + " layer(s)." : "[Floating Icons] ERROR: no icon layers found.");
+    }
+
+    apply();
+    if (typeof onPrefs === "function") onPrefs(apply);
+})();

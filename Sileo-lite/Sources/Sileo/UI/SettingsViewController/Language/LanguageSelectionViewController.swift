@@ -22,14 +22,11 @@ class LanguageSelectionViewController: BaseSettingsViewController, LanguageSelec
     enum Section {
         case systemLanguage
         case languageList
-        case helpLocalize
     }
     
     private func sectionType(for section: Int) -> Section {
         if section == 0 {
             return .systemLanguage
-        } else if useSystemLanguage || section == 2 {
-            return .helpLocalize
         } else {
             return .languageList
         }
@@ -74,12 +71,12 @@ class LanguageSelectionViewController: BaseSettingsViewController, LanguageSelec
     // MARK: - Table view data source
 
     override func numberOfSections(in tableView: UITableView) -> Int {
-        2 + (useSystemLanguage ? 0 : 1)
+        1 + (useSystemLanguage ? 0 : 1)
     }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch sectionType(for: section) {
-        case .helpLocalize, .systemLanguage: return 1
+        case .systemLanguage: return 1
         case .languageList: return LanguageHelper.shared.availableLanguages.count
         }
     }
@@ -95,11 +92,6 @@ class LanguageSelectionViewController: BaseSettingsViewController, LanguageSelec
                 cell.accessoryType = .checkmark
             }
             return cell
-        case .helpLocalize:
-            let cell: UITableViewCell = self.reusableCell(withStyle: .default, reuseIdentifier: "HelpLocalize")
-            cell.accessoryType = .disclosureIndicator
-            cell.textLabel?.text = String(localizationKey: "Help_Translate")
-            return cell
         case .systemLanguage:
             let cell = LanguageSelectionCell()
             cell.delegate = self
@@ -111,7 +103,6 @@ class LanguageSelectionViewController: BaseSettingsViewController, LanguageSelec
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
         switch sectionType(for: indexPath.section) {
-        case .helpLocalize: UIApplication.shared.open(URL(string: "https://crowdin.com/project/sileo")!)
         case .languageList:
             for cell in tableView.visibleCells where cell.reuseIdentifier == "LangaugeCellShared" {
                 cell.accessoryType = .none

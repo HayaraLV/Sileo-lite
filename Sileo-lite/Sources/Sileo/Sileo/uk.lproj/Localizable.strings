@@ -172,7 +172,6 @@
 "Use_System_Language" = "Використовувати мову системи";
 "Apply_Changes" = "Застосувати зміни";
 "Apply_Changes_Confirm" = "Застосування змін потребує перезапуску Sileo";
-"Help_Translate" = "Допомога в перекладі Sileo";
 "Always_Show_Install_Log" = "Завжди показувати журнал встановлення";
 "Auto_Show_Queue" = "Показувати чергу при Оновленні всього";
 

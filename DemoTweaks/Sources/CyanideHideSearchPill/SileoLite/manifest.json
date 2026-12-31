@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "lightsaber.hide-search-pill",
+  "name": "Hide Search Pill",
+  "version": "1.0.6",
+  "author": "@MinePlayer16",
+  "summary": "Hides the Home Screen search pill (Cyanide Lightsaber repo). Original tweak was only tested on iOS 18 and below; on newer iOS it logs when the accessory view is not found.",
+  "runtime": "javascript",
+  "activation": "persistent",
+  "background": "persist",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": [
+    "iphoneos-arm64",
+    "all"
+  ],
+  "permissions": [
+    "remote-call",
+    "configuration"
+  ],
+  "config": []
+}

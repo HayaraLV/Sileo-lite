@@ -172,7 +172,6 @@
 "Use_System_Language" = "システム言語を使用";
 "Apply_Changes" = "変更を保存";
 "Apply_Changes_Confirm" = "変更を保存するには、Sileoを再起動する必要があります。";
-"Help_Translate" = "Sileoの翻訳を助ける";
 "Always_Show_Install_Log" = "インストールのログを常に表示する";
 "Auto_Show_Queue" = "すべてのアップデートを表示";
 

@@ -174,7 +174,6 @@ Die Quelle ist möglicherweise offline oder du hast sie falsch eingegeben. Möch
 "Use_System_Language" = "Systemsprache verwenden";
 "Apply_Changes" = "Änderungen übernehmen";
 "Apply_Changes_Confirm" = "Das Anwenden der Änderungen erfordert einen Neustart von Sileo";
-"Help_Translate" = "Helfe beim Übersetzen von Sileo";
 "Always_Show_Install_Log" = "Installationsprotokoll immer anzeigen";
 "Auto_Show_Queue" = "Warteschlange immer anzeigen";
 

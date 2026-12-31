@@ -156,25 +156,32 @@ enum JSTweakParams {
     /// as expected (booleans stay booleans, sliders stay numbers).
     private static func prefFunction(fields: [ConfigField], values: [String: String]) -> String {
         guard !fields.isEmpty else { return "" }
-        var lines = ["function pref(key) {", "  switch (String(key)) {"]
-        var seen = Set<String>()
-        for field in fields where !seen.contains(field.key) {
-            seen.insert(field.key)
-            let raw = values[field.key] ?? field.defaultValue
-            let literal: String
-            switch field.type {
-            case .toggle:
-                literal = boolValue(raw) ? "true" : "false"
-            case .slider, .number:
-                literal = jsNumberLiteral(raw)
-            case .text, .color, .picker, .image:
-                literal = jsStringLiteral(raw)
-            }
-            lines.append("  case \(jsStringLiteral(field.key)): return \(literal);")
-        }
-        lines.append("  default: return undefined;")
-        lines.append("  }")
-        lines.append("}")
+        // Read the engine's live preference payload instead of baking values
+        // into the source. This lets an already-running tweak receive config
+        // updates (slider drags, toggles, colors) through `pref()` without a
+        // stop/start cycle; the engine refreshes `__sl_pref_data` in place.
+        let lines = [
+            "function pref(key) {",
+            "  var d = typeof __sl_pref_data !== 'undefined' ? __sl_pref_data : null;",
+            "  if (!d || !d.values) return undefined;",
+            "  var k = String(key);",
+            "  if (!Object.prototype.hasOwnProperty.call(d.values, k)) return undefined;",
+            "  var raw = String(d.values[k]);",
+            "  var t = (d.types && d.types[k]) || '';",
+            "  if (t === 'toggle') return raw === 'true' || raw === '1' || raw === 'yes' || raw === 'on';",
+            "  if (t === 'slider' || t === 'number') {",
+            "    var n = Number(raw);",
+            "    return isFinite(n) ? n : 0;",
+            "  }",
+            "  if (t === 'text' || t === 'color' || t === 'picker' || t === 'image') return raw;",
+            "  if (!t) {",
+            "    if (raw === 'true') return true;",
+            "    if (raw === 'false') return false;",
+            "    if (raw.trim() !== '' && isFinite(Number(raw))) return Number(raw);",
+            "  }",
+            "  return raw;",
+            "}"
+        ]
         return lines.joined(separator: "\n") + "\n"
     }
 }

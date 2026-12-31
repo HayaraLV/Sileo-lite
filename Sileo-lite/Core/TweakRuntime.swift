@@ -95,6 +95,24 @@ final class TweakRuntimeManager: ObservableObject {
                           detail: "Package \(package.packageID) \(package.version)")
     }
 
+    /// Pushes updated configuration into an already running engine and invokes
+    /// its `onPrefs` callbacks. Returns false when there is no running engine
+    /// or the script did not register an `onPrefs` handler (the caller then
+    /// falls back to a restart so the new values are applied).
+    func updateConfiguration(_ package: InstalledPackage) async -> Bool {
+        #if targetEnvironment(simulator)
+        return false
+        #else
+        guard let engine = engines[package.packageID] else { return false }
+        let types = Dictionary(uniqueKeysWithValues: package.manifest.config.map { ($0.key, $0.type.rawValue) })
+        return await withCheckedContinuation { continuation in
+            engine.updatePreferences(values: package.configuration, types: types) { applied in
+                continuation.resume(returning: applied)
+            }
+        }
+        #endif
+    }
+
     /// Runs a one-shot action exactly once. The engine, timers and JSContext
     /// are destroyed before this method returns; the package's `enabled` flag
     /// is intentionally untouched.

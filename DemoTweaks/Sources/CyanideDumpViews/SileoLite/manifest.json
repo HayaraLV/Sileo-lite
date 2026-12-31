@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "id": "lightsaber.dump-views",
+  "name": "Dump Views",
+  "version": "1.0.0",
+  "author": "@MinePlayer16",
+  "summary": "Diagnostic helper: after a configurable delay dumps visible SpringBoard view trees to /tmp (Cyanide Lightsaber repo).",
+  "runtime": "javascript",
+  "activation": "persistent",
+  "background": "persist",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": [
+    "iphoneos-arm64",
+    "all"
+  ],
+  "permissions": [
+    "remote-call",
+    "configuration"
+  ],
+  "config": [
+    {
+      "key": "delaySec",
+      "title": "Delay (Seconds)",
+      "type": "slider",
+      "defaultValue": "5",
+      "minimum": 0,
+      "maximum": 20,
+      "step": 1
+    }
+  ]
+}

@@ -75,6 +75,34 @@ final class JSTweakRuntimeCompatibilityTests: XCTestCase {
                       box.snapshot().joined(separator: "\n"))
     }
 
+    func testLivePreferencesInvokeOnPrefsWithoutRestart() async {
+        let box = LogBox()
+        let engine = JSTweakEngine(label: "compat-live-prefs-\(UUID().uuidString)")
+        engine.setLogHandler { box.append($0) }
+        let script = """
+        var size = 42;
+        log('INITIAL=' + pref('size') + ':' + size);
+        onPrefs(function() { log('LIVE=' + pref('size') + ':' + typeof pref('size') + ':' + size); });
+        """
+        let ok: Bool = await withCheckedContinuation { continuation in
+            engine.run(script: script, name: "LivePrefs",
+                       values: ["size": "42"], types: ["size": "slider"]) { continuation.resume(returning: $0) }
+        }
+        XCTAssertTrue(ok)
+        let applied: Bool = await withCheckedContinuation { continuation in
+            engine.updatePreferences(values: ["size": "77"], types: ["size": "slider"]) {
+                continuation.resume(returning: $0)
+            }
+        }
+        XCTAssertTrue(applied)
+        let text = box.snapshot().joined(separator: "\n")
+        XCTAssertTrue(text.contains("INITIAL=42:42"), text)
+        XCTAssertTrue(text.contains("LIVE=77:number:77"), text)
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            engine.stop { continuation.resume() }
+        }
+    }
+
     func testAfterAndEveryUseSecondsAndStopCallbacks() async {
         let box = LogBox()
         let fired = expectation(description: "timer callbacks")

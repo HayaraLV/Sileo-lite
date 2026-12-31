@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "lightsaber.dock-color",
+  "name": "Dock Color",
+  "version": "1.0.0",
+  "author": "@MinePlayer16",
+  "summary": "Colors the dock background with a custom hex color (Cyanide Lightsaber repo). Uses guarded iOS 26+ and legacy dock paths.",
+  "runtime": "javascript",
+  "activation": "persistent",
+  "background": "persist",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": [
+    "iphoneos-arm64",
+    "all"
+  ],
+  "permissions": [
+    "remote-call",
+    "configuration"
+  ],
+  "config": [
+    {
+      "key": "dockColor",
+      "title": "Dock Color",
+      "type": "color",
+      "defaultValue": "#FF0000"
+    }
+  ]
+}

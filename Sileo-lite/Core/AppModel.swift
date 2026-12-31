@@ -755,12 +755,17 @@ final class AppModel: ObservableObject {
         errorMessage = nil
         do {
             let wasRunning = runtime.state(for: package.packageID, manifest: package.manifest).isRunning
-            if wasRunning { await runtime.stop(packageID: package.packageID, name: package.name) }
             installed = try await packageManager.setConfiguration(values, packageID: package.packageID)
             if wasRunning, let updated = installedPackage(for: package.packageID) {
-                do { try await runtime.start(updated) }
-                catch {
-                    errorMessage = "Configuration saved, but the tweak could not restart: \(error.localizedDescription)"
+                let appliedLive = await runtime.updateConfiguration(updated)
+                if appliedLive {
+                    AppLog.shared.log(.info, .runtime, "Configuration applied live: \(package.name)")
+                } else {
+                    await runtime.stop(packageID: package.packageID, name: package.name)
+                    do { try await runtime.start(updated) }
+                    catch {
+                        errorMessage = "Configuration saved, but the tweak could not restart: \(error.localizedDescription)"
+                    }
                 }
             }
             AppLog.shared.log(.success, .package, "Configuration saved for \(package.name)")

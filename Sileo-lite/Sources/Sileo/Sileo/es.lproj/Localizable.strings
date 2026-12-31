@@ -172,7 +172,6 @@
 "Use_System_Language" = "Usar lenguaje del sistema";
 "Apply_Changes" = "Aplicar Cambios";
 "Apply_Changes_Confirm" = "Aplicar cambios requerirá reiniciar Sileo";
-"Help_Translate" = "Ayuda a traducir Sileo";
 "Always_Show_Install_Log" = "Siempre mostrar registro de instalación";
 "Auto_Show_Queue" = "Mostrar cola en \"Actualizar Todo\"";
 

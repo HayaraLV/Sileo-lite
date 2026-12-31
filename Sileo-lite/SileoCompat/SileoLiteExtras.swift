@@ -366,8 +366,11 @@ final class SileoConfigViewController: SileoTableViewController, UITextFieldDele
     private var draft: [String: String] = [:]
     private var fields: [ConfigField] = []
     private var pendingImageKey: String?
+    private var liveApplyTask: Task<Void, Never>?
+    private var liveApplyRevision = 0
     init(packageID: String) { self.packageID = packageID; super.init(style: .grouped) }
     required init?(coder: NSCoder) { fatalError() }
+    deinit { liveApplyTask?.cancel() }
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Configure"
@@ -386,12 +389,35 @@ final class SileoConfigViewController: SileoTableViewController, UITextFieldDele
         navigationItem.rightBarButtonItem?.isEnabled = draft != record?.configuration
     }
     @objc private func save() {
+        liveApplyTask?.cancel()
+        liveApplyRevision += 1
         guard let inst = compatMain({ AppModel.shared.installedPackage(for: packageID) }) else { return }
         Task { @MainActor in
             let ok = await AppModel.shared.saveConfiguration(self.draft, for: inst)
             if ok { self.navigationController?.popViewController(animated: true) }
             else if let error = AppModel.shared.errorMessage {
                 let alert = UIAlertController(title: "Configuration Error", message: error, preferredStyle: .alert); alert.addAction(UIAlertAction(title: "OK", style: .cancel)); self.present(alert, animated: true)
+            }
+        }
+    }
+
+    /// Sliders apply to the running tweak while dragging: debounce briefly so
+    /// a continuous drag does not restart/apply on every pixel, then save the
+    /// latest draft without leaving the screen. The Save button still works
+    /// for explicit validation/pop navigation.
+    private func scheduleLiveApply() {
+        liveApplyTask?.cancel()
+        liveApplyRevision += 1
+        let revision = liveApplyRevision
+        let snapshot = draft
+        let packageID = self.packageID
+        liveApplyTask = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(180))
+            guard !Task.isCancelled, let self, self.liveApplyRevision == revision else { return }
+            guard let inst = AppModel.shared.installedPackage(for: packageID) else { return }
+            let ok = await AppModel.shared.saveConfiguration(snapshot, for: inst)
+            if ok, self.liveApplyRevision == revision {
+                self.navigationItem.rightBarButtonItem?.isEnabled = self.draft != self.record?.configuration
             }
         }
     }
@@ -402,7 +428,7 @@ final class SileoConfigViewController: SileoTableViewController, UITextFieldDele
         return "WARNING: Parameters below were parsed from Cyanide-style // @param comments in the JavaScript. Values are injected as JavaScript variables; review the script before changing them."
     }
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        var notes = ["Saving restarts the JS tweak if it is currently running."]
+        var notes = ["Sliders apply live while dragging. Saving restarts the JS tweak if it is currently running and the script has no live preference handler."]
         let warnings = Array(Set(fields.compactMap { $0.warning }.filter { !$0.isEmpty })).sorted()
         notes.append(contentsOf: warnings)
         return notes.joined(separator: "\n\n")
@@ -460,6 +486,7 @@ final class SileoConfigViewController: SileoTableViewController, UITextFieldDele
     @objc private func sliderChanged(_ s: UISlider) {
         let v = String(format: "%.2f", s.value); let field = fields[s.tag]; update(field.key, v)
         if let cell = s.superview?.superview as? UITableViewCell { cell.detailTextLabel?.text = v }
+        scheduleLiveApply()
     }
     @objc private func textChanged(_ tf: UITextField) { update(fields[tf.tag].key, tf.text ?? "") }
 

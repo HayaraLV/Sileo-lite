@@ -34,6 +34,11 @@ PACKAGES = [
     ("StatusClock", "DemoStatusClock", "Visual", ["status-bar", "clock", "format"]),
     ("StatusBarColors", "DemoStatusBarColors", "Visual", ["status-bar", "colors", "tint"]),
     ("IslandGlow", "DemoIslandGlow", "Visual", ["dynamic-island", "glow", "color"]),
+    ("CyanideHideDock", "CyanideHideDock", "Visual", ["cyanide", "home-screen", "dock", "hide"]),
+    ("CyanideDockColor", "CyanideDockColor", "Visual", ["cyanide", "home-screen", "dock", "color"]),
+    ("CyanideHideSearchPill", "CyanideHideSearchPill", "Visual", ["cyanide", "home-screen", "search-pill", "legacy"]),
+    ("CyanideFloatingIcons", "CyanideFloatingIcons", "Visual", ["cyanide", "home-screen", "icons", "animation"]),
+    ("CyanideDumpViews", "CyanideDumpViews", "Utility", ["cyanide", "diagnostics", "view-dump"]),
 ]
 
 
@@ -125,7 +130,7 @@ def replace_package_list(packages: list[dict], versions: list[str]) -> None:
         filename = package["download"].rsplit("/", 1)[-1]
         rows.append(
             f'      <li><a href="debs/{filename}">{package["name"]}</a>'
-            f'<span>{version} · visual</span></li>'
+            f'<span>{version} · {package.get("category", "Visual").lower()}</span></li>'
         )
     body = "\n".join(rows)
     text = text[:text.index(start) + len(start)] + "\n" + body + "\n    " + text[text.index(end):]

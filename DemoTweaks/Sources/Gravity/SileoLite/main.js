@@ -8,17 +8,26 @@
     log("Gravity: native visual bridge is unavailable in this build");
     return;
   }
-  var mode = r_pref_str("mode") || "tilt";
-  var applied = sileo_gravity_apply({
-    mode: mode,
-    strength: r_pref_num("strength"),
-    bounce: r_pref_num("bounce")
-  });
-  log("Gravity mode=" + mode + " applied=" + applied);
-  if (applied && typeof on_cleanup === "function") {
-    on_cleanup(function() { sileo_gravity_stop(); });
+  var applied = false;
+  function stop() {
+    if (!applied) return;
+    applied = false;
+    sileo_gravity_stop();
   }
-  if (applied && mode === "shake") {
-    log("Gravity shake mode armed: shake the phone to drop/restore icons");
+  function apply() {
+    stop();
+    var mode = r_pref_str("mode") || "tilt";
+    applied = sileo_gravity_apply({
+      mode: mode,
+      strength: r_pref_num("strength"),
+      bounce: r_pref_num("bounce")
+    });
+    log("Gravity mode=" + mode + " applied=" + applied);
+    if (applied && mode === "shake") {
+      log("Gravity shake mode armed: shake the phone to drop/restore icons");
+    }
   }
+  apply();
+  if (typeof on_cleanup === "function") on_cleanup(stop);
+  if (typeof onPrefs === "function") onPrefs(apply);
 })();

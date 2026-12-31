@@ -76,6 +76,20 @@ int ch_collect_views_main(uint64_t root, uint64_t klass, uint64_t *out, int cap)
     return ch_collect_views_impl(true, root, klass, out, cap);
 }
 
+static int ch_collect_from_window_collection(bool onMain, uint64_t wins, uint64_t klass,
+                                             uint64_t *out, int cap, int start)
+{
+    int n = start;
+    if (!wins || n >= cap) return n;
+    uint64_t wc = sw_msg(onMain, wins, r_sel("count"), 0, 0, 0, 0);
+    if (wc > 64) wc = 64;
+    for (uint64_t i = 0; i < wc && n < cap; i++) {
+        uint64_t w = sw_msg(onMain, wins, r_sel("objectAtIndex:"), i, 0, 0, 0);
+        if (w) n += ch_collect_views_impl(onMain, w, klass, out + n, cap - n);
+    }
+    return n;
+}
+
 static int ch_collect_views_in_windows_impl(bool onMain, uint64_t klass,
                                             uint64_t *out, int cap)
 {
@@ -85,14 +99,24 @@ static int ch_collect_views_in_windows_impl(bool onMain, uint64_t klass,
     if (!app) return 0;
 
     int n = 0;
-    uint64_t wins = sw_safe_msg(onMain, app, "windows", 0, 0, 0, 0);
-    if (wins) {
-        uint64_t wc = sw_msg(onMain, wins, r_sel("count"), 0, 0, 0, 0);
-        if (wc > 32) wc = 32;
-        for (uint64_t i = 0; i < wc && n < cap; i++) {
-            uint64_t w = sw_msg(onMain, wins, r_sel("objectAtIndex:"), i, 0, 0, 0);
-            if (w) n += ch_collect_views_impl(onMain, w, klass, out + n, cap - n);
+    // iOS 13+ scenes are authoritative; `UIApplication.windows` is deprecated
+    // and can be an empty array on newer SpringBoard builds.
+    uint64_t scenes = sw_safe_msg(onMain, app, "connectedScenes", 0, 0, 0, 0);
+    if (scenes) {
+        uint64_t all = sw_safe_msg(onMain, scenes, "allObjects", 0, 0, 0, 0);
+        if (all) scenes = all;
+        uint64_t sc = sw_msg(onMain, scenes, r_sel("count"), 0, 0, 0, 0);
+        if (sc > 32) sc = 32;
+        for (uint64_t i = 0; i < sc && n < cap; i++) {
+            uint64_t scene = sw_msg(onMain, scenes, r_sel("objectAtIndex:"), i, 0, 0, 0);
+            if (!scene) continue;
+            uint64_t wins = sw_safe_msg(onMain, scene, "windows", 0, 0, 0, 0);
+            n = ch_collect_from_window_collection(onMain, wins, klass, out, cap, n);
         }
+    }
+    if (n == 0) {
+        uint64_t wins = sw_safe_msg(onMain, app, "windows", 0, 0, 0, 0);
+        n = ch_collect_from_window_collection(onMain, wins, klass, out, cap, n);
     }
     if (n == 0) {
         uint64_t kw = sw_safe_msg(onMain, app, "keyWindow", 0, 0, 0, 0);

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "lightsaber.hide-dock",
+  "name": "Hide Dock",
+  "version": "1.0.5",
+  "author": "@MinePlayer16",
+  "summary": "Hides the dock background on the Home Screen (adapted from Cyanide Lightsaber repo). Also hides dock icons; move them to the grid before enabling. Respring to restore. Native SpringBoard JS via RemoteCall.",
+  "runtime": "javascript",
+  "activation": "persistent",
+  "background": "persist",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": [
+    "iphoneos-arm64",
+    "all"
+  ],
+  "permissions": [
+    "remote-call",
+    "configuration"
+  ],
+  "config": []
+}

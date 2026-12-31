@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "id": "lightsaber.floating-icons",
+  "name": "Floating Icons",
+  "version": "1.0.1",
+  "author": "@MinePlayer16",
+  "summary": "Adds gentle floating Core Animation motion to Home Screen and dock icons with configurable vertical/horizontal movement, rotation and minimum scale (Cyanide Lightsaber repo).",
+  "runtime": "javascript",
+  "activation": "persistent",
+  "background": "persist",
+  "entryPoint": "SileoLite/main.js",
+  "minIOS": "27.0",
+  "architectures": [
+    "iphoneos-arm64",
+    "all"
+  ],
+  "permissions": [
+    "remote-call",
+    "configuration"
+  ],
+  "config": [
+    {
+      "key": "floatY",
+      "title": "Vertical Float",
+      "type": "slider",
+      "defaultValue": "12",
+      "minimum": 0,
+      "maximum": 30,
+      "step": 0.5
+    },
+    {
+      "key": "floatX",
+      "title": "Horizontal Float",
+      "type": "slider",
+      "defaultValue": "5",
+      "minimum": 0,
+      "maximum": 20,
+      "step": 0.5
+    },
+    {
+      "key": "floatRot",
+      "title": "Rotation",
+      "type": "slider",
+      "defaultValue": "0.035",
+      "minimum": 0,
+      "maximum": 0.1,
+      "step": 0.005
+    },
+    {
+      "key": "minScale",
+      "title": "Min Scale",
+      "type": "slider",
+      "defaultValue": "0.98",
+      "minimum": 0.8,
+      "maximum": 1,
+      "step": 0.01
+    }
+  ]
+}

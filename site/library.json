@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Sileo-lite Library",
-  "updatedAt": "2026-12-29T17:45:06Z",
+  "updatedAt": "2026-12-31T10:52:29Z",
   "siteURL": "https://hayaralv.github.io/Sileo-lite/",
   "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
   "packages": [
@@ -39,7 +39,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoGravity-2.0.1.deb",
-      "sha256": "b60e5e7349cb5be6c176d7be6477300c30bc0cb3cf4c37cb342acc16b33f7f13",
+      "sha256": "b5ed202536479ae705fa67e9e43480df82e806818dc08ca6b521daa76d813b56",
       "size": 20672
     },
     {
@@ -80,7 +80,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoSnow-1.0.0.deb",
-      "sha256": "b244a50e1eafe144393c48848cc77b187ccdcc7c452f4d291ff295592efa8792",
+      "sha256": "547c78a9dd11964676bd58bcbcf5b6a089943204e94e3fb7335e8261f2a49a16",
       "size": 20672
     },
     {
@@ -110,7 +110,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoIconShapes-1.1.0.deb",
-      "sha256": "4565ba10f5daa572835e5723423baf6a80a960a1da53036b12e0a914c1b7d2b3",
+      "sha256": "43c42e43505105cb2e52422833523ea6f3e158b324f2e4079d7ee7aeda722c39",
       "size": 20672
     },
     {
@@ -151,7 +151,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoSileoOrbit-1.1.0.deb",
-      "sha256": "c7319b39cf4e516de09d26578a38a086b6a37b31a9886d886d04a633a37d43a2",
+      "sha256": "cbf590af2240a999020da2e2b9101aaf64ff40d89108bc55099951bec489a268",
       "size": 20672
     },
     {
@@ -203,7 +203,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoAniTime-1.0.0.deb",
-      "sha256": "41e0db9404563e47b4d6ae800cf1644b808e1e2422bf0a660f03043a327eff6f",
+      "sha256": "d08296539628b6c90eb30f85e8a785d0f68a9ba6959b87a5aa36119c6ce408b8",
       "size": 20672
     },
     {
@@ -229,7 +229,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoStatusClock-1.0.0.deb",
-      "sha256": "2b8c630e89606596248ff8778ee97ace6426d430cc499b01b7bd392e6f015401",
+      "sha256": "f2a840c6fb0548942dd986e74a6cf0f433fb10cffc3b594fe36ad58346915bbb",
       "size": 20672
     },
     {
@@ -270,7 +270,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoStatusBarColors-1.0.0.deb",
-      "sha256": "4baed84b1b231be0ea7b48c89ceb77871fcb15577deab60c6c0b1697018c9477",
+      "sha256": "f3f8a6ea53db22078f52f36b17537ccc92499e59e4daab2f3427144bebc08a61",
       "size": 20672
     },
     {
@@ -311,7 +311,144 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoIslandGlow-1.0.0.deb",
-      "sha256": "238a3e41891a3c1f51cde6ed16bcb0d55a2c69e3e1b366f84099afe37c9f718a",
+      "sha256": "afc6921d724a989b3a1e83b7ffcf0f2844ab4261d56327f2beb7debc56039b22",
+      "size": 20672
+    },
+    {
+      "id": "lightsaber.hide-dock",
+      "name": "Hide Dock",
+      "version": "1.0.5",
+      "author": "@MinePlayer16",
+      "summary": "Hides the dock background on the Home Screen (adapted from Cyanide Lightsaber repo). Also hides dock icons; move them to the grid before enabling. Respring to restore. Native SpringBoard JS via RemoteCall.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "cyanide",
+        "home-screen",
+        "dock",
+        "hide"
+      ],
+      "config": [],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/CyanideHideDock-1.0.5.deb",
+      "sha256": "bc268b9eb3909f88df9c8c4cb41aa1b1429e7dafe4ac68df633f37bc2c533f97",
+      "size": 20672
+    },
+    {
+      "id": "lightsaber.dock-color",
+      "name": "Dock Color",
+      "version": "1.0.0",
+      "author": "@MinePlayer16",
+      "summary": "Colors the dock background with a custom hex color (Cyanide Lightsaber repo). Uses guarded iOS 26+ and legacy dock paths.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "cyanide",
+        "home-screen",
+        "dock",
+        "color"
+      ],
+      "config": [
+        {
+          "key": "dockColor",
+          "title": "Dock Color",
+          "type": "color"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/CyanideDockColor-1.0.0.deb",
+      "sha256": "ae404d5268d247c5096ae0bc79848d9cf2ffa66e088affb5db43c063b903cdf6",
+      "size": 20672
+    },
+    {
+      "id": "lightsaber.hide-search-pill",
+      "name": "Hide Search Pill",
+      "version": "1.0.6",
+      "author": "@MinePlayer16",
+      "summary": "Hides the Home Screen search pill (Cyanide Lightsaber repo). Original tweak was only tested on iOS 18 and below; on newer iOS it logs when the accessory view is not found.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "cyanide",
+        "home-screen",
+        "search-pill",
+        "legacy"
+      ],
+      "config": [],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/CyanideHideSearchPill-1.0.6.deb",
+      "sha256": "199f025c422cd5f25da6f4f5e3ffca6577af84196a7cab8d7457d5f771034a84",
+      "size": 20672
+    },
+    {
+      "id": "lightsaber.floating-icons",
+      "name": "Floating Icons",
+      "version": "1.0.1",
+      "author": "@MinePlayer16",
+      "summary": "Adds gentle floating Core Animation motion to Home Screen and dock icons with configurable vertical/horizontal movement, rotation and minimum scale (Cyanide Lightsaber repo).",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "cyanide",
+        "home-screen",
+        "icons",
+        "animation"
+      ],
+      "config": [
+        {
+          "key": "floatY",
+          "title": "Vertical Float",
+          "type": "slider"
+        },
+        {
+          "key": "floatX",
+          "title": "Horizontal Float",
+          "type": "slider"
+        },
+        {
+          "key": "floatRot",
+          "title": "Rotation",
+          "type": "slider"
+        },
+        {
+          "key": "minScale",
+          "title": "Min Scale",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/CyanideFloatingIcons-1.0.1.deb",
+      "sha256": "8c7fdf1f5ab8dcece31eacaa7cd8dad0fbfcd9468c1dd27aa27bf21d7072d55c",
+      "size": 30912
+    },
+    {
+      "id": "lightsaber.dump-views",
+      "name": "Dump Views",
+      "version": "1.0.0",
+      "author": "@MinePlayer16",
+      "summary": "Diagnostic helper: after a configurable delay dumps visible SpringBoard view trees to /tmp (Cyanide Lightsaber repo).",
+      "category": "Utility",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "cyanide",
+        "diagnostics",
+        "view-dump"
+      ],
+      "config": [
+        {
+          "key": "delaySec",
+          "title": "Delay (Seconds)",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/CyanideDumpViews-1.0.0.deb",
+      "sha256": "58e8976bd53b116d8ef97fca9c9312841a53e28f3a5960b3c6146b036700e81a",
       "size": 20672
     }
   ]

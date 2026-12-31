@@ -165,6 +165,62 @@ final class JSTweakEngine {
         }
     }
 
+    /// Applies new configuration values to a running JSContext without
+    /// recreating it. Returns `true` when at least one registered `onPrefs`
+    /// callback ran (and therefore the tweak handled the update itself); the
+    /// caller may restart the tweak when `false`.
+    func updatePreferences(values: [String: String], types: [String: String], completion: @escaping (Bool) -> Void) {
+        let gen = withState { generation }
+        withState {
+            self.values = values
+            self.prefTypes = types
+        }
+        queue.async { [weak self] in
+            guard let self, self.isActive(gen), let ctx = self.withState({ self.context }) else {
+                DispatchQueue.main.async { completion(false) }
+                return
+            }
+            let payload: [String: Any] = ["values": values, "types": types]
+            if let data = try? JSONSerialization.data(withJSONObject: payload),
+               let json = String(data: data, encoding: .utf8) {
+                _ = ctx.evaluateScript("var __sl_pref_data = \(json);")
+                if ctx.exception != nil { ctx.exception = nil }
+            }
+            // Keep Cyanide-style injected globals (`var dockColor = ...`)
+            // in sync too, so tweaks written with `// @param` variables see
+            // the live value even if they do not call `pref(key)`.
+            var assignments = ""
+            for (key, raw) in values where JSTweakParams.validIdentifier(key) {
+                let type = types[key] ?? ""
+                let literal: String
+                switch type {
+                case "toggle":
+                    literal = JSTweakParams.boolValue(raw) ? "true" : "false"
+                case "slider", "number":
+                    literal = JSTweakParams.jsNumberLiteral(raw)
+                default:
+                    literal = JSTweakParams.jsStringLiteral(raw)
+                }
+                assignments += "\(key) = \(literal);\n"
+            }
+            if !assignments.isEmpty {
+                _ = ctx.evaluateScript(assignments)
+                if ctx.exception != nil { ctx.exception = nil }
+            }
+            let callbacks = self.withState { self.prefCallbacks }
+            guard !callbacks.isEmpty else {
+                DispatchQueue.main.async { completion(false) }
+                return
+            }
+            for callback in callbacks {
+                guard self.isActive(gen) else { break }
+                _ = callback.call(withArguments: [])
+                if ctx.exception != nil { ctx.exception = nil }
+            }
+            DispatchQueue.main.async { completion(true) }
+        }
+    }
+
     func stop(completion: (() -> Void)? = nil) {
         let previousGeneration = withState { generation }
         let (callbacks, switches, gone) = withState { () -> ([JSValue], [JSValue], [(handle: UInt64, selector: String, arg: Double)]) in
@@ -300,7 +356,16 @@ final class JSTweakEngine {
         cyRemoteLock.lock()
         defer { cyRemoteLock.unlock() }
         guard let (proc, _) = activeRemote() else { return false }
-        let sel = remoteSelector(proc, selector)
+        // Cyanide scripts pass either a selector name or the hex pointer
+        // returned by r_sel(); accept both forms.
+        let sel: UInt64
+        let trimmed = selector.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.lowercased().hasPrefix("0x") {
+            sel = UInt64(trimmed.dropFirst(2), radix: 16) ?? 0
+        } else {
+            sel = remoteSelector(proc, selector)
+        }
+        guard sel != 0 else { return false }
         let respondsSel = remoteSelector(proc, "respondsToSelector:")
         guard sel != 0, respondsSel != 0 else { return false }
         return (remote_msg(proc, target, respondsSel, sel, 0, 0, 0) & 0xffffffff) != 0
@@ -657,6 +722,15 @@ final class JSTweakEngine {
       }
       return raw;
     }
+    function __sl_orig(h, sel) {
+      if (sel === 'copyWithZone:') {
+        try { return __send(h, 'copy', []); } catch (_) { return null; }
+      }
+      return undefined;
+    }
+    function __sl_orig_fn(h, sel) {
+      return function() { return __sl_orig(h, sel); };
+    }
     function log() {
       var parts = [];
       for (var i = 0; i < arguments.length; i++) {
@@ -916,6 +990,7 @@ final class JSTweakEngine {
         guard let ctx = withState({ context }) else { return }
         let wrap = ctx.objectForKeyedSubscript("__wrap")
         let noop = ctx.objectForKeyedSubscript("__sl_noop")
+        let origFactory = ctx.objectForKeyedSubscript("__sl_orig_fn")
         var handlesByClass: [String: [String]] = [:]
         for hook in snapshot {
             guard isActive(gen) else { return }
@@ -932,9 +1007,10 @@ final class JSTweakEngine {
                     hook.seen.add(hex)
                 }
                 guard let proxy = wrap?.call(withArguments: [hex]) else { continue }
+                let orig = origFactory?.call(withArguments: [hex, hook.selector]) ?? noop
                 autoreleasepool {
-                    if let noop {
-                        _ = hook.callback.call(withArguments: [proxy, noop])
+                    if let orig {
+                        _ = hook.callback.call(withArguments: [proxy, orig])
                     } else {
                         _ = hook.callback.call(withArguments: [proxy])
                     }

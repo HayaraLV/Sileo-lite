@@ -2562,7 +2562,10 @@ char *ch_js_call_finish(char *errBuf, size_t errCap)
     chjs_resolve_selector(obj, t_chjs_call.name, t_chjs_call.argc, resolved, sizeof(resolved));
     uint64_t sel = r_sel(resolved);
     if (!sel) {
-        if (errBuf && errCap) snprintf(errBuf, errCap, "no method %s", resolved);
+        // A selector lookup can fail because the RemoteCall session dropped,
+        // not because the method is missing. Keep the error actionable.
+        const char *why = r_is_objc_ptr(obj) ? "remote call failed" : "invalid receiver";
+        if (errBuf && errCap) snprintf(errBuf, errCap, "%s resolving %s", why, resolved);
         goto out;
     }
     sig = r_method_signature(obj, sel);
