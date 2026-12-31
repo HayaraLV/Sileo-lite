@@ -88,7 +88,7 @@ class SettingsViewController: BaseSettingsViewController, ThemeSelected {
 
 extension SettingsViewController { // UITableViewDataSource
     override func numberOfSections(in tableView: UITableView) -> Int {
-        5
+        6
     }
 
     override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -101,8 +101,10 @@ extension SettingsViewController { // UITableViewDataSource
             return 5
         case 3: // Sileo-lite
             return 6
-        case 4: // About
-            return 5
+        case 4: // Runtime
+            return 4
+        case 5: // About
+            return 1
         default:
             return 0
         }
@@ -242,6 +244,16 @@ extension SettingsViewController { // UITableViewDataSource
             default:
                 fatalError("You done goofed")
             }
+        case 6:
+            if indexPath.row == 0 {
+                let cell = self.reusableCell(withStyle: .value1, reuseIdentifier: "VersionCellIdentifier")
+                cell.textLabel?.text = String(localizationKey: "Version")
+                if let version = Bundle.main.infoDictionary?[kCFBundleVersionKey as String] as? String {
+                    cell.detailTextLabel?.text = version
+                }
+                return cell
+            }
+            return UITableViewCell()
 
         default:
             return UITableViewCell()
@@ -325,6 +337,27 @@ extension SettingsViewController { // UITableViewDataSource
         case 4:
             if indexPath.row == 3 { autoStartRemoteCallCell(); return }
             settingsTweakCell(indexPath); return
+        case 5:
+            switch indexPath.row {
+            case 0:
+                self.cacheClear()
+            case 1:
+                let teamViewController: SileoTeamViewController = SileoTeamViewController()
+                self.navigationController?.pushViewController(teamViewController, animated: true)
+            case 2:
+                let licensesViewController: LicensesTableViewController = LicensesTableViewController()
+                self.navigationController?.pushViewController(licensesViewController, animated: true)
+            case 3:
+                let languageSelection = LanguageSelectionViewController(style: .grouped)
+                self.navigationController?.pushViewController(languageSelection, animated: true)
+            case 4:
+                let vc = PrivacyViewController.viewController(privacyLink: canisterPrivacyPolicy)
+                self.present(vc, animated: true)
+            default: break
+            }
+        case 6:
+            // About section - nothing to do
+            break
         default:
             break
         }
@@ -343,14 +376,16 @@ extension SettingsViewController { // UITableViewDataSource
             return "Sileo-lite"
         case 4: // Runtime
             return String(localizationKey: "Runtime")
+        case 5: // About
+            return String(localizationKey: "About")
         default:
             return nil
         }
     }
 
     override func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        if section == 3 { return String(localizationKey: "Footer_HayaraLV") }
-        if section == 4 {
+        if section == 5 { return String(localizationKey: "Footer_HayaraLV") }
+        if section == 6 {
             return String(localizationKey: "Footer_Runtime")
         }
         return nil

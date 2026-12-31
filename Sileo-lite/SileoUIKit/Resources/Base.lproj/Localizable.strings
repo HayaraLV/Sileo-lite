@@ -282,3 +282,4 @@
 "Footer_Runtime" = "Start or verify Kernel R/W + RemoteCall here. Tweaks are enabled, run and configured from the Packages tab. An already running runtime is not started again.";
 "Tweak_Activation" = "Tweak Activation";
 "Tweak_Activation_Message" = "Choose how repository installs and updates are applied. Manual package-card switches stay available in both modes.";
+"Version" = "Version";
