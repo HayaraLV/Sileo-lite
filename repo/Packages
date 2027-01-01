@@ -12,7 +12,7 @@ Size: 20672
 SHA256: b5ed202536479ae705fa67e9e43480df82e806818dc08ca6b521daa76d813b56
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2026-12-31
+SileoLite-Updated: 2027-01-01
 
 Package: com.hayaralv.demo.snow
 Version: 1.0.0
@@ -28,7 +28,7 @@ Size: 20672
 SHA256: 547c78a9dd11964676bd58bcbcf5b6a089943204e94e3fb7335e8261f2a49a16
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2026-12-31
+SileoLite-Updated: 2027-01-01
 
 Package: com.hayaralv.demo.iconshapes
 Version: 1.1.0
@@ -44,7 +44,7 @@ Size: 20672
 SHA256: 43c42e43505105cb2e52422833523ea6f3e158b324f2e4079d7ee7aeda722c39
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2026-12-31
+SileoLite-Updated: 2027-01-01
 
 Package: com.hayaralv.demo.sileoorbit
 Version: 1.1.0
@@ -60,7 +60,7 @@ Size: 20672
 SHA256: cbf590af2240a999020da2e2b9101aaf64ff40d89108bc55099951bec489a268
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2026-12-31
+SileoLite-Updated: 2027-01-01
 
 Package: com.hayaralv.demo.anitime
 Version: 1.0.0
@@ -76,7 +76,7 @@ Size: 20672
 SHA256: d08296539628b6c90eb30f85e8a785d0f68a9ba6959b87a5aa36119c6ce408b8
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2026-12-31
+SileoLite-Updated: 2027-01-01
 
 Package: com.hayaralv.demo.statusclock
 Version: 1.0.0
@@ -92,7 +92,7 @@ Size: 20672
 SHA256: f2a840c6fb0548942dd986e74a6cf0f433fb10cffc3b594fe36ad58346915bbb
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2026-12-31
+SileoLite-Updated: 2027-01-01
 
 Package: com.hayaralv.demo.statusbarcolors
 Version: 1.0.0
@@ -108,7 +108,7 @@ Size: 20672
 SHA256: f3f8a6ea53db22078f52f36b17537ccc92499e59e4daab2f3427144bebc08a61
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2026-12-31
+SileoLite-Updated: 2027-01-01
 
 Package: com.hayaralv.demo.islandglow
 Version: 1.0.0
@@ -124,4 +124,772 @@ Size: 20672
 SHA256: afc6921d724a989b3a1e83b7ffcf0f2844ab4261d56327f2beb7debc56039b22
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2026-12-31
+SileoLite-Updated: 2027-01-01
+
+Package: com.hayaralv.demo.sblayout
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: SpringBoard Layout
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Resizes the Home Screen Dock and icon grid, and optionally hides icon labels using the native Cyanide SBCustomizer. Dock and grid counts accept whole numbers only. Disabling restores the stock Dock 4 and 4x6 grid with labels visible.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoSBLayout-1.0.0.deb
+Size: 20672
+SHA256: 3c908218d03ea4ea5ddedad3a1e291c46dc249bb38f27841627c7c79c98623fe
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.hayaralv.demo.floatingdock
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: Floating Dock
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Experimental iPad-style Floating Dock on iPhone through the native Cyanide Floating Dock implementation. Optionally shows recent apps and the App Library pod. Cleanup restores the stock Dock; a partial cleanup or interrupted SpringBoard session may require a respring.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoFloatingDock-1.0.0.deb
+Size: 20672
+SHA256: f4e46b55a2479e4a0a4a4bccbe9efe49ddd368428f4b31f0908bd203a80a6650
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.hayaralv.demo.milkyway
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: MilkyWay Windows
+Author: HayaraLV (MilkyWay concept: akusio; MilkyWayReborn: 34306)
+Maintainer: HayaraLV (MilkyWay concept: akusio; MilkyWayReborn: 34306)
+Description: Floating app windows over SpringBoard with a draggable title bar, powered by SpringBoard RemoteCall. Up to four app scenes are hosted as real UIWindows in a 2x2 desktop grid. No dylib injection, no SpringBoard hooks, no SPTM bypass.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/DemoMilkyWay-1.0.0.deb
+Size: 20672
+SHA256: ec94a450655caad4d3aad9800c7f8564a98e6a02d0e545221abdc3bb19bb1b87
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.ginsu.killcontrol-lite
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: KillControl Lite
+Author: Ginsu
+Maintainer: Ginsu
+Description: Drag down on any card in the app switcher to close every app. Cyanide and LiveContainer stay open. Apply it again after installing new apps. To remove it, uninstall it and respring. Ported from Ginsu / Cyanide. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Tweaks
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomginsukillcontrollite-1.0.0.deb
+Size: 30912
+SHA256: 5ec9246f7efae2eb21748b92f9dc7dfdef9b1ed3ad3ecc2485a82a982ee0bb23
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.hayaralv.demo.duoicons
+Version: 1.0.2
+Architecture: iphoneos-arm64
+Name: Sileo-lite Visual: DuoIcons
+Author: HayaraLV
+Maintainer: HayaraLV
+Description: Recreates the iPhone Duo circular status indicator: battery arc around a central Wi-Fi fan, with four cellular dots below. Replaces the Home Screen status glyphs while enabled and restores them on cleanup. Ported from Nexium.
+Section: Status Bar
+Depends: firmware (>= 27.0)
+Filename: debs/DemoDuoIcons-1.0.2.deb
+Size: 450752
+SHA256: ec3865a704d8b480e59bc93a80c147c541cf9c7450ef4fa8ca12fd4fb925a296
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.appdata
+Version: 1.1.1
+Architecture: iphoneos-arm64
+Name: AppData
+Author: Jond_ie
+Maintainer: Jond_ie
+Description: Hold an app icon or swipe up on it to see its version, folders and bundle ID. You can also change the badge, clear caches or jump to its settings. Idea from AppData by Fouad Raheb. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Home Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndieappdata-1.1.1.deb
+Size: 30912
+SHA256: da121f4b8a30e42672434024c953a9d3d42e785f350af001511b6a429ba5b89c
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.bounceit
+Version: 1.0.1
+Architecture: iphoneos-arm64
+Name: Bounce It!
+Author: Jake James, Jond_ie
+Maintainer: Jake James, Jond_ie
+Description: Apps bounce when you open and close them. You set how much. Original by Jake James. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Home Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndiebounceit-1.0.1.deb
+Size: 20672
+SHA256: 1af4e130feb4eb056c7b691e1ed55d053fd3340b4b9e4b9c06ee525a81e6ffec
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.cleanlock
+Version: 1.1.1
+Architecture: iphoneos-arm64
+Name: CleanLock
+Author: Jond_ie
+Maintainer: Jond_ie
+Description: Hide the flashlight and camera buttons, the time, the date or the status bar on the Lock Screen. Each one has its own switch. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Lock Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndiecleanlock-1.1.1.deb
+Size: 20672
+SHA256: 0039f53a74797d242fe0976e4ae1c1339e09a5fc4d7c4fd548dd62ae6c0a972c
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.dotbadges
+Version: 1.2.0
+Architecture: iphoneos-arm64
+Name: dotto+
+Author: Jond_ie
+Maintainer: Jond_ie
+Description: Dots instead of badge numbers, colored to match each app. Original by ConorTheDev and Mirac. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Home Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndiedotbadges-1.2.0.deb
+Size: 20672
+SHA256: 39dddf37af5822452b38c3f2a880b5778ffc30ce129b5b2194ce406e08466a7a
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.edgelauncher
+Version: 1.1.1
+Architecture: iphoneos-arm64
+Name: Edge Launcher
+Author: Jond_ie
+Maintainer: Jond_ie
+Description: Open apps from a handle at the edge of the screen, on the Home Screen or inside another app. Pull it, slide to an app and let go. Idea from InstaLauncher by Jonathan Winger-Lang. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Apps
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndieedgelauncher-1.1.1.deb
+Size: 41152
+SHA256: 289097447907706017d7a5ad63ba4f38ed54f213f393a63950ece3dc71c20ed0
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.faceskip
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: FaceSkip
+Author: Jond_ie
+Maintainer: Jond_ie
+Description: Face ID opens your phone without the swipe up. You can speed up the unlock animation too. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Lock Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndiefaceskip-1.0.0.deb
+Size: 20672
+SHA256: d63b308654abc1ee883285b1a91bffe77af28161790a065c512edb9b4bc343f1
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.floatingdock
+Version: 1.1.0
+Architecture: iphoneos-arm64
+Name: Floating Dock
+Author: Jond_ie
+Maintainer: Jond_ie
+Description: Up to six apps in the dock, with recent apps and the App Library next to them like on an iPad. Home Screen only. Idea from FloatingDockXVI by nahtedetihw. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Home Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndiefloatingdock-1.1.0.deb
+Size: 30912
+SHA256: 6650f7daaeccc394f51bedd29a321aebac9ed6b53cfd5f535619a83c654316c9
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.iconshapes
+Version: 1.0.3
+Architecture: iphoneos-arm64
+Name: Icon Shapes
+Author: Jond_ie
+Maintainer: Jond_ie
+Description: Cut your app icons to a circle, teardrop, cookie or one of six other shapes from Android. Folders and widgets stay as they are. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Home Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndieiconshapes-1.0.3.deb
+Size: 41152
+SHA256: e2f5a42bad1331b470bcf26c5e7754d025f3dac428fbf4caff3558816856d457
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.noapplibrary
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: No App Library
+Author: Jond_ie
+Maintainer: Jond_ie
+Description: No more App Library after your last Home Screen page. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Home Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndienoapplibrary-1.0.0.deb
+Size: 20672
+SHA256: b07d4a27df6a1d601523b5ff74226bf0362bc82ecd52020faddb724057709ded
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.nocameraswipe
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: No Camera Swipe
+Author: Jond_ie
+Maintainer: Jond_ie
+Description: Stops the Lock Screen swipe from opening the camera. The camera button still works. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Lock Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndienocameraswipe-1.0.0.deb
+Size: 20672
+SHA256: 4131e86a3f4c2ac91492ed4960ac391569fae153dcf5126480c1623fc1d9a3b8
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.nodockbackground
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: No Dock Background
+Author: Jond_ie
+Maintainer: Jond_ie
+Description: Your dock icons without the glass behind them. Works with Floating Dock. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Home Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndienodockbackground-1.0.0.deb
+Size: 20672
+SHA256: 87612f8b228d39b5ef2f4e7bce1b1e346b7038a3ee57a8e128d8af2ba20bd052
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.nohomebar
+Version: 1.1.0
+Architecture: iphoneos-arm64
+Name: No Home Bar
+Author: Jond_ie
+Maintainer: Jond_ie
+Description: Hides the bar at the bottom of the screen, Lock Screen included. You can still swipe up. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Home Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndienohomebar-1.1.0.deb
+Size: 20672
+SHA256: 54bc4d3692b3875d821699df8de94439bf994db67b269441d2c25d58051dbb76
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.pulloverpro
+Version: 1.1.2
+Architecture: iphoneos-arm64
+Name: PullOver Pro
+Author: c1d3r, Jond_ie
+Maintainer: c1d3r, Jond_ie
+Description: Pull a second app over the one you're using. Hold the handle to pick from your recent apps or favorites. Original by c1d3r. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: System
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndiepulloverpro-1.1.2.deb
+Size: 61632
+SHA256: 7f306d38aa42680690fd67de0dca2129e7a549e5b495ad396f7cfe0962133c18
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.taptolock
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: Tap to Lock
+Author: Jond_ie
+Maintainer: Jond_ie
+Description: Double tap an empty spot on the Home Screen to lock your phone. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Home Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndietaptolock-1.0.0.deb
+Size: 20672
+SHA256: 6c9d41864881cd831f6a3931fbd1eb2a77075c3175a1d88fcc0da3b060746cfd
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.johndie.triggrlite
+Version: 1.0.6
+Architecture: iphoneos-arm64
+Name: Triggr Lite
+Author: Jond_ie
+Maintainer: Jond_ie
+Description: Pick what the Action, lock and volume buttons do. Works with single, double and long presses. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: System
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomjohndietriggrlite-1.0.6.deb
+Size: 51392
+SHA256: d3b41654f50cb491faf73d6d75b7c41fd64a8ecdd73fd5e5c9ba173d6f14ad8c
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.lober26.anitime
+Version: 0.1.3
+Architecture: iphoneos-arm64
+Name: AniTime
+Author: Lober26 · AniTime by yan
+Maintainer: Lober26 · AniTime by yan
+Description: Персонажи показывают часы, минуты и секунды на экране блокировки. Настройте размер, положение и скорость анимации. Для обновления времени нужен работающий в фоне jinsb. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Lock Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomlober26anitime-0.1.3.deb
+Size: 389312
+SHA256: 8b6e2ae5ac659b11c063d665a282519e2ec397067a9defda93c7f7d8b1508d72
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.lober26.clockfix
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: 2nd Clock Fix
+Author: Lober26
+Maintainer: Lober26
+Description: Для двухстрочных часов 2nd. Удерживает размер времени и даты при переходах между приложениями. Включите 2nd и выставьте такие же размеры в обоих твиках. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Status Bar
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomlober26clockfix-1.0.0.deb
+Size: 20672
+SHA256: 7204ab8b213462d2606b2b5b08e8704b0f0219f5f8cb50c6157b78a30c614d23
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.lober26.dockplus
+Version: 0.1.1
+Architecture: iphoneos-arm64
+Name: DockPlus
+Author: Lober26
+Maintainer: Lober26
+Description: От 4 до 8 мест в стандартном доке iOS. Интервалы рассчитывает SpringBoard. Экспериментальная версия, на iPhone не проверена. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Home Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomlober26dockplus-0.1.1.deb
+Size: 30912
+SHA256: 7457b463bf1ac91691326657c046b6e89328bb4600600c40bae22fb8132c1b99
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.lober26.duobar.capsule
+Version: 1.1.0
+Architecture: iphoneos-arm64
+Name: DuoBar Capsule
+Author: Lober26
+Maintainer: Lober26
+Description: Капсула справа: заряд, Wi-Fi и четыре точки сети. Настраиваемый отступ от Dynamic Island. По мотивам DuoBar (34306). Включайте только один стиль. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Status Bar
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomlober26duobarcapsule-1.1.0.deb
+Size: 41152
+SHA256: 759ec43f0fdea87c2c266b1391a50ceb312d0b9d7b62469f5239fa5a2df79d07
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.lober26.duobar.ring
+Version: 1.1.0
+Architecture: iphoneos-arm64
+Name: DuoBar Ring
+Author: Lober26
+Maintainer: Lober26
+Description: Кольцо справа: заряд, Wi-Fi и четыре точки сети. Настраиваемый отступ от Dynamic Island. По мотивам DuoBar (34306). Включайте только один стиль. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Status Bar
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomlober26duobarring-1.1.0.deb
+Size: 41152
+SHA256: 0479d075c19c77ae3af590df4a8ae474e7c11e44ced23d5d37f591be0d403a29
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.local.islandbreath
+Version: 2.6
+Architecture: iphoneos-arm64
+Name: Island Topo
+Author: rAze-ux
+Maintainer: rAze-ux
+Description: Текущие топографические линии в Dynamic Island Ported from Island Source. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Island
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomlocalislandbreath-2.6.deb
+Size: 266432
+SHA256: 9e35f78d39b6e3834b2bba0289bf6644139627abfa7ee4cde2995b164ac7dcc0
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.mtech.garland
+Version: 1.2.0
+Architecture: iphoneos-arm64
+Name: Mtech Garland
+Author: Mtech
+Maintainer: Mtech
+Description: Новогодняя гирлянда на экране блокировки. Ported from Mtech Source. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Lock Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcommtechgarland-1.2.0.deb
+Size: 20672
+SHA256: f7d88387e9bc186ed94a71caef3a3c78355b9f5a3fe2ac6a0f01da8d8e63c44e
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.mtech.greenline
+Version: 1.1.0
+Architecture: iphoneos-arm64
+Name: Mtech GreenLine
+Author: Mtech
+Maintainer: Mtech
+Description: Показывает зелёную (или цветную) OLED-полосу в случайном месте экрана — поверх приложений, рабочего стола и блокировки. Ported from Mtech Source. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Пранки
+Depends: firmware (>= 27.0)
+Filename: debs/Portcommtechgreenline-1.1.0.deb
+Size: 20672
+SHA256: 5c17cb2ae8fbb6b42e11eeb2534aa8ae7ca715f3a112a2f8064816b0a8fe464e
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.mtech.homebar
+Version: 1.6.0
+Architecture: iphoneos-arm64
+Name: Mtech HomeBar
+Author: Mtech
+Maintainer: Mtech
+Description: Смена цвета, прозрачности и скрытие нижней полоски (Home Indicator). Без таймера и нагрузки. Ported from Mtech Source. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: System
+Depends: firmware (>= 27.0)
+Filename: debs/Portcommtechhomebar-1.6.0.deb
+Size: 20672
+SHA256: 978f12fa2c1d38c8636972f4f31f69e0ed5665fec14aec962b549b1214dace13
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.mtech.snow
+Version: 1.5.0
+Architecture: iphoneos-arm64
+Name: Mtech Snow
+Author: Mtech
+Maintainer: Mtech
+Description: Снег на экране блокировки и домашнем экране. Ported from Mtech Source. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Home & Lock Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcommtechsnow-1.5.0.deb
+Size: 20672
+SHA256: af46387e4f31944b417fad3f0a66fde0e04703a3c92ab3c4ff58284597d9f3c1
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.mtech.status
+Version: 2.0.0
+Architecture: iphoneos-arm64
+Name: Mtech Status
+Author: Mtech
+Maintainer: Mtech
+Description: Лёгкая версия: только скрывает элементы статус-бара. Ported from Mtech Source. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Status Bar
+Depends: firmware (>= 27.0)
+Filename: debs/Portcommtechstatus-2.0.0.deb
+Size: 20672
+SHA256: 03026d65e05ea99dfdbf80b8e2bd43884b8e60ee5382204eeee9482d60d87298
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.nexium.bannerdrop
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: BannerDrop
+Author: nexium
+Maintainer: nexium
+Description: Incoming banners drop in from above with a small bounce, tilt and fade, then settle into the normal position. Ported from Nexium. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Notifications
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomnexiumbannerdrop-1.0.0.deb
+Size: 20672
+SHA256: a2d1c9bb5464d29dd98ae2f078f5eaf3b74b9b2fe5f13d80285c23a4f412c7b9
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.nexium.cchud
+Version: 1.3.0
+Architecture: iphoneos-arm64
+Name: ControlCenterHUD
+Author: nexium
+Maintainer: nexium
+Description: Adds two movable buttons to Control Center: a sparkle HUD button and a respring button. Sound and image are chosen from a settings panel inside the HUD. The HUD supports audio/video sound, images, blur, rotation, colours and auto-hide. Ported from Nexium. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Control Center
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomnexiumcchud-1.3.0.deb
+Size: 245952
+SHA256: 5d97af9dde8cd3ef336923f76aa12b33fa3944f7cb7131e963caddde4ddbf31e
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.nexium.homebar
+Version: 1.1.1
+Architecture: iphoneos-arm64
+Name: HomeBar
+Author: nexium
+Maintainer: nexium
+Description: A permanently visible, custom-coloured home indicator. A transparent high-level SpringBoard window draws a rounded pill at the bottom of the screen over apps, so the bar stays visible instead of fading out. Ported from Nexium. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Home Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomnexiumhomebar-1.1.1.deb
+Size: 82112
+SHA256: cccb9556e180175a935ea341f20dba90fc84ffd1a4aaa9c9eddd5a32ab188ba6
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.nexium.notifypop
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Name: NotifyPop
+Author: nexium
+Maintainer: nexium
+Description: Notification list cells spring into view with a quick scale and rotation. Works for notifications in Notification Center and on the Lock Screen. Ported from Nexium. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Notifications
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomnexiumnotifypop-1.0.0.deb
+Size: 20672
+SHA256: 2a7256178d1e7c5ba1edc533214920f122c63277f8af7e476c79dd43bebb4dbb
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.nexium.suckclose
+Version: 1.0.3
+Architecture: iphoneos-arm64
+Name: SuckClose
+Author: nexium
+Maintainer: nexium
+Description: Changes only the App Switcher close animation. When an app card is swiped up and closed, it spins, tilts and gets sucked to the side instead of flying straight up. Opening apps is untouched. Ported from Nexium. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: App Switcher
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomnexiumsuckclose-1.0.3.deb
+Size: 30912
+SHA256: 884584ba680faff8a9a1e8130747ca20ad5a9f26152084527b30875dd1618ac0
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: com.nexium.switcherpop
+Version: 1.0.2
+Architecture: iphoneos-arm64
+Name: SwitcherPop
+Author: nexium
+Maintainer: nexium
+Description: App Switcher cards pop in with a springy scale and slight rotation whenever the switcher appears or a new card is added. Ported from Nexium. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: App Switcher
+Depends: firmware (>= 27.0)
+Filename: debs/Portcomnexiumswitcherpop-1.0.2.deb
+Size: 20672
+SHA256: b36f233a377a5f3ef8b54bd43353d949918f0c84c35a6b262cc3ca918c6fa2a6
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: local.flexclock
+Version: 0.3
+Architecture: iphoneos-arm64
+Name: FlexClock
+Author: Lumid, after tr3tol
+Maintainer: Lumid, after tr3tol
+Description: Lock screen clock made of pictures: Anime, Pixel, CRT and Sakura digits, animated or still, with size, spacing and tint. For iOS 27. Port of FlexClock (GPL-3.0). Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Lock Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portlocalflexclock-0.3.deb
+Size: 1546432
+SHA256: 28491be2c10de90ac644bd625d3067d54af8724b5efd86b03099bc4c521178b5
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: local.glassisland
+Version: 0.8
+Architecture: iphoneos-arm64
+Name: Glass Island
+Author: Lumid
+Maintainer: Lumid
+Description: The Dynamic Island as clear Liquid Glass, small and expanded. After LiquidGlassDynamicIsland by khanhduytran0 (MIT). For iOS 27. Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: SpringBoard
+Depends: firmware (>= 27.0)
+Filename: debs/Portlocalglassisland-0.8.deb
+Size: 51392
+SHA256: 38d045b7684319d1b2338b998d299f6ea0b76e4a1eb807e53f8724c4591f854b
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: local.gravity
+Version: 0.2
+Architecture: iphoneos-arm64
+Name: Gravity
+Author: Lumid
+Maintainer: Lumid
+Description: Shake the phone on the home screen and the icons fall, bounce and follow the tilt. Shake again and they fly back. For iOS 27. Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: SpringBoard
+Depends: firmware (>= 27.0)
+Filename: debs/Portlocalgravity-0.2.deb
+Size: 30912
+SHA256: 6d7fcb4ff5dd0b02968d10a58326d43425b088d0ab9c9474844cd8f76289ca5c
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: local.iconshapes
+Version: 0.3
+Architecture: iphoneos-arm64
+Name: Icon Shapes
+Author: Lumid
+Maintainer: Lumid
+Description: App icons as circles, hearts, stars and more, on every page, in the Dock and the App Library, and also while an app opens and closes. For iOS 27. Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: SpringBoard
+Depends: firmware (>= 27.0)
+Filename: debs/Portlocaliconshapes-0.3.deb
+Size: 71872
+SHA256: ea4449606ec2914201290d4b14da411e22dad656c6f43db50f52c8be6e6fb6e6
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: local.ipaddock
+Version: 0.3
+Architecture: iphoneos-arm64
+Name: iPad Dock
+Author: Lumid
+Maintainer: Lumid
+Description: SpringBoard's own floating iPad Dock with recent apps and the App Library. Needs jinsb 2.0 or newer. For iOS 27. Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: SpringBoard
+Depends: firmware (>= 27.0)
+Filename: debs/Portlocalipaddock-0.3.deb
+Size: 30912
+SHA256: dce73a666ac68fd5dc89a33d43e33b07bff43a72943c3de5f1e2ae5c652a001a
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: local.islandglow
+Version: 0.2
+Architecture: iphoneos-arm64
+Name: Island Glow
+Author: Lumid
+Maintainer: Lumid
+Description: A colored glow around the Dynamic Island while it shows something. For iOS 27. Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: SpringBoard
+Depends: firmware (>= 27.0)
+Filename: debs/Portlocalislandglow-0.2.deb
+Size: 20672
+SHA256: 6d6669abfa032b0c9984966bc249a469578aa839257807581e55252e602abf96
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: local.lineageqs
+Version: 0.3
+Architecture: iphoneos-arm64
+Name: LineageQS
+Author: Lumid, after makr (MakrSas)
+Maintainer: Lumid, after makr (MakrSas)
+Description: Android quick settings in place of Control Center: status bar, brightness, tiles and a tile editor. For iOS 27. Port of LineageQS (Apache License 2.0). Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Control Center
+Depends: firmware (>= 27.0)
+Filename: debs/Portlocallineageqs-0.3.deb
+Size: 194752
+SHA256: f72f276037459775fe2707775e0097dfb595fe1ea1237ef3fd0ba75c399b65f3
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: local.snowrain
+Version: 0.2
+Architecture: iphoneos-arm64
+Name: Snow & Rain
+Author: Lumid
+Maintainer: Lumid
+Description: Falling snow, rain or both on the lock screen and the home screen, behind the clock and the icons. Amount, speed, size and wind. For iOS 27. Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Fun
+Depends: firmware (>= 27.0)
+Filename: debs/Portlocalsnowrain-0.2.deb
+Size: 41152
+SHA256: 9c2532e02bbb127c9632a2638c563f3fa713c503bfae31880f3af677cfde13a5
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: springboardaccents.badgetint
+Version: 0.2.1
+Architecture: iphoneos-arm64
+Name: Badge Tint
+Author: xnucade
+Maintainer: xnucade
+Description: Change the background color of Home Screen notification badges. Ported from SpringBoard Accents. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Home Screen
+Depends: firmware (>= 27.0)
+Filename: debs/Portspringboardaccentsbadgetint-0.2.1.deb
+Size: 20672
+SHA256: 4c2868f177f2f4d4be96ce045294981b01797768f7915381ef08126dba6379b4
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: springboardaccents.lowbatteryclock
+Version: 0.1.1
+Architecture: iphoneos-arm64
+Name: Low Battery Clock
+Author: xnucade
+Maintainer: xnucade
+Description: Turn the status-bar clock amber at low battery and restore its color when plugged in. Ported from SpringBoard Accents. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Status Bar
+Depends: firmware (>= 27.0)
+Filename: debs/Portspringboardaccentslowbatteryclock-0.1.1.deb
+Size: 20672
+SHA256: 40393da51eb0a295bc245f5c11d20226779ce2f6abb85d82b212d2003384c40c
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01
+
+Package: springboardaccents.quietbar
+Version: 0.1.1
+Architecture: iphoneos-arm64
+Name: Quiet Bar
+Author: xnucade
+Maintainer: xnucade
+Description: Dim the Wi-Fi and cellular signal indicators in the status bar. Ported from SpringBoard Accents. Experimental Jinsb/Cyanide port; hook compatibility is limited.
+Section: Status Bar
+Depends: firmware (>= 27.0)
+Filename: debs/Portspringboardaccentsquietbar-0.1.1.deb
+Size: 20672
+SHA256: 95c9caa815d32f5e30d8c77b96bd2fbd8a582601f7e91f2b1f6a3a6d745712dc
+SileoLite-Runtime: javascript
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-01

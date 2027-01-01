@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Sileo-lite Library",
-  "updatedAt": "2026-12-31T22:55:21Z",
+  "updatedAt": "2027-01-01T09:23:48Z",
   "siteURL": "https://hayaralv.github.io/Sileo-lite/",
   "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
   "packages": [
@@ -312,6 +312,2150 @@
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoIslandGlow-1.0.0.deb",
       "sha256": "afc6921d724a989b3a1e83b7ffcf0f2844ab4261d56327f2beb7debc56039b22",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.sblayout",
+      "name": "Sileo-lite Visual: SpringBoard Layout",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Resizes the Home Screen Dock and icon grid, and optionally hides icon labels using the native Cyanide SBCustomizer. Dock and grid counts accept whole numbers only. Disabling restores the stock Dock 4 and 4x6 grid with labels visible.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "home-screen",
+        "dock",
+        "grid",
+        "labels"
+      ],
+      "config": [
+        {
+          "key": "dockIcons",
+          "title": "Dock Icons (4-7)",
+          "type": "integer"
+        },
+        {
+          "key": "columns",
+          "title": "Home Screen Columns (3-7)",
+          "type": "integer"
+        },
+        {
+          "key": "rows",
+          "title": "Home Screen Rows (4-8)",
+          "type": "integer"
+        },
+        {
+          "key": "hideLabels",
+          "title": "Hide Icon Labels",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoSBLayout-1.0.0.deb",
+      "sha256": "3c908218d03ea4ea5ddedad3a1e291c46dc249bb38f27841627c7c79c98623fe",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.floatingdock",
+      "name": "Sileo-lite Visual: Floating Dock",
+      "version": "1.0.0",
+      "author": "HayaraLV",
+      "summary": "Experimental iPad-style Floating Dock on iPhone through the native Cyanide Floating Dock implementation. Optionally shows recent apps and the App Library pod. Cleanup restores the stock Dock; a partial cleanup or interrupted SpringBoard session may require a respring.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "home-screen",
+        "dock",
+        "app-library"
+      ],
+      "config": [
+        {
+          "key": "showRecent",
+          "title": "Show Recent Apps",
+          "type": "toggle"
+        },
+        {
+          "key": "showLibrary",
+          "title": "Show App Library Pod",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoFloatingDock-1.0.0.deb",
+      "sha256": "f4e46b55a2479e4a0a4a4bccbe9efe49ddd368428f4b31f0908bd203a80a6650",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.milkyway",
+      "name": "Sileo-lite Visual: MilkyWay Windows",
+      "version": "1.0.0",
+      "author": "HayaraLV (MilkyWay concept: akusio; MilkyWayReborn: 34306)",
+      "summary": "Floating app windows over SpringBoard with a draggable title bar, powered by SpringBoard RemoteCall. Up to four app scenes are hosted as real UIWindows in a 2x2 desktop grid. No dylib injection, no SpringBoard hooks, no SPTM bypass.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "window-mode",
+        "remote-call",
+        "dragging",
+        "multitasking"
+      ],
+      "config": [
+        {
+          "key": "apps",
+          "title": "Apps (bundleID|Name, up to 4)",
+          "type": "text"
+        },
+        {
+          "key": "scale",
+          "title": "Window Scale (45-95%)",
+          "type": "slider"
+        },
+        {
+          "key": "radius",
+          "title": "Corner Radius",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoMilkyWay-1.0.0.deb",
+      "sha256": "ec94a450655caad4d3aad9800c7f8564a98e6a02d0e545221abdc3bb19bb1b87",
+      "size": 20672
+    },
+    {
+      "id": "com.ginsu.killcontrol-lite",
+      "name": "KillControl Lite",
+      "version": "1.0.0",
+      "author": "Ginsu",
+      "summary": "Drag down on any card in the app switcher to close every app. Cyanide and LiveContainer stay open. Apply it again after installing new apps. To remove it, uninstall it and respring. Ported from Ginsu / Cyanide. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "ginsu-cyanide",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "enabled",
+          "title": "Swipe Down to Close All",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomginsukillcontrollite-1.0.0.deb",
+      "sha256": "5ec9246f7efae2eb21748b92f9dc7dfdef9b1ed3ad3ecc2485a82a982ee0bb23",
+      "size": 30912
+    },
+    {
+      "id": "com.hayaralv.demo.duoicons",
+      "name": "Sileo-lite Visual: DuoIcons",
+      "version": "1.0.2",
+      "author": "HayaraLV",
+      "summary": "Recreates the iPhone Duo circular status indicator: battery arc around a central Wi-Fi fan, with four cellular dots below. Replaces the Home Screen status glyphs while enabled and restores them on cleanup. Ported from Nexium.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "nexium",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "size",
+          "title": "Indicator Size (pt)",
+          "type": "slider"
+        },
+        {
+          "key": "topInset",
+          "title": "Top Inset (pt)",
+          "type": "slider"
+        },
+        {
+          "key": "rightInset",
+          "title": "Right Inset (pt)",
+          "type": "slider"
+        },
+        {
+          "key": "tintMode",
+          "title": "Icon Color",
+          "type": "picker"
+        },
+        {
+          "key": "chargingTint",
+          "title": "Battery Arc Green While Charging",
+          "type": "toggle"
+        },
+        {
+          "key": "lowBatteryTint",
+          "title": "Battery Arc Red At 20% Or Lower",
+          "type": "toggle"
+        },
+        {
+          "key": "hideOriginal",
+          "title": "Hide Original Status Icons",
+          "type": "toggle"
+        },
+        {
+          "key": "demoMode",
+          "title": "Demo Mode (Simulated Data, No Device Sensors)",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoDuoIcons-1.0.2.deb",
+      "sha256": "ec3865a704d8b480e59bc93a80c147c541cf9c7450ef4fa8ca12fd4fb925a296",
+      "size": 450752
+    },
+    {
+      "id": "com.johndie.appdata",
+      "name": "AppData",
+      "version": "1.1.1",
+      "author": "Jond_ie",
+      "summary": "Hold an app icon or swipe up on it to see its version, folders and bundle ID. You can also change the badge, clear caches or jump to its settings. Idea from AppData by Fouad Raheb. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "swipe",
+          "title": "Swipe Up on an Icon",
+          "type": "toggle"
+        },
+        {
+          "key": "menu",
+          "title": "Show in the Icon's Menu",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndieappdata-1.1.1.deb",
+      "sha256": "da121f4b8a30e42672434024c953a9d3d42e785f350af001511b6a429ba5b89c",
+      "size": 30912
+    },
+    {
+      "id": "com.johndie.bounceit",
+      "name": "Bounce It!",
+      "version": "1.0.1",
+      "author": "Jake James, Jond_ie",
+      "summary": "Apps bounce when you open and close them. You set how much. Original by Jake James. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "damping",
+          "title": "Damping",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndiebounceit-1.0.1.deb",
+      "sha256": "1af4e130feb4eb056c7b691e1ed55d053fd3340b4b9e4b9c06ee525a81e6ffec",
+      "size": 20672
+    },
+    {
+      "id": "com.johndie.cleanlock",
+      "name": "CleanLock",
+      "version": "1.1.1",
+      "author": "Jond_ie",
+      "summary": "Hide the flashlight and camera buttons, the time, the date or the status bar on the Lock Screen. Each one has its own switch. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "buttons",
+          "title": "Hide Flashlight and Camera",
+          "type": "toggle"
+        },
+        {
+          "key": "time",
+          "title": "Hide the Time",
+          "type": "toggle"
+        },
+        {
+          "key": "date",
+          "title": "Hide the Date",
+          "type": "toggle"
+        },
+        {
+          "key": "status",
+          "title": "Hide the Status Bar",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndiecleanlock-1.1.1.deb",
+      "sha256": "0039f53a74797d242fe0976e4ae1c1339e09a5fc4d7c4fd548dd62ae6c0a972c",
+      "size": 20672
+    },
+    {
+      "id": "com.johndie.dotbadges",
+      "name": "dotto+",
+      "version": "1.2.0",
+      "author": "Jond_ie",
+      "summary": "Dots instead of badge numbers, colored to match each app. Original by ConorTheDev and Mirac. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "colour",
+          "title": "Color",
+          "type": "picker"
+        },
+        {
+          "key": "size",
+          "title": "Size",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndiedotbadges-1.2.0.deb",
+      "sha256": "39dddf37af5822452b38c3f2a880b5778ffc30ce129b5b2194ce406e08466a7a",
+      "size": 20672
+    },
+    {
+      "id": "com.johndie.edgelauncher",
+      "name": "Edge Launcher",
+      "version": "1.1.1",
+      "author": "Jond_ie",
+      "summary": "Open apps from a handle at the edge of the screen, on the Home Screen or inside another app. Pull it, slide to an app and let go. Idea from InstaLauncher by Jonathan Winger-Lang. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "side",
+          "title": "Side",
+          "type": "picker"
+        },
+        {
+          "key": "handle",
+          "title": "Show the Handle",
+          "type": "toggle"
+        },
+        {
+          "key": "dock",
+          "title": "Dock Apps",
+          "type": "toggle"
+        },
+        {
+          "key": "recents",
+          "title": "Recent Apps",
+          "type": "toggle"
+        },
+        {
+          "key": "shrink",
+          "title": "Shrink the Handle When Idle",
+          "type": "toggle"
+        },
+        {
+          "key": "haptics",
+          "title": "Haptic Feedback",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndieedgelauncher-1.1.1.deb",
+      "sha256": "289097447907706017d7a5ad63ba4f38ed54f213f393a63950ece3dc71c20ed0",
+      "size": 41152
+    },
+    {
+      "id": "com.johndie.faceskip",
+      "name": "FaceSkip",
+      "version": "1.0.0",
+      "author": "Jond_ie",
+      "summary": "Face ID opens your phone without the swipe up. You can speed up the unlock animation too. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "speed",
+          "title": "Animation speed",
+          "type": "slider"
+        },
+        {
+          "key": "notifications",
+          "title": "Stay for notifications",
+          "type": "toggle"
+        },
+        {
+          "key": "media",
+          "title": "Stay while media plays",
+          "type": "toggle"
+        },
+        {
+          "key": "flashlight",
+          "title": "Stay while the flashlight is on",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndiefaceskip-1.0.0.deb",
+      "sha256": "d63b308654abc1ee883285b1a91bffe77af28161790a065c512edb9b4bc343f1",
+      "size": 20672
+    },
+    {
+      "id": "com.johndie.floatingdock",
+      "name": "Floating Dock",
+      "version": "1.1.0",
+      "author": "Jond_ie",
+      "summary": "Up to six apps in the dock, with recent apps and the App Library next to them like on an iPad. Home Screen only. Idea from FloatingDockXVI by nahtedetihw. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "icons",
+          "title": "Most Apps in the Dock",
+          "type": "slider"
+        },
+        {
+          "key": "recents",
+          "title": "Recent Apps",
+          "type": "slider"
+        },
+        {
+          "key": "library",
+          "title": "App Library",
+          "type": "toggle"
+        },
+        {
+          "key": "divider",
+          "title": "Divider",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndiefloatingdock-1.1.0.deb",
+      "sha256": "6650f7daaeccc394f51bedd29a321aebac9ed6b53cfd5f535619a83c654316c9",
+      "size": 30912
+    },
+    {
+      "id": "com.johndie.iconshapes",
+      "name": "Icon Shapes",
+      "version": "1.0.3",
+      "author": "Jond_ie",
+      "summary": "Cut your app icons to a circle, teardrop, cookie or one of six other shapes from Android. Folders and widgets stay as they are. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "shape",
+          "title": "Shape",
+          "type": "picker"
+        },
+        {
+          "key": "edge",
+          "title": "Remove the Glass Edge",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndieiconshapes-1.0.3.deb",
+      "sha256": "e2f5a42bad1331b470bcf26c5e7754d025f3dac428fbf4caff3558816856d457",
+      "size": 41152
+    },
+    {
+      "id": "com.johndie.noapplibrary",
+      "name": "No App Library",
+      "version": "1.0.0",
+      "author": "Jond_ie",
+      "summary": "No more App Library after your last Home Screen page. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndienoapplibrary-1.0.0.deb",
+      "sha256": "b07d4a27df6a1d601523b5ff74226bf0362bc82ecd52020faddb724057709ded",
+      "size": 20672
+    },
+    {
+      "id": "com.johndie.nocameraswipe",
+      "name": "No Camera Swipe",
+      "version": "1.0.0",
+      "author": "Jond_ie",
+      "summary": "Stops the Lock Screen swipe from opening the camera. The camera button still works. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndienocameraswipe-1.0.0.deb",
+      "sha256": "4131e86a3f4c2ac91492ed4960ac391569fae153dcf5126480c1623fc1d9a3b8",
+      "size": 20672
+    },
+    {
+      "id": "com.johndie.nodockbackground",
+      "name": "No Dock Background",
+      "version": "1.0.0",
+      "author": "Jond_ie",
+      "summary": "Your dock icons without the glass behind them. Works with Floating Dock. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndienodockbackground-1.0.0.deb",
+      "sha256": "87612f8b228d39b5ef2f4e7bce1b1e346b7038a3ee57a8e128d8af2ba20bd052",
+      "size": 20672
+    },
+    {
+      "id": "com.johndie.nohomebar",
+      "name": "No Home Bar",
+      "version": "1.1.0",
+      "author": "Jond_ie",
+      "summary": "Hides the bar at the bottom of the screen, Lock Screen included. You can still swipe up. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndienohomebar-1.1.0.deb",
+      "sha256": "54bc4d3692b3875d821699df8de94439bf994db67b269441d2c25d58051dbb76",
+      "size": 20672
+    },
+    {
+      "id": "com.johndie.pulloverpro",
+      "name": "PullOver Pro",
+      "version": "1.1.2",
+      "author": "c1d3r, Jond_ie",
+      "summary": "Pull a second app over the one you're using. Hold the handle to pick from your recent apps or favorites. Original by c1d3r. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "style",
+          "title": "QuickSwitch shows",
+          "type": "picker"
+        },
+        {
+          "key": "recentApps",
+          "title": "Number of recent apps",
+          "type": "slider"
+        },
+        {
+          "key": "favorites",
+          "title": "Favorites",
+          "type": "text"
+        },
+        {
+          "key": "quickSwitchScale",
+          "title": "Zoom under your finger",
+          "type": "slider"
+        },
+        {
+          "key": "hideLabels",
+          "title": "Hide labels",
+          "type": "toggle"
+        },
+        {
+          "key": "leftHanded",
+          "title": "Left-handed",
+          "type": "toggle"
+        },
+        {
+          "key": "darkHandle",
+          "title": "Dark handle",
+          "type": "toggle"
+        },
+        {
+          "key": "closeOnHome",
+          "title": "Close when going home or to the App Switcher",
+          "type": "toggle"
+        },
+        {
+          "key": "hideInLandscape",
+          "title": "Hide in landscape",
+          "type": "toggle"
+        },
+        {
+          "key": "haptics",
+          "title": "Haptic feedback",
+          "type": "toggle"
+        },
+        {
+          "key": "aboveKeyboard",
+          "title": "Move the handle above the keyboard",
+          "type": "toggle"
+        },
+        {
+          "key": "autoNub",
+          "title": "Shrink the handle when idle",
+          "type": "toggle"
+        },
+        {
+          "key": "autoNubTime",
+          "title": "Shrink after (s)",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndiepulloverpro-1.1.2.deb",
+      "sha256": "7f306d38aa42680690fd67de0dca2129e7a549e5b495ad396f7cfe0962133c18",
+      "size": 61632
+    },
+    {
+      "id": "com.johndie.taptolock",
+      "name": "Tap to Lock",
+      "version": "1.0.0",
+      "author": "Jond_ie",
+      "summary": "Double tap an empty spot on the Home Screen to lock your phone. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndietaptolock-1.0.0.deb",
+      "sha256": "6c9d41864881cd831f6a3931fbd1eb2a77075c3175a1d88fcc0da3b060746cfd",
+      "size": 20672
+    },
+    {
+      "id": "com.johndie.triggrlite",
+      "name": "Triggr Lite",
+      "version": "1.0.6",
+      "author": "Jond_ie",
+      "summary": "Pick what the Action, lock and volume buttons do. Works with single, double and long presses. Ported from Jinsb. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "jinsb",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "actionPress",
+          "title": "Action button",
+          "type": "picker"
+        },
+        {
+          "key": "actionDouble",
+          "title": "Action button, twice",
+          "type": "picker"
+        },
+        {
+          "key": "actionHold",
+          "title": "Action button, hold",
+          "type": "picker"
+        },
+        {
+          "key": "lockPress",
+          "title": "Lock button",
+          "type": "picker"
+        },
+        {
+          "key": "lockDouble",
+          "title": "Lock button, twice",
+          "type": "picker"
+        },
+        {
+          "key": "lockTriple",
+          "title": "Lock button, three times",
+          "type": "picker"
+        },
+        {
+          "key": "lockHold",
+          "title": "Lock button, hold",
+          "type": "picker"
+        },
+        {
+          "key": "lockVolumeUp",
+          "title": "Lock + Volume Up",
+          "type": "picker"
+        },
+        {
+          "key": "lockVolumeDown",
+          "title": "Lock + Volume Down",
+          "type": "picker"
+        },
+        {
+          "key": "volumeUp",
+          "title": "Volume Up",
+          "type": "picker"
+        },
+        {
+          "key": "volumeUpHold",
+          "title": "Volume Up, hold",
+          "type": "picker"
+        },
+        {
+          "key": "volumeDown",
+          "title": "Volume Down",
+          "type": "picker"
+        },
+        {
+          "key": "volumeDownHold",
+          "title": "Volume Down, hold",
+          "type": "picker"
+        },
+        {
+          "key": "volumeUpDown",
+          "title": "Volume Up, then Down",
+          "type": "picker"
+        },
+        {
+          "key": "volumeDownUp",
+          "title": "Volume Down, then Up",
+          "type": "picker"
+        },
+        {
+          "key": "app",
+          "title": "Open App",
+          "type": "text"
+        },
+        {
+          "key": "app2",
+          "title": "Open App 2",
+          "type": "text"
+        },
+        {
+          "key": "app3",
+          "title": "Open App 3",
+          "type": "text"
+        },
+        {
+          "key": "url",
+          "title": "Open URL",
+          "type": "text"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndietriggrlite-1.0.6.deb",
+      "sha256": "d3b41654f50cb491faf73d6d75b7c41fd64a8ecdd73fd5e5c9ba173d6f14ad8c",
+      "size": 51392
+    },
+    {
+      "id": "com.lober26.anitime",
+      "name": "AniTime",
+      "version": "0.1.3",
+      "author": "Lober26 · AniTime by yan",
+      "summary": "Персонажи показывают часы, минуты и секунды на экране блокировки. Настройте размер, положение и скорость анимации. Для обновления времени нужен работающий в фоне jinsb. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "lober26",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "animated",
+          "title": "Анимация цифр",
+          "type": "toggle"
+        },
+        {
+          "key": "speed",
+          "title": "Скорость, %",
+          "type": "slider"
+        },
+        {
+          "key": "size",
+          "title": "Размер, %",
+          "type": "slider"
+        },
+        {
+          "key": "offset",
+          "title": "Смещение вниз, пт",
+          "type": "slider"
+        },
+        {
+          "key": "hour24",
+          "title": "24-часовой формат",
+          "type": "toggle"
+        },
+        {
+          "key": "seconds",
+          "title": "Показывать секунды",
+          "type": "toggle"
+        },
+        {
+          "key": "dot",
+          "title": "Точка вместо двоеточия",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26anitime-0.1.3.deb",
+      "sha256": "8b6e2ae5ac659b11c063d665a282519e2ec397067a9defda93c7f7d8b1508d72",
+      "size": 389312
+    },
+    {
+      "id": "com.lober26.clockfix",
+      "name": "2nd Clock Fix",
+      "version": "1.0.0",
+      "author": "Lober26",
+      "summary": "Для двухстрочных часов 2nd. Удерживает размер времени и даты при переходах между приложениями. Включите 2nd и выставьте такие же размеры в обоих твиках. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "lober26",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "timeSize",
+          "title": "Размер времени",
+          "type": "slider"
+        },
+        {
+          "key": "dateSize",
+          "title": "Размер даты",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26clockfix-1.0.0.deb",
+      "sha256": "7204ab8b213462d2606b2b5b08e8704b0f0219f5f8cb50c6157b78a30c614d23",
+      "size": 20672
+    },
+    {
+      "id": "com.lober26.dockplus",
+      "name": "DockPlus",
+      "version": "0.1.1",
+      "author": "Lober26",
+      "summary": "От 4 до 8 мест в стандартном доке iOS. Интервалы рассчитывает SpringBoard. Экспериментальная версия, на iPhone не проверена. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "lober26",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "count",
+          "title": "Количество мест",
+          "type": "slider"
+        },
+        {
+          "key": "size",
+          "title": "Размер иконок (%)",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26dockplus-0.1.1.deb",
+      "sha256": "7457b463bf1ac91691326657c046b6e89328bb4600600c40bae22fb8132c1b99",
+      "size": 30912
+    },
+    {
+      "id": "com.lober26.duobar.capsule",
+      "name": "DuoBar Capsule",
+      "version": "1.1.0",
+      "author": "Lober26",
+      "summary": "Капсула справа: заряд, Wi-Fi и четыре точки сети. Настраиваемый отступ от Dynamic Island. По мотивам DuoBar (34306). Включайте только один стиль. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "lober26",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "size",
+          "title": "Размер (%)",
+          "type": "slider"
+        },
+        {
+          "key": "fixedX",
+          "title": "Зафиксировать по горизонтали",
+          "type": "toggle"
+        },
+        {
+          "key": "offsetX",
+          "title": "Влево (−) / вправо (+), пт",
+          "type": "slider"
+        },
+        {
+          "key": "followIsland",
+          "title": "Двигаться вместе с Dynamic Island",
+          "type": "toggle"
+        },
+        {
+          "key": "islandGap",
+          "title": "Отступ от островка (пт)",
+          "type": "slider"
+        },
+        {
+          "key": "showPercent",
+          "title": "Показывать проценты",
+          "type": "toggle"
+        },
+        {
+          "key": "use4G",
+          "title": "Показывать 4G вместо LTE",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26duobarcapsule-1.1.0.deb",
+      "sha256": "759ec43f0fdea87c2c266b1391a50ceb312d0b9d7b62469f5239fa5a2df79d07",
+      "size": 41152
+    },
+    {
+      "id": "com.lober26.duobar.ring",
+      "name": "DuoBar Ring",
+      "version": "1.1.0",
+      "author": "Lober26",
+      "summary": "Кольцо справа: заряд, Wi-Fi и четыре точки сети. Настраиваемый отступ от Dynamic Island. По мотивам DuoBar (34306). Включайте только один стиль. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "lober26",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "size",
+          "title": "Размер (%)",
+          "type": "slider"
+        },
+        {
+          "key": "fixedX",
+          "title": "Зафиксировать по горизонтали",
+          "type": "toggle"
+        },
+        {
+          "key": "offsetX",
+          "title": "Влево (−) / вправо (+), пт",
+          "type": "slider"
+        },
+        {
+          "key": "followIsland",
+          "title": "Двигаться вместе с Dynamic Island",
+          "type": "toggle"
+        },
+        {
+          "key": "islandGap",
+          "title": "Отступ от островка (пт)",
+          "type": "slider"
+        },
+        {
+          "key": "showPercent",
+          "title": "Показывать проценты",
+          "type": "toggle"
+        },
+        {
+          "key": "use4G",
+          "title": "Показывать 4G вместо LTE",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26duobarring-1.1.0.deb",
+      "sha256": "0479d075c19c77ae3af590df4a8ae474e7c11e44ced23d5d37f591be0d403a29",
+      "size": 41152
+    },
+    {
+      "id": "com.local.islandbreath",
+      "name": "Island Topo",
+      "version": "2.6",
+      "author": "rAze-ux",
+      "summary": "Текущие топографические линии в Dynamic Island Ported from Island Source. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "island-source",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "gap",
+          "title": "Линии между камерой и датчиками (эксперимент)",
+          "type": "toggle"
+        },
+        {
+          "key": "opacity",
+          "title": "Яркость линий, %",
+          "type": "slider"
+        },
+        {
+          "key": "speed",
+          "title": "Время одного круга, сек",
+          "type": "slider"
+        },
+        {
+          "key": "width",
+          "title": "Ширина в покое",
+          "type": "slider"
+        },
+        {
+          "key": "height",
+          "title": "Высота в покое",
+          "type": "slider"
+        },
+        {
+          "key": "top",
+          "title": "Отступ сверху",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlocalislandbreath-2.6.deb",
+      "sha256": "9e35f78d39b6e3834b2bba0289bf6644139627abfa7ee4cde2995b164ac7dcc0",
+      "size": 266432
+    },
+    {
+      "id": "com.mtech.garland",
+      "name": "Mtech Garland",
+      "version": "1.2.0",
+      "author": "Mtech",
+      "summary": "Новогодняя гирлянда на экране блокировки. Ported from Mtech Source. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "mtech-source",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "fir",
+          "title": "Еловая ветка",
+          "type": "toggle"
+        },
+        {
+          "key": "bulbs",
+          "title": "Огоньков",
+          "type": "slider"
+        },
+        {
+          "key": "size",
+          "title": "Размер",
+          "type": "slider"
+        },
+        {
+          "key": "speed",
+          "title": "Период мигания, сек",
+          "type": "slider"
+        },
+        {
+          "key": "top",
+          "title": "Отступ сверху",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcommtechgarland-1.2.0.deb",
+      "sha256": "f7d88387e9bc186ed94a71caef3a3c78355b9f5a3fe2ac6a0f01da8d8e63c44e",
+      "size": 20672
+    },
+    {
+      "id": "com.mtech.greenline",
+      "name": "Mtech GreenLine",
+      "version": "1.1.0",
+      "author": "Mtech",
+      "summary": "Показывает зелёную (или цветную) OLED-полосу в случайном месте экрана — поверх приложений, рабочего стола и блокировки. Ported from Mtech Source. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "mtech-source",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "overApps",
+          "title": "Поверх всех приложений",
+          "type": "toggle"
+        },
+        {
+          "key": "orient",
+          "title": "Направление",
+          "type": "picker"
+        },
+        {
+          "key": "thickness",
+          "title": "Толщина",
+          "type": "slider"
+        },
+        {
+          "key": "color",
+          "title": "Цвет (0-зел, 1-роз, 2-бел, 3-фиол, 4-гол)",
+          "type": "slider"
+        },
+        {
+          "key": "glow",
+          "title": "Лёгкое свечение",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcommtechgreenline-1.1.0.deb",
+      "sha256": "5c17cb2ae8fbb6b42e11eeb2534aa8ae7ca715f3a112a2f8064816b0a8fe464e",
+      "size": 20672
+    },
+    {
+      "id": "com.mtech.homebar",
+      "name": "Mtech HomeBar",
+      "version": "1.6.0",
+      "author": "Mtech",
+      "summary": "Смена цвета, прозрачности и скрытие нижней полоски (Home Indicator). Без таймера и нагрузки. Ported from Mtech Source. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "mtech-source",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "color",
+          "title": "Цвет (0-бел, 1-крас, 2-оранж, 3-зол, 4-мята, 5-лёд, 6-син, 7-фиол, 8-роз)",
+          "type": "slider"
+        },
+        {
+          "key": "alpha",
+          "title": "Непрозрачность, %",
+          "type": "slider"
+        },
+        {
+          "key": "pulse",
+          "title": "Мягкое дыхание полоски",
+          "type": "toggle"
+        },
+        {
+          "key": "hide",
+          "title": "Полностью скрыть полоску",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcommtechhomebar-1.6.0.deb",
+      "sha256": "978f12fa2c1d38c8636972f4f31f69e0ed5665fec14aec962b549b1214dace13",
+      "size": 20672
+    },
+    {
+      "id": "com.mtech.snow",
+      "name": "Mtech Snow",
+      "version": "1.5.0",
+      "author": "Mtech",
+      "summary": "Снег на экране блокировки и домашнем экране. Ported from Mtech Source. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "mtech-source",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "home",
+          "title": "Снег на домашнем экране",
+          "type": "toggle"
+        },
+        {
+          "key": "count",
+          "title": "Снежинок",
+          "type": "slider"
+        },
+        {
+          "key": "size",
+          "title": "Размер",
+          "type": "slider"
+        },
+        {
+          "key": "fall",
+          "title": "Время падения, сек",
+          "type": "slider"
+        },
+        {
+          "key": "wind",
+          "title": "Ветер",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcommtechsnow-1.5.0.deb",
+      "sha256": "af46387e4f31944b417fad3f0a66fde0e04703a3c92ab3c4ff58284597d9f3c1",
+      "size": 20672
+    },
+    {
+      "id": "com.mtech.status",
+      "name": "Mtech Status",
+      "version": "2.0.0",
+      "author": "Mtech",
+      "summary": "Лёгкая версия: только скрывает элементы статус-бара. Ported from Mtech Source. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "mtech-source",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "time",
+          "title": "Время",
+          "type": "toggle"
+        },
+        {
+          "key": "cell",
+          "title": "Палочки сети",
+          "type": "toggle"
+        },
+        {
+          "key": "net",
+          "title": "Надпись LTE/5G",
+          "type": "toggle"
+        },
+        {
+          "key": "carrier",
+          "title": "Название оператора",
+          "type": "toggle"
+        },
+        {
+          "key": "wifi",
+          "title": "Wi-Fi",
+          "type": "toggle"
+        },
+        {
+          "key": "battery",
+          "title": "Батарея",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcommtechstatus-2.0.0.deb",
+      "sha256": "03026d65e05ea99dfdbf80b8e2bd43884b8e60ee5382204eeee9482d60d87298",
+      "size": 20672
+    },
+    {
+      "id": "com.nexium.bannerdrop",
+      "name": "BannerDrop",
+      "version": "1.0.0",
+      "author": "nexium",
+      "summary": "Incoming banners drop in from above with a small bounce, tilt and fade, then settle into the normal position. Ported from Nexium. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "nexium",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "duration",
+          "title": "Drop duration (s)",
+          "type": "slider"
+        },
+        {
+          "key": "drop",
+          "title": "Drop height (pt)",
+          "type": "slider"
+        },
+        {
+          "key": "rotation",
+          "title": "Tilt (degrees)",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomnexiumbannerdrop-1.0.0.deb",
+      "sha256": "a2d1c9bb5464d29dd98ae2f078f5eaf3b74b9b2fe5f13d80285c23a4f412c7b9",
+      "size": 20672
+    },
+    {
+      "id": "com.nexium.cchud",
+      "name": "ControlCenterHUD",
+      "version": "1.3.0",
+      "author": "nexium",
+      "summary": "Adds two movable buttons to Control Center: a sparkle HUD button and a respring button. Sound and image are chosen from a settings panel inside the HUD. The HUD supports audio/video sound, images, blur, rotation, colours and auto-hide. Ported from Nexium. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "nexium",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "symbol",
+          "title": "SF Symbol name (empty = use emoji)",
+          "type": "text"
+        },
+        {
+          "key": "emoji",
+          "title": "Fallback emoji",
+          "type": "text"
+        },
+        {
+          "key": "imageSize",
+          "title": "Image size (pt)",
+          "type": "slider"
+        },
+        {
+          "key": "imageColor",
+          "title": "Image colour",
+          "type": "picker"
+        },
+        {
+          "key": "customImageColor",
+          "title": "Custom image colour (#RRGGBB)",
+          "type": "text"
+        },
+        {
+          "key": "blur",
+          "title": "Image blur radius",
+          "type": "slider"
+        },
+        {
+          "key": "rotate",
+          "title": "Rotate image",
+          "type": "toggle"
+        },
+        {
+          "key": "rotationSpeed",
+          "title": "Seconds per rotation",
+          "type": "slider"
+        },
+        {
+          "key": "duration",
+          "title": "HUD visible for (s)",
+          "type": "slider"
+        },
+        {
+          "key": "panelColor",
+          "title": "Panel colour",
+          "type": "picker"
+        },
+        {
+          "key": "customPanelColor",
+          "title": "Custom panel colour (#RRGGBB)",
+          "type": "text"
+        },
+        {
+          "key": "panelOpacity",
+          "title": "Panel opacity (%)",
+          "type": "slider"
+        },
+        {
+          "key": "volume",
+          "title": "Sound volume (%)",
+          "type": "slider"
+        },
+        {
+          "key": "title",
+          "title": "HUD title",
+          "type": "text"
+        },
+        {
+          "key": "subtitle",
+          "title": "HUD subtitle",
+          "type": "text"
+        },
+        {
+          "key": "buttonSymbol",
+          "title": "Control Center HUD button symbol",
+          "type": "text"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomnexiumcchud-1.3.0.deb",
+      "sha256": "5d97af9dde8cd3ef336923f76aa12b33fa3944f7cb7131e963caddde4ddbf31e",
+      "size": 245952
+    },
+    {
+      "id": "com.nexium.homebar",
+      "name": "HomeBar",
+      "version": "1.1.1",
+      "author": "nexium",
+      "summary": "A permanently visible, custom-coloured home indicator. A transparent high-level SpringBoard window draws a rounded pill at the bottom of the screen over apps, so the bar stays visible instead of fading out. Ported from Nexium. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "nexium",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "color",
+          "title": "Home bar color",
+          "type": "picker"
+        },
+        {
+          "key": "style",
+          "title": "Fill style",
+          "type": "picker"
+        },
+        {
+          "key": "shimmer",
+          "title": "Animated colour shimmer",
+          "type": "toggle"
+        },
+        {
+          "key": "shimmerSpeed",
+          "title": "Shimmer cycle (seconds)",
+          "type": "slider"
+        },
+        {
+          "key": "customColor",
+          "title": "Custom color (#RRGGBB)",
+          "type": "text"
+        },
+        {
+          "key": "width",
+          "title": "Width (pt)",
+          "type": "slider"
+        },
+        {
+          "key": "height",
+          "title": "Height (pt)",
+          "type": "slider"
+        },
+        {
+          "key": "bottomInset",
+          "title": "Bottom inset (pt)",
+          "type": "slider"
+        },
+        {
+          "key": "keepNative",
+          "title": "Keep native SpringBoard home bar visible",
+          "type": "toggle"
+        },
+        {
+          "key": "coverNative",
+          "title": "Cover the native indicator area (minimum 160x10)",
+          "type": "toggle"
+        },
+        {
+          "key": "opacity",
+          "title": "Home bar opacity (%)",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomnexiumhomebar-1.1.1.deb",
+      "sha256": "cccb9556e180175a935ea341f20dba90fc84ffd1a4aaa9c9eddd5a32ab188ba6",
+      "size": 82112
+    },
+    {
+      "id": "com.nexium.notifypop",
+      "name": "NotifyPop",
+      "version": "1.0.0",
+      "author": "nexium",
+      "summary": "Notification list cells spring into view with a quick scale and rotation. Works for notifications in Notification Center and on the Lock Screen. Ported from Nexium. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "nexium",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "duration",
+          "title": "Pop duration (s)",
+          "type": "slider"
+        },
+        {
+          "key": "scale",
+          "title": "Start scale (%)",
+          "type": "slider"
+        },
+        {
+          "key": "rotation",
+          "title": "Start rotation (degrees)",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomnexiumnotifypop-1.0.0.deb",
+      "sha256": "2a7256178d1e7c5ba1edc533214920f122c63277f8af7e476c79dd43bebb4dbb",
+      "size": 20672
+    },
+    {
+      "id": "com.nexium.suckclose",
+      "name": "SuckClose",
+      "version": "1.0.3",
+      "author": "nexium",
+      "summary": "Changes only the App Switcher close animation. When an app card is swiped up and closed, it spins, tilts and gets sucked to the side instead of flying straight up. Opening apps is untouched. Ported from Nexium. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "nexium",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "duration",
+          "title": "Close animation duration (s)",
+          "type": "slider"
+        },
+        {
+          "key": "spin",
+          "title": "Spin (degrees)",
+          "type": "slider"
+        },
+        {
+          "key": "tilt",
+          "title": "3D tilt (degrees)",
+          "type": "slider"
+        },
+        {
+          "key": "side",
+          "title": "Sideways pull (pt)",
+          "type": "slider"
+        },
+        {
+          "key": "cornerRadius",
+          "title": "Card corner radius",
+          "type": "slider"
+        },
+        {
+          "key": "direction",
+          "title": "Pull direction",
+          "type": "picker"
+        },
+        {
+          "key": "fade",
+          "title": "Fade while sucked away",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomnexiumsuckclose-1.0.3.deb",
+      "sha256": "884584ba680faff8a9a1e8130747ca20ad5a9f26152084527b30875dd1618ac0",
+      "size": 30912
+    },
+    {
+      "id": "com.nexium.switcherpop",
+      "name": "SwitcherPop",
+      "version": "1.0.2",
+      "author": "nexium",
+      "summary": "App Switcher cards pop in with a springy scale and slight rotation whenever the switcher appears or a new card is added. Ported from Nexium. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "nexium",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "duration",
+          "title": "Pop duration (s)",
+          "type": "slider"
+        },
+        {
+          "key": "scale",
+          "title": "Start scale (%)",
+          "type": "slider"
+        },
+        {
+          "key": "rotation",
+          "title": "Optional tilt (degrees, 0 = off)",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomnexiumswitcherpop-1.0.2.deb",
+      "sha256": "b36f233a377a5f3ef8b54bd43353d949918f0c84c35a6b262cc3ca918c6fa2a6",
+      "size": 20672
+    },
+    {
+      "id": "local.flexclock",
+      "name": "FlexClock",
+      "version": "0.3",
+      "author": "Lumid, after tr3tol",
+      "summary": "Lock screen clock made of pictures: Anime, Pixel, CRT and Sakura digits, animated or still, with size, spacing and tint. For iOS 27. Port of FlexClock (GPL-3.0). Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "lumirepo-ya-ebal",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "enabled",
+          "title": "Enabled",
+          "type": "toggle"
+        },
+        {
+          "key": "pack",
+          "title": "Digits",
+          "type": "picker"
+        },
+        {
+          "key": "animation",
+          "title": "Animation",
+          "type": "picker"
+        },
+        {
+          "key": "staticInLowPower",
+          "title": "Still in Low Power Mode",
+          "type": "toggle"
+        },
+        {
+          "key": "speed",
+          "title": "Animation speed",
+          "type": "slider"
+        },
+        {
+          "key": "size",
+          "title": "Digit size",
+          "type": "slider"
+        },
+        {
+          "key": "spacing",
+          "title": "Spacing",
+          "type": "slider"
+        },
+        {
+          "key": "offset",
+          "title": "Vertical offset",
+          "type": "slider"
+        },
+        {
+          "key": "format",
+          "title": "Time format",
+          "type": "picker"
+        },
+        {
+          "key": "seconds",
+          "title": "Show seconds",
+          "type": "toggle"
+        },
+        {
+          "key": "hideDate",
+          "title": "Hide date",
+          "type": "toggle"
+        },
+        {
+          "key": "tint",
+          "title": "Tint",
+          "type": "toggle"
+        },
+        {
+          "key": "color",
+          "title": "Color",
+          "type": "picker"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocalflexclock-0.3.deb",
+      "sha256": "28491be2c10de90ac644bd625d3067d54af8724b5efd86b03099bc4c521178b5",
+      "size": 1546432
+    },
+    {
+      "id": "local.glassisland",
+      "name": "Glass Island",
+      "version": "0.8",
+      "author": "Lumid",
+      "summary": "The Dynamic Island as clear Liquid Glass, small and expanded. After LiquidGlassDynamicIsland by khanhduytran0 (MIT). For iOS 27. Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "lumirepo-ya-ebal",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "enabled",
+          "title": "Enabled",
+          "type": "toggle"
+        },
+        {
+          "key": "dim",
+          "title": "Darken the glass",
+          "type": "slider"
+        },
+        {
+          "key": "melt",
+          "title": "Melt the cutout into the expanded island",
+          "type": "toggle"
+        },
+        {
+          "key": "bare",
+          "title": "Only the two holes: no black between them",
+          "type": "toggle"
+        },
+        {
+          "key": "inside",
+          "title": "Clear black box behind the sound bars",
+          "type": "toggle"
+        },
+        {
+          "key": "trial",
+          "title": "Camera test: 9 numbers, 7 seconds each",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocalglassisland-0.8.deb",
+      "sha256": "38d045b7684319d1b2338b998d299f6ea0b76e4a1eb807e53f8724c4591f854b",
+      "size": 51392
+    },
+    {
+      "id": "local.gravity",
+      "name": "Gravity",
+      "version": "0.2",
+      "author": "Lumid",
+      "summary": "Shake the phone on the home screen and the icons fall, bounce and follow the tilt. Shake again and they fly back. For iOS 27. Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "lumirepo-ya-ebal",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "enabled",
+          "title": "Enabled",
+          "type": "toggle"
+        },
+        {
+          "key": "start",
+          "title": "Starts",
+          "type": "picker"
+        },
+        {
+          "key": "tilt",
+          "title": "Follow the tilt",
+          "type": "toggle"
+        },
+        {
+          "key": "dock",
+          "title": "Dock icons too",
+          "type": "toggle"
+        },
+        {
+          "key": "jolt",
+          "title": "Shake strength needed",
+          "type": "slider"
+        },
+        {
+          "key": "force",
+          "title": "Gravity",
+          "type": "slider"
+        },
+        {
+          "key": "bounce",
+          "title": "Bounce",
+          "type": "slider"
+        },
+        {
+          "key": "friction",
+          "title": "Friction",
+          "type": "slider"
+        },
+        {
+          "key": "burst",
+          "title": "Push at the start",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocalgravity-0.2.deb",
+      "sha256": "6d7fcb4ff5dd0b02968d10a58326d43425b088d0ab9c9474844cd8f76289ca5c",
+      "size": 30912
+    },
+    {
+      "id": "local.iconshapes",
+      "name": "Icon Shapes",
+      "version": "0.3",
+      "author": "Lumid",
+      "summary": "App icons as circles, hearts, stars and more, on every page, in the Dock and the App Library, and also while an app opens and closes. For iOS 27. Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "lumirepo-ya-ebal",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "enabled",
+          "title": "Enabled",
+          "type": "toggle"
+        },
+        {
+          "key": "shape",
+          "title": "Shape",
+          "type": "picker"
+        },
+        {
+          "key": "folders",
+          "title": "Folders too",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocaliconshapes-0.3.deb",
+      "sha256": "ea4449606ec2914201290d4b14da411e22dad656c6f43db50f52c8be6e6fb6e6",
+      "size": 71872
+    },
+    {
+      "id": "local.ipaddock",
+      "name": "iPad Dock",
+      "version": "0.3",
+      "author": "Lumid",
+      "summary": "SpringBoard's own floating iPad Dock with recent apps and the App Library. Needs jinsb 2.0 or newer. For iOS 27. Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "lumirepo-ya-ebal",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "enabled",
+          "title": "Enabled",
+          "type": "toggle"
+        },
+        {
+          "key": "recent",
+          "title": "Recent apps",
+          "type": "toggle"
+        },
+        {
+          "key": "library",
+          "title": "App Library",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocalipaddock-0.3.deb",
+      "sha256": "dce73a666ac68fd5dc89a33d43e33b07bff43a72943c3de5f1e2ae5c652a001a",
+      "size": 30912
+    },
+    {
+      "id": "local.islandglow",
+      "name": "Island Glow",
+      "version": "0.2",
+      "author": "Lumid",
+      "summary": "A colored glow around the Dynamic Island while it shows something. For iOS 27. Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "lumirepo-ya-ebal",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "enabled",
+          "title": "Enabled",
+          "type": "toggle"
+        },
+        {
+          "key": "color",
+          "title": "Color",
+          "type": "picker"
+        },
+        {
+          "key": "own",
+          "title": "Own color (#RRGGBB)",
+          "type": "text"
+        },
+        {
+          "key": "radius",
+          "title": "Size",
+          "type": "slider"
+        },
+        {
+          "key": "strength",
+          "title": "Strength",
+          "type": "slider"
+        },
+        {
+          "key": "breathe",
+          "title": "Breathe",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocalislandglow-0.2.deb",
+      "sha256": "6d6669abfa032b0c9984966bc249a469578aa839257807581e55252e602abf96",
+      "size": 20672
+    },
+    {
+      "id": "local.lineageqs",
+      "name": "LineageQS",
+      "version": "0.3",
+      "author": "Lumid, after makr (MakrSas)",
+      "summary": "Android quick settings in place of Control Center: status bar, brightness, tiles and a tile editor. For iOS 27. Port of LineageQS (Apache License 2.0). Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "lumirepo-ya-ebal",
+        "build-45"
+      ],
+      "config": [],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocallineageqs-0.3.deb",
+      "sha256": "f72f276037459775fe2707775e0097dfb595fe1ea1237ef3fd0ba75c399b65f3",
+      "size": 194752
+    },
+    {
+      "id": "local.snowrain",
+      "name": "Snow & Rain",
+      "version": "0.2",
+      "author": "Lumid",
+      "summary": "Falling snow, rain or both on the lock screen and the home screen, behind the clock and the icons. Amount, speed, size and wind. For iOS 27. Ported from LumiRepo (ya-ebal). Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "lumirepo-ya-ebal",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "enabled",
+          "title": "Enabled",
+          "type": "toggle"
+        },
+        {
+          "key": "kind",
+          "title": "Weather",
+          "type": "picker"
+        },
+        {
+          "key": "lockScreen",
+          "title": "Lock screen",
+          "type": "toggle"
+        },
+        {
+          "key": "homeScreen",
+          "title": "Home screen",
+          "type": "toggle"
+        },
+        {
+          "key": "front",
+          "title": "In front of icons and clock",
+          "type": "toggle"
+        },
+        {
+          "key": "amount",
+          "title": "Amount",
+          "type": "slider"
+        },
+        {
+          "key": "speed",
+          "title": "Speed",
+          "type": "slider"
+        },
+        {
+          "key": "size",
+          "title": "Size",
+          "type": "slider"
+        },
+        {
+          "key": "wind",
+          "title": "Wind",
+          "type": "slider"
+        },
+        {
+          "key": "opacity",
+          "title": "Opacity",
+          "type": "slider"
+        },
+        {
+          "key": "lowPower",
+          "title": "Stop in Low Power Mode",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocalsnowrain-0.2.deb",
+      "sha256": "9c2532e02bbb127c9632a2638c563f3fa713c503bfae31880f3af677cfde13a5",
+      "size": 41152
+    },
+    {
+      "id": "springboardaccents.badgetint",
+      "name": "Badge Tint",
+      "version": "0.2.1",
+      "author": "xnucade",
+      "summary": "Change the background color of Home Screen notification badges. Ported from SpringBoard Accents. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "springboard-accents",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "color",
+          "title": "Badge color",
+          "type": "picker"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portspringboardaccentsbadgetint-0.2.1.deb",
+      "sha256": "4c2868f177f2f4d4be96ce045294981b01797768f7915381ef08126dba6379b4",
+      "size": 20672
+    },
+    {
+      "id": "springboardaccents.lowbatteryclock",
+      "name": "Low Battery Clock",
+      "version": "0.1.1",
+      "author": "xnucade",
+      "summary": "Turn the status-bar clock amber at low battery and restore its color when plugged in. Ported from SpringBoard Accents. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "springboard-accents",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "threshold",
+          "title": "Battery threshold (%)",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portspringboardaccentslowbatteryclock-0.1.1.deb",
+      "sha256": "40393da51eb0a295bc245f5c11d20226779ce2f6abb85d82b212d2003384c40c",
+      "size": 20672
+    },
+    {
+      "id": "springboardaccents.quietbar",
+      "name": "Quiet Bar",
+      "version": "0.1.1",
+      "author": "xnucade",
+      "summary": "Dim the Wi-Fi and cellular signal indicators in the status bar. Ported from SpringBoard Accents. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
+      "category": "Ports",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "port",
+        "springboard-accents",
+        "build-45"
+      ],
+      "config": [
+        {
+          "key": "opacity",
+          "title": "Signal opacity (%)",
+          "type": "slider"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portspringboardaccentsquietbar-0.1.1.deb",
+      "sha256": "95c9caa815d32f5e30d8c77b96bd2fbd8a582601f7e91f2b1f6a3a6d745712dc",
       "size": 20672
     }
   ]
