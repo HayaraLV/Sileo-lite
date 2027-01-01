@@ -1,6 +1,18 @@
 # Ultimate и лицензирование
 
-Статус: **2.0.0 RRC (build 50)**, device-only. Публичный UUID-allowlist удалён.
+Статус: **Sileo-lite v2.0.0 (build 53)**. Публичный UUID-allowlist удалён; IPA 2.0.0 пока не приложена.
+
+## Build 52 — License Issuer в Settings
+
+Пункт **License Issuer** перенесён из Developer Studio в самый низ Settings — в секцию About, сразу после Ultimate Access. Строка добавляется только при активной owner-лицензии; для остальных пользователей её нет. Дополнительный owner-guard остаётся в `LicenseIssuer.issue` и при импорте ключа. Криптография, планы, форматы токенов, Keychain-хранение ключа и офлайн-выпуск не менялись. Все остальные операции с лицензиями (Ultimate Access, импорт, Revert, Remove) остаются в Settings → About → Ultimate Access.
+
+## Build 51 — планы, revert и owner-only эмитент
+
+- **Планы:** `Tester`, `DEV`, `Ultimate`, `Ultimate Pro`, `User (No License)`. Старые подписи `owner` и `pro` сохранены: существующие owner/pro-лицензии не требуют перевыпуска. `owner` остаётся `Ultimate Owner`, `pro` — `Ultimate Pro`. План `user` не даёт capabilities. Поле статуса различает отсутствующую и неактивную лицензию.
+- **Управление:** перед импортом новой лицензии предыдущая валидная сохраняется отдельно. В Ultimate Access доступны **Revert Previous License** и **Remove Imported License** только после destructive-подтверждения; Revert восстанавливает предыдущий подписанный и привязанный к этой установке токен. Токен не показывается в логах и не печатается в UI.
+- **Проверка:** подпись/срок/device binding перепроверяются при запуске и возврате приложения в foreground (`refreshIfNeeded`), а также по кнопке Refresh. Отозванные capabilities исчезают после перепроверки integrity guard.
+- **Owner-only License Issuer:** в Dev Studio → список проектов → **Issue License** (в build 51; с build 52 перенесён в Settings → About). Доступен только при активном плане `owner`. Владелец импортирует base64 32-байтный Ed25519 private key; приложение проверяет, что он соответствует закреплённому публичному ключу, и хранит ключ в Keychain (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`). Экран выпускает device-bound токен для выбранного installation code, ID, срока (0 = бессрочно, до 3650 дней) и плана. Токен копируется в clipboard и доступен через Share; в лог пишутся только план, ID и срок. Удаление ключа из Keychain не отзывает уже выданные лицензии.
+- **Presets capabilities при выпуске:** Tester и Ultimate Pro — все четыре; DEV — `build-override` и `developer-studio`; Ultimate — `build-override`, `developer-studio`, `premium-library`; User (No License) — пусто. Это offline-лицензии; серверной подписки, оплаты, автоматического продления и онлайн-отзыва нет. CLI `Tools/issue_ultimate_license.swift` остаётся альтернативой на Mac, а приватный ключ по-прежнему должен находиться только у владельца.
 
 ## Что изменилось
 

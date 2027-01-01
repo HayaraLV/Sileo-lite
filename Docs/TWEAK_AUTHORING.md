@@ -4,6 +4,8 @@
 
 **Поддержка:** все устройства на **iOS 27.0–27.2.1**. Протестировано на **iPhone 16 Pro и iPhone 14 Pro (оба на iOS 27.2.1)**.
 
+> **Начните здесь (v2.0.0):** новый реальный системный слой и примеры для Control Center, Dynamic Island, SpringBoard, Lock Screen, Status Bar, Dock, App Switcher, UIKit и Core Animation — в [`SYSTEM_UI_API.md`](SYSTEM_UI_API.md). Все новые имена аддитивны; старые твики и `sileo_*` не меняются.
+
 ## 1. Способы и возможности
 
 | Способ | Что умеет | Как включается |
@@ -20,7 +22,7 @@
 
 Сторонние `.dylib`: контракт, manifest, C ABI, code signing, ограничения и задел под будущий SpringBoard/SPTM-загрузчик — в [`NATIVE_PLUGINS.md`](NATIVE_PLUGINS.md). Готовый C-пример — в [`Examples/NativePlugin`](../Examples/NativePlugin/README.md).
 
-In-app JS→deb builder пока не реализован и вынесен в [`ROADMAP.md`](ROADMAP.md). Сейчас `.deb` собирается скриптом из этого руководства.
+JS→`.deb` builder работает в **Developer Studio** (вкладка Develop или Settings → Sileo-lite): проект с manifest/main.js и вложенными папками собирается в настоящий `.deb`, сохраняется в Documents на iPhone, устанавливается в Packages и показывает нижнее уведомление. Сборка проверяет manifest и синтаксис JS, включает все файлы/пустые папки и спрашивает отображаемое имя твика. Командная сборка из этого руководства остаётся доступной.
 
 ## 2. Быстрый старт
 

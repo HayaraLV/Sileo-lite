@@ -1,6 +1,39 @@
 # Sileo-lite: состояние и roadmap
 
-Обновлено: 2027-01-01. Это рабочий план, а не обещание сроков. Всё, что помечено «проверено», подтверждено сборкой/тестами/логом на физическом iPhone 14 Pro (iOS 27.2.1), если не указано иное. **Поддержка:** все устройства на **iOS 27.0–27.2.1**; протестировано на **iPhone 16 Pro и iPhone 14 Pro (оба на iOS 27.2.1)**. Публичный релиз — **v1.3.0 (build 34)**. Текущая **Sileo-lite 2.0.0 RRC (build 50)** — только на устройстве владельца; публичного релиза, тега и IPA нет. Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); Cylinder требует `">=49"`, прежние 45 портов и SpringBoard Layout/Floating Dock/MilkyWay — `">=45"`. Исходники и signing key в публичный GitHub не входят. Актуальные изменения — в [`CHANGELOG.md`](../CHANGELOG.md); лицензии — [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md); фон — [`BACKGROUND_OVERLAYS.md`](BACKGROUND_OVERLAYS.md); редактор — [`DEVELOPER_STUDIO.md`](DEVELOPER_STUDIO.md).
+Обновлено: 2027-01-02. Это рабочий план, а не обещание сроков. Всё, что помечено «проверено», подтверждено сборкой/тестами/логом на физическом iPhone 14 Pro (iOS 27.2.1), если не указано иное. **Поддержка:** все устройства на **iOS 27.0–27.2.1**; протестировано на **iPhone 16 Pro и iPhone 14 Pro (оба на iOS 27.2.1)**. Публичный релиз — **v2.0.0 (build 53)**; **IPA 2.0.0 намеренно не приложена**. Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); Cylinder требует `">=49"`, прежние 45 портов и SpringBoard Layout/Floating Dock/MilkyWay — `">=45"`. Исходники и signing key в публичный GitHub не входят. Актуальные изменения — в [`CHANGELOG.md`](../CHANGELOG.md); системный API — [`SYSTEM_UI_API.md`](SYSTEM_UI_API.md); лицензии — [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md); фон — [`BACKGROUND_OVERLAYS.md`](BACKGROUND_OVERLAYS.md); редактор — [`DEVELOPER_STUDIO.md`](DEVELOPER_STUDIO.md).
+
+## v2.0.0 (build 53) — публичный релиз и SystemUI API
+
+- [x] **Dev Studio:** сборка автоматически сохраняется в Documents, устанавливается в Packages и показывает нижний toast; Share-меню убрано. Guide удалён.
+- [x] **Пакеты:** в data.tar входят скрытые файлы и пустые папки; просмотр установленного пакета показывает все извлечённые файлы/вложенные папки и открывает текст.
+- [x] **SystemUI API:** native CoreMaterial-мост `sileo_system_materials_*` (Control Center modules/background, Dock, Folder, App Switcher, notifications) и namespace `SystemUI` (UIKit/CA, Control Center, Dynamic Island, Lock Screen, Status Bar, Dock, App Switcher, SpringBoard). Только реальные вызовы, без фиктивных успехов.
+- [ ] **Проверка build 53:** компиляция и JS-парсинг пройдены; live/unit-прогон на устройстве не выполнен, iPhone 14 Pro был offline. Нужны тесты автоустановки, новых SystemUI-путей, стресс и проверка паник.
+- [ ] **Ограничения SystemUI:** универсальные frame/struct-API, hook/swizzle, запись Dynamic Island/ActivityKit и grid-style App Switcher не добавлены; UI-слои и CoreMaterial-рецепты могут сбрасываться системой.
+- [ ] **Jinsb/локализация/иконки:** полная совместимость, переводы и массовые иконки `.deb` не завершены.
+- [ ] **Паники:** `sbflush` от 01:57 при эксплуатации build 51 не устранён; отдельная диагностика всё ещё нужна.
+
+## Build 52 (RRC) — детали UI, Dev Studio и файлов
+
+- [x] **All On/All Off:** прогресс по количеству обработанных твиков в alert на Packages и в Settings.
+- [x] **License Issuer:** перенесён в самый низ Settings (About), owner-only строка и owner-guard в модели; удалён вход из Developer Studio.
+- [x] **Dev Studio:** навигация по папкам, `+` создаёт/импортирует в текущей папке; отображается текущий путь; запрет выхода через `..`.
+- [x] **Установленные файлы:** тап по файлу открывает read-only просмотр текста (UTF-8/UTF-16, до 4 MiB), кнопка Copy.
+- [x] **Build .deb:** введённое имя записывается как Debian `Name`, в manifest `.deb` и имя выходного файла; исходный manifest не меняется. Добавлены `DeveloperStudioTests`.
+- [ ] **Паники:** новый `sbflush` panic 01:57:26 (задача Sileo-lite) при эксплуатации build 51 не устранён; в build 52 новых при проверке не было. Нужна отдельная диагностика причины, особенно при завершении/фоне с активным Runtime.
+- [ ] **Ручная проверка:** новые UI-сценарии build 52, Runtime-стресс, реальный owner-ключ и выпуск лицензии.
+- [ ] **Jinsb/локализация/иконки:** без изменений — полная совместимость, переводы и массовые иконки `.deb` не завершены.
+
+## Build 51 (RRC) — стабилизация, Dev Studio и лицензии
+
+- [x] **ANE/KRW и recovery.** Рекурсивный ANE-lock, lifecycle try-lock, отложенный `ds_fini` при активном `ds_run`, без автоматического повтора `krw_init`; quarantine RemoteCall прекращает retry и выключает Auto-start; marker respring больше не форсирует запуск Runtime.
+- [x] **Фон и таймеры.** JS-таймеры/hook polling на паузе в фоне, кроме `hold`+audio и MilkyWay; возобновление на foreground.
+- [x] **Ползунки.** Preview после отпускания пальца без persist/restart; Save дожидается preview. Остаётся ограничение watchdog и ручная проверка на реальном UI.
+- [x] **Dev Studio.** Импорт файлов/папок/фото, New Folder, дерево файлов, Guide, подсветка, проверка manifest/JS-синтаксиса, выбор имени твика при сборке `.deb`, защита control-полей.
+- [x] **Лицензии.** Планы Tester/DEV/Ultimate/Ultimate Pro/User (No License), revert с подтверждением, owner-only issuer в Dev Studio с ключом в Keychain, проверка при запуске/foreground. Серверной подписки нет.
+- [ ] **Dev Studio sandbox/trial из редактора.** Проверка на respring/panic, запуск твика сразу из проекта и полноценный файловый браузер остаются в backlog.
+- [ ] **Полный Jinsb/.deb.** Assembly-runtime, настоящие `hook`/`always`/глобальный `filter`, часть Lober26-портов, реальная проверка нескольких твиков под нагрузкой.
+- [ ] **Локализация.** Новые строки build 51 есть в Base/ru; остальные языки и описания твиков требуют перевода.
+- [ ] **Публичный релиз.** Build 51 — локальная device-only сборка; публикация/тег/IPA не выполнялись.
 
 ## Build 50 (RRC) — backend bugfix/speed
 
