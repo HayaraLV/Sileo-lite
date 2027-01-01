@@ -1,6 +1,6 @@
 # Sileo-lite: состояние и roadmap
 
-Обновлено: 2027-01-02. Это рабочий план, а не обещание сроков. Всё, что помечено «проверено», подтверждено сборкой/тестами/логом на физическом iPhone 14 Pro (iOS 27.2.1), если не указано иное. **Поддержка:** все устройства на **iOS 27.0–27.2.1**; исторически протестировано на iPhone 16 Pro и iPhone 14 Pro. В этом прогоне build 56 проверен на **iPhone 14 Pro**; iPhone 16 Pro не тестировался. Публичный релиз — **v2.0.0 (build 56)**; **unsigned IPA и SHA-256 приложены к релизу**. Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); Cylinder требует `">=49"`, прежние 45 портов и SpringBoard Layout/Floating Dock/MilkyWay — `">=45"`. Исходники в публичный GitHub не входят. Актуальные изменения — в [`CHANGELOG.md`](../CHANGELOG.md); системный API — [`SYSTEM_UI_API.md`](SYSTEM_UI_API.md); лицензии — [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md); фон — [`BACKGROUND_OVERLAYS.md`](BACKGROUND_OVERLAYS.md); редактор — [`DEVELOPER_STUDIO.md`](DEVELOPER_STUDIO.md).
+Обновлено: 2027-01-02. Это рабочий план, а не обещание сроков. Всё, что помечено «проверено», подтверждено сборкой/тестами/логом на физическом iPhone 14 Pro (iOS 27.2.1), если не указано иное. **Поддержка:** все устройства на **iOS 27.0–27.2.1**; исторически протестировано на iPhone 16 Pro и iPhone 14 Pro. В этом прогоне build 57 проверен на **iPhone 14 Pro**; iPhone 16 Pro не тестировался. Публичный релиз — **v2.1.0 (build 57)**; **unsigned IPA и SHA-256 приложены к релизу**. Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); Cylinder требует `">=49"`, прежние 45 портов и SpringBoard Layout/Floating Dock/MilkyWay — `">=45"`. Исходники в публичный GitHub не входят. Актуальные изменения — в [`CHANGELOG.md`](../CHANGELOG.md); системный API — [`SYSTEM_UI_API.md`](SYSTEM_UI_API.md); лицензии — [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md); фон — [`BACKGROUND_OVERLAYS.md`](BACKGROUND_OVERLAYS.md); редактор — [`DEVELOPER_STUDIO.md`](DEVELOPER_STUDIO.md).
 
 ## Ultimate / Pro — состав и план
 
@@ -15,6 +15,15 @@
 - **Расширенные инструменты создания и модификации твиков** — шаблоны, проверка синтаксиса/манифеста, live-trial и анализ respring/panic, импорт ресурсов, упаковка с несколькими файлами и вложенными папками; часть реализована в Developer Studio, sandbox/trial остаётся планом.
 
 > Состав Ultimate/Pro — это направление развития, а не обещание конкретного срока. Free-функции не должны становиться платными; новые возможности добавляются аддитивно и с сохранением старых лицензий.
+
+## v2.1.0 (build 57) — Ultimate Access, защита и Featured
+
+- [x] **Ultimate Access:** единый слой возможностей Developer Studio, Premium Library, расширенных инструментов и ранних функций; Ultimate, Ultimate Pro и Tester получают доступ согласно плану.
+- [x] **Удобство:** не‑владельцы получили прямую строку **Import License**; владелец — **Key Manager** для создания и управления доступом с iPhone. Старые локальные экраны выпуска убраны.
+- [x] **Защита:** локальный секрет выпуска удаляется с iPhone при запуске; управление доступом требует owner‑only административный токен, публичная панель управления с сервера убрана, административные ошибки ограничиваются rate‑limit.
+- [x] **Featured:** редакционная лента 2.1.0 с SystemUI, Developer Studio, Premium Library и визуалами.
+- [x] **Проверка:** signed Debug, unsigned Release и test target собраны; **136 unit-тестов** на iPhone 14 Pro, 13 opt-in live пропущены, 0 падений; новых panic нет.
+- [x] **Релиз:** v2.1.0 с unsigned IPA и SHA-256.
 
 ## v2.0.0 (build 56) — hotfix выбора папки проекта
 

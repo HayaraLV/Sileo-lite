@@ -1,6 +1,6 @@
-# Developer Studio (v2.0.0, build 56)
+# Developer Studio (v2.1.0, build 57)
 
-Статус: **Ultimate / Ultimate Pro, v2.0.0 (build 56)**. Доступ открывается лицензией с возможностью Developer Studio. Project view — навигационный файловый браузер.
+Статус: **Ultimate / Ultimate Pro, v2.1.0 (build 57)**. Доступ открывается лицензией с возможностью Developer Studio. Project view — навигационный файловый браузер.
 
 ## Build 56 — исправление выбора папки
 

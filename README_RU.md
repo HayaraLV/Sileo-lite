@@ -9,16 +9,16 @@
 <p align="center">Нативный менеджер твиков, JavaScript-рантайм и настоящий контроль над SpringBoard — в одном приложении.</p>
 
 <p align="center">
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/release-v2.0.0-2CB1BE?style=for-the-badge" alt="Release"></a>
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/build-56-7C5CFF?style=for-the-badge" alt="Build 56"></a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.1.0"><img src="https://img.shields.io/badge/release-v2.1.0-2CB1BE?style=for-the-badge" alt="Release"></a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.1.0"><img src="https://img.shields.io/badge/build-57-7C5CFF?style=for-the-badge" alt="Build 57"></a>
   <img src="https://img.shields.io/badge/iOS-27-111827?style=for-the-badge&logo=apple&logoColor=white" alt="iOS 27">
   <img src="https://img.shields.io/badge/tests-136%20passed-22C55E?style=for-the-badge" alt="136 tests passed">
 </p>
 
 <p align="center">
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.0.0/Sileo-lite-v2.0.0-build56-unsigned.ipa">⬇️ Unsigned IPA</a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.1.0/Sileo-lite-v2.1.0-build57-unsigned.ipa">⬇️ Unsigned IPA</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.0.0/Sileo-lite-v2.0.0-build56-unsigned.ipa.sha256">🔐 SHA-256</a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.1.0/Sileo-lite-v2.1.0-build57-unsigned.ipa.sha256">🔐 SHA-256</a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">📖 Changelog</a>
   &nbsp;·&nbsp;
@@ -28,15 +28,13 @@
 > [!WARNING]
 > **Unsigned IPA.** Файл не подписан: для установки используйте свой signing/sideloading workflow. Kernel-функции могут приводить к respring или panic; используйте тестовое устройство и backup. В базовом репозитории **57 пакетов** — не каждый проверен отдельно на живом устройстве.
 
-## ✨ Что нового в build 56
+## ✨ Что нового в 2.1.0
 
-- **Исправлен краш выбора папки.** Existing Project… и Import Folder больше не падают на iOS 27: выбор папки теперь использует обязательный режим `asCopy: false`. Это убирает respring, который вызывал picker.
-- **Develop стал удобнее.** Нижняя вкладка всегда называется **Develop**; «Developer Studio» остаётся заголовком экрана. Проекты удаляются свайпом влево, а **+** предлагает два пути: **New Project** или **Existing Project…** с выбором обычной папки проекта.
-- **Premium Library.** Для Ultimate, Ultimate Pro и тестеров — готовые рецепты для Dynamic Island, Control Center, SpringBoard и Status Bar. Тап копирует JavaScript, кнопка **Share…** отправляет его коллеге.
-- **SystemUI для разработчиков.** Стилизация Dynamic Island, материалы Control Center, Dock, Lock Screen, App Switcher, Status Bar, UIKit/CoreAnimation и typed RemoteCall-мосты. API проверяется новым unit-тестом.
-- **Удобный Ultimate Access.** Журнал выданных лицензий с действием **Revert**, а тестеры получают полный набор возможностей для проверки.
-- **IPA снова на релизе.** [Sileo-lite v2.0.0](https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.0.0) теперь включает unsigned IPA и SHA-256.
-- **Проверка.** Signed Debug, unsigned Release и test target собраны; **136 unit-тестов** на iPhone 14 Pro, 13 opt-in live пропущены, **0 падений**.
+- **Ultimate Access стал понятнее.** Developer Studio, Premium Library, расширенные инструменты и ранние функции теперь ощущаются как один слой. Его открывают Ultimate и Ultimate Pro; Tester получает полный набор возможностей.
+- **Удобный доступ для всех.** У не‑владельцев появилась прямая строка **Import License** в Settings → About. Владелец получил отдельный менеджер доступа, чтобы выдавать, просматривать и отзывать доступ прямо из приложения.
+- **Новая лента Featured.** Первая вкладка открывается на редакционной подборке 2.1.0: SystemUI, Developer Studio, Premium Library и классические визуалы.
+- **Исправление выбора папки включено.** Existing Project… и Import Folder стабильно работают на iOS 27.
+- **Проверка.** Signed Debug, unsigned Release и тестовая цель собираются; **136 unit-тестов** на iPhone 14 Pro, 13 opt-in live пропущены, **0 падений**.
 
 ## 🧩 Что умеет Sileo-lite
 
@@ -60,7 +58,7 @@
 - [🧪 Тестирование и ограничения](Docs/TESTING.md)
 - [🗺️ Roadmap](Docs/ROADMAP.md)
 
-**Поддержка:** все устройства на **iOS 27.0–27.2.1** (arm64). Build 56 проверен на **iPhone 14 Pro**; iPhone 16 Pro в этом прогоне не тестировался. Публичная библиотека и welcome-сайт: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); не все портированные твики проверены по отдельности. **Разработчик — HayaraLV.**
+**Поддержка:** все устройства на **iOS 27.0–27.2.1** (arm64). Build 57 проверен на **iPhone 14 Pro**; iPhone 16 Pro в этом прогоне не тестировался. Публичная библиотека и welcome-сайт: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); не все портированные твики проверены по отдельности. **Разработчик — HayaraLV.**
 
 ## Разработчикам твиков
 
@@ -68,7 +66,7 @@
 
 - `action` и `persistent` JavaScript-твики, `config`, `on_cleanup` и `background: persist`;
 - **фоновый интерактивный оверлей** — `"background": "hold"` удерживает процесс и RemoteCall, пока JS-оверлей нужен на Home Screen/поверх приложений; закрытие вызывает `backgroundHold(false)`. Есть live-проверка build 47, контракт и ограничения — в [`Docs/BACKGROUND_OVERLAYS.md`](Docs/BACKGROUND_OVERLAYS.md);
-- **Ultimate Access** — ключ выдаёт владелец, импорт выполняется в Settings → About → Ultimate Access → Import License — [`Docs/ULTIMATE_ACCESS.md`](Docs/ULTIMATE_ACCESS.md);
+- **Ultimate Access** — открывает Developer Studio, Premium Library и дополнительные инструменты; импорт лицензии — Settings → About → Import License — [`Docs/ULTIMATE_ACCESS.md`](Docs/ULTIMATE_ACCESS.md);
 - **Developer Studio (Ultimate / Ultimate Pro)** — локальные проекты, структура файлов, текстовый редактор с проверкой manifest JSON и сборка настоящего `.deb`; подробности и ограничения — [`Docs/DEVELOPER_STUDIO.md`](Docs/DEVELOPER_STUDIO.md);
 - все нативные визуальные bridge-функции: Gravity (tilt/fall/shake), Snow, Icon Shapes (circle/heart/square/custom PNG mask), Sileo Orbit (включая custom PNG), AniTime, Status Clock, Status Bar Colors, Island Glow и добавленные в текущую невыпущенную ветку SpringBoard Layout (Dock/сетка/подписи через Cyanide SBCustomizer), экспериментальный iPad-style Floating Dock и MilkyWay Windows (RemoteCall-only окна с drag) — с параметрами и диапазонами;
 - **перетаскивание объекта на SpringBoard** — документированный RemoteCall-only путь: MilkyWay создаёт настоящие `UIWindow` с app scene, перетаскивает окно за заголовок и отпускает без инъекции dylib; рецепт, JS-bridge и ограничения — в [`Docs/MILKYWAY.md`](Docs/MILKYWAY.md) и [`Docs/TWEAK_AUTHORING.md`](Docs/TWEAK_AUTHORING.md). Это закрытый экспериментальный путь, а не стабильный публичный API;
@@ -90,7 +88,7 @@
 - **Портированные твики** — 57 записей из 8 указанных источников сведены в 45 уникальных пакетов, для каждого собран стандартный `.deb` с manifest, config и `supportedBuilds: [">=45"]`. Импорт проверяет опубликованные upstream SHA-256, сохраняет provenance и выполняет синтаксическую проверку Esprima для всех скриптов. Это порты упаковки/метаданных: скрипты с зависимостью от настоящих SpringBoard-хуков, `always` или непрерывной работы в фоне могут работать частично. Полный список — [`Docs/PORTED_TWEAKS.md`](Docs/PORTED_TWEAKS.md).
 - **Cylinder 2.0.0 (полный порт Jinsb/ios-cylinder)** — в базовую цель встроены `cylinder.m`, `cylinder_recorder.m`, Lua 5.5.1 и `CylinderScripts.json` (74 записи: 62 Lua-эффекта и 12 include-модулей). Пакет `com.hayaralv.demo.cylinder` даёт **71 эффект** (9 встроенных + 62 Lua), включая Cube, Cylinder, Vortex, Rubik's Cube и Turn; выбор — в **Change**. Движок запекает эффект в Core Animation keyframes и устанавливает их в SpringBoard через `CHRemote`/RemoteCall с `UIUpdateLink`; пользовательский код в SpringBoard не внедряется. Эффект остаётся после ухода приложения в фон и снимается выключением твика или respring. Пакет требует build `>=49`; live-подтверждены Cube и Lua `ViktorX11/Turn`. Остальные 69 эффектов не проверялись по отдельности. Исходники и лицензии — в `Sources/ios-cylinder-main`.
 - **MilkyWay Windows (закрытый тест)** — пакет `com.hayaralv.demo.milkyway` открывает до четырёх приложений как настоящие плавающие `UIWindow` SpringBoard. Окно перетаскивается за заголовок, закрывается `×`, размер и радиус настраиваются. Реализация RemoteCall-only: без dylib-инъекции, MobileSubstrate-хуков и SPTM. Пока окна активны, беззвучный audio hold не даёт iOS усыпить polling-цикл; подробности и ограничения — [`Docs/MILKYWAY.md`](Docs/MILKYWAY.md). Нужна сборка приложения не ниже build 42.
-- **Ultimate Access (закрытый тест)** — дополнительные функции открываются действующей лицензией Ultimate; ключ выдаёт владелец. Публичный UUID-список и показ UUID в интерфейсе удалены. Подробно — [`Docs/ULTIMATE_ACCESS.md`](Docs/ULTIMATE_ACCESS.md).
+- **Ultimate Access (закрытый тест)** — открывает Developer Studio, Premium Library и будущие расширенные инструменты; импорт лицензии — в Settings → About. Подробно — [`Docs/ULTIMATE_ACCESS.md`](Docs/ULTIMATE_ACCESS.md).
 - **AppIntegrityGuard (build 49)** — при старте выставляется `PT_DENY_ATTACH`, проверяются трассировка, `DYLD_INSERT_LIBRARIES`, XCTest-окружение, загруженные образы и пути frida/substrate/ellekit. При обнаружении подмены отзываются платные Ultimate capabilities (бесплатное управление пакетами остаётся); owner-отладка разрешается `SILEO_ALLOW_DEBUGGER=1`, DEBUG-симуляция — `SILEO_SIMULATE_TAMPER=1`. Это повышение стоимости атаки, **не** абсолютная защита от дампа/декрипта или kernel-level патчинга.
 - **Developer Studio (Ultimate / Ultimate Pro)** — проекты твиков в `Application Support/SileoLite/developer-projects`, просмотр структуры, создание файлов, UTF-8 редактор с проверкой `manifest.json` и сборка `.deb` в Documents с автоустановкой в Packages. Собранный пакет устанавливается через локальный импорт; live preview и облачные функции — следующие этапы. Подробно — [`Docs/DEVELOPER_STUDIO.md`](Docs/DEVELOPER_STUDIO.md).
 - **Live Sandbox** — 45-секундный изолированный запуск одного твика с автоотключением и фиксацией panic/respring/interrupted. Подробно — [`Docs/SANDBOX.md`](Docs/SANDBOX.md).
@@ -165,13 +163,13 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
 | `Docs/NATIVE_PLUGINS.md` | native plugin ABI 1: manifest, C-контракт, code signing, лимиты и задел под будущую SpringBoard/SPTM-инъекцию |
 | `Docs/MILKYWAY.md` | MilkyWay: RemoteCall-only окна, перетаскивание, background hold, ограничения и live-проверка |
 | `Docs/BACKGROUND_OVERLAYS.md` | интерактивные JS-оверлеи в фоне: `background: "hold"`, `backgroundHold(false)`, диагностика, ограничения и live-проверка |
-| `Docs/ULTIMATE_ACCESS.md` | как получить ключ Ultimate и импортировать его |
+| `Docs/ULTIMATE_ACCESS.md` | что открывает Ultimate Access и как его активировать |
 | `Docs/DEVELOPER_STUDIO.md` | Ultimate / Ultimate Pro: проекты, импорт папок и сборка `.deb` |
 | `Docs/SANDBOX.md` | live-песочница: запуск, критерии результата и ограничения |
 | `Docs/PORTED_TWEAKS.md` | 45 портированных Jinsb/Cyanide-пакетов, источники, config и ограничения совместимости |
 | `Examples/NativePlugin/` | минимальный сторонний `.dylib` и Makefile для проверки ABI 1 |
-| `Docs/ROADMAP.md` | публичный релиз v1.3.0, текущая ветка 2.0.0 RRC (публичная библиотека из 57 пакетов), ожидания v2.0.0 и отложенные задачи |
-| [`CHANGELOG.md`](CHANGELOG.md) | изменения, проверка и известные ограничения готовящегося v2.0.0 Ultimate |
+| `Docs/ROADMAP.md` | публичный релиз v1.3.0, текущая ветка 2.1.0 (публичная библиотека из 57 пакетов), ожидания v2.1.0 и отложенные задачи |
+| [`CHANGELOG.md`](CHANGELOG.md) | изменения, проверка и известные ограничения v2.1.0 Ultimate |
 | `Docs/CREDITS.md` | разработчик и полный список использованных проектов и авторов |
 | `Docs/RELEASE_NOTES_v1.0.0.md` | предупреждение, состав и известные ограничения v1.0.0 |
 

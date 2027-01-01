@@ -9,16 +9,16 @@
 <p align="center">A native tweak manager, a JavaScript runtime, and real SpringBoard control — all in one app.</p>
 
 <p align="center">
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/release-v2.0.0-2CB1BE?style=for-the-badge" alt="Release"></a>
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/build-56-7C5CFF?style=for-the-badge" alt="Build 56"></a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.1.0"><img src="https://img.shields.io/badge/release-v2.1.0-2CB1BE?style=for-the-badge" alt="Release"></a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.1.0"><img src="https://img.shields.io/badge/build-57-7C5CFF?style=for-the-badge" alt="Build 57"></a>
   <img src="https://img.shields.io/badge/iOS-27-111827?style=for-the-badge&logo=apple&logoColor=white" alt="iOS 27">
   <img src="https://img.shields.io/badge/tests-136%20passed-22C55E?style=for-the-badge" alt="136 tests passed">
 </p>
 
 <p align="center">
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.0.0/Sileo-lite-v2.0.0-build56-unsigned.ipa">⬇️ Unsigned IPA</a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.1.0/Sileo-lite-v2.1.0-build57-unsigned.ipa">⬇️ Unsigned IPA</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.0.0/Sileo-lite-v2.0.0-build56-unsigned.ipa.sha256">🔐 SHA-256</a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.1.0/Sileo-lite-v2.1.0-build57-unsigned.ipa.sha256">🔐 SHA-256</a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">📖 Changelog</a>
   &nbsp;·&nbsp;
@@ -28,14 +28,12 @@
 > [!WARNING]
 > **Unsigned IPA.** The file is not signed: install it with your own signing/sideloading workflow. Kernel features can cause a respring or a panic; use a test device and backups. The base repository contains **57 packages** — not every one has been individually live-tested.
 
-## ✨ What's new in build 56
+## ✨ What's new in 2.1.0
 
-- **Folder picker crash fixed.** Existing Project… and Import Folder no longer crash on iOS 27: folder selection now uses UIKit’s required `asCopy: false` mode. This removes the respring triggered by the picker.
-- **Develop feels better.** The bottom tab is always called **Develop**; “Developer Studio” remains the screen title. Swipe left to delete projects, and **+** offers two paths: **New Project** or **Existing Project…** using a regular project folder.
-- **Premium Library.** Ultimate, Ultimate Pro and testers get ready-made recipes for Dynamic Island, Control Center, SpringBoard and Status Bar. Tap to copy JavaScript; **Share…** sends it to a colleague.
-- **SystemUI for developers.** Dynamic Island styling, Control Center materials, Dock, Lock Screen, App Switcher, Status Bar, UIKit/CoreAnimation and typed RemoteCall bridges. The API is covered by a new unit test.
-- **Polished Ultimate Access.** An issued-license ledger with a **Revert** action, and testers receive the complete feature set for verification.
-- **The IPA is back.** [Sileo-lite v2.0.0](https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.0.0) now includes an unsigned IPA and SHA-256.
+- **Ultimate Access, refined.** Developer Studio, Premium Library, advanced tools and early features now feel like one clear layer. Ultimate and Ultimate Pro unlock it; Tester gets the complete feature set.
+- **Easy access for everyone.** Non-owners now have a direct **Import License** row in Settings → About. The owner gets a dedicated access manager to issue, list and revoke access without leaving the app.
+- **Fresh Featured feed.** The first tab now opens on the 2.1.0 editorial layout: SystemUI, Developer Studio, Premium Library and the classic visual catalogue.
+- **Folder-picker fix included.** Existing Project… and Import Folder work reliably on iOS 27.
 - **Verified.** Signed Debug, unsigned Release and the test target build cleanly; **136 unit tests** on iPhone 14 Pro, 13 opt-in live tests skipped, **0 failures**.
 
 ## 🧩 What Sileo-lite can do
@@ -60,7 +58,7 @@
 - [🧪 Testing and Limitations](Docs/TESTING.md)
 - [🗺️ Roadmap](Docs/ROADMAP.md)
 
-**Support:** all devices on **iOS 27.0–27.2.1** (arm64). Build 56 was verified on **iPhone 14 Pro**; iPhone 16 Pro was not tested in this run. Public library and welcome site: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Base repository: **57 packages** (12 visuals + 45 ports); not every ported tweak has been individually verified. **Developer — HayaraLV.**
+**Support:** all devices on **iOS 27.0–27.2.1** (arm64). Build 57 was verified on **iPhone 14 Pro**; iPhone 16 Pro was not tested in this run. Public library and welcome site: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Base repository: **57 packages** (12 visuals + 45 ports); not every ported tweak has been individually verified. **Developer — HayaraLV.**
 
 ## For Tweak Developers
 
@@ -68,7 +66,7 @@
 
 - `action` and `persistent` JavaScript tweaks, `config`, `on_cleanup` and `background: persist`;
 - **background interactive overlay** — `"background": "hold"` keeps the process and RemoteCall alive while a JS overlay is needed on the Home Screen or over apps; closing it calls `backgroundHold(false)`. Build 47 live check, contract and limitations — in [`Docs/BACKGROUND_OVERLAYS.md`](Docs/BACKGROUND_OVERLAYS.md);
-- **Ultimate Access** — the owner provides the key; import it via Settings → About → Ultimate Access → Import License — [`Docs/ULTIMATE_ACCESS.md`](Docs/ULTIMATE_ACCESS.md);
+- **Ultimate Access** — unlocks Developer Studio, Premium Library and additional tools; import a licence in Settings → About → Import License — [`Docs/ULTIMATE_ACCESS.md`](Docs/ULTIMATE_ACCESS.md);
 - **Developer Studio (Ultimate / Ultimate Pro)** — local projects, file tree, text editor with manifest JSON validation and real `.deb` builds; details and limitations — [`Docs/DEVELOPER_STUDIO.md`](Docs/DEVELOPER_STUDIO.md);
 - all native visual bridge functions: Gravity (tilt/fall/shake), Snow, Icon Shapes (circle/heart/square/custom PNG mask), Sileo Orbit (including custom PNG), AniTime, Status Clock, Status Bar Colors, Island Glow, plus SpringBoard Layout (Dock/grid/labels via Cyanide SBCustomizer), experimental iPad-style Floating Dock and MilkyWay Windows (RemoteCall-only draggable windows) — with parameters and ranges;
 - **dragging an object on SpringBoard** — a documented RemoteCall-only path: MilkyWay creates real `UIWindow`s with an app scene, drags a window by its title bar and releases it without dylib injection; recipe, JS bridge and limitations — in [`Docs/MILKYWAY.md`](Docs/MILKYWAY.md) and [`Docs/TWEAK_AUTHORING.md`](Docs/TWEAK_AUTHORING.md). This is a closed experimental path, not a stable public API;
@@ -90,7 +88,7 @@ Ready-made examples with manifest and `main.js`: [`DemoTweaks/Sources`](DemoTwea
 - **Ported tweaks** — 57 entries from 8 listed sources are consolidated into 45 unique packages, each built as a standard `.deb` with manifest, config and `supportedBuilds: [">=45"]`. Import verifies published upstream SHA-256 hashes, keeps provenance and runs Esprima syntax checks on all scripts. These are packaging/metadata ports: scripts that depend on real SpringBoard hooks, `always`, or continuous background operation may work partially. Full list — [`Docs/PORTED_TWEAKS.md`](Docs/PORTED_TWEAKS.md).
 - **Cylinder 2.0.0 (full Jinsb/ios-cylinder port)** — `cylinder.m`, `cylinder_recorder.m`, Lua 5.5.1 and `CylinderScripts.json` (74 entries: 62 Lua effects and 12 include modules) are built into the base target. The `com.hayaralv.demo.cylinder` package provides **71 effects** (9 built-in + 62 Lua), including Cube, Cylinder, Vortex, Rubik's Cube and Turn; choose one in **Change**. The engine bakes the effect into Core Animation keyframes and installs them in SpringBoard through `CHRemote`/RemoteCall with `UIUpdateLink`; no user code is injected into SpringBoard. The effect remains after the app goes to the background and is removed by disabling the tweak or a respring. Requires build `>=49`; Cube and Lua `ViktorX11/Turn` were live-verified. The other 69 effects were not individually tested. Sources and licenses are in `Sources/ios-cylinder-main`.
 - **MilkyWay Windows (closed test)** — the `com.hayaralv.demo.milkyway` package opens up to four apps as real floating SpringBoard `UIWindow`s. A window is dragged by its title bar, closed with `×`, and its size and corner radius are configurable. RemoteCall-only implementation: no dylib injection, MobileSubstrate hooks or SPTM. While windows are active, a silent audio hold prevents iOS from sleeping the polling loop; details and limitations — [`Docs/MILKYWAY.md`](Docs/MILKYWAY.md). Requires app build 42 or newer.
-- **Ultimate Access (closed test)** — additional features unlock with an active Ultimate licence; the owner provides the key. The public UUID list and UUID display in the UI are gone. Details — [`Docs/ULTIMATE_ACCESS.md`](Docs/ULTIMATE_ACCESS.md).
+- **Ultimate Access (closed test)** — unlocks Developer Studio, Premium Library and future advanced tools; import a licence from Settings → About. Details — [`Docs/ULTIMATE_ACCESS.md`](Docs/ULTIMATE_ACCESS.md).
 - **AppIntegrityGuard (build 49)** — sets `PT_DENY_ATTACH` at launch, checks tracing, `DYLD_INSERT_LIBRARIES`, the XCTest environment, loaded images and frida/substrate/ellekit paths. Tampering revokes paid Ultimate capabilities (free package management remains available); owner debugging is allowed with `SILEO_ALLOW_DEBUGGER=1`, and debug tamper simulation with `SILEO_SIMULATE_TAMPER=1`. This raises the cost of an attack; it is **not** absolute protection against dumping/decrypting or kernel-level patching.
 - **Developer Studio (Ultimate / Ultimate Pro)** — tweak projects in `Application Support/SileoLite/developer-projects`, tree browsing, file creation, a UTF-8 editor with `manifest.json` validation, and `.deb` builds in Documents with auto-install into Packages. The built package is installed through local import; live preview and cloud features are future stages. Details — [`Docs/DEVELOPER_STUDIO.md`](Docs/DEVELOPER_STUDIO.md).
 - **Live Sandbox** — a 45-second isolated run of one tweak with auto-disable and panic/respring/interrupted capture. Details — [`Docs/SANDBOX.md`](Docs/SANDBOX.md).
@@ -117,7 +115,7 @@ Ready-made examples with manifest and `main.js`: [`DemoTweaks/Sources`](DemoTwea
 
 ## Build and Validation
 
-Requires Xcode 26.6+ and a connected iPhone on **iOS 27.0–27.2.1** with a trusted developer certificate. Historically tested on iPhone 16 Pro and iPhone 14 Pro (both on iOS 27.2.1); build 56 was verified on the iPhone 14 Pro.
+Requires Xcode 26.6+ and a connected iPhone on **iOS 27.0–27.2.1** with a trusted developer certificate. Historically tested on iPhone 16 Pro and iPhone 14 Pro (both on iOS 27.2.1); build 57 was verified on the iPhone 14 Pro.
 
 ```sh
 xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
@@ -134,7 +132,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
 > [!CAUTION]
 > **Do not run `xcodebuild test` with active Kernel R/W/RemoteCall or with tweaks enabled.** Installing the test runner over a live session has caused an `sbflush` panic and a device reboot. `build-for-testing` is safe for compilation but does not execute tests. Before a real test run, disable all tweaks and Runtime, wait for `RemoteCall suspended for background`, close the app, and use a clean device or a fresh install. The complete safe procedure is in [`Docs/TESTING.md`](Docs/TESTING.md).
 
-The project has two targets: `Sileo-lite` and `Sileo-liteTests`; the Simulator target was removed. Supported devices are all on iOS 27.0–27.2.1. For **build 56**, signed Debug, unsigned Release and signed Debug `build-for-testing` all succeed; **136 unit tests** passed on an iPhone 14 Pro with **13 opt-in live tests skipped and 0 failures**. Tests were run with Sileo-lite closed and Runtime torn down; no new kernel panics appeared, and the crash-log counter remained at 84. iPhone 16 Pro was not used for this build’s verification. The detailed historical validation log for earlier builds, live Runtime/RemoteCall/visual-tweak checks, licensing and panic incidents is kept in [`Docs/TESTING.md`](Docs/TESTING.md) and [`CHANGELOG.md`](CHANGELOG.md).
+The project has two targets: `Sileo-lite` and `Sileo-liteTests`; the Simulator target was removed. Supported devices are all on iOS 27.0–27.2.1. For **build 57**, signed Debug, unsigned Release and signed Debug `build-for-testing` all succeed; **136 unit tests** passed on an iPhone 14 Pro with **13 opt-in live tests skipped and 0 failures**. Tests were run with Sileo-lite closed and Runtime torn down; no new kernel panics appeared, and the crash-log counter remained at 84. iPhone 16 Pro was not used for this build’s verification. The detailed historical validation log for earlier builds, live Runtime/RemoteCall/visual-tweak checks, licensing and panic incidents is kept in [`Docs/TESTING.md`](Docs/TESTING.md) and [`CHANGELOG.md`](CHANGELOG.md).
 
 > Important: the app does not run the kernel exploit automatically. Open the Featured avatar menu → **Runtime** → **Verify / Start Runtime** and confirm. Live verification on this iPhone confirmed real `ds_run()`/libkrw (`selftest rc=0`) and a SpringBoard RemoteCall session. Preflight does not rerun already-ready components. If no suitable signed profile/device/build is available, the state honestly becomes an error; there is no simulated success. Creating a `UIAlertController` from SpringBoard through the current JS bridge proved unstable and was removed from the demos; safe demos open apps.
 
@@ -165,13 +163,13 @@ The project has two targets: `Sileo-lite` and `Sileo-liteTests`; the Simulator t
 | `Docs/NATIVE_PLUGINS.md` | native plugin ABI 1: manifest, C contract, code signing, limits and groundwork for future SpringBoard/SPTM injection |
 | `Docs/MILKYWAY.md` | MilkyWay: RemoteCall-only windows, dragging, background hold, limitations and live verification |
 | `Docs/BACKGROUND_OVERLAYS.md` | interactive JS overlays in the background: `background: "hold"`, `backgroundHold(false)`, diagnostics, limitations and live verification |
-| `Docs/ULTIMATE_ACCESS.md` | how to get an Ultimate key and import it |
+| `Docs/ULTIMATE_ACCESS.md` | what Ultimate Access unlocks and how to activate it |
 | `Docs/DEVELOPER_STUDIO.md` | Ultimate / Ultimate Pro: projects, folder import and `.deb` builds |
 | `Docs/SANDBOX.md` | live sandbox: launch, result criteria and limitations |
 | `Docs/PORTED_TWEAKS.md` | 45 ported Jinsb/Cyanide packages, sources, config and compatibility limits |
 | `Examples/NativePlugin/` | minimal third-party `.dylib` and Makefile for ABI 1 verification |
-| `Docs/ROADMAP.md` | public v1.3.0 release, current 2.0.0 RRC branch (57-package public library), v2.0.0 expectations and deferred work |
-| [`CHANGELOG.md`](CHANGELOG.md) | changes, verification and known limitations of the upcoming v2.0.0 Ultimate |
+| `Docs/ROADMAP.md` | public v1.3.0 release, current 2.1.0 release branch (57-package public library), v2.1.0 expectations and deferred work |
+| [`CHANGELOG.md`](CHANGELOG.md) | changes, verification and known limitations of v2.1.0 Ultimate |
 | `Docs/CREDITS.md` | developer and full list of used projects and authors |
 | `Docs/RELEASE_NOTES_v1.0.0.md` | warning, contents and known limitations of v1.0.0 |
 

@@ -4,8 +4,8 @@
   "views": [
     {
       "class": "FeaturedHeaderView",
-      "title": "Избранное",
-      "subtitle": "Sileo-lite · iOS 27",
+      "title": "Sileo-lite 2.1.0",
+      "subtitle": "SystemUI · Developer Studio · Premium Library",
       "useBottomMargin": false
     },
     {
@@ -33,7 +33,7 @@
     {
       "class": "FeaturedHeaderView",
       "title": "Системные",
-      "subtitle": "Статус-бар, часы и Dynamic Island"
+      "subtitle": "Dynamic Island, Control Center и SystemUI"
     },
     {
       "class": "FeaturedPackageView",
@@ -64,7 +64,7 @@
     {
       "class": "FeaturedHeaderView",
       "title": "Атмосфера",
-      "subtitle": "Время, снег и движение"
+      "subtitle": "Время, снег, движение и Cylinder"
     },
     {
       "class": "FeaturedPackageView",
