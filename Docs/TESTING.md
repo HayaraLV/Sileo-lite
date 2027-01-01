@@ -40,7 +40,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 - **Библиотека:** `Tools/build_library_site.py` собрал **57** пакетов (12 визуалов + 45 портов); `site/library.json` и `Packages` содержат Cylinder 2.0.0 с `supportedBuilds: [">=49"]`, остальные новые порты — `>=45`. Все 57 `.deb` прошли штатную сборку/проверку структуры.
 
 **v2.0.0 (build 53) — публичный релиз, SystemUI и автоустановка (2027-01-02):**
-- **Сборка:** `build-for-testing` generic iOS unsigned — успешно; Release и IPA не проверялись в этой итерации, IPA 2.0.0 публично не приложена. Оба JS-prelude (`jsRuntimePrelude`, `jsSystemUIPrelude`) разобраны JavaScriptCore без ошибок.
+- **Сборка:** `build-for-testing` generic iOS unsigned и **unsigned Release build 53** — успешно; IPA 2.0.0 намеренно не собрана и не приложена. Оба JS-prelude (`jsRuntimePrelude`, `jsSystemUIPrelude`) разобраны JavaScriptCore без ошибок.
 - **Не проверено на устройстве:** iPhone 14 Pro был offline. Не выполнялись: device unit-run build 53, автосохранение/автоустановка `.deb` из Dev Studio, toast, SystemUI materials на Control Center/Dock/App Switcher, Dynamic Island style, UIKit/CA wrappers, Lock Screen/Status Bar helpers, новые tar-каталоги и hidden-файлы на реальном архиве. Эти пункты остаются непроверенными до live-прогона.
 - **Что известно:** build 52 (без build-53 изменений) прошёл 129 unit-тестов и self-check; в build 53 код добавлен аддитивно. Утверждать стабильность новых native-путей без устройства нельзя.
 

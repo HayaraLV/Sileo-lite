@@ -12,7 +12,7 @@
 
 ### Проверка v2.0.0
 
-- `build-for-testing` (generic iOS, unsigned) для build 53 — успешно; Release-сборка собирается. Оба встроенных JS-prelude проверены JavaScriptCore.
+- `build-for-testing` (generic iOS, unsigned) и **unsigned Release build 53** — успешно (Info.plist: version 2.0.0, build 53). Оба встроенных JS-prelude проверены JavaScriptCore. IPA 2.0.0 намеренно не собрана и не приложена.
 - На момент подготовки build 53 iPhone 14 Pro был offline, поэтому device unit-run для build 53 не выполнялся. Предыдущая сборка 52 прошла **129 тестов, 13 opt-in live пропущены, 0 падений**; новые проверки build 53 (JS API/автоустановка/папки) требуют отдельного live-прогона.
 - В `systemCrashLogs` на момент build 52 — 83 файла `panic-*` (81 `panic-full`), включая `panic-full-2027-01-02-015726.0002.ips` (`sbflush`, задача Sileo-lite, 01:57:26) при эксплуатации build 51. Проблема паник при реальной эксплуатации не закрыта; в ходе сборки/компиляции build 53 новых panic не проверялось из-за offline-устройства.
 
