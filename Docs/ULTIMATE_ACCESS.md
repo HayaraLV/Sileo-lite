@@ -1,6 +1,20 @@
 # Ultimate и лицензирование
 
-Статус: **Sileo-lite v2.0.0 (build 53)**. Публичный UUID-allowlist удалён; IPA 2.0.0 пока не приложена.
+Статус: **Sileo-lite v2.0.0 (build 54)**. Публичный UUID-allowlist удалён; IPA 2.0.0 пока не приложена.
+
+## Build 54 — серверные ключи активации (SLA1)
+
+**Для пользователя:** Settings → About → Ultimate Access → **Activate License or Key…** → вставить ключ вида `SLA1-…`. Приложение само передаёт на сервер installation hash и получает подписанный `SLU1`-токен для этого устройства. **Не нужно присылать владельцу UDID, installation code или другие цифры.** Ключ нигде не отображается и не логируется после ввода.
+
+- **Ручные ключи вместо последовательных ID.** Сервер генерирует 160-битные случайные ключи через `secrets.token_bytes`; в БД хранится только SHA-256 хэш ключа. Полный ключ показывается один раз при создании.
+- **Лимит активаций.** Владелец задаёт 1, 5, 10 или любое значение 1…10000. Лимит и количество использованных/оставшихся активаций проверяются на сервере внутри транзакции `BEGIN IMMEDIATE`; приложение только отображает полученные счётчики.
+- **Привязка к устройству.** Сервер хранит HMAC от installation hash (не raw UDID и не сам installation code). Повторная активация того же устройства с тем же ключом не расходует новый слот. После переустановки приложения тот же hardware-bound installation hash находит существующую активацию; для этого достаточно снова ввести ключ. Отозванная активация этого устройства не пересоздаётся.
+- **Подпись и проверка.** Сервер подписывает токен тем же Ed25519-ключом, чей публичный ключ закреплён в приложении. Приложение проверяет подпись, срок и `device == currentHash`; сервер никогда не отдаёт signing key, admin token или device pepper в IPA/репозиторий.
+- **Обновление и отзыв.** Токен — lease на 30 дней по умолчанию. При каждом запуске/возврате в foreground приложение вызывает `/v1/refresh` с activation secret из Keychain; сервер проверяет статус ключа, активации, device reference и подпись. `revoke`/`block` ключа или отдельной активации удаляет текущую лицензию при следующей онлайн-проверке. Без сети действует уже выданный lease до истечения; это осознанный offline-компромисс.
+- **История и блокировка.** Сервер ведёт события `key_created`, `activated`, `reactivated`, `refreshed`, `activation_failed`, `key_blocked`, `key_revoked`, `activation_revoked` и IP; временный rate-limit защищает от перебора. Владелец может `block`/`unblock`/`revoke` ключ и отдельную активацию, менять лимит с учётом уже использованных слотов.
+- **Простая выдача владельцу.** `Tools/license_admin.py create --plan ultimate --limit 5` (или веб-панель `/admin` на сервере) создаёт ключ, показывает его один раз и выводит `used/limit/remaining`. `list`, `show`, `block`, `unblock`, `revoke`, `activation-revoke` управляют активациями и историей. Админ-токен и signing key находятся только на сервере/в CLI.
+- **Совместимость.** Старые офлайн `SLU1`-токены, owner bootstrap, локальный owner-only License Issuer, Tester/Owner/Pro, Revert/Remove и формат payload не менялись. Серверные токены — тот же формат `SLU1`, поэтому старый verifier работает без изменений. Старые лицензии не требуют перевыпуска. Планы SLA1: `tester`, `dev`, `ultimate`, `ultimate-pro`/`pro`; capabilities — как у существующих планов.
+- **Конфигурация сервера.** Публичный URL задаётся через build setting `LICENSE_ACTIVATION_URL`, Info.plist `LicenseActivationURL` или HTTPS-файл `site/license-server.json` (`{"base_url":"https://…"}`); для локальной проверки допустим env `SILEO_LICENSE_SERVER_URL` (только localhost/частные IP/.local по HTTP). Публичный сервер должен работать за HTTPS. Серверный код и deploy-инструкция — в приватном `Server/README.md`; секреты (`LICENSE_SIGNING_KEY_BASE64`, `LICENSE_ADMIN_TOKEN`, `LICENSE_DEVICE_PEPPER`) в публичный GitHub и IPA не входят. Публичный build без настроенного URL показывает понятное сообщение «Online activation is not configured», а не фиктивную активацию.
 
 ## Build 52 — License Issuer в Settings
 
