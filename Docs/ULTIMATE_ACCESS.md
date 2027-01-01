@@ -1,6 +1,6 @@
 # Ultimate и лицензирование
 
-Статус: **2.0.0 RRC (build 48)**, device-only. Публичный UUID-allowlist удалён.
+Статус: **2.0.0 RRC (build 49)**, device-only. Публичный UUID-allowlist удалён.
 
 ## Что изменилось
 
@@ -13,6 +13,19 @@
 - capabilities перечисляются в подписанном payload, поэтому новые функции можно добавлять без перевыпуска старых лицензий.
 
 Это не гарантирует невозможность взлома клиента: модифицированную сборку можно патчить, а владелец устройства может извлечь свои данные. Практическая защита: исходники закрыты, токены не публикуются, лицензия подписана и не работает на другой установке, а чувствительные операции в будущем нужно выносить на сервер. Абсолютную защиту от пиратства client-only приложение обеспечить не может.
+
+## AppIntegrityGuard (build 49)
+
+Перед запуском UI и RemoteCall приложение вызывает C-хелпер `ch_deny_debugger()`, который через `dlsym` находит `ptrace` и выполняет `PT_DENY_ATTACH`. Дополнительно `AppIntegrityGuard` проверяет:
+
+- трассировку текущего процесса через `sysctl` (`P_TRACED`);
+- наличие `DYLD_INSERT_LIBRARIES`, XCTest-окружения и загруженных образов с именами frida/cycript/substrate/libhooker/ellekit/libjailbreak;
+- известные пути инструментации (frida-server, Frida.app, libsubstrate/libhooker/libellekit);
+- DEBUG-хук `SILEO_SIMULATE_TAMPER=1` для проверки отзыва без реального взлома.
+
+Если проверка не пройдена, `UltimateAccess.capabilities` возвращает пустой список: платные функции (включая Developer Studio и его вкладку Develop) отключаются, но бесплатное управление пакетами продолжает работать. Приватный owner-override для локальной отладки — `SILEO_ALLOW_DEBUGGER=1`; он не присутствует в обычном запуске. Live build 49: чистый запуск — `compromised=false` и все 4 capability; `SILEO_SIMULATE_TAMPER=1` — `compromised=true`, capabilities пусты, вкладка Develop скрыта при включённом Developer Mode.
+
+Граница честно ограничена: `PT_DENY_ATTACH` и проверки образов повышают стоимость отладки/инструментации, но не являются криптографическим барьером. Kernel-level атакующий может патчить или дампить собственный процесс; для критичных операций нужен серверный gate. Защита не заявляется как невозможность decrypt/dump.
 
 ## Capabilities
 
@@ -98,7 +111,7 @@ swift Tools/issue_ultimate_license.swift \
 - отказ при истечении срока и повреждённой подписи;
 - валидность встроенной owner-лицензии.
 
-Live-проверка RRC: после установки build 48 проверить `Ultimate license checked` в Logs, план `Ultimate Owner`, открытие Developer Studio и установку пакета вне `supportedBuilds` только при наличии capability.
+**Build 48 live:** `Ultimate license checked` показал `Ultimate Owner` и все четыре capability; DEBUG-хук Developer Studio собрал `.deb`. **Build 49 live:** установлен подписанный Debug после фонового teardown; `Ultimate Owner` и capabilities подтверждены, `compromised=false`; вкладка Develop появилась при `-DeveloperMode YES` и скрылась при `SILEO_SIMULATE_TAMPER=1`; `build-override`-пакет в этом прогоне не устанавливался.
 
 ## Экономика
 

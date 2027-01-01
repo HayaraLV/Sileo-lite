@@ -10,7 +10,7 @@
 |---|---|---|
 | `persistent` JavaScript | Постоянный твик: switch, параметры, `on_cleanup`. Может вызывать RemoteCall и native visual bridges | Switch в карточке пакета (Packages) |
 | `action` JavaScript | Однократное действие: кнопка **Run**, после выполнения engine уничтожается | Кнопка **Run** в карточке пакета (Packages) |
-| Native visual bridge внутри JS | Реальные эффекты SpringBoard: Gravity, снег, формы иконок (включая custom PNG-маску), плавающая иконка Sileo, lock-screen AniTime, формат часов статус-бара, цвета статус-бара, Dynamic Island Glow, размер Dock/сетки и скрытие подписей, экспериментальный iPad-style Floating Dock, окна приложений MilkyWay | `sileo_gravity_*`, `sileo_snow_*`, `sileo_icon_shapes_*`, `sileo_icon_orbit_*`, `sileo_anitime_*`, `sileo_status_clock_*`, `sileo_statusbar_colors_*`, `sileo_island_glow_*`, `sileo_sb_layout_*`, `sileo_floating_dock_*`, `sileo_milkyway_*` |
+| Native visual bridge внутри JS | Реальные эффекты SpringBoard: Gravity, снег, формы иконок (включая custom PNG-маску), плавающая иконка Sileo, lock-screen AniTime, формат часов статус-бара, цвета статус-бара, Dynamic Island Glow, размер Dock/сетки и скрытие подписей, экспериментальный iPad-style Floating Dock, окна приложений MilkyWay, полный Cylinder 2.0.0 с Lua 5.5.1 | `sileo_gravity_*`, `sileo_snow_*`, `sileo_icon_shapes_*`, `sileo_icon_orbit_*`, `sileo_anitime_*`, `sileo_status_clock_*`, `sileo_statusbar_colors_*`, `sileo_island_glow_*`, `sileo_sb_layout_*`, `sileo_floating_dock_*`, `sileo_milkyway_*`, `sileo_cylinder_*` |
 | `resource` | Файлы внутри контейнера приложения | Ставятся локально, в системные процессы не попадают |
 | `configuration` | App-local значения | То же |
 | `native-library` | **Экспериментально:** один сторонний `.dylib` выполняется внутри процесса Sileo-lite через native plugin ABI 1. Нужен manifest schema 2, `type: native_plugin`; без SPTM, без инъекции в SpringBoard | Switch в карточке пакета; после установки/обновления выключен |
@@ -43,7 +43,7 @@ MyTweak/
 4. Откройте установленный твик во вкладке **Packages** и включите switch в карточке пакета; one-shot запускается кнопкой **Run** там же.
 5. Параметры меняйте кнопкой **Change** в карточке пакета.
 
-Исходники 11 визуалов библиотеки в текущей ветке — `DemoTweaks/Sources/<Name>/SileoLite/`. Публичный `gh-pages` (56 пакетов) содержит эти 11 визуалов и 45 портов; SpringBoard Layout, Floating Dock, MilkyWay и все порты требуют build `>=45`. Собранные `.deb` не хранятся в проекте как встроенные ресурсы; генератор сайта кладёт их только в публикуемый репозиторий.
+Исходники 12 визуалов библиотеки в текущей ветке — `DemoTweaks/Sources/<Name>/SileoLite/`. Публичный `gh-pages` (57 пакетов) содержит эти 12 визуалов и 45 портов; Cylinder 2.0.0 требует build `>=49`, SpringBoard Layout, Floating Dock, MilkyWay и все порты — `>=45`. Собранные `.deb` не хранятся в проекте как встроенные ресурсы; генератор сайта кладёт их только в публикуемый репозиторий.
 
 ```sh
 # Gravity 2.0.1
@@ -293,6 +293,8 @@ Cleanup выполняется при выключении, respring/terminate t
 | `sileo_sb_layout_stop()` | — | — | Возвращает Dock 4, сетку 4×6 и видимые подписи; снимает native-хук подписей |
 | `sileo_floating_dock_apply(options)` | `showRecent`, `showLibrary` | bool | Экспериментально: включает iPad-style Floating Dock на iPhone через native Cyanide `CHFloatingDock`; опции управляют недавними приложениями и App Library pod |
 | `sileo_floating_dock_stop()` | — | — | Возвращает стоковый Dock; при частичном cleanup или прерванной SpringBoard-сессии может потребоваться respring |
+| `sileo_cylinder_apply(options)` | `effect` | имя из 71 эффекта, по умолчанию `Cube`; полный список — в Change | Полный движок ios-cylinder/Jinsb из build 49: Lua 5.5.1-скрипт записывается в Core Animation keyframes и устанавливается в SpringBoard через RemoteCall/UIUpdateLink |
+| `sileo_cylinder_stop()` | — | — | Снимает keyframes и возвращает обычный скролл страниц; при недоступном RemoteCall cleanup запоминается/повторяется, выключенный пакет получает force-stop |
 
 Для `tilt` и `shake` нужен CoreMotion внутри SpringBoard. Если CoreMotion недоступен, `tilt` оставляет обычную физику (и сообщает об этом), `shake` вернёт `false`. Если в момент `sileo_gravity_stop()` RemoteCall отсоединён, приложение запоминает отложенный cleanup и повторяет его после следующего подключения; при выключенном пакете stale-эффект снимается force-stop.
 
@@ -303,6 +305,8 @@ AniTime использует native `AnimeClock.h` из Larp: ищет `CSPromin
 `sileo_sb_layout_*` — отдельный путь через Cyanide `CHSBCustomizer`, включённый в target Sileo-lite. В manifest **SpringBoard Layout** поля `dockIcons`, `columns`, `rows` объявлены как `integer`, поэтому ввод `5.33`/`6.78` отклоняется до native-вызова; сам bridge дополнительно приводит значения к диапазонам SBCustomizer и не маскирует дробное число. `hideLabels` включает native-хук `_shouldShowLabel`; stop восстанавливает исходный IMP и стоковую раскладку. Cleanup, не выполненный при отсоединённом RemoteCall, запоминается; при подключении выключенного пакета вызывается force-stop. Как и для остальных native-эффектов, применённые изменения SpringBoard могут оставаться до respring, а live-проверка на конкретной версии iOS обязательна перед публикацией.
 
 `sileo_floating_dock_*` использует уже включённый в target `CHFloatingDock.m` (порт hxhlb/cyanide Banana через Cyanide). Это более инвазивный native-путь, чем SBCustomizer: он патчит capability gates SpringBoard, создаёт `SBFloatingDockController` и меняет App Library preference. `apply` возвращает `true` только после создания/восстановления контроллера; `showRecent`/`showLibrary` применяются через `ch_floatingdock_set_options`. Пакет помечен **experimental**; `on_cleanup` и force-stop вызывают `ch_floatingdock_stop`, а при частичном cleanup ожидается ручной respring. Live-проверка apply/cleanup на текущей iOS 27.2.1 ещё не выполнена.
+
+`sileo_cylinder_*` в build 49 — не простой поворот слоёв, а полный порт движка ios-cylinder из Jinsb: `cylinder.m`, `cylinder_recorder.m`, встроенный Lua 5.5.1 и `CylinderScripts.json` (74 записи: 62 эффекта и 12 include-модулей). `sileo_cylinder_apply({effect:"Cube"})` запускает запись/запекание и установку; всего доступен 71 эффект. Анимации потом проигрывает сам SpringBoard, поэтому эффект остаётся после ухода приложения в фон. Это не SpringBoard-инъекция и не Jinsb assembly-runtime; per-display/автоматический re-apply драйвера Jinsb не перенесён, поэтому после изменения раскладки Home Screen эффект может потребовать повторного включения. Live в build 49 проверены `Cube` и `ViktorX11/Turn` (apply и stop); остальные 69 эффектов не проверялись по отдельности.
 
 Пример Gravity:
 
@@ -348,7 +352,7 @@ Icon Shapes:
 
 Manifest Icon Shapes 1.1.0: picker `shape` со значениями `circle`, `heart`, `square`, `custom` и поле `customMask` типа `image`. Для `custom` выберите PNG с прозрачным фоном: маска использует alpha-канал. Исходные изображения приложений и подписи не заменяются; `on_cleanup` возвращает исходные маски.
 
-Icon Bounce и Cylinder удалены из публичного набора и исходников `DemoTweaks` в build 13; их native-код остался только в upstream Larp-дереве и не подключён к JS bridge. Актуальный полный список примеров — `DemoTweaks/Sources`.
+Icon Bounce удалён из публичного набора и исходников `DemoTweaks` в build 13; его native-код остался только в upstream Larp-дереве и не подключён к JS bridge. Cylinder возвращён в build 49 как полный порт движка ios-cylinder (см. выше). Актуальный полный список примеров — `DemoTweaks/Sources`.
 
 Плавающая иконка Sileo:
 
@@ -502,7 +506,7 @@ python3 Tools/build_sileolite_deb.py MyTweak MyTweak-1.0.0.deb \
 - **Встроенный источник:** `Sileo-lite Library` уже добавлен в приложение и указывает на `https://hayaralv.github.io/Sileo-lite/repo/`. Он обновляется при старте. Пакеты устанавливаются обычным UI Sileo/lite после app install — `.deb` не входят в IPA. Вкладка **Packages** и категории репозитория показывают каталог и установленные пакеты; один и тот же пакет не дублируется. Поведение Install/Update/Replace и Update All зависит от **Settings → Sileo-lite → Tweak Activation**: режим `Sileo install queue` (по умолчанию) отправляет действие в оригинальный queue-попап с Confirm, режим `Package card switches` применяет его сразу и включает твики вручную. Pending-действия других типов сохраняются в обоих режимах.
 - **Локальный файл:** **Import Local .deb** в **Packages** или **Settings → Sileo-lite**, либо AirDrop/Share. Файл проходит SHA-256, manifest (или синтез для обычного `.deb`), анализ и mock-песочницу.
 - **Локальный файл при активной очереди:** Install/Replace остаётся доступным, если пакет не `Blocked` и не идёт другая транзакция. После успешной установки AppModel убирает из очереди только действия для изменившихся пакетов; остальные пункты остаются. Поэтому локальный импорт больше не требует предварительно чистить очередь.
-- **Репозиторий — единственный путь поставки визуалов.** Старые one-shot Open Settings/Open Safari, test fixtures Lumen/Aurora и демо Icon Bounce/Cylinder удалены из публикации и исходников. Установленные ранее пакеты с этими известными ID автоматически удаляются при bootstrap, а queue-действия для исчезнувших пакетов отбрасываются.
+- **Репозиторий — единственный путь поставки визуалов.** Старые one-shot Open Settings/Open Safari, test fixtures Lumen/Aurora и демо Icon Bounce удалены из публикации и исходников. Cylinder возвращён в build 49 уже как полный движок и исключён из retired-списка. Установленные ранее пакеты удалённых ID автоматически удаляются при bootstrap, а queue-действия для исчезнувших пакетов отбрасываются.
 
 **Активация после установки.** Установленные твики не включаются автоматически: `AppModel.apply` больше не вызывает auto-enable. Локальный `.deb`/`.js` всегда ставится с `enabled=false`, включая повторный импорт поверх ранее включённого пакета. Включите твик вручную switch-ом в карточке пакета. Обновления из репозитория сохраняют ранее выбранное состояние `enabled`; one-shot action-твики не запускаются автоматически.
 
@@ -549,7 +553,7 @@ git push --force https://github.com/HayaraLV/Sileo-lite.git gh-pages
 
 Встроенный источник неподписанный (Debian `Packages`) и использует HTTPS-пиннинг. При обновлении встроенной библиотеки её digest пере-пинится автоматически, чтобы новые визуалы не скрывались за устаревшим pin; пользовательский JSON-источник со встроенными inline-скриптами (`packages[].script`) пере-пинится автоматически, потому что скрипты входят в сам индекс; остальные пользовательские источники при смене digest без подписи становятся Unknown. Для Verified нужен Ed25519-подписанный JSON-индекс и закреплённый public key; генератор сайта этого пока не делает.
 
-Публичный каталог текущей ветки (56 пакетов) содержит 11 визуалов Sileo-lite: восемь исходных (Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors, Island Glow), **SpringBoard Layout**, **Floating Dock** и **MilkyWay Windows**, а также 45 портов. Три новых визуала и порты имеют range-гейт `">=45"`. Icon Bounce и Cylinder остаются удалёнными из публикации.
+Публичный каталог текущей ветки (57 пакетов) содержит 12 визуалов Sileo-lite: восемь исходных (Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors, Island Glow), **SpringBoard Layout**, **Floating Dock**, **MilkyWay Windows** и **Cylinder 2.0.0**, а также 45 портов. Cylinder имеет range-гейт `">=49"`; три остальных новых визуала и порты — `">=45"`. Icon Bounce остаётся удалённым; Cylinder восстановлен как полный порт движка.
 
 ## 8. Проверка и отладка
 
@@ -597,9 +601,9 @@ TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1 xcodebuild -project Sileo-lite.xcodeproj \
 
 ## 10. Исходники и лицензии
 
-- `DemoTweaks/Sources/{Gravity,Snow,IconShapes,SileoOrbit,AniTime,StatusClock,StatusBarColors,IslandGlow,SBLayout,FloatingDock}/SileoLite/` — manifest и JS-примеры.
+- `DemoTweaks/Sources/{Gravity,Snow,IconShapes,SileoOrbit,AniTime,StatusClock,StatusBarColors,IslandGlow,SBLayout,FloatingDock,MilkyWay,Cylinder}/SileoLite/` — manifest и JS-примеры.
 - `Sileo-lite/Sources/Larp-iOS-main/lara/Customization/NativeTweaks.m`, `Gravity.h`, `GravityMotion.h`, `AnimeClock.h`, `HomeSnow.h`, `IconShapes.h`, `SnowAppearance.*`, `IconShapeArtwork.*`, `Clock.*` — upstream Larp native visual core, перенесённый в target.
-- `Sileo-lite/Sources/Larp-iOS-main/lara/classes/TweakLoader.m` + upstream `tweaks/` — исходный native-код Larp; экспериментальные Icon Bounce/Cylinder больше не публикуются и не подключены к bridge Sileo-lite.
+- `Sileo-lite/Sources/Larp-iOS-main/lara/classes/TweakLoader.m` + upstream `tweaks/` — исходный native-код Larp; экспериментальные Icon Bounce больше не публикуется. Полный Cylinder-движок и Lua 5.5.1 лежат отдельно в `Sileo-lite/Sources/ios-cylinder-main/Cyanide/tweaks/` и подключены к `CHRemote` через `SileoLiteCylinderCompat.h`.
 - `Sileo-lite/Engine/lara/classes/cyanide_home/CHRemote.*` — RemoteCall helper для native-кода.
 - `Sileo-lite/Engine/lara/classes/cyanide_home/CHSBCustomizer.m` — native SBCustomizer, доступный только через `sileo_sb_layout_*`; заголовок и объявления в `CHome.h`.
 

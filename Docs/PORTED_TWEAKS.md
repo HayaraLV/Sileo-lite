@@ -1,6 +1,6 @@
 # Ported Jinsb/Cyanide tweaks
 
-Статус: **2.0.0 RRC, device-only**. Все пакеты собраны в стандартные `.deb`, добавлены в базовый репозиторий и опубликованы в `gh-pages` (56 пакетов); требуют Sileo-lite build **>=45** (`supportedBuilds`). Это не публикация IPA.
+Статус: **2.0.0 RRC, device-only**. 45 портированных пакетов собраны в стандартные `.deb`, добавлены в базовый репозиторий и опубликованы в `gh-pages`; весь репозиторий — **57 пакетов** (45 портов + 12 встроенных визуалов, включая Cylinder 2.0.0). Порты требуют Sileo-lite build **>=45** (`supportedBuilds`), а Cylinder — `>=49`. Это не публикация IPA.
 
 Импорт выполнен `Tools/import_external_tweaks.py` из указанных пользователем источников. SHA-256, опубликованные upstream-индексами, проверены при импорте; остальные хэши зафиксированы в `DemoTweaks/Sources/Ports/port-index.json`. Манифесты и `prefs` переведены в нативный формат Sileo-lite. Два скрипта (`local.lineageqs`, `springboardaccents.badgetint`) получили семантически эквивалентные синтаксические правки для Esprima 4 (object spread → `Object.assign`, optional catch binding → `catch (error)`); исходные и итоговые SHA-256 сохранены в provenance.
 

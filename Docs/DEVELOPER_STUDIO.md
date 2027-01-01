@@ -1,10 +1,12 @@
-# Developer Studio (RRC, build 48)
+# Developer Studio (RRC, build 49)
 
-Статус: **Ultimate Pro MVP**. Доступ открывается capability `developer-studio`; владелец получает её по owner-лицензии. Без лицензии пункт показывает требование Ultimate Pro.
+Статус: **Ultimate Pro MVP, build 49**. Доступ открывается capability `developer-studio`; владелец получает её по owner-лицензии. Без лицензии пункт показывает требование Ultimate Pro.
 
 ## Вход
 
-**Settings → Sileo-lite → Developer Mode → Developer Studio**.
+Основной вход в build 49 — отдельная нижняя вкладка **Develop** (иконка молотка) рядом с Featured, Sources, Packages и Search. Она появляется только если одновременно включён **DeveloperMode** и лицензия содержит capability `developer-studio`; при выключении Developer Mode, отзыве/отсутствии capability или при срабатывании `AppIntegrityGuard` вкладка исчезает. Вкладка обновляется при запуске и по notifications `DeveloperMode`/`UltimateAccess.changedNotification`.
+
+Старый путь **Settings → Sileo-lite → Developer Mode → Developer Studio** сохранён как второй вход и защищён теми же условиями. Тот же редактор и сборка `.deb` открываются в обоих местах.
 
 Окно показывает локальные проекты. Проект — папка в `Application Support/SileoLite/developer-projects/`.
 
