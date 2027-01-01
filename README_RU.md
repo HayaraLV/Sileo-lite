@@ -10,15 +10,15 @@
 
 <p align="center">
   <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.1.0"><img src="https://img.shields.io/badge/release-v2.1.0-2CB1BE?style=for-the-badge" alt="Release"></a>
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.1.0"><img src="https://img.shields.io/badge/build-57-7C5CFF?style=for-the-badge" alt="Build 57"></a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.1.0"><img src="https://img.shields.io/badge/build-58-7C5CFF?style=for-the-badge" alt="Build 58"></a>
   <img src="https://img.shields.io/badge/iOS-27-111827?style=for-the-badge&logo=apple&logoColor=white" alt="iOS 27">
   <img src="https://img.shields.io/badge/tests-136%20passed-22C55E?style=for-the-badge" alt="136 tests passed">
 </p>
 
 <p align="center">
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.1.0/Sileo-lite-v2.1.0-build57-unsigned.ipa">⬇️ Unsigned IPA</a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.1.0/Sileo-lite-v2.1.0-build58-unsigned.ipa">⬇️ Unsigned IPA</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.1.0/Sileo-lite-v2.1.0-build57-unsigned.ipa.sha256">🔐 SHA-256</a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.1.0/Sileo-lite-v2.1.0-build58-unsigned.ipa.sha256">🔐 SHA-256</a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">📖 Changelog</a>
   &nbsp;·&nbsp;
@@ -32,6 +32,7 @@
 
 - **Ultimate Access стал понятнее.** Developer Studio, Premium Library, расширенные инструменты и ранние функции теперь ощущаются как один слой. Его открывают Ultimate и Ultimate Pro; Tester получает полный набор возможностей.
 - **Удобный доступ для всех.** У не‑владельцев появилась прямая строка **Import License** в Settings → About. Владелец получил отдельный менеджер доступа, чтобы выдавать, просматривать и отзывать доступ прямо из приложения.
+- **Менеджер доступа доведён до конца.** Владелец видит все коды доступа целиком с метками **FREE / USED / REVOKED** и счётчиком активаций, копирует один код касанием, использует **Copy All**, а также отправляет код или отзывает доступ с того же экрана.
 - **Новая лента Featured.** Первая вкладка открывается на редакционной подборке 2.1.0: SystemUI, Developer Studio, Premium Library и классические визуалы.
 - **Исправление выбора папки включено.** Existing Project… и Import Folder стабильно работают на iOS 27.
 - **Проверка.** Signed Debug, unsigned Release и тестовая цель собираются; **136 unit-тестов** на iPhone 14 Pro, 13 opt-in live пропущены, **0 падений**.
@@ -58,7 +59,7 @@
 - [🧪 Тестирование и ограничения](Docs/TESTING.md)
 - [🗺️ Roadmap](Docs/ROADMAP.md)
 
-**Поддержка:** все устройства на **iOS 27.0–27.2.1** (arm64). Build 57 проверен на **iPhone 14 Pro**; iPhone 16 Pro в этом прогоне не тестировался. Публичная библиотека и welcome-сайт: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); не все портированные твики проверены по отдельности. **Разработчик — HayaraLV.**
+**Поддержка:** все устройства на **iOS 27.0–27.2.1** (arm64). Build 58 проверен на **iPhone 14 Pro**; iPhone 16 Pro в этом прогоне не тестировался. Публичная библиотека и welcome-сайт: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); не все портированные твики проверены по отдельности. **Разработчик — HayaraLV.**
 
 ## Разработчикам твиков
 
