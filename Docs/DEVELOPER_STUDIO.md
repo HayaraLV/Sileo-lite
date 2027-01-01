@@ -1,6 +1,12 @@
-# Developer Studio (v2.0.0, build 55)
+# Developer Studio (v2.0.0, build 56)
 
-Статус: **Ultimate / Ultimate Pro, v2.0.0 (build 55)**. Доступ открывается лицензией с возможностью Developer Studio. Project view — навигационный файловый браузер.
+Статус: **Ultimate / Ultimate Pro, v2.0.0 (build 56)**. Доступ открывается лицензией с возможностью Developer Studio. Project view — навигационный файловый браузер.
+
+## Build 56 — исправление выбора папки
+
+- **Existing Project… и Import Folder:** системный `UIDocumentPickerViewController` для папок создаётся с `asCopy: false`. На iOS 27 вариант `asCopy: true` приводит к `NSInternalInconsistencyException` «folder import is not supported, use asCopy:false»; при активном Runtime это выглядело как respring.
+- **Импорт:** выбранная папка получает security-scoped доступ и копируется в Developer Studio с проверкой `SileoLite/manifest.json`, как и раньше.
+- **Проверка:** build 56 собран; 136 unit-тестов прошли. Повторный ручной тап по системному folder-пикеру не выполнялся.
 
 ## Build 55 / v2.0.0 — порядок в проектах, импорт папок и Premium Library
 

@@ -10,15 +10,15 @@
 
 <p align="center">
   <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/release-v2.0.0-2CB1BE?style=for-the-badge" alt="Release"></a>
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/build-55-7C5CFF?style=for-the-badge" alt="Build 55"></a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/build-56-7C5CFF?style=for-the-badge" alt="Build 56"></a>
   <img src="https://img.shields.io/badge/iOS-27-111827?style=for-the-badge&logo=apple&logoColor=white" alt="iOS 27">
   <img src="https://img.shields.io/badge/tests-136%20passed-22C55E?style=for-the-badge" alt="136 tests passed">
 </p>
 
 <p align="center">
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.0.0/Sileo-lite-v2.0.0-build55-unsigned.ipa">⬇️ Unsigned IPA</a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.0.0/Sileo-lite-v2.0.0-build56-unsigned.ipa">⬇️ Unsigned IPA</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.0.0/Sileo-lite-v2.0.0-build55-unsigned.ipa.sha256">🔐 SHA-256</a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.0.0/Sileo-lite-v2.0.0-build56-unsigned.ipa.sha256">🔐 SHA-256</a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">📖 Changelog</a>
   &nbsp;·&nbsp;
@@ -28,8 +28,9 @@
 > [!WARNING]
 > **Unsigned IPA.** The file is not signed: install it with your own signing/sideloading workflow. Kernel features can cause a respring or a panic; use a test device and backups. The base repository contains **57 packages** — not every one has been individually live-tested.
 
-## ✨ What's new in build 55
+## ✨ What's new in build 56
 
+- **Folder picker crash fixed.** Existing Project… and Import Folder no longer crash on iOS 27: folder selection now uses UIKit’s required `asCopy: false` mode. This removes the respring triggered by the picker.
 - **Develop feels better.** The bottom tab is always called **Develop**; “Developer Studio” remains the screen title. Swipe left to delete projects, and **+** offers two paths: **New Project** or **Existing Project…** using a regular project folder.
 - **Premium Library.** Ultimate, Ultimate Pro and testers get ready-made recipes for Dynamic Island, Control Center, SpringBoard and Status Bar. Tap to copy JavaScript; **Share…** sends it to a colleague.
 - **SystemUI for developers.** Dynamic Island styling, Control Center materials, Dock, Lock Screen, App Switcher, Status Bar, UIKit/CoreAnimation and typed RemoteCall bridges. The API is covered by a new unit test.
@@ -59,7 +60,7 @@
 - [🧪 Testing and Limitations](Docs/TESTING.md)
 - [🗺️ Roadmap](Docs/ROADMAP.md)
 
-**Support:** all devices on **iOS 27.0–27.2.1** (arm64). Build 55 was verified on **iPhone 14 Pro**; iPhone 16 Pro was not tested in this run. Public library and welcome site: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Base repository: **57 packages** (12 visuals + 45 ports); not every ported tweak has been individually verified. **Developer — HayaraLV.**
+**Support:** all devices on **iOS 27.0–27.2.1** (arm64). Build 56 was verified on **iPhone 14 Pro**; iPhone 16 Pro was not tested in this run. Public library and welcome site: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Base repository: **57 packages** (12 visuals + 45 ports); not every ported tweak has been individually verified. **Developer — HayaraLV.**
 
 ## For Tweak Developers
 
@@ -116,7 +117,7 @@ Ready-made examples with manifest and `main.js`: [`DemoTweaks/Sources`](DemoTwea
 
 ## Build and Validation
 
-Requires Xcode 26.6+ and a connected iPhone on **iOS 27.0–27.2.1** with a trusted developer certificate. Historically tested on iPhone 16 Pro and iPhone 14 Pro (both on iOS 27.2.1); build 55 was verified on the iPhone 14 Pro.
+Requires Xcode 26.6+ and a connected iPhone on **iOS 27.0–27.2.1** with a trusted developer certificate. Historically tested on iPhone 16 Pro and iPhone 14 Pro (both on iOS 27.2.1); build 56 was verified on the iPhone 14 Pro.
 
 ```sh
 xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
@@ -133,7 +134,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
 > [!CAUTION]
 > **Do not run `xcodebuild test` with active Kernel R/W/RemoteCall or with tweaks enabled.** Installing the test runner over a live session has caused an `sbflush` panic and a device reboot. `build-for-testing` is safe for compilation but does not execute tests. Before a real test run, disable all tweaks and Runtime, wait for `RemoteCall suspended for background`, close the app, and use a clean device or a fresh install. The complete safe procedure is in [`Docs/TESTING.md`](Docs/TESTING.md).
 
-The project has two targets: `Sileo-lite` and `Sileo-liteTests`; the Simulator target was removed. Supported devices are all on iOS 27.0–27.2.1. For **build 55**, signed Debug, unsigned Release and signed Debug `build-for-testing` all succeed; **136 unit tests** passed on an iPhone 14 Pro with **13 opt-in live tests skipped and 0 failures**. Tests were run with Sileo-lite closed and Runtime torn down; no new kernel panics appeared, and the crash-log counter remained at 84. iPhone 16 Pro was not used for this build’s verification. The detailed historical validation log for earlier builds, live Runtime/RemoteCall/visual-tweak checks, licensing and panic incidents is kept in [`Docs/TESTING.md`](Docs/TESTING.md) and [`CHANGELOG.md`](CHANGELOG.md).
+The project has two targets: `Sileo-lite` and `Sileo-liteTests`; the Simulator target was removed. Supported devices are all on iOS 27.0–27.2.1. For **build 56**, signed Debug, unsigned Release and signed Debug `build-for-testing` all succeed; **136 unit tests** passed on an iPhone 14 Pro with **13 opt-in live tests skipped and 0 failures**. Tests were run with Sileo-lite closed and Runtime torn down; no new kernel panics appeared, and the crash-log counter remained at 84. iPhone 16 Pro was not used for this build’s verification. The detailed historical validation log for earlier builds, live Runtime/RemoteCall/visual-tweak checks, licensing and panic incidents is kept in [`Docs/TESTING.md`](Docs/TESTING.md) and [`CHANGELOG.md`](CHANGELOG.md).
 
 > Important: the app does not run the kernel exploit automatically. Open the Featured avatar menu → **Runtime** → **Verify / Start Runtime** and confirm. Live verification on this iPhone confirmed real `ds_run()`/libkrw (`selftest rc=0`) and a SpringBoard RemoteCall session. Preflight does not rerun already-ready components. If no suitable signed profile/device/build is available, the state honestly becomes an error; there is no simulated success. Creating a `UIAlertController` from SpringBoard through the current JS bridge proved unstable and was removed from the demos; safe demos open apps.
 

@@ -10,15 +10,15 @@
 
 <p align="center">
   <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/release-v2.0.0-2CB1BE?style=for-the-badge" alt="Release"></a>
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/build-55-7C5CFF?style=for-the-badge" alt="Build 55"></a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/build-56-7C5CFF?style=for-the-badge" alt="Build 56"></a>
   <img src="https://img.shields.io/badge/iOS-27-111827?style=for-the-badge&logo=apple&logoColor=white" alt="iOS 27">
   <img src="https://img.shields.io/badge/tests-136%20passed-22C55E?style=for-the-badge" alt="136 tests passed">
 </p>
 
 <p align="center">
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.0.0/Sileo-lite-v2.0.0-build55-unsigned.ipa">⬇️ Unsigned IPA</a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.0.0/Sileo-lite-v2.0.0-build56-unsigned.ipa">⬇️ Unsigned IPA</a>
   &nbsp;·&nbsp;
-  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.0.0/Sileo-lite-v2.0.0-build55-unsigned.ipa.sha256">🔐 SHA-256</a>
+  <a href="https://github.com/HayaraLV/Sileo-lite/releases/download/v2.0.0/Sileo-lite-v2.0.0-build56-unsigned.ipa.sha256">🔐 SHA-256</a>
   &nbsp;·&nbsp;
   <a href="CHANGELOG.md">📖 Changelog</a>
   &nbsp;·&nbsp;
@@ -28,8 +28,9 @@
 > [!WARNING]
 > **Unsigned IPA.** Файл не подписан: для установки используйте свой signing/sideloading workflow. Kernel-функции могут приводить к respring или panic; используйте тестовое устройство и backup. В базовом репозитории **57 пакетов** — не каждый проверен отдельно на живом устройстве.
 
-## ✨ Что нового в build 55
+## ✨ Что нового в build 56
 
+- **Исправлен краш выбора папки.** Existing Project… и Import Folder больше не падают на iOS 27: выбор папки теперь использует обязательный режим `asCopy: false`. Это убирает respring, который вызывал picker.
 - **Develop стал удобнее.** Нижняя вкладка всегда называется **Develop**; «Developer Studio» остаётся заголовком экрана. Проекты удаляются свайпом влево, а **+** предлагает два пути: **New Project** или **Existing Project…** с выбором обычной папки проекта.
 - **Premium Library.** Для Ultimate, Ultimate Pro и тестеров — готовые рецепты для Dynamic Island, Control Center, SpringBoard и Status Bar. Тап копирует JavaScript, кнопка **Share…** отправляет его коллеге.
 - **SystemUI для разработчиков.** Стилизация Dynamic Island, материалы Control Center, Dock, Lock Screen, App Switcher, Status Bar, UIKit/CoreAnimation и typed RemoteCall-мосты. API проверяется новым unit-тестом.
@@ -59,7 +60,7 @@
 - [🧪 Тестирование и ограничения](Docs/TESTING.md)
 - [🗺️ Roadmap](Docs/ROADMAP.md)
 
-**Поддержка:** все устройства на **iOS 27.0–27.2.1** (arm64). Build 55 проверен на **iPhone 14 Pro**; iPhone 16 Pro в этом прогоне не тестировался. Публичная библиотека и welcome-сайт: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); не все портированные твики проверены по отдельности. **Разработчик — HayaraLV.**
+**Поддержка:** все устройства на **iOS 27.0–27.2.1** (arm64). Build 56 проверен на **iPhone 14 Pro**; iPhone 16 Pro в этом прогоне не тестировался. Публичная библиотека и welcome-сайт: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); не все портированные твики проверены по отдельности. **Разработчик — HayaraLV.**
 
 ## Разработчикам твиков
 

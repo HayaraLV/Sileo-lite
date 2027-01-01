@@ -1,6 +1,12 @@
 # Sileo-lite 2.0.0 — public release
 
-Дата: 2027-01-02. Публичный релиз **v2.0.0 (build 55)**. К релизу приложена **unsigned IPA** и SHA-256; исходники приложения остаются вне публичного репозитория. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+Дата: 2027-01-02. Публичный релиз **v2.0.0 (build 56)**. К релизу приложена **unsigned IPA** и SHA-256; исходники приложения остаются вне публичного репозитория. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+
+## v2.0.0 (build 56) — hotfix: выбор папки проекта
+
+- **Existing Project… и Import Folder:** исправлен respring/краш при открытии системного выбора папки. `UIDocumentPickerViewController` для `.folder` теперь создаётся с `asCopy: false` — UIKit на iOS 27 больше не выбрасывает `NSInternalInconsistencyException` «folder import is not supported, use asCopy:false». Импорт по-прежнему копирует выбранную папку через security-scoped доступ.
+- **Релиз:** сборка 56 заменила IPA build 55 в GitHub Release v2.0.0; обновлены SHA-256, README, документация и release notes. Старый файл build 55 с ошибкой удалён из релиза.
+- **Проверка:** Debug, unsigned Release, signed `build-for-testing` и **136 unit-тестов** на iPhone 14 Pro (13 opt-in live пропущены, 0 падений); новых panic нет. Остальные возможности build 55 сохранены.
 
 ## v2.0.0 (build 55) — Developer Studio, Premium Library и IPA
 
