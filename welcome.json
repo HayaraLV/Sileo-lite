@@ -3,7 +3,7 @@
   "eyebrow": "HAYARALV / SILEO-LITE",
   "title": "Welcome to Sileo-lite.",
   "message": "56 packages in the current closed-test repository: 11 Sileo-lite visual sources and 45 ported Jinsb/Cyanide tweaks. The ports are packaging/metadata ports with limited hook compatibility. Every package comes from the repository; nothing is bundled in the app. Support: all devices on iOS 27.0–27.2.1; tested on iPhone 16 Pro and iPhone 14 Pro (both iOS 27.2.1).",
-  "notice": "v2.0.0 RC2 · build 46, closed test, unsigned. Kernel R/W, RemoteCall and visual tweaks can restart your device or cause a kernel panic. Use a test device. The 45 Jinsb/Cyanide ports and MilkyWay are not live-verified. Three new visuals and all 45 ports require build 45 or 46; the public v1.3.0 app does not enforce supportedBuilds — do not install them on it.",
+  "notice": "v2.0.0 RC3 · build 47, closed test. Kernel R/W, RemoteCall and visual tweaks can restart your device or cause a kernel panic. Use a test device. Interactive background hold for JS overlays is live-verified on build 47; the 45 Jinsb/Cyanide ports and MilkyWay are not fully live-verified. Three new visuals and all 45 ports require build 45, 46 or 47; the public v1.3.0 app does not enforce supportedBuilds — do not install them on it. No IPA is published here.",
   "libraryTitle": "Sileo-lite Library",
   "librarySummary": "56 packages in the current closed-test repository: 11 visual sources and 45 Jinsb/Cyanide ports. The same catalog is a Sileo-lite source; the app itself ships no .deb files.",
   "repositoryLabel": "Add as a Sileo-lite source"
