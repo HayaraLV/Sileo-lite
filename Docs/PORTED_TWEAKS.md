@@ -2,7 +2,7 @@
 
 Статус: **2.0.0 RRC, device-only**. 45 портированных пакетов собраны в стандартные `.deb`, добавлены в базовый репозиторий и опубликованы в `gh-pages`; весь репозиторий — **57 пакетов** (45 портов + 12 встроенных визуалов, включая Cylinder 2.0.0). Порты требуют Sileo-lite build **>=45** (`supportedBuilds`), а Cylinder — `>=49`. Это не публикация IPA.
 
-Импорт выполнен `Tools/import_external_tweaks.py` из указанных пользователем источников. SHA-256, опубликованные upstream-индексами, проверены при импорте; остальные хэши зафиксированы в `DemoTweaks/Sources/Ports/port-index.json`. Манифесты и `prefs` переведены в нативный формат Sileo-lite. Два скрипта (`local.lineageqs`, `springboardaccents.badgetint`) получили семантически эквивалентные синтаксические правки для Esprima 4 (object spread → `Object.assign`, optional catch binding → `catch (error)`); исходные и итоговые SHA-256 сохранены в provenance.
+Импорт выполнен `Tools/import_external_tweaks.py` из указанных пользователем источников. SHA-256, опубликованные upstream-индексами, проверены при импорте; остальные хэши зафиксированы в `DemoTweaks/Sources/Ports/port-index.json`. Манифесты и `prefs` переведены в нативный формат Sileo-lite. Два скрипта (`local.lineageqs`, `springboardaccents.badgetint`) получили семантически эквивалентные синтаксические правки для Esprima 4 (object spread → `Object.assign`, optional catch binding → `catch (error)`); исходные и итоговые SHA-256 сохранены в provenance. В build 50 два порта **DuoBar Capsule/Ring** (Lober26, версия 1.1.1) получили локальную совместимую правку поиска Wi‑Fi-значка iOS 26/27 (`STUIStatusBarImageView`); SHA-256 обновлены в `port-index.json`. Capsule проверен на устройстве, Ring — нет.
 
 ## Ограничение совместимости
 
@@ -45,8 +45,8 @@
 | AniTime | com.lober26.anitime | 0.1.3 | Lober26 | Lock Screen | 7 | pref, whenGone |
 | 2nd Clock Fix | com.lober26.clockfix | 1.0.0 | Lober26 | Status Bar | 2 | hook, pref |
 | DockPlus | com.lober26.dockplus | 0.1.1 | Lober26 | Home Screen | 2 | hook, pref |
-| DuoBar Capsule | com.lober26.duobar.capsule | 1.1.0 | Lober26 | Status Bar | 7 | hook, pref, whenGone |
-| DuoBar Ring | com.lober26.duobar.ring | 1.1.0 | Lober26 | Status Bar | 7 | hook, pref, whenGone |
+| DuoBar Capsule | com.lober26.duobar.capsule | 1.1.1 | Lober26 | Status Bar | 7 | hook, pref, whenGone |
+| DuoBar Ring | com.lober26.duobar.ring | 1.1.1 | Lober26 | Status Bar | 7 | hook, pref, whenGone |
 | FlexClock | local.flexclock | 0.3 | LumiRepo (ya-ebal) | Lock Screen | 13 | hook, pref, whenGone |
 | Glass Island | local.glassisland | 0.8 | LumiRepo (ya-ebal) | SpringBoard | 6 | hook, pref |
 | Gravity | local.gravity | 0.2 | LumiRepo (ya-ebal) | SpringBoard | 9 | pref, whenGone |

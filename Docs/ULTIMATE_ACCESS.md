@@ -1,6 +1,6 @@
 # Ultimate и лицензирование
 
-Статус: **2.0.0 RRC (build 49)**, device-only. Публичный UUID-allowlist удалён.
+Статус: **2.0.0 RRC (build 50)**, device-only. Публичный UUID-allowlist удалён.
 
 ## Что изменилось
 
@@ -111,7 +111,7 @@ swift Tools/issue_ultimate_license.swift \
 - отказ при истечении срока и повреждённой подписи;
 - валидность встроенной owner-лицензии.
 
-**Build 48 live:** `Ultimate license checked` показал `Ultimate Owner` и все четыре capability; DEBUG-хук Developer Studio собрал `.deb`. **Build 49 live:** установлен подписанный Debug после фонового teardown; `Ultimate Owner` и capabilities подтверждены, `compromised=false`; вкладка Develop появилась при `-DeveloperMode YES` и скрылась при `SILEO_SIMULATE_TAMPER=1`; `build-override`-пакет в этом прогоне не устанавливался.
+**Build 48 live:** `Ultimate license checked` показал `Ultimate Owner` и все четыре capability; DEBUG-хук Developer Studio собрал `.deb`. **Build 49 live:** установлен подписанный Debug после фонового teardown; `Ultimate Owner` и capabilities подтверждены, `compromised=false`; вкладка Develop появилась при `-DeveloperMode YES` и скрылась при `SILEO_SIMULATE_TAMPER=1`; `build-override`-пакет в этом прогоне не устанавливался. **Build 50:** строка Ultimate обновляется по `UltimateAccess.changedNotification` и при открытии диалога; импорт лицензии именно тестера на устройстве владельца не проверялся (device-bound).
 
 ## Экономика
 

@@ -2,7 +2,19 @@
 
 Публичный репозиторий **документации и инструкций** Sileo-lite для iOS 27.0–27.2.1.
 
-Исходный код приложения, Xcode-проект, тесты, внутренние сборки, IPA, серверные ключи и закрытые бэкапы в этом репозитории не публикуются. Текущая сборка **2.0.0 RRC (build 49)** распространяется только на устройство владельца, здесь не выкладывается.
+Исходный код приложения, Xcode-проект, тесты, внутренние сборки, IPA, серверные ключи и закрытые бэкапы в этом репозитории не публикуются. Текущая сборка **2.0.0 RRC (build 50)** распространяется только на устройство владельца, здесь не выкладывается.
+
+## RRC (build 50) — backend bugfix/speed
+
+- **Быстрое включение твиков.** Settle переведён на `mode=2` (async-only, как в Cyanide); обычные RemoteCall-вызовы больше не ждут 50 мс. DuoBar больше не зависает на старте, включение занимает 1–2 секунды; Cylinder применяет эффект сразу.
+- **Конфигурация без зависаний.** Слайдеры больше не применяются live во время перетаскивания — изменения сохраняются только по кнопке Save. Save не включает, не останавливает и не перезапускает твик; если у скрипта есть `onPrefs`, значения применяются без рестарта, иначе — при следующем включении. Ожидание ответа ограничено одноразовым 4-секундным watchdog; поздний callback игнорируется.
+- **Develop.** Устранён краш при выборе вкладки. Вкладка появляется по capability `developer-studio` без обязательного Developer Mode; Settings-вход Developer Studio по-прежнему показывается при включённом Developer Mode.
+- **Ultimate и tint.** Строка Ultimate Access обновляется сразу после импорта лицензии. Tint tab bar и нижних кнопок Featured применяется без перезапуска приложения.
+- **Restart + Respring.** В Settings → Runtime добавлена кнопка с destructive-подтверждением: она останавливает твики, освобождает RemoteCall/libkrw, запускает respring и автоматически поднимает Runtime после respring или при следующем запуске. Live-проверка: teardown `ok=true`, затем `Auto-starting Runtime after restart + respring`.
+- **DuoBar Capsule/Ring 1.1.1.** iOS 27 рисует Wi‑Fi через `STUIStatusBarImageView`; оба порта теперь находят его. Live на Capsule: `wifi=3 cell=2 display=Wi-Fi`.
+- **Roadmap.** Для пользователей Ultimate запланирован отдельный Overlay-твик для управления твиками; в build 50 он ещё не реализован.
+- **Проверка.** `build-for-testing` и test-run на iPhone 14 Pro: **123 теста, 13 opt-in live пропущены, 0 падений**. В `systemCrashLogs` 81 panic-файл (79 panic-full); после build 49 добавились два panic, один из которых вызван ошибкой тестовой процедуры (`--terminate-existing` при активном RemoteCall), а не кодом build 50. Три watchdog-отчёта SpringBoard относятся к системному deadlock HIDDriverKit.
+- **Библиотека:** [hayaralv.github.io/Sileo-lite/repo/](https://hayaralv.github.io/Sileo-lite/repo/) — **57 пакетов**; DuoBar Capsule/Ring обновлены до 1.1.1. Cylinder требует build `>=49`, прежние порты и SpringBoard Layout/Floating Dock/MilkyWay — `>=45`.
 
 ## RRC (build 49)
 

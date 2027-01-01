@@ -53,6 +53,8 @@
 
 45 уникальных пакетов в базовом репозитории импортированы из источников, указанных владельцем проекта. Исходный JavaScript сохранён с авторскими комментариями; два скрипта получили семантически эквивалентные синтаксические правки для парсера Esprima 4. Полный список, версии, URL и SHA-256 — в [`Docs/PORTED_TWEAKS.md`](PORTED_TWEAKS.md) и `DemoTweaks/Sources/Ports/port-index.json`.
 
+В build 50 два порта **Lober26 DuoBar Capsule/Ring** (1.1.1) получили локальную совместимую правку поиска Wi‑Fi-значка iOS 26/27: `STUIStatusBarImageView` перед батареей теперь распознаётся как Wi‑Fi, сила сигнала по-прежнему берётся из `currentData.wifiEntry`. Авторство и источник upstream сохранены; обновлённые SHA-256 скриптов зафиксированы в `port-index.json`.
+
 - **LumiRepo (repo.ya-ebal.mom) — Lumid.** FlexClock (после tr3tol/FlexClock, GPL-3.0), Glass Island (после khanhduytran0, MIT), Gravity (после Larp/Cyanide/Julio Verne, AGPL-3.0), Icon Shapes и Island Glow (после Larp, AGPL-3.0), LineageQS (после MakrSas, Apache-2.0), Snow & Rain, iPad Dock (после Larp; Cyanide/floating dock — kolbicz и Banana).
 - **Nexium (nexiumdevv.github.io/nexium-repo) — nexium.** BannerDrop, ControlCenterHUD, HomeBar, NotifyPop, SuckClose, SwitcherPop и Sileo-lite-совместимая сборка DuoIcons (исходная концепция DuoIcons — Nexium; загрузочный `.deb` указывает автора HayaraLV).
 - **Mtech Source (iosfreeM/Reposss) — Mtech.** Mtech Snow, Status, Garland, HomeBar и GreenLine. Дубликаты Mtech со своими версиями официальных Jinsb/Lober26-пакетов заменены официальными записями.

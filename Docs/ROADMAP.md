@@ -1,6 +1,17 @@
 # Sileo-lite: состояние и roadmap
 
-Обновлено: 2027-01-01. Это рабочий план, а не обещание сроков. Всё, что помечено «проверено», подтверждено сборкой/тестами/логом на физическом iPhone 14 Pro (iOS 27.2.1), если не указано иное. **Поддержка:** все устройства на **iOS 27.0–27.2.1**; протестировано на **iPhone 16 Pro и iPhone 14 Pro (оба на iOS 27.2.1)**. Публичный релиз — **v1.3.0 (build 34)**. Текущая **Sileo-lite 2.0.0 RRC (build 49)** — только на устройстве владельца; публичного релиза, тега и IPA нет. Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); Cylinder требует `">=49"`, прежние 45 портов и SpringBoard Layout/Floating Dock/MilkyWay — `">=45"`. Исходники и signing key в публичный GitHub не входят. Актуальные изменения — в [`CHANGELOG.md`](../CHANGELOG.md); лицензии — [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md); фон — [`BACKGROUND_OVERLAYS.md`](BACKGROUND_OVERLAYS.md); редактор — [`DEVELOPER_STUDIO.md`](DEVELOPER_STUDIO.md).
+Обновлено: 2027-01-01. Это рабочий план, а не обещание сроков. Всё, что помечено «проверено», подтверждено сборкой/тестами/логом на физическом iPhone 14 Pro (iOS 27.2.1), если не указано иное. **Поддержка:** все устройства на **iOS 27.0–27.2.1**; протестировано на **iPhone 16 Pro и iPhone 14 Pro (оба на iOS 27.2.1)**. Публичный релиз — **v1.3.0 (build 34)**. Текущая **Sileo-lite 2.0.0 RRC (build 50)** — только на устройстве владельца; публичного релиза, тега и IPA нет. Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); Cylinder требует `">=49"`, прежние 45 портов и SpringBoard Layout/Floating Dock/MilkyWay — `">=45"`. Исходники и signing key в публичный GitHub не входят. Актуальные изменения — в [`CHANGELOG.md`](../CHANGELOG.md); лицензии — [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md); фон — [`BACKGROUND_OVERLAYS.md`](BACKGROUND_OVERLAYS.md); редактор — [`DEVELOPER_STUDIO.md`](DEVELOPER_STUDIO.md).
+
+## Build 50 (RRC) — backend bugfix/speed
+
+- [x] **Быстрое включение и меньше зависаний.** Settle переведён на `mode=2` (async-only, как в Cyanide) вместо 50 мс на каждый mutating RemoteCall; live-лог подтвердил `settle mode=2 (async-only)`. DuoBar Capsule включается за 1–2 секунды, Cylinder применяет эффект сразу. Refresh/cleanup и обычные RemoteCall-вызовы больше не ждут 50 мс.
+- [x] **Конфигурация без live-применения и без перезапуска.** Изменения слайдеров сохраняются только кнопкой Save и не перезапускают/не включают твик. Если у запущенного скрипта есть `onPrefs`, новая конфигурация применяется без рестарта; иначе — при следующем включении. Ожидание ответа ограничено одноразовым 4-секундным watchdog; поздний callback игнорируется. Добавлены `TweakConfigGateTests`.
+- [x] **Вкладка Develop.** Устранён `fatalError` при выборе вкладки; `TabBarController` принимает любой `UINavigationController`. Вкладка доступна по capability `developer-studio` без Developer Mode. Live: `developerMode=false`, вкладка `Develop` есть и открывается без crash (`projects=0`).
+- [x] **Ultimate Access и tint.** Строка статуса лицензии обновляется по `UltimateAccess.changedNotification` и при открытии диалога. Tab bar и кнопки объявлений Featured обновляют tint сразу, без перезапуска приложения.
+- [x] **Restart Runtime + Respring.** В Settings → Runtime добавлена кнопка с destructive-подтверждением: останавливает твики, освобождает RemoteCall/libkrw, запускает respring и автоматически поднимает Runtime после respring или при следующем запуске. Live: teardown `ok=true`, respring payload показан, затем `Auto-starting Runtime after restart + respring`, Kernel R/W и визуальные твики восстановлены; новых panic из-за сценария нет.
+- [x] **DuoBar Capsule/Ring 1.1.1.** iOS 27 рисует Wi‑Fi через общий `STUIStatusBarImageView`; оба порта теперь находят правый image-view перед батареей. Live на Capsule: `wifi=3 cell=2 display=Wi-Fi`, панель восстанавливается после фона. Ring получил ту же правку, но отдельно не запускался.
+- [x] **Обновление библиотеки.** Пересобраны 57 пакетов; DuoBar Capsule/Ring опубликованы как 1.1.1 в локальном `site/`. Остальные Lober26-порты и полноценные `hook`/`always`/`filter` по-прежнему вне полной совместимости.
+- [ ] **Overlay-твик для управления твиками (Ultimate, позже).** Запланирован отдельный Overlay для пользователей Ultimate для управления твиками; в build 50 он не реализован. См. пункт в списке ожиданий ниже.
 
 ## Ожидания Sileo-lite v2.0.0 (только roadmap)
 
@@ -11,6 +22,7 @@
 - [ ] Полная поддержка стандартных `.deb` из Cyanide.
 - [x] **Developer Studio MVP (Ultimate Pro):** локальные проекты, дерево файлов, UTF-8 редактор, проверка manifest JSON и сборка `.deb` с Share sheet. Live preview, автоматическая установка и облачный backup пока не реализованы. См. [`DEVELOPER_STUDIO.md`](DEVELOPER_STUDIO.md).
 - [ ] Проверка Tweak на respring или kernel panic **без его запуска**.
+- [ ] **Overlay-твик для управления твиками (Ultimate, позже).** Для пользователей Ultimate запланирован отдельный Overlay-твик для управления твиками. В build 50 не реализован; добавлено в roadmap по запросу пользователя.
 - [ ] Полный bugfix визуальной составляющей.
 - [x] Safe Mode — аварийный запуск с отключением твиков и alert реализован; live-проверка сценария сбоя ещё нужна.
 - [ ] Режим разработчика.
