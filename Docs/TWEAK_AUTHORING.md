@@ -2,7 +2,7 @@
 
 Это основная справка по созданию, сборке, установке и публикации твиков Sileo-lite. Если нужен готовый визуальный эффект — используйте native visual bridge. Если нужна своя логика — JavaScript + RemoteCall.
 
-**Поддержка:** все устройства на **iOS 27.0–27.2.1**. Исторически протестировано на **iPhone 16 Pro и iPhone 14 Pro**; build 54 проверен на **iPhone 14 Pro**. iPhone 16 Pro не тестировался: developer disk image сначала не монтировался, затем устройство было заблокировано.
+**Поддержка:** все устройства на **iOS 27.0–27.2.1**. Исторически протестировано на **iPhone 16 Pro и iPhone 14 Pro**; build 55 проверен на **iPhone 14 Pro**. iPhone 16 Pro не тестировался: developer disk image сначала не монтировался, затем устройство было заблокировано.
 
 > **Начните здесь (v2.0.0):** новый реальный системный слой и примеры для Control Center, Dynamic Island, SpringBoard, Lock Screen, Status Bar, Dock, App Switcher, UIKit и Core Animation — в [`SYSTEM_UI_API.md`](SYSTEM_UI_API.md). Все новые имена аддитивны; старые твики и `sileo_*` не меняются.
 

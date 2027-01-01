@@ -1,6 +1,16 @@
-# Developer Studio (v2.0.0, build 53)
+# Developer Studio (v2.0.0, build 55)
 
-Статус: **Ultimate Pro, v2.0.0 (build 53)**. Доступ открывается лицензией Ultimate Pro. Без лицензии пункт показывает требование Ultimate Pro. Project view — навигационный файловый браузер.
+Статус: **Ultimate / Ultimate Pro, v2.0.0 (build 55)**. Доступ открывается лицензией с возможностью Developer Studio. Project view — навигационный файловый браузер.
+
+## Build 55 / v2.0.0 — порядок в проектах, импорт папок и Premium Library
+
+- **Нижняя вкладка остаётся «Develop».** «Developer Studio» показывается только в навигационной панели; при выборе вкладки, открытии проекта и возврате назад её название не меняется.
+- **Удаление свайпом.** Свайп влево по строке проекта открывает **Delete**. После подтверждения удаляется вся папка проекта и её локальные файлы; корень Developer Studio и пути вне него защищены от удаления.
+- **Кнопка `+` в списке проектов** теперь открывает меню:
+  - **New Project** — прежний диалог с вводом имени и созданием `SileoLite/manifest.json` + `SileoLite/main.js`;
+  - **Existing Project…** — выбор обычной папки в Files. Папка должна содержать `SileoLite/manifest.json`; она копируется в Developer Studio без слияния с существующими проектами.
+- **Premium Library.** При наличии возможности `premium-library` (Ultimate, Ultimate Pro, тестеры) появляются иконка ✨ в Develop и строка в Settings → About. Внутри — готовые рецепты для Dynamic Island, Control Center, SpringBoard и Status Bar: тап копирует JavaScript, **Share…** отправляет сниппет. Все рецепты используют `SystemUI` и содержат cleanup.
+- Внутри открытого проекта кнопка `+` по-прежнему создаёт файлы, папки и импортирует ресурсы в текущую папку.
 
 ## Build 53 / v2.0.0 — сборка сразу в iPhone и Packages
 
@@ -12,7 +22,7 @@
 
 ## Вход
 
-Основной вход — отдельная нижняя вкладка **Develop** (иконка молотка) рядом с Featured, Sources, Packages и Search. С build 50 она появляется при действующей лицензии Ultimate Pro; DeveloperMode для неё больше не требуется. При отзыве/отсутствии лицензии или при срабатывании `AppIntegrityGuard` вкладка исчезает. Вкладка обновляется при запуске и по notifications `DeveloperMode`/`UltimateAccess.changedNotification`. В build 50 исправлен краш при первом открытии вкладки.
+Основной вход — отдельная нижняя вкладка **Develop** (иконка молотка) рядом с Featured, Sources, Packages и Search. С build 50 она появляется при действующей лицензии с Developer Studio; DeveloperMode для неё больше не требуется. При отзыве/отсутствии лицензии или при срабатывании `AppIntegrityGuard` вкладка исчезает. Вкладка обновляется при запуске и по notifications `DeveloperMode`/`UltimateAccess.changedNotification`. В build 50 исправлен краш при первом открытии вкладки.
 
 Старый путь **Settings → Sileo-lite → Developer Mode → Developer Studio** сохранён как второй вход; он по-прежнему показывается только при включённом Developer Mode, но требует ту же capability `developer-studio`. Тот же редактор и сборка `.deb` открываются в обоих местах.
 

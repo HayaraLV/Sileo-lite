@@ -1,6 +1,16 @@
 # Sileo-lite 2.0.0 — public release
 
-Дата: 2027-01-02. Публичный релиз **v2.0.0 (build 54)**. **IPA 2.0.0 намеренно не приложена.** Опубликованы release notes, Changelog и документация разработчика; исходники приложения остаются вне публичного репозитория. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+Дата: 2027-01-02. Публичный релиз **v2.0.0 (build 55)**. К релизу приложена **unsigned IPA** и SHA-256; исходники приложения остаются вне публичного репозитория. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+
+## v2.0.0 (build 55) — Developer Studio, Premium Library и IPA
+
+- **Develop: стабильное имя вкладки и новые жесты.** Нижняя вкладка всегда называется **Develop**, а «Developer Studio» показывается только как заголовок экрана. Свайп влево по проекту удаляет его с подтверждением. Кнопка **+** теперь открывает меню **New Project / Existing Project…**: второй пункт выбирает обычную папку с проектом (`SileoLite/manifest.json`) и копирует её в Developer Studio. Выбор имени при создании остался прежним.
+- **Premium Library для Ultimate, Ultimate Pro и тестеров.** Новый экран с готовыми рецептами для Dynamic Island, Control Center, SpringBoard и Status Bar. Тап копирует JavaScript, **Share…** отправляет сниппет; все примеры используют публичный `SystemUI` и содержат cleanup.
+- **SystemUI API.** Подтверждена стилизация Dynamic Island (`style`, `containers`, `clearFilters`), а также Control Center, Lock Screen, Status Bar, Dock, App Switcher, UIKit и Core Animation. Добавлен unit-тест, проверяющий наличие ключевых API в JavaScript-prelude.
+- **Ultimate Access.** Для владельца добавлен журнал **Issued Licenses** с действием **Revert**. Revert отмечает запись как отозванную локально; офлайн-лицензия, уже импортированная на другом устройстве, не отзывается удалённо. Планы **Tester** и **Owner** получают полный набор возможностей.
+- **Релиз.** В GitHub Release v2.0.0 добавлены unsigned IPA и SHA-256. README получил новый облик: обложка, бейджи, эмодзи, таблица возможностей и быстрые ссылки.
+- **Проверка build 55.** Signed Debug, unsigned Release и signed Debug `build-for-testing` собраны; на iPhone 14 Pro выполнено **136 unit-тестов, 13 opt-in live пропущены, 0 падений**. iPhone 16 Pro в этом прогоне не тестировался. В базовом репозитории 57 пакетов; не все из них проверены по отдельности на живом устройстве.
+- **Ограничение офлайн-лицензий.** Revert в журнале выданных лицензий — локальная отметка для учёта. Для настоящего удалённого отзыва нужен серверный ключ с онлайн-проверкой.
 
 ## v2.0.0 (build 54) — Featured и Ultimate/Pro
 
@@ -17,7 +27,7 @@
 - **Полное содержимое `.deb`.** Помимо всех файлов теперь упаковываются скрытые файлы и пустые вложенные папки (tar directory entries). Просмотр установленного пакета рекурсивно показывает все извлечённые файлы/папки и открывает текстовые файлы. Пакеты, пришедшие из `.js`/JSON-фидов, объективно содержат только `SileoLite/manifest.json` и `SileoLite/main.js`; это не усечение просмотрщика.
 - **Реальный SystemUI API для iOS 27.** Добавлен native CoreMaterial bridge (`CHSBMaterials.m`, теперь включён в target) и JavaScript-вызовы `sileo_system_materials_apply` / `sileo_system_materials_stop` для `ccModules`, `ccBackground`, `switcher`, `dock`, `folder`, `folderBlur`, `notifications`. Добавлен аддитивный namespace `SystemUI`: реальные UIKit/CoreAnimation-операции, инспекция/действия Control Center, Dynamic Island containers/style, read-only Lock Screen state/elements, Status Bar/Dock/App Switcher/SpringBoard helpers. Все пути проверяют классы/селекторы и честно возвращают null/false при отсутствии; фиктивных API нет. Справка и примеры — [`Docs/SYSTEM_UI_API.md`](Docs/SYSTEM_UI_API.md).
 - **Совместимость.** Старые глобальные функции и `sileo_*` не изменены; новые имена аддитивны. `hook`/`always`/`filter` остаются ограниченными stub-путями и не выдаются за настоящий swizzling. Изменения слоёв/рецептов могут сбрасываться системным layout-проходом; Lifecycle и `on_cleanup` обязательны.
-- **Публикация.** GitHub Release v2.0.0 содержит английское описание с акцентом на масштаб платформы; IPA не прикладывается. Документация обновлена и упорядочена: главное — в начале, справка/история — ниже.
+- **Публикация.** GitHub Release v2.0.0 содержит английское описание с акцентом на масштаб платформы; IPA build 53 не прикладывалась. Документация обновлена и упорядочена: главное — в начале, справка/история — ниже.
 
 ### Проверка v2.0.0
 

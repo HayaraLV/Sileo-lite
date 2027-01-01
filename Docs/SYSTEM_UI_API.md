@@ -1,6 +1,6 @@
 # SystemUI API — реальные системные мосты v2.0.0
 
-Статус: **Sileo-lite v2.0.0 (build 53)**. API доступен в каждом JavaScript-твике, включая проекты, собранные в **Developer Studio**. Требуется живой Kernel R/W + RemoteCall до SpringBoard. Все вызовы ниже либо выполняют настоящее действие через SpringBoard/Objective-C/CoreMaterial, либо честно возвращают `null`/`false`/ошибку, если класс или селектор отсутствует. Фиктивных «успешных» заглушек нет.
+Статус: **Sileo-lite v2.0.0 (build 55)**. API доступен в каждом JavaScript-твике, включая проекты, собранные в **Developer Studio**. Требуется живой Kernel R/W + RemoteCall до SpringBoard. Все вызовы ниже либо выполняют настоящее действие через SpringBoard/Objective-C/CoreMaterial, либо честно возвращают `null`/`false`/ошибку, если класс или селектор отсутствует. Фиктивных «успешных» заглушек нет.
 
 > **Главное.** `SystemUI` — аддитивный слой. Старые твики и их API (`r_*`, `cls`, `views`, `hook`, `pref`, `sileo_*`) не меняются. `on_cleanup` обязателен для всего, что вы включаете. Не используйте API на устройстве без backup: изменение системных view-слоёв и рецептов материалов может привести к respring или нестабильности.
 
@@ -163,6 +163,10 @@ SystemUI.springBoard.floatingDock({ showRecent: true, showLibrary: true });
 ```
 
 `materials/restoreMaterials/layout/restoreLayout/floatingDock/restoreFloatingDock` — обёртки над существующими реальными native-методами. `viewControllersOfClass` проходит окна → rootViewController → childViewControllers и использует реальный `isKindOfClass:`.
+
+### Проверка build 55
+
+`SystemUIDeveloperAPITests` загружает JavaScript-prelude и проверяет наличие ключевых точек входа: `SystemUI.dynamicIsland.style`, `containers`, `viewControllers`, `clearFilters`, `SystemUI.controlCenter.materials`, `SystemUI.springBoard.restoreMaterials`, `SystemUI.statusBar.islandGlow`, `SystemUI.coreAnimation.addFilter` и `SystemUI.style`. Дополнительно в `SystemUI` доступны обёртки `uikit.views`, `uikit.viewControllers`, `uikit.hasClass`, `uikit.createView`, `coreAnimation.setValue/value`, `springBoard.restoreMaterials` и другие методы из namespace. Отсутствие класса/селектора на iOS 27 по-прежнему возвращает `null`/`false`, а не фиктивный успех.
 
 ## 3. Совместимость и ограничения
 
