@@ -93,10 +93,18 @@ python3 Tools/build_sileolite_deb.py DemoTweaks/Sources/Snow \
 | `minIOS` | проверяется до установки |
 | `architectures` | должен включать `iphoneos-arm64` или `all` |
 | `permissions` | декларации для отчёта и анализа; не entitlements |
-| `supportedBuilds` | необязательный массив CFBundleVersion Sileo-lite; пустой список не ограничивает сборку |
+| `supportedBuilds` | необязательный массив условий по CFBundleVersion Sileo-lite: `">=45"`, `"<48"`, `">45"`, `"<=48"`, `"=47"`, точное `"47"` или несколько условий через запятую; пустой список не ограничивает сборку |
 | `config` | до 64 уникальных полей, см. ниже |
 
-`supportedBuilds` (или snake-case `supported_builds`) — жёсткий гейт для новых твиков. Например, `"supportedBuilds": ["44"]` разрешает установку и запуск только на build 44. `PackageVerifier` блокирует установку на другой сборке (`build` check), а `TweakRuntimeManager.start`/`runOnce` повторно проверяют build при запуске. Пустой/отсутствующий список сохраняет поведение старых пакетов; для 2.0.0-твиков указывайте явный список. Устройство из `Ultimate Access` получает warning-override этого гейта (см. [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md)); остальные проверки пакета не отключаются.
+`supportedBuilds` (или snake-case `supported_builds`) — гейт версии Sileo-lite для твиков. Записи массива объединяются по **OR**, а условия внутри одной записи — по **AND**:
+
+- `">=45"` — build 45, 46, 47, 48 и выше;
+- `"<48"`, `"<=48"`, `">45"`, `"=47"`, `"47"` — точное или сравнительное условие;
+- `">=45,<48"` — диапазон 45–47;
+- `[">=45,<46", ">=47"]` — build 45 или 47 и выше;
+- `"*"` — любая сборка.
+
+Числа сравниваются как номера сборок, поэтому `>=46` принимает 47 и 48. Для 2.0.0 RRC библиотека использует `">=45"` вместо жёсткого перечисления. `PackageVerifier` блокирует установку на несовместимой сборке (`build` check), а `TweakRuntimeManager.start`/`runOnce` повторно проверяют build при запуске. Пустой/отсутствующий список сохраняет поведение старых пакетов. Ultimate-лицензия с capability `build-override` получает warning-override этого гейта (см. [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md)); остальные проверки пакета не отключаются.
 
 ### `activation`
 
@@ -541,7 +549,7 @@ git push --force https://github.com/HayaraLV/Sileo-lite.git gh-pages
 
 Встроенный источник неподписанный (Debian `Packages`) и использует HTTPS-пиннинг. При обновлении встроенной библиотеки её digest пере-пинится автоматически, чтобы новые визуалы не скрывались за устаревшим pin; пользовательский JSON-источник со встроенными inline-скриптами (`packages[].script`) пере-пинится автоматически, потому что скрипты входят в сам индекс; остальные пользовательские источники при смене digest без подписи становятся Unknown. Для Verified нужен Ed25519-подписанный JSON-индекс и закреплённый public key; генератор сайта этого пока не делает.
 
-Публичный каталог текущей ветки (56 пакетов) содержит 11 визуалов Sileo-lite: восемь исходных (Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors, Island Glow), **SpringBoard Layout**, **Floating Dock** и **MilkyWay Windows**, а также 45 портов. Три новых визуала и порты имеют build-гейт 45. Icon Bounce и Cylinder остаются удалёнными из публикации.
+Публичный каталог текущей ветки (56 пакетов) содержит 11 визуалов Sileo-lite: восемь исходных (Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors, Island Glow), **SpringBoard Layout**, **Floating Dock** и **MilkyWay Windows**, а также 45 портов. Три новых визуала и порты имеют range-гейт `">=45"`. Icon Bounce и Cylinder остаются удалёнными из публикации.
 
 ## 8. Проверка и отладка
 

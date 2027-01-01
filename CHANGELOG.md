@@ -1,6 +1,15 @@
-# Sileo-lite 2.0.0 Ultimate — закрытый RC3
+# Sileo-lite 2.0.0 RRC — device-only
 
-Дата подготовки: 2027-01-01. Сборка: **2.0.0 (47)** — RC3; перед ней RC2 — build 46. Публичный релиз, загрузка IPA и тег не выполнялись; базовый репозиторий и инструкции опубликованы в `gh-pages` (`fd8eb2d`).
+Дата подготовки: 2027-01-01. Сборка: **2.0.0 RRC (48)**, только устройство владельца. Публичный релиз, загрузка IPA и тег не выполнялись.
+
+## RRC (build 48)
+
+- **Build-диапазоны вместо жёсткого списка.** `supportedBuilds` теперь принимает `>=`, `<=`, `>`, `<`, `=`, точные номера, условия через запятую (AND внутри записи) и несколько записей (OR). Например, `">=46"` разрешает build 46, 47, 48 и выше; `">=45,<48"` — диапазон; `">=45"` заменяет перечисления. Все 45 портов и три новых визуала библиотеки переведены на `">=45"`.
+- **JITGlassUI 2.1.0/2.2.2-совместимость.** Проверен данный тестером `.deb`: скрипт устанавливается штатным локальным импортом, получает доступ к low-level `r_class`/`r_sel`/`r_responds`/`r_msg2`/`r_nsstr` и доходит до READY. Настоящая инъекция dylib/SPTM и Jinsb assembly-runtime в RRC не входят; это RemoteCall/JS-совместимость.
+- **Ultimate licensing v2.** Публичный UUID-allowlist и показ UUID/токена удалены. Лицензия — подписанный Ed25519-токен `SLU1...`, привязанный к salted installation code; поддерживаются планы `owner`/`pro` и capabilities `build-override`, `developer-studio`, зарезервированные `advanced-injection` и `premium-library`. Приватный ключ хранится вне репозитория; добавлен CLI `Tools/issue_ultimate_license.swift`. Owner-лицензия встроена и привязана к текущему installation code.
+- **Developer Studio (Ultimate Pro).** Новый экран в Settings → Sileo-lite (при включённом Developer Mode): локальные проекты, просмотр дерева файлов, создание файлов, UTF-8 редактор, проверка JSON `manifest.json` и сборка настоящего `.deb` с Share sheet. Установка/запуск собранного пакета идут обычным локальным импортом; live-preview и облачные функции пока не реализованы.
+- **Публичный GitHub очищен.** `main` переписан в documentation-only (README, CHANGELOG, Docs, featured/assets), удалены исходники, тесты, бэкап, IPA/`.deb` и ветка `backup/build16-before-tabbar-fix`; публичный `site/ultimate-access.json` удалён вместе с allowlist. `gh-pages` (`cac6fc3`) остаётся базовым репозиторием 56 пакетов с range-гейтом; источник и signing key — в приватном контуре.
+- **Компиляция RRC:** `build-for-testing` для build 48 и подписанная Debug-сборка 48 проходят. Live-проверка build 48 на устройстве — после установки (см. `Docs/TESTING.md`).
 
 ## RC3 (build 47) — интерактивные оверлеи в фоне
 
@@ -23,7 +32,7 @@
 
 ## Добавлено
 
-- **Ultimate Access** — скрытый allowlist по UUID устройства. В публичном `site/ultimate-access.json` и локальном кэше хранятся только SHA-256-токены; сырой UUID никуда не отправляется. В `Settings → About → Ultimate Access` устройство видит только собственный UUID, токен и статус, может скопировать их и обновить список. Владелец добавляет/удаляет токены в JSON; пустой массив отзывает доступ у всех. Ultimate Access разрешает только обход build-гейта с предупреждением в отчёте проверки, но не отключает SHA-256, manifest, sandbox и остальные проверки.
+- **Ultimate Access (историческая схема RC2/RC3, заменена в RRC).** Скрытый allowlist по UUID устройства: в публичном `site/ultimate-access.json` и локальном кэше хранились SHA-256-токены; сырой UUID не отправлялся. Владелец управлял токенами в JSON. В RRC публичный allowlist и показ UUID/токена удалены и заменены подписанными device-bound лицензиями.
 - **Build-гейт** — `supportedBuilds` / `supported_builds` в manifest. `PackageVerifier` блокирует установку на несовместимой сборке, `TweakRuntimeManager.start`/`runOnce` повторяют проверку при запуске. Все 45 портированных пакетов и три новых визуала (SpringBoard Layout, Floating Dock, MilkyWay Windows) требуют build 45, 46 или 47.
 - **Live Sandbox** — изолированный 45-секундный запуск одного persistent-твика с автоотключением. Сравниваются boot time и PID SpringBoard, проверяется health RemoteCall и фактическое состояние tweak. После запуска сохраняются результаты `passed`, `failed`, `respring`, `panic`, `interrupted`; уход приложения в фон прерывает trial. Песочница не предотвращает kernel panic — она делает сбой атрибутируемым через существующий failure journal/Safe Mode.
 - **45 портированных Jinsb/Cyanide-твиков** из 8 указанных источников — 57 записей сведены по ID в 45 уникальных пакетов, включая LumiRepo, Nexium, Mtech Source, SpringBoard Accents, Jinsb, Lober26, Ginsu/Cyanide и Island Source. Для всех собраны стандартные `.deb` с `SileoLite/manifest.json`, control-метаданными, `config` и build-гейтом. Базовый репозиторий содержит **56 пакетов** (11 встроенных визуалов + 45 портов).

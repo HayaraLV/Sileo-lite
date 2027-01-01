@@ -7,7 +7,7 @@
 > [!WARNING]
 > **Не запускайте `xcodebuild test` и не устанавливайте test runner поверх активного Kernel R/W/RemoteCall или включённых SpringBoard-твиков.** Установка тестового хоста поверх живой сессии вызывает `sbflush` panic; последний такой инцидент произошёл 2027-01-01 при попытке test-установки после смены версии, после чего телефон перезагрузился. Аварийный запуск в приложении обнаруживает сбой уже после reboot и не предотвращает его. На момент RC3 в `systemCrashLogs` **78** файлов `panic-*`, включая **76** `panic-full` (последний — 2027-01-01 15:05, `sbflush` после установки при активном RemoteCall). После live-тестов build 47 новых panic нет.
 
-**Режим закрытого теста:** публичный IPA не выпускается. Для проверки build 47 использована подписанная Debug-сборка на телефоне владельца; неподписанный IPA не публиковался и в этом цикле не упаковывался. Не устанавливать сборку автоматически, не запускать test runner; live-проверки native plugin — отдельным ручным решением после стабилизации. Для RC2 локально подготовлена unsigned IPA build 46, но live-проверка RC2 не выполнялась. Установка build 47 выполнялась только после `state=suspended`, `runtimeActive=false` и подтверждённого отсутствия процесса Sileo-lite.
+**Режим закрытого теста:** публичный IPA не выпускается. RRC build 48 — только устройство владельца. Не устанавливать сборку автоматически, не запускать test runner; live-проверки native plugin — отдельным ручным решением после стабилизации. Установка выполняется только после безопасного teardown и при отсутствии процесса Sileo-lite. Старые `RC1/RC2/RC3` остаются историей.
 
 Безопасный порядок для исходников:
 
@@ -23,11 +23,13 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 
 2. **Обычные тесты на устройстве** допустимы только после отдельного безопасного teardown: выключить все твики, явно отключить Runtime (не оставлять auto-start), убедиться в логах `RemoteCall suspended for background`, закрыть приложение и только затем устанавливать/запускать test runner. Не делайте этого на устройстве с текущим respring loop и не объединяйте test-установку с обычным обновлением приложения.
 3. **Live-тесты** запускаются только осознанно, с флагом `TEST_RUNNER_SILEO_LIVE_TWEAK_DEMO=1`, на чистом тестовом устройстве/свежей установке. Destructive respring-тест исключается из обычных прогонов.
-4. Для текущей рабочей ветки после v1.3.0 выполнены **build и build-for-testing** для build 35, 36, 45, 46 и 47 (успешно); полный test-runner на устройстве не запускался из-за риска новых panic. Build 35 запускался и безопасно уходил в фон; build 36 установлен, но после установки не запускался; build 46 live не проверялся. Build 47 прошёл отдельный ручной live-сценарий ниже. Исторические результаты относятся только к указанным build.
+4. Для текущей рабочей ветки после v1.3.0 выполнены **build и build-for-testing** для build 35, 36, 45, 46, 47 и 48 (успешно); полный test-runner на устройстве не запускался из-за риска новых panic. Build 35 запускался и безопасно уходил в фон; build 36 установлен, но после установки не запускался; build 46 live не проверялся. Build 47 и 48 прошли отдельные ручные live-сценарии ниже. Исторические результаты относятся только к указанным build.
 
 **MilkyWay (build 42):** выполнены `build-for-testing` и unsigned Release-сборка. В build 42 дополнительно исправлено связывание второго RemoteCall-слоя (`CYRemoteCompat`), который использует импортированный stagestrip-хостинг сцен. Автотесты и live-проверка окон на устройстве не запускались: включение окон требует живого Kernel R/W + RemoteCall, а текущий режим — только закрытый unsigned IPA. Нужна отдельная ручная проверка: окна появляются, заголовок перетаскивает окно, `×` закрывает, выключение/All Off убирает scene views, background hold не даёт RemoteCall отвалиться, после force-quit/respring новых panic нет. **Статус 2.0.0 RC: не проверено; работает нестабильно, пакет оставлен только как закрытый экспериментальный.**
 
 **2.0.0 RC2 (build 46):** `build-for-testing` и unsigned Release проходят; все 45 портов и три новых визуала разрешены на build 45/46. Исправлены: локальный импорт всегда ставится выключенным (включая замену), импорт останавливает только затронутые пакеты, `All Off` останавливает JS-движки и без живого RemoteCall, picker-поля получили размер. **Live-проверка RC2 не выполнялась** — телефон не подключён; установка и работа новых исправлений на устройстве не подтверждены.
+
+**2.0.0 RRC (build 48):** `build-for-testing`, подписанная Debug- и Release-сборка проходят. Добавлены comparator/range-тесты `supportedBuilds`, тесты Ed25519-лицензий, device binding/expiry/tamper и подпись встроенной owner-лицензии. В коде Ultimate заменён на подписанные capability-лицензии, добавлен Developer Studio и сборка `.deb`. **Live-проверка RRC:** см. раздел ниже после установки.
 
 **2.0.0 RC3 (build 47):** `build-for-testing` и подписанная Debug-сборка для iPhone 14 Pro прошли. Добавлены декодирование `background: "hold"`, unit-тест запрета `backgroundHold` без manifest и live-проверка фонового JS-оверлея. Полный test-runner не запускался.
 
@@ -37,7 +39,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 
 **Build 45 live (2027-01-01):** подписанный Debug build 45 установлен на iPhone 14 Pro (iOS 27.2.1) после подтверждённого `state=suspended`, `runtimeActive=false`, без включённых твиков и при завершённом процессе Sileo-lite. Panic-счётчик до и после установки — **80**. Приложение запустилось как **2.0.0 (45)**, auto-start Runtime дошёл до `state=running`, `operation=auto-start`; Ultimate Access загрузил allowlist с одним хэшем. После открытия Settings лог подтвердил `Application entered background; suspending runtime carrier` и `RemoteCall suspended for background`; новых panic нет. Live Sandbox, установка/запуск 45 портов и MilkyWay на этом билде **не проверялись**.
 
-**Публичный базовый репозиторий (2027-01-01):** `gh-pages` обновлён до `fd8eb2d` (RC3); `raw` и Pages `repo/Packages` содержат **56** строк `Package`, `library.json` — **56** пакетов. Три новых визуала и все 45 портов имеют `supportedBuilds: ["45", "46", "47"]`; публичный v1.3.0 это поле игнорирует, поэтому новые пакеты нельзя устанавливать на старую сборку. IPA и тег v2.0.0 не публиковались.
+**Публичный базовый репозиторий (2027-01-01):** `gh-pages` обновлён до `cac6fc3` (RRC); `raw` и Pages `repo/Packages` содержат **56** строк `Package`, `library.json` — **56** пакетов. Все 45 портов и три новых визуала имеют range-гейт `supportedBuilds: [">=45"]`; публичный v1.3.0 не проверяет ни ranges, ни `supportedBuilds`, поэтому новые пакеты нельзя устанавливать на старую сборку. Публичный `site/ultimate-access.json` удалён. IPA и тег 2.0.0 не публиковались.
 
 Итог последнего успешного обычного прогона перед инцидентами (Debug build 13 перед bump версии): `TEST SUCCEEDED`, **58 выполнено, 13 opt-in live-тестов пропущено, 45 прошло, 0 падений**. Release build 14 собран, Debug build 14 установлен и запущен. Повторный test-прогон build 14 не завершился: установка тестового хоста поверх активного RemoteCall дала `sbflush` panic 61 (см. раздел Panic-наблюдения).
 
@@ -71,8 +73,9 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 | native plugin manifest требует schema 2, `type: native_plugin`, `mode: in-process`, ABI 1; будущий режим не включается | `NativePluginTests.testNativePluginManifestIsExplicitAndVersioned` |
 | native plugin `.deb`: разрешён только объявленный `.dylib`; security high-finding `native.unreviewed` | `NativePluginTests.testNativePluginVerificationAllowsOnlyDeclaredLibrary` |
 | native runtime без plugin-контракта блокируется | `NativePluginTests.testNativeRuntimeRejectsMissingContractAndWrongSchema` |
-| `supportedBuilds` блокирует чужой build; Ultimate Access даёт только warning-override | `BuildGateTests` |
-| UUID-allowlist хранит только SHA-256, не показывает чужие UUID и отклоняет плохой JSON | `UltimateAccessTests` |
+| `supportedBuilds` понимает точные build, `>=`, `<=`, `>`, `<`, `=`, AND-диапазоны и OR-массив; build-override даёт только warning | `BuildGateTests` |
+| Ed25519-лицензия проверяет подпись, срок и привязку к installation code; повреждённый/чужой токен отклоняется; встроенная owner-лицензия валидна | `UltimateAccessTests` |
+| Developer Studio создаёт проект, редактирует файлы, собирает `.deb` с manifest/main.js/доп. файлами; путь за пределы проекта запрещён | компиляция RRC + DEBUG `SILEO_DEBUG_STUDIO=1` |
 | Live Sandbox: boot-change → panic, падение → respring, перезапуск → interrupted, результат сохраняется | `TrialSandboxTests` |
 | сбой Runtime: boot-change → panic/reboot, аварийное завершение → respring/crash, штатный background без сбоя | `FailureGuardTests` |
 | `integer`: `5.33`/`6.78` отклоняются, `@param integer` и inline `prefs[]` парсятся только как целые | `FailureGuardTests` |

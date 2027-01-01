@@ -2,7 +2,7 @@
 
 These are real JavaScript tweaks packaged as `.deb` files. Visuals call native SpringBoard code through Sileo-lite's `Kernel R/W + RemoteCall` runtime; they are not screenshots, local SwiftUI animations or console-only demos.
 
-The app bundle contains **no `.deb` files**. The 11 visual package sources below are built only for the **Sileo-lite Library** repository at [hayaralv.github.io/Sileo-lite/repo/](https://hayaralv.github.io/Sileo-lite/repo/). The generated repository in this checkout and the live GitHub Pages copy contain **56 packages**: these 11 visual sources plus 45 ported Jinsb/Cyanide tweaks under [`Sources/Ports`](Sources/Ports) (see [`Docs/PORTED_TWEAKS.md`](../Docs/PORTED_TWEAKS.md)). SpringBoard Layout, Floating Dock, MilkyWay and all 45 ports require Sileo-lite build 45, 46 or 47; the public v1.3.0 app predates this gate, so do not install them on it.
+The app bundle contains **no `.deb` files**. The 11 visual package sources below are built only for the **Sileo-lite Library** repository at [hayaralv.github.io/Sileo-lite/repo/](https://hayaralv.github.io/Sileo-lite/repo/). The generated repository in this checkout and the live GitHub Pages copy contain **56 packages**: these 11 visual sources plus 45 ported Jinsb/Cyanide tweaks under [`Sources/Ports`](Sources/Ports) (see [`Docs/PORTED_TWEAKS.md`](../Docs/PORTED_TWEAKS.md)). SpringBoard Layout, Floating Dock, MilkyWay and all 45 ports require Sileo-lite build `>=45`; the public v1.3.0 app predates this gate, so do not install them on it.
 
 **Support:** all devices on **iOS 27.0–27.2.1**. Tested on **iPhone 16 Pro and iPhone 14 Pro (both iOS 27.2.1)**.
 
