@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Sileo-lite Library",
-  "updatedAt": "2027-01-01T11:55:28Z",
+  "updatedAt": "2027-01-01T13:53:46Z",
   "siteURL": "https://hayaralv.github.io/Sileo-lite/",
   "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
   "packages": [
@@ -1255,7 +1255,7 @@
     {
       "id": "com.lober26.duobar.capsule",
       "name": "DuoBar Capsule",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "Lober26",
       "summary": "Капсула справа: заряд, Wi-Fi и четыре точки сети. Настраиваемый отступ от Dynamic Island. По мотивам DuoBar (34306). Включайте только один стиль. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
       "category": "Ports",
@@ -1304,14 +1304,14 @@
           "type": "toggle"
         }
       ],
-      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26duobarcapsule-1.1.0.deb",
-      "sha256": "3a0bf91b8d9b065a3b6aa19c3d5ce87aa31831a8059e9417dade6807df0d35e1",
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26duobarcapsule-1.1.1.deb",
+      "sha256": "42cd925924da2461784b657308ced5cc21b4ffda96390d3a1912aaa587598ead",
       "size": 41152
     },
     {
       "id": "com.lober26.duobar.ring",
       "name": "DuoBar Ring",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "Lober26",
       "summary": "Кольцо справа: заряд, Wi-Fi и четыре точки сети. Настраиваемый отступ от Dynamic Island. По мотивам DuoBar (34306). Включайте только один стиль. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.",
       "category": "Ports",
@@ -1360,8 +1360,8 @@
           "type": "toggle"
         }
       ],
-      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26duobarring-1.1.0.deb",
-      "sha256": "baf8e10c74d258099f34960bb3788aad9c51dd54f689b9f9c154eea401fd8b1a",
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26duobarring-1.1.1.deb",
+      "sha256": "2ec0f4f5975f62e994d2014d91abbfb5454aafb63679f6198ae997b0a96cefa3",
       "size": 41152
     },
     {

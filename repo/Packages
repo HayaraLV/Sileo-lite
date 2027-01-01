@@ -511,7 +511,7 @@ SileoLite-MinIOS: 27.0
 SileoLite-Updated: 2027-01-01
 
 Package: com.lober26.duobar.capsule
-Version: 1.1.0
+Version: 1.1.1
 Architecture: iphoneos-arm64
 Name: DuoBar Capsule
 Author: Lober26
@@ -519,15 +519,15 @@ Maintainer: Lober26
 Description: Капсула справа: заряд, Wi-Fi и четыре точки сети. Настраиваемый отступ от Dynamic Island. По мотивам DuoBar (34306). Включайте только один стиль. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.
 Section: Status Bar
 Depends: firmware (>= 27.0)
-Filename: debs/Portcomlober26duobarcapsule-1.1.0.deb
+Filename: debs/Portcomlober26duobarcapsule-1.1.1.deb
 Size: 41152
-SHA256: 3a0bf91b8d9b065a3b6aa19c3d5ce87aa31831a8059e9417dade6807df0d35e1
+SHA256: 42cd925924da2461784b657308ced5cc21b4ffda96390d3a1912aaa587598ead
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
 SileoLite-Updated: 2027-01-01
 
 Package: com.lober26.duobar.ring
-Version: 1.1.0
+Version: 1.1.1
 Architecture: iphoneos-arm64
 Name: DuoBar Ring
 Author: Lober26
@@ -535,9 +535,9 @@ Maintainer: Lober26
 Description: Кольцо справа: заряд, Wi-Fi и четыре точки сети. Настраиваемый отступ от Dynamic Island. По мотивам DuoBar (34306). Включайте только один стиль. Ported from Lober26. Experimental Jinsb/Cyanide port; hook compatibility is limited.
 Section: Status Bar
 Depends: firmware (>= 27.0)
-Filename: debs/Portcomlober26duobarring-1.1.0.deb
+Filename: debs/Portcomlober26duobarring-1.1.1.deb
 Size: 41152
-SHA256: baf8e10c74d258099f34960bb3788aad9c51dd54f689b9f9c154eea401fd8b1a
+SHA256: 2ec0f4f5975f62e994d2014d91abbfb5454aafb63679f6198ae997b0a96cefa3
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
 SileoLite-Updated: 2027-01-01
