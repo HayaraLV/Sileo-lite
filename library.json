@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Sileo-lite Library",
-  "updatedAt": "2027-01-01T10:12:49Z",
+  "updatedAt": "2027-01-01T10:41:07Z",
   "siteURL": "https://hayaralv.github.io/Sileo-lite/",
   "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
   "packages": [
@@ -353,7 +353,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoSBLayout-1.0.0.deb",
-      "sha256": "532b1419b759a7ffeb0a903ad4d08e5bfdc978bdbf57ddddb7325d907b79740d",
+      "sha256": "ce02f1c65e8d3bab26c38770a18d2d137827b59610ca2fc11ee12d0f4c08b022",
       "size": 20672
     },
     {
@@ -384,7 +384,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoFloatingDock-1.0.0.deb",
-      "sha256": "110056a62b1251462c8b98e16ff6c85b85920719d9f7bb6cbfa9d163406fba56",
+      "sha256": "ad448056ab3817d5872ce3c3e74da3fca815dfdf51218cf9b33c803c69c1761d",
       "size": 20672
     },
     {
@@ -421,7 +421,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoMilkyWay-1.0.0.deb",
-      "sha256": "27b39291ed8bc82fff87c9e0b69013264504e805ae7b92507dbcef8aa25cc113",
+      "sha256": "82563659906ccb120c546009ced5283b8640306475d365aadaf55ed32476a0d1",
       "size": 20672
     },
     {
@@ -437,7 +437,7 @@
       "features": [
         "port",
         "ginsu-cyanide",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -447,7 +447,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomginsukillcontrollite-1.0.0.deb",
-      "sha256": "a5d79709cdb45e1c2172e48eca66e943cd0811966710f4347713bad4c2bd04a1",
+      "sha256": "27bfb160a022da698e15cc440f9f2d19ecd7de794b080385a6b9511d543ba4f1",
       "size": 30912
     },
     {
@@ -463,7 +463,7 @@
       "features": [
         "port",
         "nexium",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -508,7 +508,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoDuoIcons-1.0.2.deb",
-      "sha256": "d849610307a453053e3077e92211e0e4a859d8a6b42a46b3dde0c4e492e4799d",
+      "sha256": "974e366016c1be50358488a74c7a29150ef0683e13ea3aef454a35eef835260a",
       "size": 450752
     },
     {
@@ -524,7 +524,7 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -539,7 +539,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndieappdata-1.1.1.deb",
-      "sha256": "5ffc85faa0697152c297bde92b6eb8bf35d70e40b3d1ffaca5063c0d18622239",
+      "sha256": "fd124a545ff54792dfbada9ee82a71518563d69b541d0494c142c7014f94ae6b",
       "size": 30912
     },
     {
@@ -555,7 +555,7 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -565,7 +565,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndiebounceit-1.0.1.deb",
-      "sha256": "b331c3251e2181dc15a524a2f9915bb1416e060372538e9a97a280778b8b0ab8",
+      "sha256": "0e7767c4d0de9024371d676fc5c8f409f776bc1fc8c70bb118792d9d075a84bf",
       "size": 20672
     },
     {
@@ -581,7 +581,7 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -606,7 +606,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndiecleanlock-1.1.1.deb",
-      "sha256": "cd5cb5dafa82be3fad10ad8ec0309c0d33e20927884c933d3d606d13064d833d",
+      "sha256": "b451cd9642127ebacf547ca43ebde3819ecf10d73068fb4f16cd1969a4b69671",
       "size": 20672
     },
     {
@@ -622,7 +622,7 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -637,7 +637,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndiedotbadges-1.2.0.deb",
-      "sha256": "a7d48a5c53d33c0f7ca7cfd66387ac090b2d3f0bfdc38659d67d0663442ec82f",
+      "sha256": "72399e17efe9d2920fb59c4e31d8533b3f5f53b66d6dd7549de35b2f32459f6e",
       "size": 20672
     },
     {
@@ -653,7 +653,7 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -688,7 +688,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndieedgelauncher-1.1.1.deb",
-      "sha256": "3f0ff520643c4c57c82b181fb23ba1fb167a75780ef8f2081fd246039d66b883",
+      "sha256": "d536f0f079efa55c25e17d3afad998bdd7ccdd9369f7dcd4914930ed4a6deb3d",
       "size": 41152
     },
     {
@@ -704,7 +704,7 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -729,7 +729,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndiefaceskip-1.0.0.deb",
-      "sha256": "6528be55b92be97973ba078d142f96dc13848087493fa175d4083c07db43e4be",
+      "sha256": "bba3e46273d2103069f89b296f62e3db97c0f181cff70fef2cd0ce363083711e",
       "size": 20672
     },
     {
@@ -745,7 +745,7 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -770,7 +770,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndiefloatingdock-1.1.0.deb",
-      "sha256": "d7315f74d633a3dfd9acf64dfbe791b8764ca673d158d0809901baf702afe568",
+      "sha256": "fa1dd786433b7c61ad54496f057424cfd872cd93adcba32a7550f2ff2066d92c",
       "size": 30912
     },
     {
@@ -786,7 +786,7 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -801,7 +801,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndieiconshapes-1.0.3.deb",
-      "sha256": "99a869ff6bd250df9dbf37051b75225c116aa917ec9ef50237102094e5c2cfb3",
+      "sha256": "60dc4df4e4c2b884437f41869a903a78df24aabffbca426cae50a8bcaf384f4d",
       "size": 41152
     },
     {
@@ -817,11 +817,11 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndienoapplibrary-1.0.0.deb",
-      "sha256": "9876d585153baed9d4a711ff8e98219128c9886442ec6bae4f52e041602de984",
+      "sha256": "97c897492d9b04f21013648d71d6a649ef4b7d4b0cecf8581a70cbaa8249fa4d",
       "size": 20672
     },
     {
@@ -837,11 +837,11 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndienocameraswipe-1.0.0.deb",
-      "sha256": "fc57f4aac08ce85f54d50973dea2e6cfca93c6a6f7022f2241a3feb2da3c2396",
+      "sha256": "f0fc684208bd98909237565d2c54bf7e326190bcd52fb8abd446a75e35d792ee",
       "size": 20672
     },
     {
@@ -857,11 +857,11 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndienodockbackground-1.0.0.deb",
-      "sha256": "7bc3b2909bc7b4f52928d51f7853baec92e353e3e5c7f60dccc5aaa6e72f1af4",
+      "sha256": "673db3b4140eabc71d236b56956d49ebd3332238a8410b67b62623afdd0ea817",
       "size": 20672
     },
     {
@@ -877,11 +877,11 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndienohomebar-1.1.0.deb",
-      "sha256": "b92fcdd5f29466e7abd35d9b25f624fc2fa825b3994a855bac7b4358f75e69ed",
+      "sha256": "76647c998f3092e13ca56e27b972b82118c2e0f588f4966bd799d56547d76228",
       "size": 20672
     },
     {
@@ -897,7 +897,7 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -967,7 +967,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndiepulloverpro-1.1.2.deb",
-      "sha256": "2faec6b486d8af9f12c8c2c9593b02a16c6ad4319506f836b9ea9705eb31a746",
+      "sha256": "ce9ca28ee1932c38116188c358d5ccca54dad713704439fe5233c8f40066b467",
       "size": 61632
     },
     {
@@ -983,11 +983,11 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndietaptolock-1.0.0.deb",
-      "sha256": "2fb0d1844cb14a09736dc40780f136dc21ceb590043d94c40ff12430097fd746",
+      "sha256": "8ff1cb4ec9a4b25c3ddb939b3f5f6b537605b87c9a8246b52df7d5da0b1ea6e9",
       "size": 20672
     },
     {
@@ -1003,7 +1003,7 @@
       "features": [
         "port",
         "jinsb",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1103,7 +1103,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomjohndietriggrlite-1.0.6.deb",
-      "sha256": "081ad68eb2777572a15251ea56498da1630096cf1ccd5ed670d6a784a1cf28c8",
+      "sha256": "83da417cd5ba1014d1a746ef4468a760326b18e9b4ad681b6c077d49499b9a9f",
       "size": 51392
     },
     {
@@ -1119,7 +1119,7 @@
       "features": [
         "port",
         "lober26",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1159,7 +1159,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26anitime-0.1.3.deb",
-      "sha256": "00d1fcfe87e2e5f514817e52a8415f0f63b01122259585277280501d6d91716f",
+      "sha256": "4475c62f436df196a1307f148a18055c8ad2f27eda1cd8ae4a3d4d037b2cb1e3",
       "size": 389312
     },
     {
@@ -1175,7 +1175,7 @@
       "features": [
         "port",
         "lober26",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1190,7 +1190,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26clockfix-1.0.0.deb",
-      "sha256": "d20a9db08d4bfeae1aab24b6c816970f82e44f1827406f1e698625f323e65eea",
+      "sha256": "29c9a462a006b924f48f52a2162fa83d87e674c9a82c948252a1405d4b4611ee",
       "size": 20672
     },
     {
@@ -1206,7 +1206,7 @@
       "features": [
         "port",
         "lober26",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1221,7 +1221,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26dockplus-0.1.1.deb",
-      "sha256": "62555759e1f83f70b478021b63ea546fc8462080117e17bd4dc9cffd93e9cefe",
+      "sha256": "319b4c95251583a26a1373c0c0042134420bf43eb54607b09bc171e60d80cccc",
       "size": 30912
     },
     {
@@ -1237,7 +1237,7 @@
       "features": [
         "port",
         "lober26",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1277,7 +1277,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26duobarcapsule-1.1.0.deb",
-      "sha256": "1943e07c2597e7ba48af2ab52ada9306fe375a7cae01ba8cccfa217e2561b1d5",
+      "sha256": "3a0bf91b8d9b065a3b6aa19c3d5ce87aa31831a8059e9417dade6807df0d35e1",
       "size": 41152
     },
     {
@@ -1293,7 +1293,7 @@
       "features": [
         "port",
         "lober26",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1333,7 +1333,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlober26duobarring-1.1.0.deb",
-      "sha256": "20eee20c29c782be7136d6e33f000527393d094ae6a30f063f844c7a08024e34",
+      "sha256": "baf8e10c74d258099f34960bb3788aad9c51dd54f689b9f9c154eea401fd8b1a",
       "size": 41152
     },
     {
@@ -1349,7 +1349,7 @@
       "features": [
         "port",
         "island-source",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1384,7 +1384,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomlocalislandbreath-2.6.deb",
-      "sha256": "ed04cb20dfce02d0fb947c0777d63d48ab6c12fbea484b5c7752f86d2657192d",
+      "sha256": "69a93589655bd90391df0cad300b82e1c26422ceb3c79659f082fa0f24ef8630",
       "size": 266432
     },
     {
@@ -1400,7 +1400,7 @@
       "features": [
         "port",
         "mtech-source",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1430,7 +1430,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcommtechgarland-1.2.0.deb",
-      "sha256": "ca7b86cb0c66e688db03082a3abd4ab5363764669654344fe74d3140fad6a8c6",
+      "sha256": "23a055a39ea514796b742e8e0e7534ef93fde446f4a416e114e5aabf2cbc69c3",
       "size": 20672
     },
     {
@@ -1446,7 +1446,7 @@
       "features": [
         "port",
         "mtech-source",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1476,7 +1476,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcommtechgreenline-1.1.0.deb",
-      "sha256": "cac4d8732404b3fb814e53557b6516df41ab5ccf92dcd0f6dfbafb1768293ed2",
+      "sha256": "ff36eeb8f110ea6fd5477de868a928039bc5c8e644d26ca61b9a0de645e7ab48",
       "size": 20672
     },
     {
@@ -1492,7 +1492,7 @@
       "features": [
         "port",
         "mtech-source",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1517,7 +1517,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcommtechhomebar-1.6.0.deb",
-      "sha256": "5dbdcfc9e391d3dd91ba9e7e96ecde33a905b8870db31551e10f87e8ee8bd129",
+      "sha256": "2c993c327500ef658941a1d5dd46403eaf85c6ed11145bf3525c4d68f96e5e9b",
       "size": 20672
     },
     {
@@ -1533,7 +1533,7 @@
       "features": [
         "port",
         "mtech-source",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1563,7 +1563,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcommtechsnow-1.5.0.deb",
-      "sha256": "ef006b328e9dde4206e0f217cf4fcf286e3270a338dc4de6f405d2d1ef4b2360",
+      "sha256": "4a6da9ee8332328b28ae350dfa8a240813e96eb58c23aff18a859356bc99d08e",
       "size": 20672
     },
     {
@@ -1579,7 +1579,7 @@
       "features": [
         "port",
         "mtech-source",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1614,7 +1614,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcommtechstatus-2.0.0.deb",
-      "sha256": "a653a374cbad84262ac05c54371abe9f121b42cae6c5fd71f0ee7a4851f5b01d",
+      "sha256": "bc34544d913d06ae645b6ddeae5e079dcc78899e3290d2fbe3d101c37e33b312",
       "size": 20672
     },
     {
@@ -1630,7 +1630,7 @@
       "features": [
         "port",
         "nexium",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1650,7 +1650,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomnexiumbannerdrop-1.0.0.deb",
-      "sha256": "86d88f5c6b0be1e87191480cd4e09319bed10eeab578f86917dd6a652dc4fc76",
+      "sha256": "3b03ba1eadddf724f0172a497fc9ffee4662406fdda2b6a124459eb42b55abdc",
       "size": 20672
     },
     {
@@ -1666,7 +1666,7 @@
       "features": [
         "port",
         "nexium",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1751,7 +1751,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomnexiumcchud-1.3.0.deb",
-      "sha256": "080b00f6ae1e32a35b58b0f38d416232b115b36290fcef0a127f40951ac4fead",
+      "sha256": "ab1a30fd74c8686ea1e6103a8f7d475f062107b518efca5d3c8e59357a476f77",
       "size": 245952
     },
     {
@@ -1767,7 +1767,7 @@
       "features": [
         "port",
         "nexium",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1827,7 +1827,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomnexiumhomebar-1.1.1.deb",
-      "sha256": "a9296151e77e01c632ada80a461cea673b4fe489147c3fb2046322c563feb194",
+      "sha256": "8681a4e84f898276cba008712485814cd29533a7691895a4b5b0ae67544df3e9",
       "size": 82112
     },
     {
@@ -1843,7 +1843,7 @@
       "features": [
         "port",
         "nexium",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1863,7 +1863,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomnexiumnotifypop-1.0.0.deb",
-      "sha256": "fb8a28c42abfb9dbe3b966640d7ed3a1d286466f817cf3ff98aabc4f77252462",
+      "sha256": "5c6773a76bc18037773c33e4ebbbded0f137124c64cde5512d5c1cf02fe1300e",
       "size": 20672
     },
     {
@@ -1879,7 +1879,7 @@
       "features": [
         "port",
         "nexium",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1919,7 +1919,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomnexiumsuckclose-1.0.3.deb",
-      "sha256": "d90b097d0c818c073b9dda6b5dfffc9669f73b5a9ee0c9a64bff71488455e146",
+      "sha256": "cb7ef426bc3dfcb0460ae21b78614ed5a0c6a058a9da02a5ff6e2e2edfda6f3c",
       "size": 30912
     },
     {
@@ -1935,7 +1935,7 @@
       "features": [
         "port",
         "nexium",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -1955,7 +1955,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portcomnexiumswitcherpop-1.0.2.deb",
-      "sha256": "3054433ba6c7a06dbdc216dd9eae8cc79571c774aaf3359fbd97b1d234ae52e0",
+      "sha256": "5879dc8e595324e5aba4fb570e8d3d0bf701946800de43c56da6dff82e0afb54",
       "size": 20672
     },
     {
@@ -1971,7 +1971,7 @@
       "features": [
         "port",
         "lumirepo-ya-ebal",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -2041,7 +2041,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocalflexclock-0.3.deb",
-      "sha256": "bb17741c44543e145ab595c2635cf8ae848fd806dbbcbe7ff0dd8b4460c96368",
+      "sha256": "22c2b44a644ce001154a0a9f1a763f1097b7f031cd4551f0614dff42237c43bc",
       "size": 1546432
     },
     {
@@ -2057,7 +2057,7 @@
       "features": [
         "port",
         "lumirepo-ya-ebal",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -2092,7 +2092,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocalglassisland-0.8.deb",
-      "sha256": "4d17caec546d74e8c080a8007ebac4f7d4eefaf0bc1589282f77b0a4e275d678",
+      "sha256": "3588fbc373798b206adb2d06c4d01c88f3d70120f9557fc83223fd7f27e791b6",
       "size": 51392
     },
     {
@@ -2108,7 +2108,7 @@
       "features": [
         "port",
         "lumirepo-ya-ebal",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -2158,7 +2158,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocalgravity-0.2.deb",
-      "sha256": "087763b5c60ca4f7deece73d1c9f60f2c74dc82e270bc712e07713b5794ef14a",
+      "sha256": "52dcdc04247242585b4f81113e5f000a670c8dfac426610c1b03186a0f8e6a3f",
       "size": 30912
     },
     {
@@ -2174,7 +2174,7 @@
       "features": [
         "port",
         "lumirepo-ya-ebal",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -2194,7 +2194,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocaliconshapes-0.3.deb",
-      "sha256": "04a38d17463c5ca4cae557a22a8013a5792d1902d1a2e6da6a12656cbe86c062",
+      "sha256": "053f5e1113565d49c41b47a38b9fc4e1d84085e88e49660df7e2f25ed08ef7de",
       "size": 71872
     },
     {
@@ -2210,7 +2210,7 @@
       "features": [
         "port",
         "lumirepo-ya-ebal",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -2230,7 +2230,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocalipaddock-0.3.deb",
-      "sha256": "82a875e10d73fbc955a8edbe3deb298206a00ecefab676885e9bbcbbc3f0ac20",
+      "sha256": "72cfc188da1469a17c5238573f8239dea8ed8afdf8beb712f34b2d098e52a87d",
       "size": 30912
     },
     {
@@ -2246,7 +2246,7 @@
       "features": [
         "port",
         "lumirepo-ya-ebal",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -2281,7 +2281,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocalislandglow-0.2.deb",
-      "sha256": "a0268a42b1145bd5db9de09c8388b36ad15777383b40c68ceaf5b312bb903e75",
+      "sha256": "20e4aa35dcdc1b6600d0eb8ac2bb742e3b6880ddfb8216ac5395418592a4685e",
       "size": 20672
     },
     {
@@ -2297,11 +2297,11 @@
       "features": [
         "port",
         "lumirepo-ya-ebal",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocallineageqs-0.3.deb",
-      "sha256": "a39e1d2b5141efc9e1bd9eabff29b996787d8c339ce35f97719bb7f87851c09a",
+      "sha256": "4b13ecbf3d2e8ed068be30f375a6365451e45e010e06871821089b55830d5b1d",
       "size": 194752
     },
     {
@@ -2317,7 +2317,7 @@
       "features": [
         "port",
         "lumirepo-ya-ebal",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -2377,7 +2377,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portlocalsnowrain-0.2.deb",
-      "sha256": "e957c1dc5148e287348db38fca50e8f3bfe3e582a12491da528a61eccedd4f22",
+      "sha256": "7f0fbc49f557b5e0af364c0c1a5057c93a0ed0e04a85cfbfb07814809c9395c2",
       "size": 41152
     },
     {
@@ -2393,7 +2393,7 @@
       "features": [
         "port",
         "springboard-accents",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -2403,7 +2403,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portspringboardaccentsbadgetint-0.2.1.deb",
-      "sha256": "41ffd3cbd4cc5722a84ffd7754e44fcf867370ef89bcb7a9b092e89d599ed9f8",
+      "sha256": "b13e09ef0bc3b6c82158e71381a730ee778ded5ca85eb9d396f0cc53231fc541",
       "size": 20672
     },
     {
@@ -2419,7 +2419,7 @@
       "features": [
         "port",
         "springboard-accents",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -2429,7 +2429,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portspringboardaccentslowbatteryclock-0.1.1.deb",
-      "sha256": "e5f6828aeda8ea1deff71f170e9e5c97b209bd1a537984df024eded01793d91f",
+      "sha256": "4cf05515676752e984bcbd4ce7cd5f9d7082efeb3f1533fc663e282ee251346b",
       "size": 20672
     },
     {
@@ -2445,7 +2445,7 @@
       "features": [
         "port",
         "springboard-accents",
-        "builds-45-46-47"
+        "build-range-45-plus"
       ],
       "config": [
         {
@@ -2455,7 +2455,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portspringboardaccentsquietbar-0.1.1.deb",
-      "sha256": "19b527bada7e05e20fe2d60b2bc638591899c9a553520ad6db9f1456d742af19",
+      "sha256": "df1010b0caaed68819ce7db332ce7fe60112dbf4adb17ad398daffb67f9b367b",
       "size": 20672
     }
   ]
