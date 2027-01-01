@@ -8,7 +8,7 @@
 - **Premium Library для Ultimate, Ultimate Pro и тестеров.** Новый экран с готовыми рецептами для Dynamic Island, Control Center, SpringBoard и Status Bar. Тап копирует JavaScript, **Share…** отправляет сниппет; все примеры используют публичный `SystemUI` и содержат cleanup.
 - **SystemUI API.** Подтверждена стилизация Dynamic Island (`style`, `containers`, `clearFilters`), а также Control Center, Lock Screen, Status Bar, Dock, App Switcher, UIKit и Core Animation. Добавлен unit-тест, проверяющий наличие ключевых API в JavaScript-prelude.
 - **Ultimate Access.** Для владельца добавлен журнал **Issued Licenses** с действием **Revert**. Revert отмечает запись как отозванную локально; офлайн-лицензия, уже импортированная на другом устройстве, не отзывается удалённо. Планы **Tester** и **Owner** получают полный набор возможностей.
-- **Релиз.** В GitHub Release v2.0.0 добавлены unsigned IPA и SHA-256. README получил новый облик: обложка, бейджи, эмодзи, таблица возможностей и быстрые ссылки.
+- **Релиз.** В GitHub Release v2.0.0 добавлены unsigned IPA и SHA-256. README получил новый облик: обложка, бейджи, эмодзи, таблица возможностей и быстрые ссылки. README теперь двуязычный: `README.md` на английском и `README_RU.md` на русском, с переключателем языка.
 - **Проверка build 55.** Signed Debug, unsigned Release и signed Debug `build-for-testing` собраны; на iPhone 14 Pro выполнено **136 unit-тестов, 13 opt-in live пропущены, 0 падений**. iPhone 16 Pro в этом прогоне не тестировался. В базовом репозитории 57 пакетов; не все из них проверены по отдельности на живом устройстве.
 - **Ограничение офлайн-лицензий.** Revert в журнале выданных лицензий — локальная отметка для учёта. Для настоящего удалённого отзыва нужен серверный ключ с онлайн-проверкой.
 
