@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Sileo-lite Library",
-  "updatedAt": "2027-01-01T10:41:07Z",
+  "updatedAt": "2027-01-01T11:55:28Z",
   "siteURL": "https://hayaralv.github.io/Sileo-lite/",
   "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
   "packages": [
@@ -422,6 +422,34 @@
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoMilkyWay-1.0.0.deb",
       "sha256": "82563659906ccb120c546009ced5283b8640306475d365aadaf55ed32476a0d1",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.cylinder",
+      "name": "Cylinder",
+      "version": "2.0.0",
+      "author": "HayaraLV / Jinsb / ios-cylinder",
+      "summary": "Full Cylinder engine from Jinsb/ios-cylinder: 71 Home Screen page effects, including Cube, Cylinder, Vortex and Lua-scripted effects. The scripts are baked into Core Animation keyframes and installed over RemoteCall; SpringBoard plays them by itself, so no code is injected into SpringBoard. The effect stays while Sileo-lite is backgrounded and is removed by turning the tweak off or respringing.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "home-screen",
+        "pages",
+        "core-animation",
+        "lua",
+        "jinsb"
+      ],
+      "config": [
+        {
+          "key": "effect",
+          "title": "Cylinder Effect (71)",
+          "type": "picker"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoCylinder-2.0.0.deb",
+      "sha256": "c602b999064235d6fa693b5cd8fbb3179bcf834dd91b5b1414ef2c081767a053",
       "size": 20672
     },
     {
