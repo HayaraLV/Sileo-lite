@@ -1,6 +1,6 @@
 # Developer Studio (v2.0.0, build 53)
 
-Статус: **Ultimate Pro, v2.0.0 (build 53)**. Доступ открывается capability `developer-studio`; владелец получает её по owner-лицензии. Без лицензии пункт показывает требование Ultimate Pro. Project view — навигационный файловый браузер; **License Issuer находится в Settings → About** и в Developer Studio не показывается.
+Статус: **Ultimate Pro, v2.0.0 (build 53)**. Доступ открывается лицензией Ultimate Pro. Без лицензии пункт показывает требование Ultimate Pro. Project view — навигационный файловый браузер.
 
 ## Build 53 / v2.0.0 — сборка сразу в iPhone и Packages
 
@@ -12,7 +12,7 @@
 
 ## Вход
 
-Основной вход — отдельная нижняя вкладка **Develop** (иконка молотка) рядом с Featured, Sources, Packages и Search. С build 50 она появляется, если лицензия содержит capability `developer-studio`; DeveloperMode для неё больше не требуется. При отзыве/отсутствии capability или при срабатывании `AppIntegrityGuard` вкладка исчезает. Вкладка обновляется при запуске и по notifications `DeveloperMode`/`UltimateAccess.changedNotification`. В build 50 исправлен краш при первом открытии вкладки.
+Основной вход — отдельная нижняя вкладка **Develop** (иконка молотка) рядом с Featured, Sources, Packages и Search. С build 50 она появляется при действующей лицензии Ultimate Pro; DeveloperMode для неё больше не требуется. При отзыве/отсутствии лицензии или при срабатывании `AppIntegrityGuard` вкладка исчезает. Вкладка обновляется при запуске и по notifications `DeveloperMode`/`UltimateAccess.changedNotification`. В build 50 исправлен краш при первом открытии вкладки.
 
 Старый путь **Settings → Sileo-lite → Developer Mode → Developer Studio** сохранён как второй вход; он по-прежнему показывается только при включённом Developer Mode, но требует ту же capability `developer-studio`. Тот же редактор и сборка `.deb` открываются в обоих местах.
 
@@ -24,7 +24,6 @@
 - **Создание и импорт внутри текущей папки:** `+` → New File/New Folder/Import File/Import Folder/Import Photo создаёт или копирует элементы именно в открытой папке. New File/New Folder принимают путь относительно неё (например `images/icon.png`); `..` и абсолютные пути запрещены. Конфликты имён получают суффикс.
 - **Build .deb и имя:** введённое имя (1–64 символа) записывается как `Name` control-файла и в manifest собранного `.deb`, а также используется в имени выходного файла `<safe-name>-<version>.deb`. Пробелы/недопустимые символы заменяются на `-`. Исходный `manifest.json` проекта не изменяется. Если после очистки имени не осталось символов, используется package ID.
 - **Проверка:** Build по-прежнему валидирует manifest и синтаксис всех `.js`/`.mjs`. Импорт photos/files работает в текущей папке; вложенные папки из Files сохраняют структуру.
-- **License Issuer:** в Dev Studio удалён. Owner-only строка находится в самом низу Settings (About, после Ultimate Access); owner-guard сохранён в модели. Подробности — [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md).
 
 ## Build 51 — новые возможности
 
@@ -35,9 +34,8 @@
 - **Имя твика:** Build .deb спрашивает отображаемое имя (1–64 символа, одна строка) и записывает его в manifest собранного пакета, не меняя исходный manifest.json.
 - **Подсветка:** редактор цветом выделяет комментарии, строки, ключевые слова JavaScript и числа (без изменения текста; ограничение 300 КБ).
 - **Безопасность control-файла:** `InlineDebBuilder` проверяет `Package`, `Version` и `Depends`; переводы строк/control-символы и инвалидные Debian-символы отклоняются.
-- **License Issuer (owner-only; с build 52 перенесён в Settings → About):** при активной owner-лицензии доступен экран выпуска. Владелец вводит installation code получателя, ID, срок и план (Tester/DEV/Ultimate/Ultimate Pro/User (No License)). Приватный ключ импортируется из base64 32-байтного Ed25519 ключа, сверяется с закреплённым публичным ключом и хранится в Keychain с `WhenUnlockedThisDeviceOnly`. Токен копируется в clipboard и может быть отправлен через Share. Ключ и токен не логируются. Подробнее — [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md).
 
-**Ограничения:** запуск/песочница проверки respring/panic из Dev Studio не реализованы; запуск собранного твика идёт обычным локальным импортом/включением. Импортируются фото и файлы Files, но не произвольные бинарные форматы сверх этого. Генерация и подпись проверены unit-тестом, ручной импорт реального owner-ключa в Keychain на устройстве не выполнялся.
+**Ограничения:** запуск/песочница проверки respring/panic из Dev Studio не реализованы; запуск собранного твика идёт обычным локальным импортом/включением. Импортируются фото и файлы Files, но не произвольные бинарные форматы сверх этого. Сборка `.deb` проверена unit-тестами; ручной сценарий на устройстве не выполнялся.
 
 ## Что уже работает
 
@@ -67,7 +65,7 @@
 
 ## Ultimate-разделение
 
-`developer-studio` — платная capability. В будущем Premium может добавить:
+Developer Studio входит в Ultimate Pro. В будущем Premium может добавить:
 
 - live-preview в изолированном окне;
 - server-side сборку/подпись пакетов;

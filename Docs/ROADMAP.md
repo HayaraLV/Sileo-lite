@@ -1,6 +1,6 @@
 # Sileo-lite: состояние и roadmap
 
-Обновлено: 2027-01-02. Это рабочий план, а не обещание сроков. Всё, что помечено «проверено», подтверждено сборкой/тестами/логом на физическом iPhone 14 Pro (iOS 27.2.1), если не указано иное. **Поддержка:** все устройства на **iOS 27.0–27.2.1**; исторически протестировано на iPhone 16 Pro и iPhone 14 Pro. В этом прогоне build 54 проверен на **iPhone 14 Pro**; iPhone 16 Pro не тестировался (DDI сначала не монтировался, затем устройство было заблокировано), Ultimate на нём не активировался. Публичный релиз — **v2.0.0 (build 54)**; **IPA 2.0.0 намеренно не приложена**. Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); Cylinder требует `">=49"`, прежние 45 портов и SpringBoard Layout/Floating Dock/MilkyWay — `">=45"`. Исходники и signing key в публичный GitHub не входят. Актуальные изменения — в [`CHANGELOG.md`](../CHANGELOG.md); системный API — [`SYSTEM_UI_API.md`](SYSTEM_UI_API.md); лицензии — [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md); фон — [`BACKGROUND_OVERLAYS.md`](BACKGROUND_OVERLAYS.md); редактор — [`DEVELOPER_STUDIO.md`](DEVELOPER_STUDIO.md).
+Обновлено: 2027-01-02. Это рабочий план, а не обещание сроков. Всё, что помечено «проверено», подтверждено сборкой/тестами/логом на физическом iPhone 14 Pro (iOS 27.2.1), если не указано иное. **Поддержка:** все устройства на **iOS 27.0–27.2.1**; исторически протестировано на iPhone 16 Pro и iPhone 14 Pro. В этом прогоне build 54 проверен на **iPhone 14 Pro**; iPhone 16 Pro не тестировался (DDI сначала не монтировался, затем устройство было заблокировано), Ultimate на нём не активировался. Публичный релиз — **v2.0.0 (build 54)**; **IPA 2.0.0 намеренно не приложена**. Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); Cylinder требует `">=49"`, прежние 45 портов и SpringBoard Layout/Floating Dock/MilkyWay — `">=45"`. Исходники в публичный GitHub не входят. Актуальные изменения — в [`CHANGELOG.md`](../CHANGELOG.md); системный API — [`SYSTEM_UI_API.md`](SYSTEM_UI_API.md); лицензии — [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md); фон — [`BACKGROUND_OVERLAYS.md`](BACKGROUND_OVERLAYS.md); редактор — [`DEVELOPER_STUDIO.md`](DEVELOPER_STUDIO.md).
 
 ## Ultimate / Pro — состав и план
 
@@ -16,14 +16,13 @@
 
 > Состав Ultimate/Pro — это направление развития, а не обещание конкретного срока. Free-функции не должны становиться платными; новые возможности добавляются аддитивно и с сохранением старых лицензий.
 
-## v2.0.0 (build 54) — Featured, ключи активации и tint
+## v2.0.0 (build 54) — Featured, Ultimate Access и tint
 
 - [x] **Featured:** новая первая страница с нативными баннерами, секциями и строками пакетов; удалены announcement-карточки; remote `site/featured.json` снова обновляет ленту без пересборки.
 - [x] **Ultimate/Pro roadmap:** состав из семи направлений добавлен выше.
-- [x] **Серверные ключи SLA1:** случайные 160-битные ключи, серверный лимит активаций, подписанные `SLU1`, device binding, refresh, revoke/block, история, rate-limit и админ-CLI/панель. Старые лицензии и локальный issuer сохранены.
+- [x] **Ultimate Access:** ключ активации можно получить у владельца и импортировать через Settings → About → Ultimate Access → Import License. Старые лицензии сохранены.
 - [x] **UI:** swipe-действия Get/Upgrade/Reinstall используют Tint Color из настроек.
-- [x] **Проверка:** 131 unit-тест на iPhone 14 Pro; live-активация/повторная активация/refresh/revoke; серверный протокол. iPhone 16 Pro не проверен: DDI сначала не монтировался, затем устройство было заблокировано; Ultimate на нём не активировался.
-- [ ] **Развёртывание:** настроить постоянный HTTPS-сервер и указать URL через `LICENSE_ACTIVATION_URL` или `site/license-server.json`; временный туннель для теста не является production-хостингом.
+- [x] **Проверка:** 131 unit-тест на iPhone 14 Pro; импорт лицензии Ultimate. iPhone 16 Pro не проверен: DDI сначала не монтировался, затем устройство было заблокировано; Ultimate на нём не активировался.
 
 ## v2.0.0 (build 53) — публичный релиз и SystemUI API
 
@@ -38,12 +37,11 @@
 ## Build 52 (RRC) — детали UI, Dev Studio и файлов
 
 - [x] **All On/All Off:** прогресс по количеству обработанных твиков в alert на Packages и в Settings.
-- [x] **License Issuer:** перенесён в самый низ Settings (About), owner-only строка и owner-guard в модели; удалён вход из Developer Studio.
 - [x] **Dev Studio:** навигация по папкам, `+` создаёт/импортирует в текущей папке; отображается текущий путь; запрет выхода через `..`.
 - [x] **Установленные файлы:** тап по файлу открывает read-only просмотр текста (UTF-8/UTF-16, до 4 MiB), кнопка Copy.
 - [x] **Build .deb:** введённое имя записывается как Debian `Name`, в manifest `.deb` и имя выходного файла; исходный manifest не меняется. Добавлены `DeveloperStudioTests`.
 - [ ] **Паники:** новый `sbflush` panic 01:57:26 (задача Sileo-lite) при эксплуатации build 51 не устранён; в build 52 новых при проверке не было. Нужна отдельная диагностика причины, особенно при завершении/фоне с активным Runtime.
-- [ ] **Ручная проверка:** новые UI-сценарии build 52, Runtime-стресс, реальный owner-ключ и выпуск лицензии.
+- [ ] **Ручная проверка:** новые UI-сценарии build 52, Runtime-стресс и импорт лицензии.
 - [ ] **Jinsb/локализация/иконки:** без изменений — полная совместимость, переводы и массовые иконки `.deb` не завершены.
 
 ## Build 51 (RRC) — стабилизация, Dev Studio и лицензии
@@ -52,7 +50,7 @@
 - [x] **Фон и таймеры.** JS-таймеры/hook polling на паузе в фоне, кроме `hold`+audio и MilkyWay; возобновление на foreground.
 - [x] **Ползунки.** Preview после отпускания пальца без persist/restart; Save дожидается preview. Остаётся ограничение watchdog и ручная проверка на реальном UI.
 - [x] **Dev Studio.** Импорт файлов/папок/фото, New Folder, дерево файлов, Guide, подсветка, проверка manifest/JS-синтаксиса, выбор имени твика при сборке `.deb`, защита control-полей.
-- [x] **Лицензии.** Планы Tester/DEV/Ultimate/Ultimate Pro/User (No License), revert с подтверждением, owner-only issuer в Dev Studio с ключом в Keychain, проверка при запуске/foreground. Серверной подписки нет.
+- [x] **Лицензии.** Планы Tester/DEV/Ultimate/Ultimate Pro/User (No License), revert с подтверждением, проверка при запуске/foreground.
 - [ ] **Dev Studio sandbox/trial из редактора.** Проверка на respring/panic, запуск твика сразу из проекта и полноценный файловый браузер остаются в backlog.
 - [ ] **Полный Jinsb/.deb.** Assembly-runtime, настоящие `hook`/`always`/глобальный `filter`, часть Lober26-портов, реальная проверка нескольких твиков под нагрузкой.
 - [ ] **Локализация.** Новые строки build 51 есть в Base/ru; остальные языки и описания твиков требуют перевода.
@@ -105,10 +103,10 @@
 - [x] **Welcome и языки.** Welcome-лист показывается один раз после первого успешного bootstrap (не поверх аварийного alert); добавлены 35 языковых `.lproj` из upstream Sileo с fallback на английский Base для новых ключей. Сборка проходит.
 - [ ] **Ограничения Jinsb-совместимости.** Расширенные хуки (`hook` как реальное перехватывание, `always`, глобальный `filter`) пока не реализованы полностью: часть скриптов будет работать только частично или не запустится. Это следующий слой работы, не скрывается как «всё работает». Glass Island и ещё несколько портов требуют отсутствующих `sbh_*` методов (`sbh_applyClearGlass`, `sbh_removeGlass`, `sbh_hasGlass`); без нативного SpringBoard-слоя они не заработают.
 - [x] **Build-гейт (`supportedBuilds`).** Установка блокируется в `PackageVerifier`, запуск — в `TweakRuntimeManager.start`/`runOnce`; capability `build-override` разрешает только warning-override. Добавлены `BuildGateTests`.
-- [x] **Ultimate licensing v2 (RRC).** Публичный UUID-allowlist и показ токенов удалены. Ed25519-лицензии привязаны к salted installation code, содержат plan и capabilities; owner-лицензия встроена, приватный ключ вынесен за репозиторий. Есть офлайн CLI выдачи, импорт в Settings → About. `build-override` и `developer-studio` уже применяются, `advanced-injection` и `premium-library` зарезервированы. Добавлены `UltimateAccessTests` и новый [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md). Абсолютная client-side anti-piracy защита невозможна; для подписок/отзыва в будущем нужен серверный gate.
+- [x] **Ultimate Access (RRC).** Показ UUID удалён. Лицензия привязана к установке; owner-лицензия встроена, импорт — в Settings → About. `build-override` и `developer-studio` уже применяются, `advanced-injection` и `premium-library` зарезервированы. Добавлены `UltimateAccessTests` и [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md).
 - [x] **Live Sandbox.** 45-секундный изолированный trial одного persistent-твика, автоотключение, проверка boot time/PID SpringBoard/health RemoteCall, сохранение результата и прерывание при уходе в фон. Добавлены `TrialSandboxTests` и `Docs/SANDBOX.md`. Live-проверка на устройстве не выполнялась.
 - [x] **Порты 8 источников.** 57 записей → 45 уникальных `.deb`; публичный базовый репозиторий — **57 пакетов** (12 визуалов + 45 портов). Все порты имеют range-гейт `">=45"`, все скрипты проходят Esprima-разбор. Это порты упаковки/метаданных; live-совместимость 31 пакета с `hook` и 5 с `always` не подтверждена. См. `Docs/PORTED_TWEAKS.md`.
-- [x] **Build 45 live-установка.** Подписанный Debug build 45 установлен на iPhone 14 Pro после `state=suspended`/`runtimeActive=false`; запуск 2.0.0 (45), auto-start Runtime, Ultimate Access allowlist refresh и background teardown подтверждены логами. Panic-счётчик — 80; Live Sandbox, 45 портов и MilkyWay live не проверялись.
+- [x] **Build 45 live-установка.** Подписанный Debug build 45 установлен на iPhone 14 Pro после `state=suspended`/`runtimeActive=false`; запуск 2.0.0 (45), auto-start Runtime, self-check и background teardown подтверждены логами. Panic-счётчик — 80; Live Sandbox, 45 портов и MilkyWay live не проверялись.
 - [x] **Публикация базового репозитория.** `gh-pages` обновлён до 57 пакетов (12 визуалов + 45 портов); Cylinder 2.0.0 имеет range-гейт `">=49"`, прежние 45 портов и SpringBoard Layout/Floating Dock/MilkyWay — `">=45"`. Публичный `main` переписан в documentation-only; исходники/бэкап/бинарные тестовые пакеты и ветка `backup/build16-before-tabbar-fix` удалены. Старый v1.3.0 не проверяет `supportedBuilds` и range-семантику: новые пакеты на него ставить нельзя.
 - [x] **RC3: интерактивные JS-оверлеи в фоне.** Manifest `"background": "hold"` удерживает процесс и RemoteCall через именованный audio-hold; `backgroundHold(false)` из JS сначала безопасно приостанавливает RemoteCall/carrier, затем отпускает аудиосессию. `AudioKeepAlive` переведён на именованных владельцев, MilkyWay использует отдельный owner. Live-проверка build 47 подтвердила движение JS-оверлея после ухода в фон, сохранение движка при возврате, cleanup/`RemoteCall suspended for background` при выключении и при JS-релизе в фоне. Подробно — [`BACKGROUND_OVERLAYS.md`](BACKGROUND_OVERLAYS.md).
 - [x] **RRC: build ranges.** `supportedBuilds` поддерживает сравнения и диапазоны; библиотека переведена с жёсткого списка на `">=45"`. JITGlassUI 2.1.0 устанавливается и доходит до READY через low-level RemoteCall bridge. Настоящий SpringBoard/SPTM-загрузчик и Jinsb assembly-runtime всё ещё не входят в продукт.
@@ -126,7 +124,7 @@
 - [x] **Пользовательская проверка build 35.** После нашей установки вручную включались AniTime, Island Glow и Status Bar Colors; последний был выключен, приложение ушло в фон, RemoteCall — `suspended`. Это подтверждает, что новые механизмы не включают твики сами: enabled-флаги появились только после действий в UI. Panic-счётчик остался 79, SpringBoard PID 37.
 - [x] **Build 36 (Floating Dock) собран, установлен и запущен.** Same-team Debug build 36 установлен, когда процесс Sileo-lite отсутствовал и RemoteCall не был активен; SpringBoard остался PID 37, panic-файлов 79, новых нет. Затем build 36 запустился: `failure-state.json` показывает `appBuild=36`, `state=running`, восстановлены вручную включённые AniTime и Island Glow; лог подтвердил их native apply. Данные и 4 установленных пакета не удалялись. Floating Dock source и `.deb` собраны, но сам пакет не устанавливался и native apply/cleanup на устройстве не проверялись.
 - [ ] **Live-проверка новых UI/safety-сценариев.** Отдельно подтвердить на устройстве: аварийный alert после реального или контролируемого сбоя, All Tweaks on/off с подтверждением, немедленную смену акцента, SBLayout apply/restore и Floating Dock apply/cleanup. Не использовать `xcodebuild test` при активном Runtime; для этого нужен отдельный безопасный прогон.
-- [ ] **Релиз 2.0.0.** RRC build 49 — device-only; тег и IPA не публиковались. Добавлены build ranges, signed лицензии, Developer Studio, полноценный Cylinder, Safe Mode candidates, AppIntegrityGuard и DEV-вкладка; live-проверка RRC на устройстве — по чеклисту `TESTING.md`. Перед публичным релизом: live 45 портов, MilkyWay, Sandbox, SpringBoard Layout/Floating Dock, полный аудит кнопок, миграция старых лицензий, полная Jinsb-совместимость и безопасный серверный gate для будущих платных функций.
+- [ ] **Релиз 2.0.0.** RRC build 49 — device-only; тег и IPA не публиковались. Добавлены build ranges, Ultimate Access, Developer Studio, полноценный Cylinder, Safe Mode candidates, AppIntegrityGuard и DEV-вкладка; live-проверка RRC на устройстве — по чеклисту `TESTING.md`. Перед публичным релизом: live 45 портов, MilkyWay, Sandbox, SpringBoard Layout/Floating Dock, полный аудит кнопок, миграция старых лицензий, полная Jinsb-совместимость и защита платных функций.
 
 ### Стабильность
 

@@ -99,6 +99,6 @@ Manifest задаёт id/version/name/runtime/entryPoint/config/permissions/minI
 
 ## Ultimate и Developer Studio
 
-`UltimateAccess` хранит публичный Ed25519-ключ и проверяет токен `SLU1.<payload>.<signature>`: подпись, срок и совпадение `device` с salted installation code. Приватный signing key и CLI выдачи находятся вне приложения/публичного репозитория. Capabilities (`build-override`, `developer-studio`, зарезервированные `advanced-injection`, `premium-library`) входят в подписанный payload. Старый публичный allowlist удалён.
+`UltimateAccess` отвечает за проверку и хранение активной лицензии и плана. Доступ к платным функциям открывается только при действующей лицензии; планы и capabilities (`build-override`, `developer-studio`, зарезервированные `advanced-injection`, `premium-library`) определяют доступный набор функций. Пользовательская инструкция — в [`ULTIMATE_ACCESS.md`](ULTIMATE_ACCESS.md).
 
 Developer Studio — UIKit-экран из `SileoCompat/SileoLiteExtras.swift`, доступный при capability `developer-studio` (Developer Mode не обязателен для вкладки; Settings-вход всё ещё требует его). Проекты лежат в `Application Support/SileoLite/developer-projects`; пути файлов проверяются на traversal. `InlineDebBuilder.build(manifest:payload:)` пишет настоящий `.deb` из manifest и всех файлов проекта, а `DebArchive.read` в DEBUG-проверке подтверждает структуру. Это только редактор/сборка: live-preview, автоматическая установка и серверные функции оставлены следующими этапами.
