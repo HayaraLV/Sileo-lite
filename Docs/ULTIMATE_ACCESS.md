@@ -10,4 +10,4 @@ Ultimate Access открывает дополнительный слой воз�
 
 Ultimate и Ultimate Pro открывают расширенный слой. Планы Tester и Owner получают полный набор.
 
-**Активация:** Settings → About → Import License. Владелец управляет доступом в Settings → About → Key Manager.
+**Активация:** Settings → About → Import License. Владелец управляет доступом в Settings → About → менеджер доступа.
