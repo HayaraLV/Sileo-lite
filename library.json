@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Sileo-lite Library",
-  "updatedAt": "2027-01-01T13:53:46Z",
+  "updatedAt": "2027-01-02T15:54:18Z",
   "siteURL": "https://hayaralv.github.io/Sileo-lite/",
   "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
   "packages": [
@@ -2485,6 +2485,49 @@
       "download": "https://hayaralv.github.io/Sileo-lite/library/Portspringboardaccentsquietbar-0.1.1.deb",
       "sha256": "df1010b0caaed68819ce7db332ce7fe60112dbf4adb17ad398daffb67f9b367b",
       "size": 20672
+    },
+    {
+      "id": "com.hayaralv.port.cask3",
+      "name": "Cask 3",
+      "version": "1.0.4",
+      "author": "Ryan Nair / Sileo-lite port by HayaraLV",
+      "summary": "Native port of Cask 3 for Sileo-lite tables. The package carries native-plugin ABI 1 metadata; the host drives a built-in in-process engine because iOS 18+ rejects dlopen from the app data container. No SpringBoard or third-party app injection.",
+      "category": "Tweaks",
+      "activation": "persistent",
+      "runtime": "native-library",
+      "type": "native_plugin",
+      "plugin": {
+        "abi": 1,
+        "mode": "in-process",
+        "entrySymbol": "sileolite_plugin_entry"
+      },
+      "minIOS": "27.0",
+      "features": [
+        "cask3",
+        "table-scroll",
+        "native-plugin",
+        "in-process"
+      ],
+      "config": [
+        {
+          "key": "style",
+          "title": "Animation Style",
+          "type": "picker"
+        },
+        {
+          "key": "duration",
+          "title": "Animation Duration",
+          "type": "slider"
+        },
+        {
+          "key": "animateAlways",
+          "title": "Animate While Scrolling",
+          "type": "toggle"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/Cask3-1.0.4.deb",
+      "sha256": "49dd52148e7448a5a39e7e1ae2203bff5edf6761f259e2e9f186bdb8547f5047",
+      "size": 123072
     }
   ]
 }

@@ -12,7 +12,7 @@ Size: 20672
 SHA256: b5ed202536479ae705fa67e9e43480df82e806818dc08ca6b521daa76d813b56
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.hayaralv.demo.snow
 Version: 1.0.0
@@ -28,7 +28,7 @@ Size: 20672
 SHA256: 547c78a9dd11964676bd58bcbcf5b6a089943204e94e3fb7335e8261f2a49a16
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.hayaralv.demo.iconshapes
 Version: 1.1.0
@@ -44,7 +44,7 @@ Size: 20672
 SHA256: 43c42e43505105cb2e52422833523ea6f3e158b324f2e4079d7ee7aeda722c39
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.hayaralv.demo.sileoorbit
 Version: 1.1.0
@@ -60,7 +60,7 @@ Size: 20672
 SHA256: cbf590af2240a999020da2e2b9101aaf64ff40d89108bc55099951bec489a268
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.hayaralv.demo.anitime
 Version: 1.0.0
@@ -76,7 +76,7 @@ Size: 20672
 SHA256: d08296539628b6c90eb30f85e8a785d0f68a9ba6959b87a5aa36119c6ce408b8
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.hayaralv.demo.statusclock
 Version: 1.0.0
@@ -92,7 +92,7 @@ Size: 20672
 SHA256: f2a840c6fb0548942dd986e74a6cf0f433fb10cffc3b594fe36ad58346915bbb
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.hayaralv.demo.statusbarcolors
 Version: 1.0.0
@@ -108,7 +108,7 @@ Size: 20672
 SHA256: f3f8a6ea53db22078f52f36b17537ccc92499e59e4daab2f3427144bebc08a61
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.hayaralv.demo.islandglow
 Version: 1.0.0
@@ -124,7 +124,7 @@ Size: 20672
 SHA256: afc6921d724a989b3a1e83b7ffcf0f2844ab4261d56327f2beb7debc56039b22
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.hayaralv.demo.sblayout
 Version: 1.0.0
@@ -140,7 +140,7 @@ Size: 20672
 SHA256: ce02f1c65e8d3bab26c38770a18d2d137827b59610ca2fc11ee12d0f4c08b022
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.hayaralv.demo.floatingdock
 Version: 1.0.0
@@ -156,7 +156,7 @@ Size: 20672
 SHA256: ad448056ab3817d5872ce3c3e74da3fca815dfdf51218cf9b33c803c69c1761d
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.hayaralv.demo.milkyway
 Version: 1.0.0
@@ -172,7 +172,7 @@ Size: 20672
 SHA256: 82563659906ccb120c546009ced5283b8640306475d365aadaf55ed32476a0d1
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.hayaralv.demo.cylinder
 Version: 2.0.0
@@ -188,7 +188,7 @@ Size: 20672
 SHA256: c602b999064235d6fa693b5cd8fbb3179bcf834dd91b5b1414ef2c081767a053
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.ginsu.killcontrol-lite
 Version: 1.0.0
@@ -204,7 +204,7 @@ Size: 30912
 SHA256: 27bfb160a022da698e15cc440f9f2d19ecd7de794b080385a6b9511d543ba4f1
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.hayaralv.demo.duoicons
 Version: 1.0.2
@@ -220,7 +220,7 @@ Size: 450752
 SHA256: 974e366016c1be50358488a74c7a29150ef0683e13ea3aef454a35eef835260a
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.appdata
 Version: 1.1.1
@@ -236,7 +236,7 @@ Size: 30912
 SHA256: fd124a545ff54792dfbada9ee82a71518563d69b541d0494c142c7014f94ae6b
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.bounceit
 Version: 1.0.1
@@ -252,7 +252,7 @@ Size: 20672
 SHA256: 0e7767c4d0de9024371d676fc5c8f409f776bc1fc8c70bb118792d9d075a84bf
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.cleanlock
 Version: 1.1.1
@@ -268,7 +268,7 @@ Size: 20672
 SHA256: b451cd9642127ebacf547ca43ebde3819ecf10d73068fb4f16cd1969a4b69671
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.dotbadges
 Version: 1.2.0
@@ -284,7 +284,7 @@ Size: 20672
 SHA256: 72399e17efe9d2920fb59c4e31d8533b3f5f53b66d6dd7549de35b2f32459f6e
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.edgelauncher
 Version: 1.1.1
@@ -300,7 +300,7 @@ Size: 41152
 SHA256: d536f0f079efa55c25e17d3afad998bdd7ccdd9369f7dcd4914930ed4a6deb3d
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.faceskip
 Version: 1.0.0
@@ -316,7 +316,7 @@ Size: 20672
 SHA256: bba3e46273d2103069f89b296f62e3db97c0f181cff70fef2cd0ce363083711e
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.floatingdock
 Version: 1.1.0
@@ -332,7 +332,7 @@ Size: 30912
 SHA256: fa1dd786433b7c61ad54496f057424cfd872cd93adcba32a7550f2ff2066d92c
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.iconshapes
 Version: 1.0.3
@@ -348,7 +348,7 @@ Size: 41152
 SHA256: 60dc4df4e4c2b884437f41869a903a78df24aabffbca426cae50a8bcaf384f4d
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.noapplibrary
 Version: 1.0.0
@@ -364,7 +364,7 @@ Size: 20672
 SHA256: 97c897492d9b04f21013648d71d6a649ef4b7d4b0cecf8581a70cbaa8249fa4d
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.nocameraswipe
 Version: 1.0.0
@@ -380,7 +380,7 @@ Size: 20672
 SHA256: f0fc684208bd98909237565d2c54bf7e326190bcd52fb8abd446a75e35d792ee
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.nodockbackground
 Version: 1.0.0
@@ -396,7 +396,7 @@ Size: 20672
 SHA256: 673db3b4140eabc71d236b56956d49ebd3332238a8410b67b62623afdd0ea817
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.nohomebar
 Version: 1.1.0
@@ -412,7 +412,7 @@ Size: 20672
 SHA256: 76647c998f3092e13ca56e27b972b82118c2e0f588f4966bd799d56547d76228
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.pulloverpro
 Version: 1.1.2
@@ -428,7 +428,7 @@ Size: 61632
 SHA256: ce9ca28ee1932c38116188c358d5ccca54dad713704439fe5233c8f40066b467
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.taptolock
 Version: 1.0.0
@@ -444,7 +444,7 @@ Size: 20672
 SHA256: 8ff1cb4ec9a4b25c3ddb939b3f5f6b537605b87c9a8246b52df7d5da0b1ea6e9
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.johndie.triggrlite
 Version: 1.0.6
@@ -460,7 +460,7 @@ Size: 51392
 SHA256: 83da417cd5ba1014d1a746ef4468a760326b18e9b4ad681b6c077d49499b9a9f
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.lober26.anitime
 Version: 0.1.3
@@ -476,7 +476,7 @@ Size: 389312
 SHA256: 4475c62f436df196a1307f148a18055c8ad2f27eda1cd8ae4a3d4d037b2cb1e3
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.lober26.clockfix
 Version: 1.0.0
@@ -492,7 +492,7 @@ Size: 20672
 SHA256: 29c9a462a006b924f48f52a2162fa83d87e674c9a82c948252a1405d4b4611ee
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.lober26.dockplus
 Version: 0.1.1
@@ -508,7 +508,7 @@ Size: 30912
 SHA256: 319b4c95251583a26a1373c0c0042134420bf43eb54607b09bc171e60d80cccc
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.lober26.duobar.capsule
 Version: 1.1.1
@@ -524,7 +524,7 @@ Size: 41152
 SHA256: 42cd925924da2461784b657308ced5cc21b4ffda96390d3a1912aaa587598ead
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.lober26.duobar.ring
 Version: 1.1.1
@@ -540,7 +540,7 @@ Size: 41152
 SHA256: 2ec0f4f5975f62e994d2014d91abbfb5454aafb63679f6198ae997b0a96cefa3
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.local.islandbreath
 Version: 2.6
@@ -556,7 +556,7 @@ Size: 266432
 SHA256: 69a93589655bd90391df0cad300b82e1c26422ceb3c79659f082fa0f24ef8630
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.mtech.garland
 Version: 1.2.0
@@ -572,7 +572,7 @@ Size: 20672
 SHA256: 23a055a39ea514796b742e8e0e7534ef93fde446f4a416e114e5aabf2cbc69c3
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.mtech.greenline
 Version: 1.1.0
@@ -588,7 +588,7 @@ Size: 20672
 SHA256: ff36eeb8f110ea6fd5477de868a928039bc5c8e644d26ca61b9a0de645e7ab48
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.mtech.homebar
 Version: 1.6.0
@@ -604,7 +604,7 @@ Size: 20672
 SHA256: 2c993c327500ef658941a1d5dd46403eaf85c6ed11145bf3525c4d68f96e5e9b
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.mtech.snow
 Version: 1.5.0
@@ -620,7 +620,7 @@ Size: 20672
 SHA256: 4a6da9ee8332328b28ae350dfa8a240813e96eb58c23aff18a859356bc99d08e
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.mtech.status
 Version: 2.0.0
@@ -636,7 +636,7 @@ Size: 20672
 SHA256: bc34544d913d06ae645b6ddeae5e079dcc78899e3290d2fbe3d101c37e33b312
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.nexium.bannerdrop
 Version: 1.0.0
@@ -652,7 +652,7 @@ Size: 20672
 SHA256: 3b03ba1eadddf724f0172a497fc9ffee4662406fdda2b6a124459eb42b55abdc
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.nexium.cchud
 Version: 1.3.0
@@ -668,7 +668,7 @@ Size: 245952
 SHA256: ab1a30fd74c8686ea1e6103a8f7d475f062107b518efca5d3c8e59357a476f77
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.nexium.homebar
 Version: 1.1.1
@@ -684,7 +684,7 @@ Size: 82112
 SHA256: 8681a4e84f898276cba008712485814cd29533a7691895a4b5b0ae67544df3e9
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.nexium.notifypop
 Version: 1.0.0
@@ -700,7 +700,7 @@ Size: 20672
 SHA256: 5c6773a76bc18037773c33e4ebbbded0f137124c64cde5512d5c1cf02fe1300e
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.nexium.suckclose
 Version: 1.0.3
@@ -716,7 +716,7 @@ Size: 30912
 SHA256: cb7ef426bc3dfcb0460ae21b78614ed5a0c6a058a9da02a5ff6e2e2edfda6f3c
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: com.nexium.switcherpop
 Version: 1.0.2
@@ -732,7 +732,7 @@ Size: 20672
 SHA256: 5879dc8e595324e5aba4fb570e8d3d0bf701946800de43c56da6dff82e0afb54
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: local.flexclock
 Version: 0.3
@@ -748,7 +748,7 @@ Size: 1546432
 SHA256: 22c2b44a644ce001154a0a9f1a763f1097b7f031cd4551f0614dff42237c43bc
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: local.glassisland
 Version: 0.8
@@ -764,7 +764,7 @@ Size: 51392
 SHA256: 3588fbc373798b206adb2d06c4d01c88f3d70120f9557fc83223fd7f27e791b6
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: local.gravity
 Version: 0.2
@@ -780,7 +780,7 @@ Size: 30912
 SHA256: 52dcdc04247242585b4f81113e5f000a670c8dfac426610c1b03186a0f8e6a3f
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: local.iconshapes
 Version: 0.3
@@ -796,7 +796,7 @@ Size: 71872
 SHA256: 053f5e1113565d49c41b47a38b9fc4e1d84085e88e49660df7e2f25ed08ef7de
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: local.ipaddock
 Version: 0.3
@@ -812,7 +812,7 @@ Size: 30912
 SHA256: 72cfc188da1469a17c5238573f8239dea8ed8afdf8beb712f34b2d098e52a87d
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: local.islandglow
 Version: 0.2
@@ -828,7 +828,7 @@ Size: 20672
 SHA256: 20e4aa35dcdc1b6600d0eb8ac2bb742e3b6880ddfb8216ac5395418592a4685e
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: local.lineageqs
 Version: 0.3
@@ -844,7 +844,7 @@ Size: 194752
 SHA256: 4b13ecbf3d2e8ed068be30f375a6365451e45e010e06871821089b55830d5b1d
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: local.snowrain
 Version: 0.2
@@ -860,7 +860,7 @@ Size: 41152
 SHA256: 7f0fbc49f557b5e0af364c0c1a5057c93a0ed0e04a85cfbfb07814809c9395c2
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: springboardaccents.badgetint
 Version: 0.2.1
@@ -876,7 +876,7 @@ Size: 20672
 SHA256: b13e09ef0bc3b6c82158e71381a730ee778ded5ca85eb9d396f0cc53231fc541
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: springboardaccents.lowbatteryclock
 Version: 0.1.1
@@ -892,7 +892,7 @@ Size: 20672
 SHA256: 4cf05515676752e984bcbd4ce7cd5f9d7082efeb3f1533fc663e282ee251346b
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
 
 Package: springboardaccents.quietbar
 Version: 0.1.1
@@ -908,4 +908,19 @@ Size: 20672
 SHA256: df1010b0caaed68819ce7db332ce7fe60112dbf4adb17ad398daffb67f9b367b
 SileoLite-Runtime: javascript
 SileoLite-MinIOS: 27.0
-SileoLite-Updated: 2027-01-01
+SileoLite-Updated: 2027-01-02
+
+Package: com.hayaralv.port.cask3
+Version: 1.0.4
+Architecture: iphoneos-arm64
+Name: Cask 3
+Author: Ryan Nair / Sileo-lite port by HayaraLV
+Maintainer: Ryan Nair / Sileo-lite port by HayaraLV
+Description: Native port of Cask 3 for Sileo-lite tables. The package carries native-plugin ABI 1 metadata; the host drives a built-in in-process engine because iOS 18+ rejects dlopen from the app data container. No SpringBoard or third-party app injection.
+Section: Tweaks
+Filename: debs/Cask3-1.0.4.deb
+Size: 123072
+SHA256: 49dd52148e7448a5a39e7e1ae2203bff5edf6761f259e2e9f186bdb8547f5047
+SileoLite-Runtime: native-library
+SileoLite-MinIOS: 27.0
+SileoLite-Updated: 2027-01-02
