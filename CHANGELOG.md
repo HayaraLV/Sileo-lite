@@ -1,6 +1,15 @@
-# Sileo-lite 2.3.2 — Tester Build Reborn
+# Sileo-lite 2.3.3 — Tester Build Reborn
 
-Дата: 2027-01-02. **2.3.2 (build 62)** — локальная **Tester Build Reborn**. Публичный релиз на GitHub остаётся **v2.1.0 (build 58)**; IPA 2.3.2 не загружается в Releases. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+Дата: 2027-01-02. **2.3.3 (build 63)** — локальная **Tester Build Reborn**. Публичный релиз на GitHub остаётся **v2.1.0 (build 58)**; IPA 2.3.3 не загружается в Releases. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+
+## v2.3.3 (build 63) — Classic: без Liquid Glass, вкладка New и наши ссылки
+
+- **Liquid Glass выключен для Classic:** в `Info-Classic.plist` добавлен `UIDesignRequiresCompatibility = true`. Сборка использует SDK 26.5, поэтому ключ opt-out действует на iOS 26/27. В собранном Classic.app ключ проверен; Reborn этот ключ не получал.
+- **Вкладка New возвращена:** AppDelegate больше не вызывает `removeNewsTab` в Classic, поэтому оригинальная storyboard-вкладка News («New») остаётся на своём месте. В Reborn поведение не изменилось.
+- **DEV скрыт в Classic:** `removeDeveloperStudioTab` удаляет вкладку с тегом Developer Studio, а Reborn-овские наблюдатели `DeveloperMode`/Ultimate больше не добавляют её в Classic. Вкладка **Develop** в Classic не появляется даже при активном Ultimate Owner. Настройки Developer Studio при этом не удалялись.
+- **Наши ссылки/ленты:** Classic `Sileo Team` теперь использует локальный `SileoCredits` (наши профили и acknowledgements), а не `sileo-team.json` с серверов Sileo. Featured в Classic читает `https://hayaralv.github.io/Sileo-lite/featured.json`; News — `https://hayaralv.github.io/Sileo-lite/new.json`. В наш `new.json` добавлены три записи Sileo-lite; их ссылки ведут на наш GitHub. `new.json` опубликован в ветке `gh-pages` (коммит `03a9c4b`).
+- **Сборка:** Reborn и Classic 2.3.3 (63) собраны в Release; test target (`build-for-testing`) компилируется. IPA проверены `unzip -t`. Локальные файлы: `Sileo-lite-v2.3.3-build63-Reborn-Tester-unsigned.ipa` (SHA-256 `53965c8e63ad1f920de6e11c22471e427eaa73ffad810bde214d9304ed2c7a31`) и `Sileo-lite-Classic-v2.3.3-build63-unsigned.ipa` (SHA-256 `270f2318816ce5698d21447676a67961049fad3ee3323ccd27d5ee5485eed692`).
+- **Ограничение проверки:** iPhone 14 Pro стал недоступен для CoreDevice до установки build 63. Поэтому визуальная проверка отсутствия Liquid Glass и состав вкладок New/без DEV на устройстве для build 63 ещё не выполнены; unit-тесты на устройстве для 63 не перезапускались (последний прогон build 62 — 138 тестов, 0 падений, panic 85). После подключения телефона нужно установить Classic 2.3.3 и проверить вкладки и вид.
 
 ## v2.3.2 (build 62) — Jinsb callback-hook и filter проверены в loopback
 

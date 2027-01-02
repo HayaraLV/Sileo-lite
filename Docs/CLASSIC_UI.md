@@ -10,6 +10,16 @@
 
 Обе версии остаются отдельными приложениями: их UI используют одно имя Swift/Objective-C модуля `Sileo` и одинаковые имена классов, поэтому объединить их в одном процессе без массового переименования runtime-классов и storyboard нельзя. Строка в настройках — реальный переключатель между двумя установленными приложениями. Для работы установите обе сборки: `Sileo-lite` и `Sileo-lite Classic`.
 
+## Вкладки Classic
+
+- **News/New** остаётся на месте: Classic-хост не вызывает `removeNewsTab`.
+- **Develop/DEV** не добавляется: Classic удаляет вкладку с тегом Developer Studio, а Reborn-наблюдатели не обновляют Classic. Настройки Developer Studio в Settings не удалялись.
+- Вкладка Featured читает наш `featured.json`, вкладка News — наш `new.json`; экран Sileo Team использует локальный `SileoCredits` и наши ссылки. Reborn-поведение при этом не изменилось.
+
+## Liquid Glass
+
+В `Info-Classic.plist` установлено `UIDesignRequiresCompatibility = true`. Проект собирается с SDK 26.5, поэтому opt-out действует; Reborn этот ключ не получает. В собранном `Sileo-liteClassic.app` ключ проверен. Визуальная проверка на iPhone 14 Pro для build 63 ожидает подключения устройства.
+
 ## Plan и функции
 
 Оба приложения входят в общую Keychain access group `VFGLP57Q4B.com.hayaralv.sileolite.shared`. После того как Reborn принял валидный план, он сохраняет подтверждённый device-identity и токен; Classic проверяет подпись, срок и привязку тем же кодом. На iPhone 14 Pro Classic показал `Ultimate Owner; build-override,advanced-injection,developer-studio,premium-library`.
@@ -23,4 +33,4 @@
 
 **Ограничение:** контейнеры данных остаются разными. Установленные `.deb`, источники, настройки и включённые твики не копируются между приложениями автоматически; для общего контейнера нужна App Group и миграция хранилищ. Функции Settings и Plan сохранены, но пользовательские данные синхронизируются не полностью.
 
-Локальные сборки **2.3.2 (build 62)**: `Sileo-lite-v2.3.2-build62-Reborn-Tester-unsigned.ipa` и `Sileo-lite-Classic-v2.3.2-build62-unsigned.ipa`. Подписанная Debug-версия обеих целей установлена и проверена на iPhone 14 Pro; новых panic/crash нет, счётчик `systemCrashLogs` — **85**. IPA не подписаны: при самостоятельном подписывании сохраните entitlement `keychain-access-groups`.
+Локальные сборки **2.3.3 (build 63)**: `Sileo-lite-v2.3.3-build63-Reborn-Tester-unsigned.ipa` и `Sileo-lite-Classic-v2.3.3-build63-unsigned.ipa`. Подписанная Debug-версия обеих целей установлена и проверена на iPhone 14 Pro; новых panic/crash нет, счётчик `systemCrashLogs` — **85**. IPA не подписаны: при самостоятельном подписывании сохраните entitlement `keychain-access-groups`.

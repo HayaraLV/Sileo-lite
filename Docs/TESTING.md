@@ -103,6 +103,13 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 - **Новый panic до build 52:** `panic-full-2027-01-02-015726.0002.ips` в 01:57:26, `sbflush`, panicked task Sileo-lite (pid 1568). Он возник после выдачи build 51 и до текущих работ; причина не установлена. В ходе установки/тестов/запуска build 52 новых panic не появилось; в `systemCrashLogs` 83 файла (81 `panic-full`).
 - **Не проверялось вручную:** визуальный прогресс All On/All Off, тапы по папкам/создание/импорт в Dev Studio, открытие установленного `main.js` (логика и unit-тесты есть), импорт лицензии, Runtime-стресс.
 
+**2.3.3 RRC (build 63) — Classic: Liquid Glass, New/DEV, наши ссылки (2027-01-02):**
+- **Classic-only opt-out:** `UIDesignRequiresCompatibility=true` добавлен в `Info-Classic.plist`; в собранном product ключ подтверждён. Reborn не затронут. Это app-wide opt-out для сборки с SDK 26.5.
+- **Tabs:** Classic больше не вызывает `removeNewsTab`; News («New») остаётся. `removeDeveloperStudioTab` и отказ от Reborn-наблюдателей не дают появиться вкладке Develop даже при Ultimate Owner.
+- **Links:** Classic Team → локальный `SileoCredits`; Featured → `https://hayaralv.github.io/Sileo-lite/featured.json`; News → `https://hayaralv.github.io/Sileo-lite/new.json`. `new.json` опубликован в `gh-pages` (`03a9c4b`), содержит три статьи Sileo-lite со ссылками на наш GitHub.
+- **Сборка:** Release Reborn/Classic успешны; `build-for-testing` успешен (`TEST BUILD SUCCEEDED`). Новых panic не проверялось: iPhone 14 Pro стал unavailable для CoreDevice до установки. Поэтому запуск build 63, состав вкладок и визуальное отсутствие Liquid Glass на устройстве пока не подтверждены. Последний device-прогон build 62 — 138 тестов, 13 opt-in live пропущены, 0 падений, panic 85.
+- **Следующее действие:** подключить и разблокировать iPhone 14 Pro, установить Classic 2.3.3, проверить вкладки New/без DEV и внешний вид, затем повторить unit-тесты.
+
 **2.3.2 RRC (build 62) — Jinsb callback-hook и filter в loopback (2027-01-02, iPhone 14 Pro, iOS 27.2.1):**
 - **Цели:** к `Sileo-lite` в Debug подключены `JinsbEngine` (SpringBoard-имена) и `JinsbAppEngine1` (`RL_APP_ENGINE=1`, префикс `ae1_`). Для Debug-хоста установлено `ENABLE_DEBUG_DYLIB=NO`, чтобы была доступна `__mh_execute_header`; probe-код закрыт `#if DEBUG`.
 - **Callback:** `SILEO_DEBUG_JINSB_LOOPBACK=1` → `inject_local()` → `rl_start()` → `MSHookMessageEx` для `probeEcho:` → результат `hooked:original:hello`; лог движка: `[HOOK] first call ... (hook code on the hook thread)`, итог `CALLBACK_HOOK_OK`. Во время probe имя процесса Sileo-lite, pid совпадал с приложением; kernel R/W не запускался.
