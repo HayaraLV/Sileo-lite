@@ -162,9 +162,10 @@ SystemUI.milkyway.resize(0, 10, 80, 320, 420); // реальный frame окн�
 SystemUI.milkyway.focus(0);                // окно становится key, клавиатура идёт в приложение
 SystemUI.milkyway.minimize(0, true);        // свернуть в pill; false — восстановить
 SystemUI.milkyway.close(1);                 // закрыть только окно 1, освободив его FBScene
+SystemUI.milkyway.open(1);                  // заново разместить сцену в слоте 1, не трогая остальные
 ```
 
-Доступны до четырёх реальных app scenes. Это тот же RemoteCall-only bridge, что и `sileo_milkyway_apply/stop`; отдельных заглушек для отсутствующих окон нет. `×` освобождает только одно окно и его scene. Используются настоящие app icons через UIKit и живые `FBScene`; resize/focus/close/minimize требуют live-проверки на тестовых устройствах A13–A20.
+Доступны до четырёх реальных app scenes. Это тот же RemoteCall-only bridge, что и `sileo_milkyway_apply/stop`; отдельных заглушек для отсутствующих окон нет. `×` освобождает только одно окно и его scene. `close(index)` оставляет оболочку слота, `open(index)` повторно хостит сцену в нём; остальные окна не пересоздаются. Используются настоящие app icons через UIKit и живые `FBScene`; resize/focus/close/open/minimize требуют live-проверки на тестовых устройствах A13–A20.
 
 ### SpringBoard
 
