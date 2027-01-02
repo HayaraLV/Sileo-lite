@@ -1,0 +1,24 @@
+{
+  "articles": [
+    {
+      "guid": "sileo-lite-build-62",
+      "title": "Sileo-lite 2.3.2: Jinsb callback-hook and filter",
+      "excerpt": "Debug build 62 proves real MSHookMessageEx interception and AppEngine array filtering in an in-process loopback. The full SpringBoard injection path is still in progress.",
+      "type": "Release",
+      "author": "HayaraLV",
+      "url": "https://github.com/HayaraLV/Sileo-lite/blob/main/CHANGELOG.md",
+      "image": "https://hayaralv.github.io/Sileo-lite/assets/featured-tools.png",
+      "date": "2027-01-02T14:30:00+0000"
+    },
+    {
+      "guid": "sileo-lite-classic-ui",
+      "title": "Classic Sileo UI, with the Sileo-lite plan",
+      "excerpt": "Switch between Reborn and Classic from Settings, keep the shared Ultimate plan, and use the original Sileo layout with the Sileo-lite sources and links.",
+      "type": "Guide",
+      "author": "HayaraLV",
+      "url": "https://github.com/HayaraLV/Sileo-lite/blob/main/Docs/CLASSIC_UI.md",
+      "image": "https://hayaralv.github.io/Sileo-lite/assets/featured-gravity.png",
+      "date": "2027-01-01T18:00:00+0000"
+    }
+  ]
+}
