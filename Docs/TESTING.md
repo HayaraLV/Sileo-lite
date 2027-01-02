@@ -103,6 +103,15 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 - **Новый panic до build 52:** `panic-full-2027-01-02-015726.0002.ips` в 01:57:26, `sbflush`, panicked task Sileo-lite (pid 1568). Он возник после выдачи build 51 и до текущих работ; причина не установлена. В ходе установки/тестов/запуска build 52 новых panic не появилось; в `systemCrashLogs` 83 файла (81 `panic-full`).
 - **Не проверялось вручную:** визуальный прогресс All On/All Off, тапы по папкам/создание/импорт в Dev Studio, открытие установленного `main.js` (логика и unit-тесты есть), импорт лицензии, Runtime-стресс.
 
+**2.3.2 RRC (build 62) — Jinsb callback-hook и filter в loopback (2027-01-02, iPhone 14 Pro, iOS 27.2.1):**
+- **Цели:** к `Sileo-lite` в Debug подключены `JinsbEngine` (SpringBoard-имена) и `JinsbAppEngine1` (`RL_APP_ENGINE=1`, префикс `ae1_`). Для Debug-хоста установлено `ENABLE_DEBUG_DYLIB=NO`, чтобы была доступна `__mh_execute_header`; probe-код закрыт `#if DEBUG`.
+- **Callback:** `SILEO_DEBUG_JINSB_LOOPBACK=1` → `inject_local()` → `rl_start()` → `MSHookMessageEx` для `probeEcho:` → результат `hooked:original:hello`; лог движка: `[HOOK] first call ... (hook code on the hook thread)`, итог `CALLBACK_HOOK_OK`. Во время probe имя процесса Sileo-lite, pid совпадал с приложением; kernel R/W не запускался.
+- **Filter:** `SILEO_DEBUG_JINSB_FILTER=1` → `ae1_inject_local()` → `ae1_rl_start()` → `ae1_rl_hook_filter` с `SELF BEGINSWITH "keep"` для аргумента-массива. Результат `keep-one,keep-three`, итог `FILTER_HOOK_OK`; token 0.
+- **Panic и тесты:** после обоих probe и последующего `xcodebuild test` — **138 тестов, 13 opt-in live пропущены, 0 падений**; `systemCrashLogs` остался **85** (83 `panic-full`). Приложение перед тестами и установками завершалось; runtime не запускался.
+- **Граница:** проверен in-process loopback, не SpringBoard. Без `inject_bootstrap`/kernel-инъекции, app injection и связки с JS-рантаймом нельзя заявлять полноценную поддержку Jinsb. Release-бинарник probe не содержит и движок в нём не активирован.
+
+- **arm64e-хост:** тот же build 62 Debug дополнительно собран с `ARCHS=arm64e ONLY_ACTIVE_ARCH=NO` и установлен на iPhone 14 Pro. Обычный запуск и callback loopback (`CALLBACK_HOOK_OK`) прошли, процесс не падал, счётчик panic остался 85. Это проверка arm64e-хоста для будущего `inject_bootstrap`, а не инъекция в SpringBoard; Release/IPA build 62 собраны arm64.
+
 **2.3.1 RRC (build 61) — Classic UI switch, shared Plan, Jinsb engine compile (2027-01-02, iPhone 14 Pro, iOS 27.2.1):**
 - **Цели:** `Sileo-lite`, `Sileo-liteClassic`, статическая `JinsbEngine` и `Sileo-liteTests`. Signed Debug обеих UI-версий установлены; unsigned Release обеих версий и `JinsbEngine` собраны.
 - **Classic switch:** DEBUG-probe `SILEO_DEBUG_SWITCH_COMPANION=1` запускался по очереди в Reborn и Classic. Логи подтвердили `installed=true`, `opened=true`, запуск target-приложения и возврат обратно. Схемы `sileolite-reborn://switch` / `sileolite-classic://switch`.

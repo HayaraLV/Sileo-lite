@@ -23,4 +23,4 @@
 
 **Ограничение:** контейнеры данных остаются разными. Установленные `.deb`, источники, настройки и включённые твики не копируются между приложениями автоматически; для общего контейнера нужна App Group и миграция хранилищ. Функции Settings и Plan сохранены, но пользовательские данные синхронизируются не полностью.
 
-Локальные сборки **2.3.1 (build 61)**: `Sileo-lite-v2.3.1-build61-Reborn-Tester-unsigned.ipa` и `Sileo-lite-Classic-v2.3.1-build61-unsigned.ipa`. Подписанная Debug-версия обеих целей установлена и проверена на iPhone 14 Pro; новых panic/crash нет, счётчик `systemCrashLogs` — **85**. IPA не подписаны: при самостоятельном подписывании сохраните entitlement `keychain-access-groups`.
+Локальные сборки **2.3.2 (build 62)**: `Sileo-lite-v2.3.2-build62-Reborn-Tester-unsigned.ipa` и `Sileo-lite-Classic-v2.3.2-build62-unsigned.ipa`. Подписанная Debug-версия обеих целей установлена и проверена на iPhone 14 Pro; новых panic/crash нет, счётчик `systemCrashLogs` — **85**. IPA не подписаны: при самостоятельном подписывании сохраните entitlement `keychain-access-groups`.

@@ -1,6 +1,14 @@
-# Sileo-lite 2.3.1 — Tester Build Reborn
+# Sileo-lite 2.3.2 — Tester Build Reborn
 
-Дата: 2027-01-02. **2.3.1 (build 61)** — локальная **Tester Build Reborn**. Публичный релиз на GitHub остаётся **v2.1.0 (build 58)**; IPA 2.3.1 не загружается в Releases. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+Дата: 2027-01-02. **2.3.2 (build 62)** — локальная **Tester Build Reborn**. Публичный релиз на GitHub остаётся **v2.1.0 (build 58)**; IPA 2.3.2 не загружается в Releases. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+
+## v2.3.2 (build 62) — Jinsb callback-hook и filter проверены в loopback
+
+- **Реальный callback-hook:** Debug-сборка Reborn теперь реально линкует перенесённый `JinsbEngine` (`libJinsbEngine.a`) и `JinsbAppEngine1` (`RL_APP_ENGINE=1`, все символы с префиксом `ae1_`). Внутренний probe `SILEO_DEBUG_JINSB_LOOPBACK=1` запускает штатный upstream `inject_local()` без kernel R/W, вызывает `rl_start()`, устанавливает `MSHookMessageEx` на локальный класс и вызывает метод. На iPhone 14 Pro получено `hooked:original:hello`, в логе — `[HOOK] first call ... (hook code on the hook thread)` и `CALLBACK_HOOK_OK`.
+- **Глобальный filter:** AppEngine-вариант активирован в Debug; probe `SILEO_DEBUG_JINSB_FILTER=1` устанавливает `rl_hook_filter` на аргумент-массив с предикатом `SELF BEGINSWITH "keep"`. Из `keep-one,drop-two,keep-three` метод получил `keep-one,keep-three`; в логе `FILTER_HOOK_OK`. Это именно фильтрация аргумента до вызова оригинала, а не JS-заглушка.
+- **Сборка/линковка:** для Debug-хоста отключён Xcode debug-dylib (`ENABLE_DEBUG_DYLIB=NO`), иначе статическая библиотека движка не видит `__mh_execute_header`. `JinsbEngine` и `JinsbAppEngine1` компилируются как отдельные цели; обычный запуск и Classic остаются без запущенного движка. Probe-код закрыт `#if DEBUG`, поэтому Release-бинарник его не содержит.
+- **Что пока не сделано:** это in-process loopback-доказательство реального механизма, а не активация SpringBoard. `inject_bootstrap`/kernel-инъекция в SpringBoard, внедрение в сторонние приложения и связка `hook`/`filter` с текущим JavaScript-рантаймом ещё не подключены и не проверены. `always()` остаётся прежним удалённым override; полностью готовым Jinsb-рантаймом build 62 не является.
+- **Проверка:** **138 unit-тестов на iPhone 14 Pro, 13 opt-in live пропущены, 0 падений**; счётчик `systemCrashLogs` **85** (83 `panic-full`), новых panic/crash нет. Signed Debug установлен, обычный запуск и оба loopback-probe проверены. unsigned Release Reborn и Classic собран. IPA: `Sileo-lite-v2.3.2-build62-Reborn-Tester-unsigned.ipa` (SHA-256 `cff63852f91c2cc4597ae47f9e7d52fdf036186d508c201b5ef63dc104ab1d85`) и `Sileo-lite-Classic-v2.3.2-build62-unsigned.ipa` (SHA-256 `ab8ed2b77ebb8479aef52116e47baa4f4ad35ec551108a33a8347d5db006429f`).
 
 ## v2.3.1 (build 61) — Classic UI switch, shared Plan, Jinsb engine compile
 
