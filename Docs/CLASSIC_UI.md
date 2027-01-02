@@ -1,7 +1,26 @@
 # Classic Sileo UI
 
-`Sileo-liteClassic` — отдельная локальная цель, которая собирает оригинальный интерфейс Sileo из `Sileo-lite/Sources/Sileo/UI` с текущими Core, SileoCompat, движком и настройками Sileo-lite. Модуль цели — `Sileo`, поэтому оригинальные storyboard/xib загружаются без переименования.
+`Sileo-liteClassic` собирает оригинальный интерфейс Sileo из `Sileo-lite/Sources/Sileo/UI` с текущими Core, SileoCompat, движком и настройками Sileo-lite. Модуль цели — `Sileo`, поэтому оригинальные storyboard/xib загружаются без переименования. Текущий Settings взят из SileoUIKit, чтобы в Classic остались **Plan**, **Import License**, **Key Manager**, **Developer Studio** и остальные функции.
 
-Текущий экран Settings взят из SileoUIKit, чтобы в Classic остались **Plan**, **Import License**, **Key Manager**, **Developer Studio** и остальные функции. Остальные экраны используют оригинальные исходники Sileo; совместимость с текущим backend восстановлена точечными правками (`RepoManager` async-вызовы, импорт UniformTypeIdentifiers/LNPopupController, безопасный tint для Featured/Depiction).
+## Переключение
 
-Локальная сборка: `Sileo-lite-Classic-v2.3.0-build60-unsigned.ipa`; подписанная отладочная версия проверена запуском на iPhone 14 Pro (bundle `hayara.sileolitetest`). Это отдельное приложение, а не переключатель внутри Reborn. Полный runtime-переключатель двух UI потребует отдельного модуля Classic UI и общего backend-слоя.
+- Reborn: **Settings → About → Classic Sileo UI**.
+- Classic: **Settings → About → Switch to Reborn UI**.
+- Схемы: `sileolite-reborn://switch` и `sileolite-classic://switch`. Если companion не установлен, приложение показывает объяснение и не пытается открыть пустую схему.
+
+Обе версии остаются отдельными приложениями: их UI используют одно имя Swift/Objective-C модуля `Sileo` и одинаковые имена классов, поэтому объединить их в одном процессе без массового переименования runtime-классов и storyboard нельзя. Строка в настройках — реальный переключатель между двумя установленными приложениями. Для работы установите обе сборки: `Sileo-lite` и `Sileo-lite Classic`.
+
+## Plan и функции
+
+Оба приложения входят в общую Keychain access group `VFGLP57Q4B.com.hayaralv.sileolite.shared`. После того как Reborn принял валидный план, он сохраняет подтверждённый device-identity и токен; Classic проверяет подпись, срок и привязку тем же кодом. На iPhone 14 Pro Classic показал `Ultimate Owner; build-override,advanced-injection,developer-studio,premium-library`.
+
+Проверено переключение в обе стороны:
+
+- Reborn: `host=HayaraLV.Sileo-lite`, `target=hayara.sileolitetest`, `installed=true`, `opened=true`.
+- Classic стартовал и записал `Ultimate license checked | Ultimate Owner; ...`.
+- Classic: `host=hayara.sileolitetest`, `target=HayaraLV.Sileo-lite`, `opened=true`.
+- Reborn снова стартовал с тем же планом.
+
+**Ограничение:** контейнеры данных остаются разными. Установленные `.deb`, источники, настройки и включённые твики не копируются между приложениями автоматически; для общего контейнера нужна App Group и миграция хранилищ. Функции Settings и Plan сохранены, но пользовательские данные синхронизируются не полностью.
+
+Локальные сборки **2.3.1 (build 61)**: `Sileo-lite-v2.3.1-build61-Reborn-Tester-unsigned.ipa` и `Sileo-lite-Classic-v2.3.1-build61-unsigned.ipa`. Подписанная Debug-версия обеих целей установлена и проверена на iPhone 14 Pro; новых panic/crash нет, счётчик `systemCrashLogs` — **85**. IPA не подписаны: при самостоятельном подписывании сохраните entitlement `keychain-access-groups`.

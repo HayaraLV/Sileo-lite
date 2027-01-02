@@ -1,6 +1,15 @@
-# Sileo-lite 2.3.0 — Tester Build Reborn
+# Sileo-lite 2.3.1 — Tester Build Reborn
 
-Дата: 2027-01-02. **2.3.0 (build 60)** — локальная **Tester Build Reborn**. Публичный релиз на GitHub остаётся **v2.1.0 (build 58)**; IPA 2.3.0 не загружается в Releases. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+Дата: 2027-01-02. **2.3.1 (build 61)** — локальная **Tester Build Reborn**. Публичный релиз на GitHub остаётся **v2.1.0 (build 58)**; IPA 2.3.1 не загружается в Releases. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+
+## v2.3.1 (build 61) — Classic UI switch, shared Plan, Jinsb engine compile
+
+- **Classic UI switch:** в Settings → About добавлена строка **Classic Sileo UI** (в Classic — **Switch to Reborn UI**). Reborn и Classic остаются двумя подписанными приложениями, потому что обе UI используют модуль `Sileo` и конфликтующие имена классов/storyboard; строка переключает их через URL-схемы `sileolite-reborn://` и `sileolite-classic://`. На iPhone 14 Pro подтверждены оба направления: `DEBUG companion switch requested/result opened=true`, затем лог целевого приложения `Sileo-lite started`.
+- **Plan без потери функций:** оба приложения используют общую Keychain access group `VFGLP57Q4B.com.hayaralv.sileolite.shared`; после активации плана в Reborn Classic читает тот же подтверждённый токен и device-identity. На устройстве Classic показал `Ultimate Owner; build-override,advanced-injection,developer-studio,premium-library`. В Classic сохранены **Plan**, **Import License**, **Key Manager**, **Developer Studio**, **Premium Library** и остальные строки текущего Settings.
+- **Ограничение данных:** приложения остаются в разных sandbox-контейнерах. Установленные пакеты, источники, настройки и состояние твиков между Reborn и Classic не синхронизируются; для общего контейнера нужна App Group. Это не потеря функций Settings, но пользовательские данные переносятся не автоматически.
+- **Jinsb engine:** исходники `Hook`, `Inject`, `Pump`, `Bridge`, `TweakRT` и заголовки upstream Jinsb перенесены в `Sileo-lite/Sources/JinsbEngine`; добавлен `KernelAdapter.m` поверх уже открытой lara-сессии (`ds_kreadbuf`, `ds_kwrite64_exact`, `ds_get_our_proc/task`) и host-stubs. Статическая цель `JinsbEngine` **компилируется**. Она **не подключена** к Reborn и не запускает injector: настоящий callback-`hook`, глобальный `filter` и app injection по-прежнему не реализованы и не заявлены как готовые.
+- **Сборка:** три цели приложения/движка (`Sileo-lite`, `Sileo-liteClassic`, `JinsbEngine`) и тестовый bundle. Signed Debug обеих UI-версий установлены и запущены на iPhone 14 Pro; unsigned Release обеих версий собран; IPA проверены `unzip -t`. Локальные файлы: `Sileo-lite-v2.3.1-build61-Reborn-Tester-unsigned.ipa` (SHA-256 `6f55f13b50238ed760d309026cd7171a928acfe6ba1ad1a203acdd952994898a`) и `Sileo-lite-Classic-v2.3.1-build61-unsigned.ipa` (SHA-256 `99019b0d8dd30d04b4957e60ddfb05aa6f9ff15f365632cf124c85f885a5fdfa`).
+- **Проверка:** **138 unit-тестов на iPhone 14 Pro, 13 opt-in live пропущены, 0 падений**; счётчик `systemCrashLogs` остался **85** (83 `panic-full`), новых panic/crash в build 61 нет. iPhone 16 Pro не использовался. Для подписывания unofficial IPA нужно сохранить entitlement `keychain-access-groups`; локальная подписанная Debug-сборка уже содержит его.
 
 ## v2.3.0 (build 60) — Tester Build Reborn
 
