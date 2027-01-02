@@ -1,6 +1,13 @@
-# Sileo-lite 2.3.3 — Tester Build Reborn
+# Sileo-lite 2.3.4 — Tester Build Reborn
 
-Дата: 2027-01-02. **2.3.3 (build 63)** — локальная **Tester Build Reborn**. Публичный релиз на GitHub остаётся **v2.1.0 (build 58)**; IPA 2.3.3 не загружается в Releases. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+Дата: 2027-01-02. **2.3.4 (build 64)** — локальная **Tester Build Reborn**. Публичный релиз на GitHub остаётся **v2.1.0 (build 58)**; IPA 2.3.4 не загружается в Releases. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+
+## v2.3.4 (build 64) — первая вкладка Classic снова оригинальная
+
+- **Первая вкладка Featured полностью возвращена к оригинальному Sileo-источнику:** Classic снова использует `StoreURL("featured-<device>.json")` (`https://featuredpage.getsileo.app/`), а не наш `featured.json`. Данные, layout и ссылки первой страницы теперь оригинальные Sileo. Наш `featured.json` остаётся для Reborn; наши ссылки сохраняются в Team и News.
+- **Остальные изменения Classic из build 63 остаются:** `UIDesignRequiresCompatibility=true` (Liquid Glass off), вкладка News/New, скрытый Develop, локальный Sileo-lite Team, наш `new.json` в News.
+- **Сборка и установка:** Reborn и Classic 2.3.4 (64) собраны в Release; signed Debug Classic и Reborn установлены на iPhone 14 Pro. Classic 2.3.4 запущен; DEBUG-probe подтвердил `designCompatibility=true`, наличие пяти вкладок и отсутствие Develop. Оригинальный Featured endpoint отвечает 200. Новых panic нет; счётчик остался **86** (последний panic — `RecPlayJailbreak`).
+- **IPA:** `Sileo-lite-v2.3.4-build64-Reborn-Tester-unsigned.ipa` (SHA-256 `af1cdf4096b52e7589a3a433f8934c3c9b36c5aa91ee1080cde745015559010a`) и `Sileo-lite-Classic-v2.3.4-build64-unsigned.ipa` (SHA-256 `6ee528dc0ff591a3c8d79ea1b3494e5c5714350574ae4e1588710c8545d9553e`). Обе отправлены в Documents Sileo-lite и видны в «Файлах». Unit-тесты на устройстве для 64 не перезапускались; последний прогон build 62 — 138 тестов, 13 live пропущены, 0 падений.
 
 ## v2.3.3 (build 63) — Classic: без Liquid Glass, вкладка New и наши ссылки
 

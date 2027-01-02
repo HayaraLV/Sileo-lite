@@ -103,6 +103,12 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 - **Новый panic до build 52:** `panic-full-2027-01-02-015726.0002.ips` в 01:57:26, `sbflush`, panicked task Sileo-lite (pid 1568). Он возник после выдачи build 51 и до текущих работ; причина не установлена. В ходе установки/тестов/запуска build 52 новых panic не появилось; в `systemCrashLogs` 83 файла (81 `panic-full`).
 - **Не проверялось вручную:** визуальный прогресс All On/All Off, тапы по папкам/создание/импорт в Dev Studio, открытие установленного `main.js` (логика и unit-тесты есть), импорт лицензии, Runtime-стресс.
 
+**2.3.4 RRC (build 64) — Classic: оригинальная первая вкладка (2027-01-02, iPhone 14 Pro, iOS 27.2.1):**
+- **Featured:** Classic вернулся к `StoreURL("featured-\(deviceName).json")`; наш `featured.json` в Classic больше не используется. Оригинальный endpoint `https://featuredpage.getsileo.app/featured-iphoneos-arm64.json` отвечает 200. Остальные исправления build 63 сохранены.
+- **Установка:** signed Debug Classic 2.3.4 (64) и Reborn 2.3.4 установлены; Classic запущен. DEBUG-probe: `designCompatibility=true`, пять вкладок, Develop отсутствует. Новых panic нет, счётчик 86 (последний — RecPlayJailbreak).
+- **Файлы:** IPA 2.3.4 и SHA-256 скопированы в Documents Sileo-lite (видны в «Файлах»).
+- **Тесты:** на устройстве для 64 не перезапускались; последний прогон build 62 — 138 тестов, 13 live пропущены, 0 падений.
+
 **2.3.3 RRC (build 63) — Classic: Liquid Glass, New/DEV, наши ссылки (2027-01-02, iPhone 14 Pro, iOS 27.2.1):**
 - **Classic-only opt-out:** `UIDesignRequiresCompatibility=true` в `Info-Classic.plist`; в собранном product ключ подтверждён. Reborn не затронут. Сборка использует SDK 26.5, поэтому opt-out действует.
 - **Tabs:** Classic больше не вызывает `removeNewsTab`. DEBUG-probe на установленном Classic 2.3.3: `titles=Избранные|Новые|Источники|Пакеты|Поиск`, `designCompatibility=true`; Develop отсутствует. `removeDeveloperStudioTab` и отказ от Reborn-наблюдателей не дают добавить вкладку даже при Ultimate Owner.
