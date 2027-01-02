@@ -29,7 +29,7 @@
 > **Unsigned IPA.** The file is not signed: install it with your own signing/sideloading workflow. Kernel features can cause a respring or a panic; use a test device and backups. The base repository contains **57 packages** — not every one has been individually live-tested.
 
 > [!NOTE]
-> **2.2.0 (build 59) Tester Build** is a local build for the tester devices. It is documented in the [changelog](CHANGELOG.md), but its IPA is not attached to a GitHub Release; the public download remains **2.1.0 (build 58)**.
+> **2.3.0 (build 60) Tester Build Reborn** is a local build for the tester devices. It is documented in the [changelog](CHANGELOG.md), but its IPA is not attached to a GitHub Release; the public download remains **2.1.0 (build 58)**.
 
 ## ✨ What's new in 2.1.0
 
@@ -119,7 +119,7 @@ Ready-made examples with manifest and `main.js`: [`DemoTweaks/Sources`](DemoTwea
 
 ## Build and Validation
 
-Requires Xcode 26.6+ and a connected iPhone on **iOS 27.0–27.2.1** with a trusted developer certificate. Historically tested on iPhone 16 Pro and iPhone 14 Pro (both on iOS 27.2.1); build 59 was verified on the iPhone 14 Pro (SE 2 and iPhone Air are tester devices and were not connected for this run).
+Requires Xcode 26.6+ and a connected iPhone on **iOS 27.0–27.2.1** with a trusted developer certificate. Historically tested on iPhone 16 Pro and iPhone 14 Pro (both on iOS 27.2.1); build 60 was verified on the iPhone 14 Pro (SE 2 and iPhone Air are tester devices and were not connected for this run).
 
 ```sh
 xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
@@ -136,7 +136,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
 > [!CAUTION]
 > **Do not run `xcodebuild test` with active Kernel R/W/RemoteCall or with tweaks enabled.** Installing the test runner over a live session has caused an `sbflush` panic and a device reboot. `build-for-testing` is safe for compilation but does not execute tests. Before a real test run, disable all tweaks and Runtime, wait for `RemoteCall suspended for background`, close the app, and use a clean device or a fresh install. The complete safe procedure is in [`Docs/TESTING.md`](Docs/TESTING.md).
 
-The project has two targets: `Sileo-lite` and `Sileo-liteTests`; the Simulator target was removed. Supported devices are all on iOS 27.0–27.2.1. For **build 59**, signed Debug, unsigned Release and signed Debug `build-for-testing` all succeed; **136 unit tests** passed on an iPhone 14 Pro with **13 opt-in live tests skipped and 0 failures**. One new `sbflush` panic occurred during the first test-runner install attempt (task Sileo-lite, crash-log counter now **85**). Auto-start of Kernel R/W/RemoteCall is now off by default and is forcibly suppressed under XCTest; the subsequent run passed with no new panic. A controlled normal launch produced no WARN/ERROR and did not auto-start Runtime. See [`Docs/TESTING.md`](Docs/TESTING.md) for the incident and safety rules. iPhone 16 Pro was not used for this build’s verification.
+The project has two targets: `Sileo-lite` and `Sileo-liteTests`; the Simulator target was removed. Supported devices are all on iOS 27.0–27.2.1. For **build 60**, signed Debug, unsigned Release and signed Debug `build-for-testing` all succeed; **136 unit tests** passed on an iPhone 14 Pro with **13 opt-in live tests skipped and 0 failures**. One new `sbflush` panic occurred during the first test-runner install attempt (task Sileo-lite, crash-log counter now **85**). Auto-start of Kernel R/W/RemoteCall is now off by default and is forcibly suppressed under XCTest; the subsequent run passed with no new panic. A controlled normal launch produced no WARN/ERROR and did not auto-start Runtime. See [`Docs/TESTING.md`](Docs/TESTING.md) for the incident and safety rules. iPhone 16 Pro was not used for this build’s verification.
 
 > Important: the app does not run the kernel exploit automatically. Open the Featured avatar menu → **Runtime** → **Verify / Start Runtime** and confirm. Live verification on this iPhone confirmed real `ds_run()`/libkrw (`selftest rc=0`) and a SpringBoard RemoteCall session. Preflight does not rerun already-ready components. If no suitable signed profile/device/build is available, the state honestly becomes an error; there is no simulated success. Creating a `UIAlertController` from SpringBoard through the current JS bridge proved unstable and was removed from the demos; safe demos open apps.
 

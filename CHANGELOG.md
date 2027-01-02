@@ -1,6 +1,11 @@
-# Sileo-lite 2.2.0 — Tester Build
+# Sileo-lite 2.3.0 — Tester Build Reborn
 
-Дата: 2027-01-02. **2.2.0 (build 59)** — локальная Tester Build. Публичный релиз на GitHub остаётся **v2.1.0 (build 58)**; IPA 2.2.0 не загружается в Releases. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+Дата: 2027-01-02. **2.3.0 (build 60)** — локальная **Tester Build Reborn**. Публичный релиз на GitHub остаётся **v2.1.0 (build 58)**; IPA 2.3.0 не загружается в Releases. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+
+## v2.3.0 (build 60) — Tester Build Reborn
+
+- **Jinsb/Cyanide:** `always()` теперь настоящий удалённый `method_setImplementation` с константными IMP и восстановлением оригинала; портер и его зависимости опубликованы в GitHub.
+- **Не является полным Jinsb-рантаймом:** настоящий callback-`hook` на каждый вызов метода, глобальный `filter` и app injection требуют переноса `Hook/Inject/Pump/Bridge` из Jinsb и проверки на SE 2/Air. В этой сборке они не заявлены как готовые.
 
 ## v2.2.0 (build 59) — Tester Build: стабильность, Runtime, Plan и портер
 
