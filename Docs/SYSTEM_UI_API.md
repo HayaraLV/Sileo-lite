@@ -161,11 +161,25 @@ SystemUI.milkyway.stop();
 SystemUI.milkyway.resize(0, 10, 80, 320, 420); // реальный frame окна и FBScene
 SystemUI.milkyway.focus(0);                // окно становится key, клавиатура идёт в приложение
 SystemUI.milkyway.minimize(0, true);        // свернуть в pill; false — восстановить
+SystemUI.milkyway.maximize(0, true);        // развернуть окно; false вернуть прежний frame (build 67)
 SystemUI.milkyway.close(1);                 // закрыть только окно 1, освободив его FBScene
 SystemUI.milkyway.open(1);                  // заново разместить сцену в слоте 1, не трогая остальные
 ```
 
+`maximize` добавлен в build 67 и использует тот же native-мост; он сохраняет обычный frame и не сбрасывает свёрнутую пилюлю.
+
 Доступны до четырёх реальных app scenes. Это тот же RemoteCall-only bridge, что и `sileo_milkyway_apply/stop`; отдельных заглушек для отсутствующих окон нет. `×` освобождает только одно окно и его scene. `close(index)` оставляет оболочку слота, `open(index)` повторно хостит сцену в нём; остальные окна не пересоздаются. Используются настоящие app icons через UIKit и живые `FBScene`; resize/focus/close/open/minimize требуют live-проверки на тестовых устройствах A13–A20.
+
+### Liquid Glass / Solarium
+
+Глобальные native-функции (не внутри `SystemUI`):
+
+```js
+sileo_solarium_apply({ mode: "safe" });   // safe | disable
+sileo_solarium_stop();
+```
+
+`safe` включает frosted/gray fallback и убирает specular, outer refraction, clear-glass shadows, glass buttons и glass на экране блокировки; агрессивный ключ `com.apple.SwiftUI.DisableSolarium` при этом не ставится. `disable` дополнительно ставит его (стиль iOS 18; на iOS 27 может ломать Control Center). Значения пишутся через `CFPreferences` из процесса SpringBoard; перед первым применением сохраняются исходные значения, `stop` их восстанавливает. Для визуального эффекта нужен respring или перезапуск приложений. Доступно с build 67.
 
 ### SpringBoard
 

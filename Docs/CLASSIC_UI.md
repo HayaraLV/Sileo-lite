@@ -1,6 +1,6 @@
 # Classic Sileo UI
 
-`Sileo-liteClassic` собирает оригинальный интерфейс Sileo из `Sileo-lite/Sources/Sileo/UI` с текущими Core, SileoCompat, движком и настройками Sileo-lite. Модуль цели — `Sileo`, поэтому оригинальные storyboard/xib загружаются без переименования. Текущий Settings взят из SileoUIKit, чтобы в Classic остались **Plan**, **Import License**, **Key Manager**, **Developer Studio** и остальные функции.
+`Sileo-liteClassic` собирает оригинальный интерфейс Sileo из `Sileo-lite/Sources/Sileo/UI` с текущими Core, SileoCompat, движком и настройками Sileo-lite. Модуль цели — `Sileo`, поэтому оригинальные storyboard/xib загружаются без переименования. Settings Classic содержит функции Sileo-lite (**Runtime**, лицензия, логи, очередь, **Developer Studio**), а вкладки и оформление Classic остаются оригинальными.
 
 ## Переключение
 
@@ -16,6 +16,12 @@
 - **Develop/DEV** не добавляется: Classic удаляет вкладку с тегом Developer Studio, а Reborn-наблюдатели не обновляют Classic. Настройки Developer Studio в Settings не удалялись.
 - **Первая вкладка Featured полностью оригинальная:** как в Sileo, она читает `StoreURL("featured-<device>.json")` с `https://featuredpage.getsileo.app/`. Наш `featured.json` в Classic не используется.
 - Вкладка News читает наш `new.json`; экран Sileo Team использует локальный `SileoCredits` и наши ссылки. Reborn-поведение при этом не изменилось.
+
+## Настройка твиков
+
+В `Settings → Runtime` Classic добавлена строка **Tweaks**. Она открывает `SileoLiteClassicTweaksListViewController` со списком установленных JS- и native-plugin твиков; нажатие открывает общий `SileoLitePackageOptionsController` (включение, **Configure Parameters**, сохранение/сброс, проверка и Live Sandbox). Это изменение сделано только в Classic-файле Settings; Reborn-версия и оригинальные вкладки Classic не изменены.
+
+Статус: Debug и Release Classic 2.3.7 собираются с этим экраном. Live-обход `Settings → Runtime → Tweaks` на iPhone 14 Pro ещё не завершён.
 
 ## Liquid Glass
 
@@ -34,4 +40,4 @@
 
 **Ограничение:** контейнеры данных остаются разными. Установленные `.deb`, источники, настройки и включённые твики не копируются между приложениями автоматически; для общего контейнера нужна App Group и миграция хранилищ. Функции Settings и Plan сохранены, но пользовательские данные синхронизируются не полностью.
 
-Локальные сборки **2.3.4 (build 64)**: `Sileo-lite-v2.3.4-build64-Reborn-Tester-unsigned.ipa` и `Sileo-lite-Classic-v2.3.4-build64-unsigned.ipa`. Подписанная Debug-версия обеих целей установлена и проверена на iPhone 14 Pro; новых panic/crash нет, счётчик `systemCrashLogs` — **85**. IPA не подписаны: при самостоятельном подписывании сохраните entitlement `keychain-access-groups`.
+Локальные сборки **2.3.7 (build 67)**: `Sileo-lite-v2.3.7-build67-Reborn-Tester-unsigned.ipa` и `Sileo-lite-Classic-v2.3.7-build67-unsigned.ipa`. Signed Debug Reborn 2.3.7 установлен на iPhone 14 Pro и использован для live-проверок MilkyWay/Solarium; signed Debug Classic 2.3.7 собран, но новый Settings-экран ещё не проверялся на устройстве. IPA не подписаны: при самостоятельном подписывании сохраните entitlement `keychain-access-groups`.

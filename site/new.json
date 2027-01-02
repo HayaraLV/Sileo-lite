@@ -1,6 +1,16 @@
 {
   "articles": [
     {
+      "guid": "sileo-lite-build-67-milkyway-solarium",
+      "title": "Sileo-lite 2.3.7: MilkyWay, Classic Tweaks и Solarium",
+      "excerpt": "Исправлен поиск сцены SpringBoard и запуск приложений для MilkyWay; добавлены зеркальные кнопки, Maximize, ручка ресайза и компактные пилюли. В Classic появился Settings → Runtime → Tweaks, а 59-й пакет Liquid Glass (Solarium) управляет глобальными ключами с откатом.",
+      "type": "Release",
+      "author": "HayaraLV",
+      "url": "https://github.com/HayaraLV/Sileo-lite/blob/main/CHANGELOG.md",
+      "image": "https://hayaralv.github.io/Sileo-lite/assets/featured-shapes.png",
+      "date": "2027-01-02T17:40:00+0000"
+    },
+    {
       "guid": "sileo-lite-build-63-classic",
       "title": "Sileo-lite 2.3.3: Classic без Liquid Glass, с вкладкой New",
       "excerpt": "Classic включает старый дизайн целиком, возвращает вкладку New, скрывает Develop и использует наши ссылки и ленты Sileo-lite.",

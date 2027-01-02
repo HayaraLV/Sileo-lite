@@ -2,7 +2,7 @@
 
 **Разработчик Sileo-lite — HayaraLV.**
 
-**Поддержка:** все устройства на **iOS 27.0–27.2.1**; протестировано на **iPhone 16 Pro и iPhone 14 Pro (оба на iOS 27.2.1)**.
+**Поддержка:** все устройства на **iOS 27.0–27.2.1**; исторически протестировано на **iPhone 16 Pro и iPhone 14 Pro**; build 67 проверен на **iPhone 14 Pro (iOS 27.2.1)**.
 
 Актуальный полный текст также встроен в приложение: **Settings → About → Developer & Thanks → Acknowledgements & Licenses** (исходник — [`SileoCredits.swift`](../Sileo-lite/SileoCompat/SileoCredits.swift)). Экран благодарностей локальный: он больше не загружает `sileo-team.json` или другие данные с серверов Sileo. Ссылки ниже проверены и открывают GitHub-страницы проектов.
 
@@ -22,6 +22,7 @@
 - **kolbicz / Cyanide и участники** — feature/UI-порты, включая JavaScript tweak tooling, под AGPL-3.0. Вклад: opa334, wh1te4ever, rooootdev/lara, d1y/cyanide-ios, hxhlb, tomt000, rpetrich, Julio Verne, leminlimez и участники Cyanide. [github.com/kolbicz/Cyanide](https://github.com/kolbicz/Cyanide).
 - **Larp-iOS / Larp contributors** — upstream native visual core из `Sileo-lite/Sources/Larp-iOS-main`: Gravity 2 (CoreMotion/NSInvocation), Home Snow, Icon Shapes, TweakLoader-хелперы, `NativeTweaks.m` (включая Status Clock/Status Bar Colors/Island Glow), `AnimeClock.h` и GIF-ресурсы FlexClock. Экспериментальный Icon Bounce остаётся в upstream-дереве, но с build 13 не публикуется. Исходники и лицензии лежат в этой папке; используются Julio Verne's Gravity-происхождение и наработки Cyanide/сообщества. [github.com/Lumid-Off/Larp-iOS](https://github.com/Lumid-Off/Larp-iOS).
 - **MilkyWay / MilkyWayReborn** — оконный режим и исходная концепция плавающих приложений: **akusio** (оригинальный MilkyWay2) и **34306** ([MilkyWayReborn](https://github.com/34306/MilkyWayReborn), [jinsb](https://github.com/34306/jinsb), `tweak_sources/MilkyWay`). В Sileo-lite перенесён RemoteCall-only вариант из **Houdini27** ([github.com/jaycetheog081-ux/Houdini27](https://github.com/jaycetheog081-ux/Houdini27), AGPL-3.0): `CHMilkyWay`, сценовый хостинг stagestrip и `AudioKeepAlive`; перетаскивание заголовка и интеграция с Sileo-lite добавлены в этой ветке. Код `CHMilkyWay` не инжектирует dylib в SpringBoard и не использует SPTM.
+- **Liquid Glass / Solarium** — набор ключей Safe Solarium Disable и исследование Liquid Glass на iOS 27 основаны на `LiquidGlassView`/`TweakProfileStore` из [lara](https://github.com/rooootdev/lara) (в самом lara код Liquid Glass атрибутирован leminlimez, Duy Tran, lunginspector и jurre111), дополнительные имена ключей — из исследования Nugget. Реализация Sileo-lite: `CFPreferences`-мост через SpringBoard, бэкап и откат.
 - **tr3tol / FlexClock** — anime digit GIF artwork и источник вдохновения для `AnimeClock.h`; artwork остаётся собственностью авторов, исходные файлы и provenance сохранены. [github.com/tr3tol/FlexClock](https://github.com/tr3tol/FlexClock).
 - **yandevelop** — AniTime name и оригинальная концепция анимированных lock-screen character clock; реализация Sileo-lite основана на Larp AnimeClock/FlexClock. [github.com/yandevelop/AniTime](https://github.com/yandevelop/AniTime).
 - **RomashkaTea / Fluidity** — animation-speed tweak logic, GPL-3.0. [github.com/RomashkaTea/Fluidity](https://github.com/RomashkaTea/Fluidity).

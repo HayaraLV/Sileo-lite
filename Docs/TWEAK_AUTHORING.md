@@ -12,7 +12,7 @@
 |---|---|---|
 | `persistent` JavaScript | Постоянный твик: switch, параметры, `on_cleanup`. Может вызывать RemoteCall и native visual bridges | Switch в карточке пакета (Packages) |
 | `action` JavaScript | Однократное действие: кнопка **Run**, после выполнения engine уничтожается | Кнопка **Run** в карточке пакета (Packages) |
-| Native visual bridge внутри JS | Реальные эффекты SpringBoard: Gravity, снег, формы иконок (включая custom PNG-маску), плавающая иконка Sileo, lock-screen AniTime, формат часов статус-бара, цвета статус-бара, Dynamic Island Glow, размер Dock/сетки и скрытие подписей, экспериментальный iPad-style Floating Dock, окна приложений MilkyWay, полный Cylinder 2.0.0 с Lua 5.5.1 | `sileo_gravity_*`, `sileo_snow_*`, `sileo_icon_shapes_*`, `sileo_icon_orbit_*`, `sileo_anitime_*`, `sileo_status_clock_*`, `sileo_statusbar_colors_*`, `sileo_island_glow_*`, `sileo_sb_layout_*`, `sileo_floating_dock_*`, `sileo_milkyway_*`, `sileo_cylinder_*` |
+| Native visual bridge внутри JS | Реальные эффекты SpringBoard: Gravity, снег, формы иконок (включая custom PNG-маску), плавающая иконка Sileo, lock-screen AniTime, формат часов статус-бара, цвета статус-бара, Dynamic Island Glow, размер Dock/сетки и скрытие подписей, экспериментальный iPad-style Floating Dock, окна приложений MilkyWay, Liquid Glass / Solarium (глобальные CFPreferences через SpringBoard), полный Cylinder 2.0.0 с Lua 5.5.1 | `sileo_gravity_*`, `sileo_snow_*`, `sileo_icon_shapes_*`, `sileo_icon_orbit_*`, `sileo_anitime_*`, `sileo_status_clock_*`, `sileo_statusbar_colors_*`, `sileo_island_glow_*`, `sileo_sb_layout_*`, `sileo_floating_dock_*`, `sileo_milkyway_*`, `sileo_cylinder_*`, `sileo_solarium_*` |
 | `resource` | Файлы внутри контейнера приложения | Ставятся локально, в системные процессы не попадают |
 | `configuration` | App-local значения | То же |
 | `native-library` | **Экспериментально:** один сторонний `.dylib` выполняется внутри процесса Sileo-lite через native plugin ABI 1. Нужен manifest schema 2, `type: native_plugin`; без SPTM, без инъекции в SpringBoard | Switch в карточке пакета; после установки/обновления выключен |
@@ -45,7 +45,7 @@ MyTweak/
 4. Откройте установленный твик во вкладке **Packages** и включите switch в карточке пакета; one-shot запускается кнопкой **Run** там же.
 5. Параметры меняйте кнопкой **Change** в карточке пакета.
 
-Исходники 12 визуалов библиотеки в текущей ветке — `DemoTweaks/Sources/<Name>/SileoLite/`. Публичный `gh-pages` (57 пакетов) содержит эти 12 визуалов и 45 портов; Cylinder 2.0.0 требует build `>=49`, SpringBoard Layout, Floating Dock, MilkyWay и все порты — `>=45`. Собранные `.deb` не хранятся в проекте как встроенные ресурсы; генератор сайта кладёт их только в публикуемый репозиторий.
+Исходники 13 визуалов библиотеки в текущей ветке — `DemoTweaks/Sources/<Name>/SileoLite/`. Публичный `gh-pages` (59 пакетов) содержит эти 13 визуалов, 45 портов и Cask 3; Liquid Glass (Solarium) требует build `>=67`, Cask 3 — `>=66`, Cylinder 2.0.0 — `>=49`, SpringBoard Layout, Floating Dock, MilkyWay и все порты — `>=45`. Собранные `.deb` не хранятся в проекте как встроенные ресурсы; генератор сайта кладёт их только в публикуемый репозиторий.
 
 ```sh
 # Gravity 2.0.1
@@ -557,7 +557,7 @@ git push --force https://github.com/HayaraLV/Sileo-lite.git gh-pages
 
 Встроенный источник неподписанный (Debian `Packages`) и использует HTTPS-пиннинг. При обновлении встроенной библиотеки её digest пере-пинится автоматически, чтобы новые визуалы не скрывались за устаревшим pin; пользовательский JSON-источник со встроенными inline-скриптами (`packages[].script`) пере-пинится автоматически, потому что скрипты входят в сам индекс; остальные пользовательские источники при смене digest без подписи становятся Unknown. Для Verified нужен Ed25519-подписанный JSON-индекс и закреплённый public key; генератор сайта этого пока не делает.
 
-Публичный каталог текущей ветки (57 пакетов) содержит 12 визуалов Sileo-lite: восемь исходных (Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors, Island Glow), **SpringBoard Layout**, **Floating Dock**, **MilkyWay Windows** и **Cylinder 2.0.0**, а также 45 портов. Cylinder имеет range-гейт `">=49"`; три остальных новых визуала и порты — `">=45"`. Icon Bounce остаётся удалённым; Cylinder восстановлен как полный порт движка.
+Публичный каталог текущей ветки (59 пакетов) содержит 13 визуалов Sileo-lite: восемь исходных (Gravity, Snow, Icon Shapes, Sileo Orbit, AniTime, Status Clock, Status Bar Colors, Island Glow), **SpringBoard Layout**, **Floating Dock**, **MilkyWay Windows**, **Liquid Glass (Solarium)** и **Cylinder 2.0.0**, а также 45 портов и Cask 3. Liquid Glass (Solarium) имеет range-гейт `">=67"`, Cask 3 — `">=66"`, Cylinder — `">=49"`; три остальных новых визуала и порты — `">=45"`. Icon Bounce остаётся удалённым; Cylinder восстановлен как полный порт движка.
 
 ## 8. Проверка и отладка
 
