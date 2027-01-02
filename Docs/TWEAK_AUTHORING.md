@@ -2,7 +2,7 @@
 
 Это основная справка по созданию, сборке, установке и публикации твиков Sileo-lite. Если нужен готовый визуальный эффект — используйте native visual bridge. Если нужна своя логика — JavaScript + RemoteCall.
 
-**Поддержка:** все устройства на **iOS 27.0–27.2.1**. Исторически протестировано на **iPhone 16 Pro и iPhone 14 Pro**; build 58 проверен на **iPhone 14 Pro**. iPhone 16 Pro не тестировался: developer disk image сначала не монтировался, затем устройство было заблокировано.
+**Поддержка:** все устройства на **iOS 27.0–27.2.1**. Исторически протестировано на **iPhone 16 Pro и iPhone 14 Pro**; build 59 проверен на **iPhone 14 Pro** (SE 2 и iPhone Air — устройства тестера, в этом прогоне недоступны). iPhone 16 Pro не тестировался: developer disk image сначала не монтировался, затем устройство было заблокировано.
 
 > **Начните здесь (v2.0.0):** новый реальный системный слой и примеры для Control Center, Dynamic Island, SpringBoard, Lock Screen, Status Bar, Dock, App Switcher, UIKit и Core Animation — в [`SYSTEM_UI_API.md`](SYSTEM_UI_API.md). Все новые имена аддитивны; старые твики и `sileo_*` не меняются.
 
@@ -18,7 +18,7 @@
 | `native-library` | **Экспериментально:** один сторонний `.dylib` выполняется внутри процесса Sileo-lite через native plugin ABI 1. Нужен manifest schema 2, `type: native_plugin`; без SPTM, без инъекции в SpringBoard | Switch в карточке пакета; после установки/обновления выключен |
 | `springboard-extension` | **Не поддерживается**: для загрузки в SpringBoard нужен будущий внедрённый загрузчик | Отклоняется на проверке |
 
-**Главное правило для визуалов:** эффект должен быть создан в SpringBoard, а не в окне Sileo-lite. Если твику нужно, чтобы его было видно на Home Screen после ухода из приложения, укажите `"background": "persist"` и зарегистрируйте `on_cleanup` для выключения. Если JS-оверлей должен ещё и **двигаться/реагировать на тапы в фоне**, нужен отдельный режим `"background": "hold"` и `backgroundHold(false)` при закрытии — см. [`BACKGROUND_OVERLAYS.md`](BACKGROUND_OVERLAYS.md).
+**Главное правило для визуалов:** эффект должен быть создан в SpringBoard, а не в окне Sileo-lite. Если твику нужно, чтобы его было видно на Home Screen после ухода из приложения, укажите `"background": "persist"` и зарегистрируйте `on_cleanup` для выключения. Если JS-оверлей должен ещё и **двигаться/реагировать на тапы в фоне**, нужен отдельный режим `"background": "hold"` и `backgroundHold(false)` при закрытии — см. [`TWEAK_AUTHORING.md`](TWEAK_AUTHORING.md).
 
 Сторонние `.dylib`: контракт, manifest, C ABI, code signing, ограничения и задел под будущий SpringBoard/SPTM-загрузчик — в [`NATIVE_PLUGINS.md`](NATIVE_PLUGINS.md). Готовый C-пример — в [`Examples/NativePlugin`](../Examples/NativePlugin/README.md).
 
@@ -117,7 +117,7 @@ python3 Tools/build_sileolite_deb.py DemoTweaks/Sources/Snow \
 
 - `restore` — при уходе в фон выполняется остановка: `on_cleanup`, RemoteCall destroy, carrier suspend. Эффект исчезает.
 - `persist` — JS-engine и native-эффект остаются; RemoteCall и kernel carrier всё равно безопасно отключаются. При foreground RemoteCall/re-carrier восстанавливаются, а engine не перезапускается. Нужен для визуалов, которые должны быть видны на Home Screen.
-- `hold` — для **интерактивного JS-оверлея**: приложение и RemoteCall остаются живы в фоне, беззвучный audio hold удерживает JS-таймеры и polling; native-эффект тоже остаётся. Закрывая оверлей, вызовите `backgroundHold(false)`. Это дороже по батарее и не является SpringBoard-инъекцией; полный контракт, диагностика и live-проверка — в [`BACKGROUND_OVERLAYS.md`](BACKGROUND_OVERLAYS.md).
+- `hold` — для **интерактивного JS-оверлея**: приложение и RemoteCall остаются живы в фоне, беззвучный audio hold удерживает JS-таймеры и polling; native-эффект тоже остаётся. Закрывая оверлей, вызовите `backgroundHold(false)`. Это дороже по батарее и не является SpringBoard-инъекцией; полный контракт, диагностика и live-проверка — в [`TWEAK_AUTHORING.md`](TWEAK_AUTHORING.md).
 
 > `background: persist` сохраняет native-эффект в SpringBoard. Если приложение убить из app switcher, эффект может остаться до respring. Это ожидаемо для визуалов; для Gravity в режиме `shake` второй shake возвращает иконки.
 
@@ -239,7 +239,7 @@ Sileo-lite принимает `.deb` с `SileoLite/manifest.json` и обычн�
 - `device` — объект с моделью/версией iOS для условий в скрипте.
 - `setTimeout`, `clearTimeout`, `setInterval`, `clearInterval` — таймеры приложения.
 - `on_cleanup(function)` — функция восстановления.
-- `backgroundHold(on)` — только для manifest с `"background": "hold"`: снять или вернуть удержание Runtime/аудиосессии для интерактивного оверлея. Закрывая окно, вызовите `backgroundHold(false)`; при работе в фоне это сначала безопасно отсоединит RemoteCall/carrier. Возвращает `true/false` и пишет причину в Logs. Подробности — [`BACKGROUND_OVERLAYS.md`](BACKGROUND_OVERLAYS.md).
+- `backgroundHold(on)` — только для manifest с `"background": "hold"`: снять или вернуть удержание Runtime/аудиосессии для интерактивного оверлея. Закрывая окно, вызовите `backgroundHold(false)`; при работе в фоне это сначала безопасно отсоединит RemoteCall/carrier. Возвращает `true/false` и пишет причину в Logs. Подробности — [`TWEAK_AUTHORING.md`](TWEAK_AUTHORING.md).
 - Native visual bridge — см. раздел 5.
 
 ### Живое обновление параметров (v1.1.0)
@@ -477,13 +477,15 @@ on_cleanup(function () {
 Готовая упаковка и ограничения:
 
 - Пакет-пример — `com.hayaralv.demo.milkyway` (`DemoTweaks/Sources/MilkyWay`);
-- полный контракт API, устройство кода и чек-лист — [`MILKYWAY.md`](MILKYWAY.md);
+- полный контракт API и устройство кода — раздел 5.5 ниже;
 - на 2027-01-01 live-тест не пройден: окна требовали стабилизации, последний unsafe-сценарий дал panic 80 и Safe Mode. Пользователь отдельно отложил MilkyWay; не публиковать его как стабильный твик.
 - Произвольный `UIView`/иконку сейчас нельзя передать в этот bridge: он принимает только app scenes. Для другого объекта нужен отдельный native bridge в SpringBoard или будущая SpringBoard/SPTM-инъекция; не выдавайте пример за универсальный drag-API.
 
 ### 5.5 MilkyWay Windows
 
-`sileo_milkyway_apply({ apps, scale, radius })` открывает до четырёх приложений как плавающие окна SpringBoard; `sileo_milkyway_stop()` закрывает их. `apps` — строки `bundleID|Отображаемое имя` через `\n`. Окно перетаскивается за заголовок: приложение опрашивает pan-жест в SpringBoard через RemoteCall и двигает `UIWindow`; код в SpringBoard не инжектируется, SPTM не используется. Пакет `com.hayaralv.demo.milkyway` использует `background: persist` и на время окон удерживает RemoteCall беззвучным audio keep-alive — это осознанное исключение из обычного background teardown. Полный контракт, ограничения и чек-лист — в [`MILKYWAY.md`](MILKYWAY.md).
+`sileo_milkyway_apply({ apps, scale, radius })` открывает до четырёх приложений как плавающие окна SpringBoard; `sileo_milkyway_stop()` закрывает их. `apps` — строки `bundleID|Отображаемое имя` через `\n`. Окно перетаскивается за заголовок: приложение опрашивает pan-жест в SpringBoard через RemoteCall и двигает `UIWindow`; код в SpringBoard не инжектируется, SPTM не используется. Пакет `com.hayaralv.demo.milkyway` использует `background: persist` и на время окон удерживает RemoteCall беззвучным audio keep-alive — это осознанное исключение из обычного background teardown. Подробный контракт, ограничения и чек-лист — в разделах 5.4–5.5 и в документации модуля `CHMilkyWay`.
+
+Современный namespace: `SystemUI.milkyway.apply(options)`, `SystemUI.milkyway.stop()`, `SystemUI.milkyway.available()`, `SystemUI.milkyway.windows` (4). Кнопка `×` закрывает только одно окно и освобождает его `FBScene`/host view; `stop()` закрывает все окна. Реальный resize, pills, иконки установленных приложений и клавиатурный фокус в этой сборке не реализованы.
 
 ## 6. Сборка, установка и репозиторий
 
@@ -623,3 +625,114 @@ Gravity основан на Julio Verne's Gravity и Cyanide; Snow/Icon Shapes �
 - [ ] После теста нет новых `panic-full-*.ips`, SpringBoard/устройство остаются booted.
 - [ ] Пакет добавлен в `Tools/build_library_site.py`, сайт пересобран и опубликован.
 - [ ] README/Docs/ROADMAP обновлены; инструкции опубликованы, IPA и тег не публикуются в закрытом тесте.
+
+---
+
+# Приложение A. Интерактивные JS-оверлеи в фоне
+
+Статус: **2.0.0 RRC (build 50); режим введён в build 47**. Проверен на физическом iPhone 14 Pro (iOS 27.2.1). Это не SpringBoard-инъекция и не универсальный фоновый демон: удержание работает, пока жив процесс Sileo-lite.
+
+## A.Зачем нужен `background: "hold"`
+
+Обычный persistent JS-твик выполняется в процессе Sileo-lite. Для `background: restore` приложение при уходе в фон останавливает движок, уничтожает RemoteCall и приостанавливает carrier. Для `background: persist` native-эффект остаётся в SpringBoard, но JS-таймеры и опрос через RemoteCall останавливаются.
+
+Если оверлею нужно **реагировать на палец и двигаться на Home Screen или поверх другого приложения**, его JS-цикл должен продолжать работать. Для этого manifest явно включает:
+
+```json
+{
+  "runtime": "javascript",
+  "activation": "persistent",
+  "background": "hold"
+}
+```
+
+Без `background: "hold"` скрипт остаётся foreground-only. Одного наличия `every()`/`after()` или нативного окна в SpringBoard недостаточно.
+
+| `background` | Native-эффект в SpringBoard | JS-таймеры и RemoteCall в фоне | Когда использовать |
+|---|---|---|---|
+| `restore` (по умолчанию) | Снимается через `on_cleanup` | Останавливаются | Обычные изменения, не требующие фона |
+| `persist` | Остаётся | Останавливаются | Анимации и визуалы, которые рисует сам SpringBoard |
+| `hold` | Остаётся | **Продолжают работать** | Интерактивные оверлеи: drag, кнопки, запуск приложений |
+
+`hold` — осознанно более дорогой режим: включается беззвучный audio keep-alive, приложение и RemoteCall остаются активны в фоне, расход батареи выше. Не ставьте его обычным визуальным эффектам.
+
+## A.Контракт скрипта
+
+При включении пакета Sileo-lite сам берёт hold. Закрывать оверлей нужно штатно:
+
+```js
+function closeOverlay() {
+  removeViewsAndStopTimers();     // ваша очистка
+  backgroundHold(false);          // запрос на снятие hold
+}
+
+on_cleanup(function() {
+  removeViewsAndStopTimers();
+  // hold снимет TweakRuntimeManager; повторный вызов не обязателен
+});
+```
+
+- `backgroundHold(true)` — запросить/подтвердить hold. Возвращает `true`, если пакету разрешён `background: "hold"` и беззвучная аудиосессия работает; иначе `false`.
+- `backgroundHold(false)` — запросить снятие hold. Возвращает `true`, если запрос принят. В фоне перед снятием Sileo-lite сначала безопасно отключает RemoteCall/carrier и только потом останавливает аудиосессию.
+- Если `backgroundHold(false)` вызван на переднем плане, hold снимается сразу. При следующем уходе в фон движок остановится штатно.
+- **Не вызывайте `false` и сразу `true` в одном тике без необходимости**: освобождение из фона выполняется асинхронно через main queue.
+- Пока пакет включён, автодержание восстанавливается при запуске движка. При выключении пакета `TweakRuntimeManager` вызывает `on_cleanup` и снимает owner.
+
+Примеры manifest и закрытия окна находятся в `DemoTweaks/Sources/Ports` (окна создаются через RemoteCall) и в [`TWEAK_AUTHORING.md`](TWEAK_AUTHORING.md).
+
+## A.Что происходит по шагам
+
+1. Пользователь включает пакет с `background: "hold"`.
+2. `TweakRuntimeManager` до первого выполнения скрипта берёт именованный audio-hold `tweak:<packageID>`.
+3. При уходе в фон Sileo-lite сохраняет только `.persist`-эффекты и `.hold`-пакеты с живым owner. Остальные движки останавливаются с `on_cleanup`.
+4. Если активен хотя бы один `.hold`, приложение не вызывает `RemoteCall suspend`: JS-таймеры и опрос SpringBoard продолжают работать. В Logs появляется `Interactive background hold active; keeping RemoteCall/carrier alive`.
+5. Снятие hold:
+   - **штатное выключение пакета** — `on_cleanup`, освобождение owner; при следующем фоне carrier приостанавливается;
+   - **`backgroundHold(false)` в фоне** — сначала `RemoteCall suspend`, затем освобождение аудиосессии; в Logs: `Interactive overlay released background hold; suspending RemoteCall/carrier`;
+   - **потеря/отказ аудиосессии** — приложение не считает hold активным и уходит в обычный безопасный background teardown.
+6. При возврате в приложение существующий RemoteCall продолжает работать. Повторный `ds_run()` не выполняется.
+
+Hold общий для владельцев. У MilkyWay отдельный owner `milkyway`; если одновременно открыт JS-оверлей, освобождение одного владельца не отключает фон, пока держится другой. Пока пакет включён, hold автоматически возвращается после успешного перезапуска движка.
+
+## A.Диагностика
+
+В `Library/Application Support/SileoLite/logs.jsonl` и приложения Logs ищите:
+
+- `Interactive background hold active` — owner взят, аудиосессия работает;
+- `Interactive background hold unavailable` — аудио не запустилось; пакет продолжит работать только на переднем плане;
+- `Interactive background hold active; keeping RemoteCall/carrier alive` — приложение в фоне удерживает Runtime;
+- `Interactive overlay released background hold; suspending RemoteCall/carrier` — штатное снятие из JS;
+- `RemoteCall suspended for background` — RemoteCall/carrier действительно освобождены;
+- `Tweak stopped` и `hold cleanup`/ваш cleanup-лог — выключение прошло.
+
+В `failure-state.json` во время удержания ожидаемы `state=running`, `operation=background-hold`, `runtimeActive=true`. После штатного снятия — `state=suspended`; считать `runtimeActive=true` ошибкой не нужно: журнал хранит факт наличия Runtime до приостановки.
+
+## A.Live-проверка build 47
+
+Проверено на iPhone 14 Pro (iOS 27.2.1), без публикации IPA:
+
+- временный тестовый пакет с `background: "hold"` создал окно и двигал квадрат JS-таймером;
+- после ухода в фон в логе шли `hold tick` с меняющимися координатами, а `failure-state.json` показывал `operation=background-hold`;
+- возврат в приложение не пересоздал движок, таймеры продолжили идти;
+- выключение пакета в UI выполнило `on_cleanup`, `Tweak stopped`, после следующего фона — `RemoteCall suspended for background`;
+- отдельный тест закрыл оверлей и вызвал `backgroundHold(false)` в фоне: в логе появились `Interactive overlay released background hold; suspending RemoteCall/carrier` и `RemoteCall suspended for background`, состояние стало `suspended`.
+
+Тестовые пакеты имели ID `com.sileolite.mvp.holdtest` и `com.sileolite.mvp.holdrelease`; в публичный репозиторий они не входят. Проверка новых `panic-full` после теста: новых файлов нет, последний — 15:05. См. [`TESTING.md`](TESTING.md).
+
+## A.Ограничения
+
+- Это **не** SpringBoard-инъекция: JS и RemoteCall остаются в процессе Sileo-lite. Если пользователь принудительно завершит Sileo-lite, оверлей перестанет двигаться и `on_cleanup` может не выполниться; на следующем запуске сработает failure guard/Safe Mode.
+- Беззвучная аудиосессия может быть остановлена системой; при отказе `acquire` hold не считается активным и приложение использует обычный teardown.
+- `background: "hold"` не даёт доступа к отсутствующим Jinsb-методам `sbh_*` и не заменяет нативные хуки. Для полной совместимости нужен отдельный SpringBoard/SPTM-загрузчик.
+- `hold` не следует включать для пакетов, которым достаточно `persist`. Это режим для интерактивных оверлеев.
+- Если приложение убито из app switcher, JS-cleanup с окнами не гарантируется; native-окна могут оставаться до respring. Для стабильности выключайте оверлей штатной кнопкой.
+
+## A.Чек-лист для автора оверлея
+
+- [ ] Manifest содержит `"background": "hold"`, `activation: persistent`.
+- [ ] Есть `on_cleanup`, снимающий окна/жесты/таймеры.
+- [ ] Кнопка закрытия вызывает `backgroundHold(false)` после закрытия окна.
+- [ ] На переднем плане проверены открытие, drag, закрытие и повторное открытие.
+- [ ] В фоне проверено, что таймеры продолжают идти, а после закрытия в Logs есть `RemoteCall suspended for background`.
+- [ ] Выключение пакета снимает эффект и не оставляет окно.
+- [ ] После теста нет новых `panic-full-*.ips`, устройство остаётся booted.

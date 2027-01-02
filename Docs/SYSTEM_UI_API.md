@@ -1,6 +1,6 @@
-# SystemUI API — реальные системные мосты v2.1.0
+# SystemUI API — реальные системные мосты v2.2.0
 
-Статус: **Sileo-lite v2.1.0 (build 58)**. API доступен в каждом JavaScript-твике, включая проекты, собранные в **Developer Studio**. Требуется живой Kernel R/W + RemoteCall до SpringBoard. Все вызовы ниже либо выполняют настоящее действие через SpringBoard/Objective-C/CoreMaterial, либо честно возвращают `null`/`false`/ошибку, если класс или селектор отсутствует. Фиктивных «успешных» заглушек нет.
+Статус: **Sileo-lite v2.2.0 Tester (build 59)**. API доступен в каждом JavaScript-твике, включая проекты, собранные в **Developer Studio**. Требуется живой Kernel R/W + RemoteCall до SpringBoard. Все вызовы ниже либо выполняют настоящее действие через SpringBoard/Objective-C/CoreMaterial, либо честно возвращают `null`/`false`/ошибку, если класс или селектор отсутствует. Фиктивных «успешных» заглушек нет.
 
 > **Главное.** `SystemUI` — аддитивный слой. Старые твики и их API (`r_*`, `cls`, `views`, `hook`, `pref`, `sileo_*`) не меняются. `on_cleanup` обязателен для всего, что вы включаете. Не используйте API на устройстве без backup: изменение системных view-слоёв и рецептов материалов может привести к respring или нестабильности.
 
@@ -152,6 +152,16 @@ SystemUI.appSwitcher.materials({ switcher: { mode: 1, blur: 22 } });
 
 `appSwitcher.controller()` не делает fallback на `+sharedInstance`: на новых iOS этот вызов может блокировать SpringBoard. Удаление карточек приложений и IMP-swizzle в v2.0.0 не добавлены как «обычные» convenience-методы.
 
+### MilkyWay
+
+```js
+SystemUI.milkyway.available(); // true, если native bridge установлен
+SystemUI.milkyway.apply({ apps: "com.apple.mobilesafari|Safari\ncom.apple.mobilemail|Mail", scale: 0.72, radius: 18 });
+SystemUI.milkyway.stop();
+```
+
+Доступны до четырёх реальных app scenes. Это тот же RemoteCall-only bridge, что и `sileo_milkyway_apply/stop`; отдельных заглушек для отсутствующих окон нет. `×` освобождает только одно окно и его scene. Resize, pills, иконки и клавиатурный фокус в текущей сборке не реализованы.
+
 ### SpringBoard
 
 ```js
@@ -164,7 +174,7 @@ SystemUI.springBoard.floatingDock({ showRecent: true, showLibrary: true });
 
 `materials/restoreMaterials/layout/restoreLayout/floatingDock/restoreFloatingDock` — обёртки над существующими реальными native-методами. `viewControllersOfClass` проходит окна → rootViewController → childViewControllers и использует реальный `isKindOfClass:`.
 
-### Проверка build 58
+### Проверка build 59
 
 `SystemUIDeveloperAPITests` загружает JavaScript-prelude и проверяет наличие ключевых точек входа: `SystemUI.dynamicIsland.style`, `containers`, `viewControllers`, `clearFilters`, `SystemUI.controlCenter.materials`, `SystemUI.springBoard.restoreMaterials`, `SystemUI.statusBar.islandGlow`, `SystemUI.coreAnimation.addFilter` и `SystemUI.style`. Дополнительно в `SystemUI` доступны обёртки `uikit.views`, `uikit.viewControllers`, `uikit.hasClass`, `uikit.createView`, `coreAnimation.setValue/value`, `springBoard.restoreMaterials` и другие методы из namespace. Отсутствие класса/селектора на iOS 27 по-прежнему возвращает `null`/`false`, а не фиктивный успех.
 

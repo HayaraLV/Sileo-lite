@@ -2,7 +2,7 @@
 
 ## На физическом устройстве
 
-**Поддержка:** все устройства на **iOS 27.0–27.2.1**. Исторически протестировано на **iPhone 16 Pro и iPhone 14 Pro**; build 58 проверен на iPhone 14 Pro. iPhone 16 Pro не тестировался: developer disk image сначала не монтировался, затем устройство было заблокировано.
+**Поддержка:** все устройства на **iOS 27.0–27.2.1**. Исторически протестировано на **iPhone 16 Pro и iPhone 14 Pro**; текущая build 59 проверена на iPhone 14 Pro. iPhone 16 Pro не тестировался. iPhone SE 2 и iPhone Air — устройства тестера из другого города, в этом прогоне они не подключены.
 
 > [!WARNING]
 > **Не запускайте `xcodebuild test` и не устанавливайте test runner поверх активного Kernel R/W/RemoteCall или включённых SpringBoard-твиков.** Установка тестового хоста поверх живой сессии вызывает `sbflush` panic; последний такой инцидент произошёл 2027-01-01 при попытке test-установки после смены версии, после чего телефон перезагрузился. Аварийный запуск в приложении обнаруживает сбой уже после reboot и не предотвращает его. На момент завершения build 58 в `systemCrashLogs` **84** файла `panic-*`, включая **82** `panic-full`; последний — `panic-full-2027-01-02-035943.0002.ips` (**03:59:43**, `sbflush`, задача **Sileo-lite**, pid 1034). При проверке build 58 новых panic не появилось: тесты запускались только при отсутствии процесса Sileo-lite и после подтверждённого `RemoteCall suspended for background`. iPhone 16 Pro не тестировался и Ultimate на нём не активировался.
@@ -39,6 +39,17 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 - **DEV-вкладка и защита:** при `-DeveloperMode YES` и owner-лицензии появилась вкладка `Develop` (`tabs=Избранные|Источники|Пакеты|Поиск|Develop`). При `SILEO_SIMULATE_TAMPER=1` в том же запуске: `compromised=true`, `Ultimate license checked :: inactive`, capabilities пусты, вкладка Develop исчезла при включённом Developer Mode; бесплатное управление пакетами продолжило работать. Обычный запуск без симуляции снова дал `compromised=false` и все capability. `PT_DENY_ATTACH`, проверки образов и путей — tamper resistance, не абсолютная защита от дампа/патча.
 - **Библиотека:** `Tools/build_library_site.py` собрал **57** пакетов (12 визуалов + 45 портов); `site/library.json` и `Packages` содержат Cylinder 2.0.0 с `supportedBuilds: [">=49"]`, остальные новые порты — `>=45`. Все 57 `.deb` прошли штатную сборку/проверку структуры.
 
+**v2.2.0 (build 59) — Tester Build (2027-01-02):**
+
+- **Сборка:** signed Debug, signed Debug `build-for-testing` и unsigned Release для build 59 собраны; IPA собрана локально как `Sileo-lite-v2.2.0-build59-Tester-unsigned.ipa`, без GitHub Release.
+- **Unit-тесты:** **136 тестов на iPhone 14 Pro, 13 opt-in live пропущены, 0 падений**. Тесты запускались при отсутствии процесса Sileo-lite.
+- **WARN/ERROR:** в доступном логе iPhone 14 Pro — 8 WARN/ERROR, 0 ERROR. Семь строк «Island Glow cleanup deferred» были ожидаемым no-op при отсутствии island-слоёв и исправлены; одна строка — штатное предупреждение о показе respring. iPhone SE 2/Air недоступны, поэтому их логи не проверялись.
+- **Runtime:** в Runtime добавлена кнопка **Destroy RemoteCall** с подтверждением. `remoteReset` теперь вызывает `ch_remote_begin_drain`, `ch_remote_wait_drain` и `cy_clear_external_proc` до `destroy()`; активные твики останавливаются, kernel остаётся. Путь повторяет `rcdestroy` из Larp-iOS/lara-f2.
+- **Worker:** 7-дневный временный ключ создан, активирован, refresh сохранил тот же `expires_at`, продление на 30 дней добавило ровно 30 суток, ключ отозван и удалён. Все 10 постоянных ключей имеют `duration_days=30`; у использованных ключей срок начинается с первой активации.
+- **UI лицензий:** строка **Plan** внизу About показывает ID и остаток дней; экран **License Details…** показывает устройства, даты, историю и умеет продлевать по License ID. Ручная проверка панели на устройстве не выполнялась.
+- **Porter:** скрипт проверен на Mtech и Alaaaya: Mtech CC18, Mtech SilentBell, MilkyWay Pro, DockMotion, IslandPets собраны в `.deb`; запись `hook/pref` в отчёте означает ограниченную совместимость, live-тест не выполнялся.
+- **MilkyWay:** `SystemUI.milkyway` доступен, независимое закрытие освобождает FBScene. Resize/pills/иконки/фокус клавиатуры и live-проверка на A13–A20 остаются незавершёнными.
+
 **v2.1.0 (build 58) — менеджер доступа: все коды, метки и копирование (2027-01-02):**
 
 - **Сборка:** signed Debug, signed Debug `build-for-testing` и unsigned Release для build 58 собраны.
@@ -48,7 +59,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 - **Ограничение:** ручное создание ключа через экран Key Manager на физическом устройстве в этой сборке не выполнялось; сборка, API и миграция проверены отдельно. iPhone 16 Pro не использовался.
 
 **v2.1.0 (build 57) — Ultimate Access, Key Manager и Featured (2027-01-02):**
-- **Сборка:** signed Debug, signed Debug `build-for-testing` и unsigned Release для build 58 собраны.
+- **Сборка:** signed Debug, signed Debug `build-for-testing` и unsigned Release для build 57 собраны.
 - **Unit-тесты:** **136 тестов на iPhone 14 Pro, 13 opt-in live пропущены, 0 падений**; новых panic нет. Тесты снова запускались только после подтверждённого фонового teardown и отсутствия процесса Sileo-lite.
 - **Новый UI:** `SileoKeyManagerViewController` создаёт уникальные ключи через owner‑only административный API, показывает список и умеет отзывать ключи; `SileoCreateKeysViewController` ограничивает лимит 1…10000 и количество 1…50; `CloudflareAdminTokenStore` хранит токен только в Keychain. Для не‑Owner добавлена прямая строка **Import License**.
 - **Защита:** публичная HTML‑панель управления убрана с Worker; административный API требует токен, CORS убран, ошибки авторизации ограничены rate‑limit. Старый локальный выпуск убран из UI, его keychain‑секрет удаляется при запуске.
