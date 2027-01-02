@@ -1,6 +1,16 @@
-# Sileo-lite 2.3.4 — Tester Build Reborn
+# Sileo-lite 2.3.6 — Tester Build Reborn
 
-Дата: 2027-01-02. **2.3.4 (build 64)** — локальная **Tester Build Reborn**. Публичный релиз на GitHub остаётся **v2.1.0 (build 58)**; IPA 2.3.4 не загружается в Releases. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+Дата: 2027-01-02. **2.3.6 (build 66)** — локальная **Tester Build Reborn**. Публичный релиз на GitHub остаётся **v2.1.0 (build 58)**; IPA 2.3.6 не загружается в Releases. Неподписанные сборки и kernel-модификации по-прежнему могут приводить к panic/respring; используйте backup и тестовое устройство.
+
+## v2.3.6 (build 66) — Cask 3 портирован и добавлен в базовый репозиторий
+
+- **Cask 3:** портирован открытый твик Ryan Nair ([Cask-3](https://github.com/ryannair05/Cask-3), Apache-2.0, v1.0.3) — анимации появления ячеек `UITableView` при прокрутке. Перенесены все стили (`none`, fade, flip, bounce, color, permanentColor, glitch, helix, rotate, zoom, drop, stretch, slide, shake, swing, jiggle), длительность 0.1–1.25 с и `animateAlways`. `always`/KVC-обходы не используются: это нативный engine + swizzle `UIScrollView`/`UITableView`.
+- **Как работает:** движок встроен в Sileo-lite как `DemoTweaks/Sources/Cask3/Cask3.m` и работает in-process. Пакет `com.hayaralv.port.cask3` 1.0.4 в базовом репозитории — schema-2 native-plugin, но host ведёт его на встроенный engine. Причина: на iOS 18+ `dlopen` dylib из data-контейнера отклоняется как `code signature invalid` даже с валидной подписью Apple Development. Dylib остаётся в пакете для будущего внедрённого загрузчика, но сейчас не загружается из контейнера.
+- **Репозиторий:** базовый репозиторий расширен до **58 пакетов** (12 визуалов, 45 портов, Cask 3). `Tools/build_library_site.py` и `Tools/build_sileolite_deb.py` умеют собирать native-plugin `.deb`; Cask требует build `>=66`. SHA-256 пакета — `49dd52148e7448a5a39e7e1ae2203bff5edf6761f259e2e9f186bdb8547f5047`.
+- **Проверка на iPhone 14 Pro:** build 66 установлен; `Built-in Cask 3 engine enabled` (style stretch, duration 0.4, animateAlways=true). Открытие таблицы Develop увеличило счётчик анимированных ячеек **116 → 122**; новые crash/panic не появились. Cask и ранее включённые AniTime/SBLayout восстановлены после Safe Mode, который был вызван моим тестовым принудительным завершением приложения.
+- **Важно:** принудительное завершение Sileo-lite при включённом Cask/других persistent-твиках может включить Safe Mode и снять их переключатели. Это штатная защита Sileo-lite, а не ошибка Cask; после такого запуска твики нужно включить заново.
+- **Граница:** сейчас Cask анимирует таблицы внутри Sileo-lite/Classic. Глобальная версия для всех приложений требует внедрённого app/SpringBoard-загрузчика; в этой сборке его нет. `hook`, `filter` и SpringBoard `inject_bootstrap` из Jinsb остаются незавершёнными.
+- **IPA:** `Sileo-lite-v2.3.6-build66-Reborn-Tester-unsigned.ipa` (SHA-256 `1bf4f10aa485cf1897751eed32fb985c9d9dc8d8b92404d8ef614070b1ca1985`) и `Sileo-lite-Classic-v2.3.6-build66-unsigned.ipa` (SHA-256 `29830b46b8199780725cd6082037f54b09b338e80fb0e746e7220c12452d8da5`). Обе отправлены в Documents Sileo-lite. Unit-тесты на устройстве для 66 не перезапускались; последний прогон build 62 — 138 тестов, 13 live пропущены, 0 падений. Panic-счётчик 86 (последний — RecPlayJailbreak).
 
 ## v2.3.4 (build 64) — первая вкладка Classic снова оригинальная
 

@@ -1,5 +1,9 @@
 # Sileo-lite: сторонние `.dylib` и native plugin ABI 1
 
+
+> [!WARNING]
+> **iOS 18+ / iOS 27:** `dlopen` of a packaged `.dylib` from the app data container is rejected by library validation with `code signature invalid`, even when the library is signed with the same Apple Development certificate as the host. ABI 1 can validate and install the package, but cannot load that out-of-bundle library on this OS. Cask 3 therefore runs as a compiled-in engine behind its schema-2 package; the ABI 1 loader remains groundwork for a future injected loader. This was observed on iPhone 14 Pro / iOS 27.2.1 with build 66.
+
 Статус: экспериментальная закрытая возможность. Это **не** загрузка Cydia/MobileSubstrate-твиков в SpringBoard. В ABI 1 библиотека выполняется внутри процесса Sileo-lite, не требует Kernel R/W или RemoteCall и не использует SPTM.
 
 ## Что работает

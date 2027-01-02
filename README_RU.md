@@ -26,10 +26,10 @@
 </p>
 
 > [!WARNING]
-> **Unsigned IPA.** Файл не подписан: для установки используйте свой signing/sideloading workflow. Kernel-функции могут приводить к respring или panic; используйте тестовое устройство и backup. В базовом репозитории **57 пакетов** — не каждый проверен отдельно на живом устройстве.
+> **Unsigned IPA.** Файл не подписан: для установки используйте свой signing/sideloading workflow. Kernel-функции могут приводить к respring или panic; используйте тестовое устройство и backup. В базовом репозитории **58 пакетов** — 12 визуалов, 45 портов и нативный плагин Cask 3; не каждый проверен отдельно на живом устройстве.
 
 > [!NOTE]
-> **2.3.4 (build 64) Tester Build Reborn** — локальная сборка для тестовых устройств. Изменения описаны в [changelog](CHANGELOG.md), но её IPA не приложена к GitHub Release; публичной загрузкой остаётся **2.1.0 (build 58)**. Исторический `sbflush` из build 60 описан в [TESTING](Docs/TESTING.md); в build 64 — **138 тестов** на build 62, 13 opt-in live пропущены, 0 падений; счётчик panic **86** (новый panic относится к **RecPlayJailbreak**). Build 64 установлен на iPhone 14 Pro; Classic 2.3.4 собран с оригинальной первой вкладкой.
+> **2.3.6 (build 66) Tester Build Reborn** — локальная сборка для тестовых устройств. Изменения описаны в [changelog](CHANGELOG.md), но её IPA не приложена к GitHub Release; публичной загрузкой остаётся **2.1.0 (build 58)**. Исторический `sbflush` из build 60 описан в [TESTING](Docs/TESTING.md); в build 66 — **138 тестов** на build 62, 13 opt-in live пропущены, 0 падений; счётчик panic **86** (новый panic относится к **RecPlayJailbreak**). Build 66 установлен на iPhone 14 Pro; Cask 3 включён и проверен на таблице Develop.
 
 ## ✨ Что нового в 2.1.0
 
@@ -47,10 +47,11 @@
 | 🧪 | **Kernel R/W + RemoteCall** — реальные вызовы SpringBoard, очистка и безопасный lifecycle. |
 | 🧑‍💻 | **Developer Studio** — проекты, файловый браузер, редактор, сборка и автоустановка `.deb`. |
 | ✨ | **SystemUI** — Control Center, Dynamic Island, Lock Screen, Dock, Status Bar и Core Animation. |
-| 🎨 | **57 готовых пакетов** — 12 визуалов и 45 портов для iOS 27: Gravity, Snow, Cylinder, Island Glow и другие. |
+| 🎨 | **58 готовых пакетов** — 12 визуалов, 45 портов и нативный порт Cask 3 для iOS 27: Gravity, Snow, Cylinder, Cask и другие. |
 | 🛡️ | **AppIntegrityGuard** — проверка отладки/инструментации и отзыв платных возможностей при tamper. |
 | ⚡ | **Featured** — нативная лента, которую можно обновлять без пересборки приложения. |
-| 📦 | **Собственная библиотека** — 57 пакетов, порядок установки и прозрачные ограничения совместимости. |
+| 📦 | **Собственная библиотека** — 58 пакетов, порядок установки и прозрачные ограничения совместимости. |
+| 🪄 | **Cask 3** — порт анимаций таблиц Ryan Nair: 16 стилей, длительность и анимация при прокрутке; in-process движок для таблиц Sileo-lite. |
 | 💎 | **Ultimate / Ultimate Pro** — дополнительные инструменты, Premium Library и будущие экспериментальные возможности. |
 
 ## 📚 Документация
@@ -62,7 +63,7 @@
 - [🧪 Тестирование и ограничения](Docs/TESTING.md)
 - [🗺️ Roadmap](Docs/ROADMAP.md)
 
-**Поддержка:** все устройства на **iOS 27.0–27.2.1** (arm64). Build 58 проверен на **iPhone 14 Pro**; iPhone 16 Pro в этом прогоне не тестировался. Публичная библиотека и welcome-сайт: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Базовый репозиторий: **57 пакетов** (12 визуалов + 45 портов); не все портированные твики проверены по отдельности. **Разработчик — HayaraLV.**
+**Поддержка:** все устройства на **iOS 27.0–27.2.1** (arm64). Build 66 проверен на **iPhone 14 Pro**; iPhone 16 Pro в этом прогоне не тестировался. Публичная библиотека и welcome-сайт: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Базовый репозиторий: **58 пакетов** (12 визуалов + 45 портов + Cask 3); не все портированные твики проверены по отдельности. **Разработчик — HayaraLV.**
 
 ## Разработчикам твиков
 
@@ -136,7 +137,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
 > [!CAUTION]
 > **Не запускайте `xcodebuild test` поверх активного Kernel R/W/RemoteCall или с включёнными твиками.** Установка test runner поверх живой сессии вызывала `sbflush` panic и перезагрузку устройства (в `systemCrashLogs` на 2027-01-01 78 файлов `panic-*`, включая 76 `panic-full`; последний инцидент 15:05, после live-тестов build 47 и RRC 48 новых нет). `build-for-testing` безопасен для компиляции, но не выполняет тесты. Перед реальным test-прогоном выключите все твики и Runtime, дождитесь `RemoteCall suspended for background`, закройте приложение и используйте отдельное чистое устройство/свежую установку. Полный безопасный порядок — в [`Docs/TESTING.md`](Docs/TESTING.md).
 
-В проекте два приложения (`Sileo-lite`, `Sileo-liteClassic`), две статические цели движка Jinsb (`JinsbEngine`, `JinsbAppEngine1`) и тестовый bundle `Sileo-liteTests`; Simulator-цель удалена. Поддерживаются устройства на iOS 27.0–27.2.1. Для **build 64** Release Reborn и Classic собираются, signed Debug ставится. Build 64 возвращает первую вкладку Classic к оригинальной ленте Sileo Featured (`featured-<device>.json`); исправления build 63 остаются (Liquid Glass off, вкладка News/New, скрытый Develop, наши ссылки Team/News). Последний прогон unit-тестов на устройстве — **138 тестов, 13 opt-in live пропущены, 0 падений** на build 62. Счётчик panic — **86**; новый panic относится к **RecPlayJailbreak**, не к Sileo-lite. `inject_bootstrap` в SpringBoard, app injection и связка с JS-рантаймом остаются незавершёнными; iPhone 16 Pro не использовался.
+В проекте два приложения (`Sileo-lite`, `Sileo-liteClassic`), две статические цели движка Jinsb (`JinsbEngine`, `JinsbAppEngine1`) и тестовый bundle `Sileo-liteTests`; Simulator-цель удалена. Поддерживаются устройства на iOS 27.0–27.2.1. Для **build 66** Release Reborn и Classic собираются; signed Debug build 66 установлен. Cask 3 (Ryan Nair, Apache-2.0) портирован как in-process движок анимаций таблиц со всеми оригинальными стилями; 58-й пакет базового репо его включает. На iPhone 14 Pro движок стартовал (stretch, 0.4 с, animateAlways=true) и анимировал 6 ячеек таблицы Develop (счётчик 116→122), без падений. Cask анимирует только таблицы Sileo-lite/Classic; app/SpringBoard-инъекция ещё не завершена. Последний прогон unit-тестов на устройстве — **138 тестов, 13 opt-in live пропущены, 0 падений** на build 62. Счётчик panic — **86**; новый panic относится к **RecPlayJailbreak**, не к Sileo-lite. iPhone 16 Pro не использовался.
 
 > Важно: приложение не запускает kernel exploit автоматически. Откройте меню по аватару на Featured → **Runtime** → **Verify / Start Runtime** и подтвердите действие. Live-проверка на этом iPhone подтвердила реальный `ds_run()`/libkrw (`selftest rc=0`) и RemoteCall-сессию SpringBoard. Preflight не запускает уже готовые части повторно. Если подходящего подписанного профиля/устройства/сборки нет, состояние честно станет ошибкой; имитации успеха нет. Создание `UIAlertController` из SpringBoard через текущий JS-мост оказалось нестабильным и было удалено из демо; безопасные демо открывают приложения.
 
@@ -158,7 +159,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
 | `Sileo-lite/Sources/` | исходные upstream-деревья, не компилируются в цель |
 | `Sileo-lite/Resources/JavaScript/` | Esprima 4.0.1 (BSD-2-Clause) и лицензия |
 | `TestFixtures/` | генератор и готовые тестовые `.deb`, подписанный индекс, публичный ключ |
-| `DemoTweaks/` | исходники 12 визуалов (Gravity 2.0.1 / Snow 1.0.0 / Icon Shapes 1.1.0 / Sileo Orbit 1.1.0 / AniTime 1.0.0 / Status Clock 1.0.0 / Status Bar Colors 1.0.0 / Island Glow 1.0.0 / SpringBoard Layout 1.0.0 / Floating Dock 1.0.0 / MilkyWay Windows 1.0.0 / Cylinder 2.0.0 — Cylinder требует build `>=49`, SpringBoard Layout/Floating Dock/MilkyWay — `>=45`); пять прежних адаптированных JS-пакетов удалены. Публичный репозиторий содержит 57 пакетов. `.deb` собираются для `site/repo/` |
+| `DemoTweaks/` | исходники 12 визуалов (Gravity 2.0.1 / Snow 1.0.0 / Icon Shapes 1.1.0 / Sileo Orbit 1.1.0 / AniTime 1.0.0 / Status Clock 1.0.0 / Status Bar Colors 1.0.0 / Island Glow 1.0.0 / SpringBoard Layout 1.0.0 / Floating Dock 1.0.0 / MilkyWay Windows 1.0.0 / Cylinder 2.0.0 — Cylinder требует build `>=49`, SpringBoard Layout/Floating Dock/MilkyWay — `>=45`); пять прежних адаптированных JS-пакетов удалены. Публичный репозиторий содержит 58 пакетов (включая Cask 3). `.deb` собираются для `site/repo/` |
 | `Sileo-lite/Sources/Larp-iOS-main/` | upstream-исходники native visual core, перенесённые в target: `NativeTweaks.m`, `Gravity*.h`, `AnimeClock.h` + GIF-ресурсы FlexClock, `HomeSnow.h`, `IconShapes.h`, `TweakLoader.m` и др.; собственный `SileoLiteOrbit.h` добавляет Sileo Orbit |
 | `site/` | исходники GitHub Pages-библиотеки; `library.json`, `welcome.json`, `repo/Packages` генерируются `Tools/build_library_site.py` |
 | `Sileo-liteTests/` | unit-тесты, включая `FailureGuardTests` и проверки `sileo_sb_layout_*`/`sileo_floating_dock_*`, + 13 opt-in live-тестов (один destructive respring) |

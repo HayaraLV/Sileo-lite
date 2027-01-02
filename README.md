@@ -26,10 +26,10 @@
 </p>
 
 > [!WARNING]
-> **Unsigned IPA.** The file is not signed: install it with your own signing/sideloading workflow. Kernel features can cause a respring or a panic; use a test device and backups. The base repository contains **57 packages** — not every one has been individually live-tested.
+> **Unsigned IPA.** The file is not signed: install it with your own signing/sideloading workflow. Kernel features can cause a respring or a panic; use a test device and backups. The base repository contains **58 packages** — 12 visuals, 45 ports and the Cask 3 native plugin; not every one has been individually live-tested.
 
 > [!NOTE]
-> **2.3.4 (build 64) Tester Build Reborn** is a local build for the tester devices. It is documented in the [changelog](CHANGELOG.md), but its IPA is not attached to a GitHub Release; the public download remains **2.1.0 (build 58)**.
+> **2.3.6 (build 66) Tester Build Reborn** is a local build for the tester devices. It is documented in the [changelog](CHANGELOG.md), but its IPA is not attached to a GitHub Release; the public download remains **2.1.0 (build 58)**.
 
 ## ✨ What's new in 2.1.0
 
@@ -47,10 +47,11 @@
 | 🧪 | **Kernel R/W + RemoteCall** — real SpringBoard calls, cleanup and a safe lifecycle. |
 | 🧑‍💻 | **Developer Studio** — projects, file browser, editor, `.deb` building and auto-install. |
 | ✨ | **SystemUI** — Control Center, Dynamic Island, Lock Screen, Dock, Status Bar and Core Animation. |
-| 🎨 | **57 ready packages** — 12 visuals and 45 ports for iOS 27: Gravity, Snow, Cylinder, Island Glow and more. |
+| 🎨 | **58 ready packages** — 12 visuals, 45 ports and the Cask 3 native port for iOS 27: Gravity, Snow, Cylinder, Cask and more. |
 | 🛡️ | **AppIntegrityGuard** — debug/instrumentation checks and paid-feature revocation on tamper. |
 | ⚡ | **Featured** — a native feed that can be updated without rebuilding the app. |
-| 📦 | **Built-in library** — 57 packages, install order and transparent compatibility limits. |
+| 📦 | **Built-in library** — 58 packages, install order and transparent compatibility limits. |
+| 🪄 | **Cask 3** — Ryan Nair’s table animation port: 16 styles, duration and animate-while-scrolling; in-process engine for Sileo-lite tables. |
 | 💎 | **Ultimate / Ultimate Pro** — additional tools, Premium Library and future experimental features. |
 
 ## 📚 Documentation
@@ -62,7 +63,7 @@
 - [🧪 Testing and Limitations](Docs/TESTING.md)
 - [🗺️ Roadmap](Docs/ROADMAP.md)
 
-**Support:** all devices on **iOS 27.0–27.2.1** (arm64). Build 58 was verified on **iPhone 14 Pro**; iPhone 16 Pro was not tested in this run. Public library and welcome site: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Base repository: **57 packages** (12 visuals + 45 ports); not every ported tweak has been individually verified. **Developer — HayaraLV.**
+**Support:** all devices on **iOS 27.0–27.2.1** (arm64). Build 66 was verified on **iPhone 14 Pro**; iPhone 16 Pro was not tested in this run. Public library and welcome site: [hayaralv.github.io/Sileo-lite](https://hayaralv.github.io/Sileo-lite/). Base repository: **58 packages** (12 visuals + 45 ports + Cask 3); not every ported tweak has been individually verified. **Developer — HayaraLV.**
 
 ## For Tweak Developers
 
@@ -96,7 +97,7 @@ Ready-made examples with manifest and `main.js`: [`DemoTweaks/Sources`](DemoTwea
 - **AppIntegrityGuard (build 49)** — sets `PT_DENY_ATTACH` at launch, checks tracing, `DYLD_INSERT_LIBRARIES`, the XCTest environment, loaded images and frida/substrate/ellekit paths. Tampering revokes paid Ultimate capabilities (free package management remains available); owner debugging is allowed with `SILEO_ALLOW_DEBUGGER=1`, and debug tamper simulation with `SILEO_SIMULATE_TAMPER=1`. This raises the cost of an attack; it is **not** absolute protection against dumping/decrypting or kernel-level patching.
 - **Developer Studio (Ultimate / Ultimate Pro)** — tweak projects in `Application Support/SileoLite/developer-projects`, tree browsing, file creation, a UTF-8 editor with `manifest.json` validation, and `.deb` builds in Documents with auto-install into Packages. The built package is installed through local import; live preview and cloud features are future stages. Details — [`Docs/DEVELOPER_STUDIO.md`](Docs/DEVELOPER_STUDIO.md).
 - **Live Sandbox** — a 45-second isolated run of one tweak with auto-disable and panic/respring/interrupted capture. Details — [`Docs/SANDBOX.md`](Docs/SANDBOX.md).
-- **Third-party `.dylib` (closed test)** — `NativePluginHost` loads one schema 2 `.dylib` package via `dlopen` inside the Sileo-lite process, with a versioned C ABI, required `start`/`stop`, logging and app-local config. This is not SpringBoard/SPTM/MobileSubstrate injection; iOS still checks code signing. The plugin is disabled after installation, enabled only by the user, does not require RemoteCall and is restored on a normal launch under the failure guard. Contract and boundaries — [`Docs/NATIVE_PLUGINS.md`](Docs/NATIVE_PLUGINS.md).
+- **Third-party `.dylib` (closed test)** — `NativePluginHost` loads one schema 2 `.dylib` package via `dlopen` inside the Sileo-lite process, with a versioned C ABI, required `start`/`stop`, logging and app-local config. This is not SpringBoard/SPTM/MobileSubstrate injection; iOS still checks code signing. The plugin is disabled after installation, enabled only by the user, does not require RemoteCall and is restored on a normal launch under the failure guard. **On iOS 18+ `dlopen` of a dylib from the app data container is rejected as `code signature invalid` even with a valid development signature.** Cask 3 is therefore served by a compiled-in engine through a schema-2 package wrapper; its payload dylib is kept for a future injected loader. Contract and boundaries — [`Docs/NATIVE_PLUGINS.md`](Docs/NATIVE_PLUGINS.md).
 - **Runtime in the “avatar” menu and the DEV tab** — the bottom Runtime tab and the unused News tab are gone; base tabs are Featured, Sources, Packages and Search. With the `developer-studio` capability (Developer Mode is not required since build 50), a separate bottom **Develop** tab (hammer) is added with projects/editor/`.deb` building; without the capability the tab is hidden. The tab refreshes at launch and on DeveloperMode/Ultimate notifications; the old Developer Studio item in **Settings → Sileo-lite** remains as a second entry point. In the Featured avatar menu only the **Runtime** section remains at the bottom: preflight checks already running Kernel R/W/RemoteCall and does not run `ds_run` again. Tweaks themselves are not shown here — enabling, disabling, running and configuring are in the package card in the **Packages** tab.
 - **All Tweaks and accent** — the **All Off / All On** button is in the navigation bar of the **Packages** tab (and duplicated in Settings → Sileo-lite) with confirmation; disabling removes native effects even without a live JS engine. Changing the accent updates the window, navigation bars, buttons/cells and Featured cards immediately, without a restart; slider values are preserved when leaving the screen and when backgrounding.
 - **First launch and languages** — the welcome sheet appears once after a successful bootstrap (not over an emergency alert); 35 Sileo language resources are added to the target with an English Base fallback.
@@ -136,7 +137,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
 > [!CAUTION]
 > **Do not run `xcodebuild test` with active Kernel R/W/RemoteCall or with tweaks enabled.** Installing the test runner over a live session has caused an `sbflush` panic and a device reboot. `build-for-testing` is safe for compilation but does not execute tests. Before a real test run, disable all tweaks and Runtime, wait for `RemoteCall suspended for background`, close the app, and use a clean device or a fresh install. The complete safe procedure is in [`Docs/TESTING.md`](Docs/TESTING.md).
 
-The project has two apps (`Sileo-lite`, `Sileo-liteClassic`), two static Jinsb engine targets (`JinsbEngine`, `JinsbAppEngine1`) and the `Sileo-liteTests` bundle; the Simulator target was removed. Supported devices are all on iOS 27.0–27.2.1. For **build 64**, Reborn and Classic Release builds succeed and the signed Debug apps install. Build 64 restores the Classic first tab to the original Sileo Featured feed (`featured-<device>.json`); build 63’s Classic fixes remain (Liquid Glass opt-out, News/New tab, hidden Develop, our Team/News links). The last device unit-test run was **138 tests, 13 opt-in live tests skipped, 0 failures** on build 62. The panic counter is **86**; the newest panic belongs to **RecPlayJailbreak**, not Sileo-lite. SpringBoard `inject_bootstrap`, third-party app injection and hooking the JavaScript runtime remain unfinished; iPhone 16 Pro was not used.
+The project has two apps (`Sileo-lite`, `Sileo-liteClassic`), two static Jinsb engine targets (`JinsbEngine`, `JinsbAppEngine1`) and the `Sileo-liteTests` bundle; the Simulator target was removed. Supported devices are all on iOS 27.0–27.2.1. For **build 66**, Reborn and Classic Release builds succeed; signed Debug build 66 installed. Cask 3 (Ryan Nair, Apache-2.0) is ported as an in-process table animation engine with all original styles; the 58th base-repo package enables it. On iPhone 14 Pro the engine started (stretch, 0.4 s, animateAlways=true) and animated 6 cells in the Develop table (counter 116→122), with no crash. Cask animates Sileo-lite/Classic tables only; app/SpringBoard injection is still unfinished. The last device unit-test run was **138 tests, 13 opt-in live tests skipped, 0 failures** on build 62. Panic counter is **86**; the newest panic belongs to **RecPlayJailbreak**, not Sileo-lite. iPhone 16 Pro was not used.
 
 > Important: the app does not run the kernel exploit automatically. Open the Featured avatar menu → **Runtime** → **Verify / Start Runtime** and confirm. Live verification on this iPhone confirmed real `ds_run()`/libkrw (`selftest rc=0`) and a SpringBoard RemoteCall session. Preflight does not rerun already-ready components. If no suitable signed profile/device/build is available, the state honestly becomes an error; there is no simulated success. Creating a `UIAlertController` from SpringBoard through the current JS bridge proved unstable and was removed from the demos; safe demos open apps.
 
@@ -158,7 +159,7 @@ The project has two apps (`Sileo-lite`, `Sileo-liteClassic`), two static Jinsb e
 | `Sileo-lite/Sources/` | upstream source trees, not compiled into the target |
 | `Sileo-lite/Resources/JavaScript/` | Esprima 4.0.1 (BSD-2-Clause) and its license |
 | `TestFixtures/` | generator and ready test `.deb`s, signed index, public key |
-| `DemoTweaks/` | sources for 12 visuals (Gravity 2.0.1 / Snow 1.0.0 / Icon Shapes 1.1.0 / Sileo Orbit 1.1.0 / AniTime 1.0.0 / Status Clock 1.0.0 / Status Bar Colors 1.0.0 / Island Glow 1.0.0 / SpringBoard Layout 1.0.0 / Floating Dock 1.0.0 / MilkyWay Windows 1.0.0 / Cylinder 2.0.0 — Cylinder requires build `>=49`, SpringBoard Layout/Floating Dock/MilkyWay — `>=45`); five previous adapted JS packages were removed. The public repository contains 57 packages. `.deb`s are built into `site/repo/` |
+| `DemoTweaks/` | sources for 12 visuals (Gravity 2.0.1 / Snow 1.0.0 / Icon Shapes 1.1.0 / Sileo Orbit 1.1.0 / AniTime 1.0.0 / Status Clock 1.0.0 / Status Bar Colors 1.0.0 / Island Glow 1.0.0 / SpringBoard Layout 1.0.0 / Floating Dock 1.0.0 / MilkyWay Windows 1.0.0 / Cylinder 2.0.0 — Cylinder requires build `>=49`, SpringBoard Layout/Floating Dock/MilkyWay — `>=45`); five previous adapted JS packages were removed. The public repository contains 58 packages (including Cask 3). `.deb`s are built into `site/repo/` |
 | `Sileo-lite/Sources/Larp-iOS-main/` | upstream native visual core sources moved into the target: `NativeTweaks.m`, `Gravity*.h`, `AnimeClock.h` + FlexClock GIF assets, `HomeSnow.h`, `IconShapes.h`, `TweakLoader.m` and more; the local `SileoLiteOrbit.h` adds Sileo Orbit |
 | `site/` | GitHub Pages library sources; `library.json`, `welcome.json`, `repo/Packages` are generated by `Tools/build_library_site.py` |
 | `Sileo-liteTests/` | unit tests, including `FailureGuardTests` and checks for `sileo_sb_layout_*`/`sileo_floating_dock_*`, plus 13 opt-in live tests (one destructive respring) |
