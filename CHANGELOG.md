@@ -4,6 +4,8 @@
 
 ## v2.3.0 (build 60) — Tester Build Reborn
 
+- **Classic UI:** добавлена отдельная цель `Sileo-liteClassic` с оригинальными UI-исходниками и storyboard Sileo + текущими Core/SileoCompat/Engine и текущим Settings (Plan, Key Manager, Developer Studio). Совместимость с текущим backend восстановлена точечными правками; подписанная Debug-версия запущена на iPhone 14 Pro, новых crash/panic нет. Собрана локальная Classic IPA. Это отдельное приложение, не runtime-переключатель внутри Reborn.
+
 - **Jinsb/Cyanide:** `always()` теперь настоящий удалённый `method_setImplementation` с константными IMP и восстановлением оригинала; портер и его зависимости опубликованы в GitHub.
 - **Не является полным Jinsb-рантаймом:** настоящий callback-`hook` на каждый вызов метода, глобальный `filter` и app injection требуют переноса `Hook/Inject/Pump/Bridge` из Jinsb и проверки на SE 2/Air. В этой сборке они не заявлены как готовые.
 
