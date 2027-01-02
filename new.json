@@ -1,6 +1,16 @@
 {
   "articles": [
     {
+      "guid": "sileo-lite-build-63-classic",
+      "title": "Sileo-lite 2.3.3: Classic без Liquid Glass, с вкладкой New",
+      "excerpt": "Classic включает старый дизайн целиком, возвращает вкладку New, скрывает Develop и использует наши ссылки и ленты Sileo-lite.",
+      "type": "Release",
+      "author": "HayaraLV",
+      "url": "https://github.com/HayaraLV/Sileo-lite/blob/main/CHANGELOG.md",
+      "image": "https://hayaralv.github.io/Sileo-lite/assets/featured-shapes.png",
+      "date": "2027-01-02T15:00:00+0000"
+    },
+    {
       "guid": "sileo-lite-build-62",
       "title": "Sileo-lite 2.3.2: Jinsb callback-hook and filter",
       "excerpt": "Debug build 62 proves real MSHookMessageEx interception and AppEngine array filtering in an in-process loopback. The full SpringBoard injection path is still in progress.",
