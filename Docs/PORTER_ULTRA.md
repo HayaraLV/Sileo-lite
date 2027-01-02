@@ -16,6 +16,8 @@ python3 Sileo_deb_Porter_Ultra.py https://example.com/repo.json --no-build --dry
 
 Поддерживаются JSON-индексы Jinsb/Cyanide, Sileo JSON, Debian `Packages`/`Packages.gz` и каталоги, где нужно найти `repo.json`, `stable.json`, `stable-en.json` или `Packages`. Ссылку можно давать на индекс или на корень репозитория.
 
+Если `raw.githubusercontent.com` возвращает 404, скрипт автоматически пробует тот же файл через jsDelivr. Если пакетные файлы в зеркале устарели и вернули 404, порт помечается `port-error`; это не считается успешным портом.
+
 Результат по умолчанию — в `Build/SileoDebPorterUltra/`:
 
 - `sources/<id>/SileoLite/{manifest.json,main.js}` — исходник порта;
