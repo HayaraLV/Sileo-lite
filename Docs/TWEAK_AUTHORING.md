@@ -232,7 +232,7 @@ Sileo-lite принимает `.deb` с `SileoLite/manifest.json` и обычн�
 - `r_msg2(target, selector, a1, a2, a3, a4)` и `r_msg2_main(...)` — Objective-C сообщения через RemoteCall.
 - `cls("ClassName")` — объект-прокси класса; `obj.sel(...)` / `obj['sel'](...)` / `obj.call('sel', ...)` вызывают Objective-C селектор через RemoteCall, а `obj` можно сравнивать и приводить к строке.
 - `views("ClassName")` — массив видимых экземпляров класса в окнах SpringBoard.
-- `hook("ClassName", "selector", function(self, ...args) { ... })` — совместимая обёртка; в Sileo-lite изменения применяются через polling/наблюдение. `always("ClassName", "selector", 0|1)` — настоящий удалённый method override с восстановлением IMP.
+- `hook("ClassName", "selector", function(self, ...args) { ... })` — совместимая обёртка; в Sileo-lite изменения применяются через polling/наблюдение. `always("ClassName", "selector", 0|1)` — настоящий удалённый class_replaceMethod override с восстановлением IMP.
 - `onPrefs(function)` — применяется к уже запущенному движку без перезапуска (см. живое обновление параметров ниже), `onSwitch(function(enabled))` — реакция на включение/выключение, `whenGone(object, selector, arg)` — отложенное действие после исчезновения объекта.
 
 - `after(seconds, fn)`, `every(seconds, fn)` — таймеры в секундах (не native-эффекты SpringBoard); `every` возвращает функцию остановки.
