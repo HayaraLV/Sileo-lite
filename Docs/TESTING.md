@@ -43,12 +43,13 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite -configuration Debug
 
 - **Сборка:** signed Debug, signed Debug `build-for-testing` и unsigned Release для build 59 собраны; IPA собрана локально как `Sileo-lite-v2.2.0-build59-Tester-unsigned.ipa`, без GitHub Release.
 - **Unit-тесты:** **136 тестов на iPhone 14 Pro, 13 opt-in live пропущены, 0 падений**. Тесты запускались при отсутствии процесса Sileo-lite.
+- **Инцидент:** первая попытка `test-without-building` завершилась `panic-full-2027-01-02-180003.0002.ips` в 18:00:03 — `sbflush`, паниковавшая задача **Sileo-lite** (pid 1703), установка test runner не прошла. После повторного подключения тот же прогон дал 136 тестов и 0 падений. Счётчик `systemCrashLogs` — **85**. Причина инцидента не установлена; запуск test runner требует отсутствия процесса Sileo-lite, завершённого Runtime и подтверждённого teardown.
 - **WARN/ERROR:** в доступном логе iPhone 14 Pro — 8 WARN/ERROR, 0 ERROR. Семь строк «Island Glow cleanup deferred» были ожидаемым no-op при отсутствии island-слоёв и исправлены; одна строка — штатное предупреждение о показе respring. iPhone SE 2/Air недоступны, поэтому их логи не проверялись.
 - **Runtime:** в Runtime добавлена кнопка **Destroy RemoteCall** с подтверждением. `remoteReset` теперь вызывает `ch_remote_begin_drain`, `ch_remote_wait_drain` и `cy_clear_external_proc` до `destroy()`; активные твики останавливаются, kernel остаётся. Путь повторяет `rcdestroy` из Larp-iOS/lara-f2.
 - **Worker:** 7-дневный временный ключ создан, активирован, refresh сохранил тот же `expires_at`, продление на 30 дней добавило ровно 30 суток, ключ отозван и удалён. Все 10 постоянных ключей имеют `duration_days=30`; у использованных ключей срок начинается с первой активации.
 - **UI лицензий:** строка **Plan** внизу About показывает ID и остаток дней; пункт **License Inspector…** в Key Manager (и **License Details…** в контекстном меню ключа) показывает устройства, даты, историю и умеет продлевать по License ID. Ручная проверка панели на устройстве не выполнялась.
 - **Porter:** скрипт проверен на Mtech и Alaaaya: Mtech CC18, Mtech SilentBell, MilkyWay Pro, DockMotion, IslandPets собраны в `.deb`; запись `hook/pref` в отчёте означает ограниченную совместимость, live-тест не выполнялся.
-- **MilkyWay:** `SystemUI.milkyway` доступен, независимое закрытие освобождает FBScene. Resize/pills/иконки/фокус клавиатуры и live-проверка на A13–A20 остаются незавершёнными.
+- **MilkyWay:** добавлены resize/focus/close/minimize и реальные иконки приложений в titlebar; `×` освобождает FBScene. Сборка проходит, но live-проверка новых оконных операций на A13–A20 и iPhone Air не выполнялась.
 
 **v2.1.0 (build 58) — менеджер доступа: все коды, метки и копирование (2027-01-02):**
 
