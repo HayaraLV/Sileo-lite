@@ -164,7 +164,7 @@ The project has two targets: `Sileo-lite` and `Sileo-liteTests`; the Simulator t
 | `Sileo-liteTests/` | unit tests, including `FailureGuardTests` and checks for `sileo_sb_layout_*`/`sileo_floating_dock_*`, plus 13 opt-in live tests (one destructive respring) |
 | `Docs/ARCHITECTURE.md`, `Docs/TESTING.md` | architecture, boundaries and verification matrix |
 | `Docs/TWEAK_AUTHORING.md` | complete developer guide: every tweak type and capability, native visual bridge, manifest/config, cleanup, build, install, publishing, tests |
-| `Sileo_deb_Porter_Ultra.py`, [Docs/PORTER_ULTRA.md](Docs/PORTER_ULTRA.md) | one repository link → rank heavy tweaks → JavaScript port → Sileo-lite `.deb`; native binaries are reported, not faked |
+| [`Sileo_deb_Porter_Ultra.py`](Sileo_deb_Porter_Ultra.py), [`Docs/PORTER_ULTRA.md`](Docs/PORTER_ULTRA.md) | one repository link → rank heavy tweaks → JavaScript port → Sileo-lite `.deb`; native binaries are reported, not faked |
 | `Docs/NATIVE_PLUGINS.md` | native plugin ABI 1: manifest, C contract, code signing, limits and groundwork for future SpringBoard/SPTM injection |
 | `Docs/TWEAK_AUTHORING.md` | also covers MilkyWay Windows and interactive background overlays (`background: "hold"`) |
 | `Docs/ULTIMATE_ACCESS.md` | what Ultimate Access unlocks and how to activate it |

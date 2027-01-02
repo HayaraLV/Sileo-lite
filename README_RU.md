@@ -164,7 +164,7 @@ xcodebuild -project Sileo-lite.xcodeproj -scheme Sileo-lite \
 | `Sileo-liteTests/` | unit-тесты, включая `FailureGuardTests` и проверки `sileo_sb_layout_*`/`sileo_floating_dock_*`, + 13 opt-in live-тестов (один destructive respring) |
 | `Docs/ARCHITECTURE.md`, `Docs/TESTING.md` | архитектура, границы и матрица проверок |
 | `Docs/TWEAK_AUTHORING.md` | полное руководство разработчика: все способы и возможности твиков, native visual bridge, manifest/config, cleanup, сборка, установка, публикация, тесты |
-| `Sileo_deb_Porter_Ultra.py`, [Docs/PORTER_ULTRA.md](Docs/PORTER_ULTRA.md) | одна ссылка репозитория → рейтинг тяжёлых твиков → JS-порт → `.deb` для Sileo-lite; native-бинарь только анализируется, без поддельного `.deb` |
+| [`Sileo_deb_Porter_Ultra.py`](Sileo_deb_Porter_Ultra.py), [`Docs/PORTER_ULTRA.md`](Docs/PORTER_ULTRA.md) | одна ссылка репозитория → рейтинг тяжёлых твиков → JS-порт → `.deb` для Sileo-lite; native-бинарь только анализируется, без поддельного `.deb` |
 | `Docs/NATIVE_PLUGINS.md` | native plugin ABI 1: manifest, C-контракт, code signing, лимиты и задел под будущую SpringBoard/SPTM-инъекцию |
 | `Docs/TWEAK_AUTHORING.md` | также описывает MilkyWay Windows и интерактивные фоновые оверлеи (`background: "hold"`) |
 | `Docs/ULTIMATE_ACCESS.md` | что открывает Ultimate Access и как его активировать |
