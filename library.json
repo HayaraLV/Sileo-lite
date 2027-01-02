@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "Sileo-lite Library",
-  "updatedAt": "2027-01-02T15:54:18Z",
+  "updatedAt": "2027-01-02T17:20:47Z",
   "siteURL": "https://hayaralv.github.io/Sileo-lite/",
   "repositoryURL": "https://hayaralv.github.io/Sileo-lite/repo/",
   "packages": [
@@ -422,6 +422,33 @@
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/DemoMilkyWay-1.0.0.deb",
       "sha256": "82563659906ccb120c546009ced5283b8640306475d365aadaf55ed32476a0d1",
+      "size": 20672
+    },
+    {
+      "id": "com.hayaralv.demo.solarium",
+      "name": "Sileo-lite Visual: Liquid Glass (Solarium)",
+      "version": "1.0.0",
+      "author": "HayaraLV (safe-mode keys and research: lara / Nugget)",
+      "summary": "Reduces or disables Liquid Glass / Solarium from SpringBoard preferences with backup and restore. Safe mode applies the frosted fallback and removes specular highlights, refraction, clear-glass shadows, glass buttons and Lock Screen glass. Disable mode also sets com.apple.SwiftUI.DisableSolarium (aggressive iOS 18-style revert; can break Control Center on iOS 27). Respring required; values are restored when the tweak is disabled.",
+      "category": "Visual",
+      "activation": "persistent",
+      "runtime": "javascript",
+      "minIOS": "27.0",
+      "features": [
+        "liquid-glass",
+        "solarium",
+        "remote-call",
+        "preferences"
+      ],
+      "config": [
+        {
+          "key": "mode",
+          "title": "Liquid Glass Mode",
+          "type": "picker"
+        }
+      ],
+      "download": "https://hayaralv.github.io/Sileo-lite/library/DemoSolarium-1.0.0.deb",
+      "sha256": "e274665ec257958e72bdec37fe4d93e71d39378e938c9bd4b6bd34b6b60119e7",
       "size": 20672
     },
     {
@@ -2526,7 +2553,7 @@
         }
       ],
       "download": "https://hayaralv.github.io/Sileo-lite/library/Cask3-1.0.4.deb",
-      "sha256": "49dd52148e7448a5a39e7e1ae2203bff5edf6761f259e2e9f186bdb8547f5047",
+      "sha256": "78fbce628b64cb5ddd84323dd6df8421ddc54879a36470dfefee1fdf31752791",
       "size": 123072
     }
   ]
