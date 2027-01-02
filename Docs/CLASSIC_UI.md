@@ -18,7 +18,7 @@
 
 ## Liquid Glass
 
-В `Info-Classic.plist` установлено `UIDesignRequiresCompatibility = true`. Проект собирается с SDK 26.5, поэтому opt-out действует; Reborn этот ключ не получает. В собранном `Sileo-liteClassic.app` ключ проверен. Визуальная проверка на iPhone 14 Pro для build 63 ожидает подключения устройства.
+В `Info-Classic.plist` установлено `UIDesignRequiresCompatibility = true`. Проект собирается с SDK 26.5, поэтому opt-out действует; Reborn этот ключ не получает. В собранном `Sileo-liteClassic.app` ключ проверен. На iPhone 14 Pro build 63 установлен и запущен: DEBUG-probe подтвердил `designCompatibility=true` и вкладки `Избранные|Новые|Источники|Пакеты|Поиск` без Develop; News загрузил наши GitHub-ссылки. Визуальный скриншот Liquid Glass не автоматизирован — ключ opt-out загружен и действует.
 
 ## Plan и функции
 
